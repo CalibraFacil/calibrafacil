@@ -18,10 +18,10 @@ import {
   getAccreditationStatus,
   normalizeAccreditationNumber,
   decideAccreditationSeal,
-  isAccreditationSealEligible,
   issuedScopeVerdict,
   scopeVerdictOfEvaluation,
-  type AccreditationSealEligibilityParams,
+  type AccreditationProfile,
+  type AccreditationSealScopeEvaluation,
   resolveIssuedAccreditationSeal,
   accreditationSealWithheldMessage,
   ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT,
@@ -29,9 +29,12 @@ import {
 
 const PASS = { status: "PASS", findings: [] };
 
-const shouldRenderAccreditationSeal = (
-  params: AccreditationSealEligibilityParams & { scopeEvaluation?: unknown },
-) => isAccreditationSealEligible(params);
+const shouldRenderAccreditationSeal = (params: {
+  lab: AccreditationProfile;
+  atDate?: Date;
+  hasExternalProviderResults?: boolean;
+  scopeEvaluation: AccreditationSealScopeEvaluation;
+}) => decideAccreditationSeal(params).accredited;
 
 describe("normalizeAccreditationNumber", () => {
   it("REQ-ACCR-001: strips prefix and separators, returns digits only", () => {
@@ -131,64 +134,6 @@ describe("getAccreditationStatus", () => {
   });
 });
 
-describe("legacy eligibility (records approved before migration 0120)", () => {
-  const activeLab = { accreditationActive: true, accreditationNumber: "9999" };
-  const inactiveLab = {
-    accreditationActive: false,
-    accreditationNumber: "9999",
-  };
-
-  it("REQ-ACCR-010: returns true when lab is active and method is in accredited scope", () => {
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: activeLab,
-        methodAccreditedScope: true,
-      }),
-    ).toBe(true);
-  });
-
-  it("REQ-ACCR-011: returns false when lab is active but methodAccreditedScope is false", () => {
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: activeLab,
-        methodAccreditedScope: false,
-      }),
-    ).toBe(false);
-  });
-
-  it("REQ-ACCR-011: returns false when lab is active but methodAccreditedScope is null", () => {
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: activeLab,
-        methodAccreditedScope: null,
-      }),
-    ).toBe(false);
-  });
-
-  it("REQ-ACCR-011: returns false when lab is active but methodAccreditedScope is undefined", () => {
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: activeLab,
-        methodAccreditedScope: undefined,
-      }),
-    ).toBe(false);
-  });
-
-  it("REQ-ACCR-010+011: returns false when lab is inactive even if scope is true", () => {
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: inactiveLab,
-        methodAccreditedScope: true,
-      }),
-    ).toBe(false);
-  });
-});
-
 describe("seal constants", () => {
   it("REQ-ACCR-012: ACCREDITATION_SEAL_SCHEME equals the exact regulated string", () => {
     expect(ACCREDITATION_SEAL_SCHEME).toBe("ABNT NBR ISO/IEC 17025");
@@ -230,7 +175,6 @@ describe("external-provider results suppress the seal", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab: accreditedLab,
-        methodAccreditedScope: true,
         hasExternalProviderResults: true,
       }),
     ).toBe(false);
@@ -241,14 +185,12 @@ describe("external-provider results suppress the seal", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab: accreditedLab,
-        methodAccreditedScope: true,
       }),
     ).toBe(true);
     expect(
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab: accreditedLab,
-        methodAccreditedScope: true,
         hasExternalProviderResults: true,
       }),
     ).toBe(false);
@@ -259,7 +201,6 @@ describe("external-provider results suppress the seal", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab: accreditedLab,
-        methodAccreditedScope: true,
         hasExternalProviderResults: false,
       }),
     ).toBe(true);
@@ -267,7 +208,6 @@ describe("external-provider results suppress the seal", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab: accreditedLab,
-        methodAccreditedScope: true,
       }),
     ).toBe(true);
   });
@@ -293,7 +233,6 @@ describe("accreditation vigência window", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab,
-        methodAccreditedScope: true,
         atDate: after,
       }),
     ).toBe(false);
@@ -301,7 +240,6 @@ describe("accreditation vigência window", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab,
-        methodAccreditedScope: true,
         atDate: before,
       }),
     ).toBe(false);
@@ -319,7 +257,6 @@ describe("accreditation vigência window", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab,
-        methodAccreditedScope: true,
         atDate: inside,
       }),
     ).toBe(true);
@@ -336,7 +273,6 @@ describe("accreditation vigência window", () => {
       shouldRenderAccreditationSeal({
         scopeEvaluation: PASS,
         lab,
-        methodAccreditedScope: true,
         atDate: new Date("2099-01-01"),
       }),
     ).toBe(true);
@@ -393,40 +329,6 @@ describe("accreditation vigência window", () => {
   });
 });
 
-describe("legacy eligibility — scope-override downgrade", () => {
-  const activeLab = { accreditationActive: true, accreditationNumber: "9999" };
-
-  it("suppresses the seal when a scope-override justification is frozen on the job", () => {
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: activeLab,
-        methodAccreditedScope: true,
-        scopeOverrideJustification: "Cliente exigiu emissão fora do escopo.",
-      }),
-    ).toBe(false);
-  });
-
-  it("keeps the seal when the override field is null, absent or blank", () => {
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: activeLab,
-        methodAccreditedScope: true,
-        scopeOverrideJustification: null,
-      }),
-    ).toBe(true);
-    expect(
-      shouldRenderAccreditationSeal({
-        scopeEvaluation: PASS,
-        lab: activeLab,
-        methodAccreditedScope: true,
-        scopeOverrideJustification: "   ",
-      }),
-    ).toBe(true);
-  });
-});
-
 describe("accreditation vigência window — laboratory calendar days", () => {
   const base = { accreditationActive: true, accreditationNumber: "9999" };
 
@@ -455,7 +357,6 @@ describe("accreditation vigência window — laboratory calendar days", () => {
         shouldRenderAccreditationSeal({
           scopeEvaluation: PASS,
           lab,
-          methodAccreditedScope: true,
           atDate: issuedAt,
         }),
       ).toBe(true);
@@ -468,7 +369,6 @@ describe("accreditation vigência window — laboratory calendar days", () => {
         shouldRenderAccreditationSeal({
           scopeEvaluation: PASS,
           lab,
-          methodAccreditedScope: true,
           atDate: issuedAt,
         }),
       ).toBe(false);
@@ -714,16 +614,6 @@ describe("decideAccreditationSeal — the registered scope decides", () => {
     );
   });
 
-  it("eligibility ignores the verdict, which is what legacy records were sealed under", () => {
-    expect(
-      isAccreditationSealEligible({
-        lab,
-        methodAccreditedScope: true,
-        atDate: issueDate,
-      }),
-    ).toBe(true);
-  });
-
   it("every reason has a pt-BR message without 'rastreável'", () => {
     for (const [code, message] of Object.entries(
       ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT,
@@ -768,22 +658,13 @@ describe("scope verdicts", () => {
       }),
     ).toBe("unverified");
     expect(
-      issuedScopeVerdict({
-        accredited: false,
-        withheldReason: "method_not_in_scope",
-      }),
-    ).toBe("outside");
-    expect(
       issuedScopeVerdict({ accredited: false, verdict: "partly_outside" }),
     ).toBe("partly_outside");
   });
 });
 
 describe("resolveIssuedAccreditationSeal", () => {
-  const legacy = {
-    lab: { accreditationActive: true, accreditationNumber: "9999" },
-    methodAccreditedScope: true,
-  };
+  const lab = { accreditationActive: true, accreditationNumber: "9999" };
 
   it("the frozen decision wins over the lab's current fields", () => {
     expect(
@@ -792,7 +673,7 @@ describe("resolveIssuedAccreditationSeal", () => {
           accredited: false,
           withheldReason: "scope_out_of_scope",
         },
-        legacy,
+        lab,
       }),
     ).toEqual({
       accredited: false,
@@ -803,26 +684,28 @@ describe("resolveIssuedAccreditationSeal", () => {
     expect(
       resolveIssuedAccreditationSeal({
         frozenSeal: { accredited: true },
-        legacy: { ...legacy, methodAccreditedScope: false },
+        lab: { accreditationActive: false },
       }).accredited,
     ).toBe(true);
   });
 
-  it("a record without a frozen decision keeps the rule it was issued under", () => {
-    expect(
-      resolveIssuedAccreditationSeal({ frozenSeal: null, legacy }),
-    ).toEqual({
-      accredited: true,
-      withheldReason: null,
-      verdict: "inside",
-      source: "legacy",
+  it("a record without a frozen decision carries no seal: the scope was not assessed at issuance", () => {
+    expect(resolveIssuedAccreditationSeal({ frozenSeal: null, lab })).toEqual({
+      accredited: false,
+      withheldReason: "scope_not_assessed",
+      verdict: "unverified",
+      source: "unfrozen",
     });
     expect(
       resolveIssuedAccreditationSeal({
         frozenSeal: { accredited: "yes" },
-        legacy: { ...legacy, methodAccreditedScope: false },
-      }).accredited,
-    ).toBe(false);
+        lab: { accreditationActive: false },
+      }),
+    ).toMatchObject({
+      accredited: false,
+      withheldReason: "lab_accreditation_inactive",
+      verdict: "not_accredited",
+    });
   });
 });
 

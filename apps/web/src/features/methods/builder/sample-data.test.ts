@@ -62,6 +62,8 @@ describe('method builder sample data', () => {
             },
           ],
           coverageProbability: '0.9545',
+          degreesOfFreedomRule: 'truncated',
+          dominantContributionCoverage: 'distribution_factor',
         },
       ],
     })
@@ -146,6 +148,8 @@ function baseDraft(): MethodDraft {
     variables: [],
     formulas: [],
     measurementModels: [],
+    curveFits: [],
+    pooledRepeatabilities: [],
     validations: [],
     uncertainty: [],
     certificate: null,

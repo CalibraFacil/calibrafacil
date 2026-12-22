@@ -46,11 +46,6 @@ impl Decimal34 {
         self.coefficient.is_zero()
     }
 
-    #[must_use]
-    pub fn is_negative(&self) -> bool {
-        self.negative
-    }
-
     /// The 34-digit coefficient (zero for zero).
     #[must_use]
     pub fn coefficient(&self) -> &BigInt {

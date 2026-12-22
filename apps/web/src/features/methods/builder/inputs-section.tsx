@@ -20,12 +20,18 @@ import { Field } from '@calibra-facil/ui/field'
 import {
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
+  METHOD_COLUMN_PHASES,
   METHOD_INPUT_FIELD_TYPES,
   METHOD_TABLE_COLUMN_ROLES,
+  METHOD_TABLE_ROLES,
+  type MethodTableRole,
 } from '@calibra-facil/shared'
+import { columnRoleLabel, tableRoleLabel } from '../reporting-roles'
 
+import { PhaseBlockSettings } from './phase-block-settings'
 import { SectionCard } from './section-card'
 import {
   methodDraftQuantityKinds,
@@ -38,6 +44,27 @@ import { enumLabel } from './enum-labels'
 
 const inputTypes = METHOD_INPUT_FIELD_TYPES
 const tableColumnRoles = METHOD_TABLE_COLUMN_ROLES
+const tableRoles = METHOD_TABLE_ROLES
+const columnPhases = METHOD_COLUMN_PHASES
+
+const COLUMN_PHASE_LABELS: Record<
+  (typeof columnPhases)[number],
+  MessageDescriptor
+> = {
+  before: msg`Antes do ajuste`,
+  after: msg`Após o ajuste`,
+  always: msg`Antes e após o ajuste`,
+}
+
+const ECCENTRICITY_VARIANT_LABELS: Record<
+  NonNullable<
+    NonNullable<MethodDraftInput['eccentricityIndicator']>['variant']
+  >,
+  MessageDescriptor
+> = {
+  circular_platform: msg`Plataforma circular (pontos A a E)`,
+  road_scale: msg`Balança rodoviária (pontos 1 a 4)`,
+}
 
 const absoluteQuantityKinds: Array<MethodDraftQuantityKind> = [
   'indication',
@@ -76,15 +103,24 @@ type MassCompositionOptionSource = (typeof massCompositionOptionSources)[number]
 type MassCompositionQuantityMode = (typeof massCompositionQuantityModes)[number]
 type MassCompositionUncertaintyMode =
   (typeof massCompositionUncertaintyModes)[number]
+type MassCompositionReferenceBasis =
+  (typeof MASS_COMPOSITION_REFERENCE_BASES)[number]
+
+const REFERENCE_BASIS_LABELS = {
+  certificate: msg`Valor do certificado de cada peso, com U/k`,
+  nominal_tolerance: msg`Valor nominal de cada peso, com o erro máximo como limite retangular`,
+} as const satisfies Record<MassCompositionReferenceBasis, MessageDescriptor>
+
+const UNCERTAINTY_MODE_LABELS = {
+  expanded_arithmetic: msg`Soma aritmética das incertezas expandidas`,
+  standard_arithmetic: msg`Soma aritmética das incertezas-padrão (U/k de cada peso)`,
+} as const satisfies Record<MassCompositionUncertaintyMode, MessageDescriptor>
 
 const massCompositionTargetFields = [
   ['certifiedValue', msg`Valor certificado`],
   ['compositionLabel', msg`Rótulo da composição`],
   ['expandedUncertainty', msg`Incerteza expandida`],
-  [
-    'expandedUncertaintySquares',
-    msg`Soma dos quadrados das incertezas expandidas`,
-  ],
+  ['standardUncertainty', msg`Soma das incertezas-padrão (U/k de cada peso)`],
   ['maxError', msg`Erro máximo`],
   ['drift', msg`Deriva`],
   ['buoyancy', msg`Empuxo`],
@@ -123,6 +159,7 @@ export function InputsSection({
         <InputEditor
           key={index}
           input={input}
+          inputs={inputs}
           onChange={(patch) => onInputChange(index, patch)}
           onTypeChange={(type) => onInputTypeChange(index, type)}
           onRemove={() =>
@@ -182,11 +219,13 @@ function QuantityKindField({
 
 function InputEditor({
   input,
+  inputs,
   onChange,
   onTypeChange,
   onRemove,
 }: {
   input: MethodDraftInput
+  inputs: readonly MethodDraftInput[]
   onChange: (patch: Partial<MethodDraftInput>) => void
   onTypeChange: (type: MethodDraftInputType) => void
   onRemove: () => void
@@ -334,7 +373,7 @@ function InputEditor({
         </Field>
       )}
       {input.type === 'table' && (
-        <TableInputSettings input={input} onChange={onChange} />
+        <TableInputSettings input={input} inputs={inputs} onChange={onChange} />
       )}
     </div>
   )
@@ -342,16 +381,83 @@ function InputEditor({
 
 function TableInputSettings({
   input,
+  inputs,
   onChange,
 }: {
   input: MethodDraftInput
+  inputs: readonly MethodDraftInput[]
   onChange: (patch: Partial<MethodDraftInput>) => void
 }) {
+  const columns = input.columns ?? []
   return (
     <div className="mt-3 space-y-3">
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label={t`O que a tabela registra`}>
+          <Select
+            value={input.tableRole ?? 'none'}
+            onValueChange={(value) =>
+              onChange({ tableRole: toTableRole(value) })
+            }
+          >
+            <SelectTrigger>
+              <span>
+                {input.tableRole
+                  ? tableRoleLabel(input.tableRole)
+                  : t`Outros dados`}
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">{t`Outros dados`}</SelectItem>
+              {tableRoles.map((role) => (
+                <SelectItem key={role} value={role}>
+                  {tableRoleLabel(role)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label={t`Coluna que identifica o ponto`}>
+          <Select
+            value={input.pointColumn ?? 'none'}
+            onValueChange={(value) =>
+              onChange({
+                pointColumn: columns.some((column) => column.key === value)
+                  ? String(value)
+                  : undefined,
+              })
+            }
+          >
+            <SelectTrigger>
+              <span>
+                {columns.find((column) => column.key === input.pointColumn)
+                  ?.label ?? t`Nenhuma`}
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">{t`Nenhuma`}</SelectItem>
+              {columns.map((column) => (
+                <SelectItem key={column.key} value={column.key}>
+                  {column.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </div>
+      <PhaseBlockSettings
+        key={`${input.key}:${input.phaseBlockKey ?? ''}`}
+        input={input}
+        inputs={inputs}
+        onChange={(next) =>
+          onChange({
+            phaseBlockKey: next.phaseBlockKey,
+            phaseBlockLabel: next.phaseBlockLabel,
+          })
+        }
+      />
       <TableColumnsEditor
-        columns={input.columns ?? []}
-        onChange={(columns) => onChange({ columns })}
+        columns={columns}
+        onChange={(next) => onChange({ columns: next })}
       />
       <div className="grid gap-3 md:grid-cols-2">
         <div className="rounded-md border p-3">
@@ -384,21 +490,7 @@ function TableInputSettings({
                     },
                   })
                 }
-                // oxlint-disable-next-line calibra/no-unlocalized-strings
-                placeholder="assetSpecKey"
-              />
-              <Input
-                value={input.weighingRangeResolver.pointColumn ?? ''}
-                onChange={(event) =>
-                  onChange({
-                    weighingRangeResolver: {
-                      ...input.weighingRangeResolver,
-                      enabled: true,
-                      pointColumn: event.target.value,
-                    },
-                  })
-                }
-                placeholder={t`Coluna do ponto`}
+                placeholder={t`Chave das faixas no cadastro do ativo`}
               />
               <Select
                 value={input.weighingRangeResolver.pointUnit ?? 'g'}
@@ -472,7 +564,7 @@ function TableInputSettings({
             </span>
           </div>
           {input.eccentricityIndicator?.enabled && (
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
+            <div className="mt-3 grid gap-3">
               <Select
                 value={
                   input.eccentricityIndicator.variant ?? 'circular_platform'
@@ -484,58 +576,30 @@ function TableInputSettings({
                       ...input.eccentricityIndicator,
                       enabled: true,
                       variant: nextVariant,
-                      loadPoints:
-                        input.eccentricityIndicator?.loadPoints ??
-                        (nextVariant === 'road_scale'
-                          ? ['1', '2', '3', '4']
-                          : ['A', 'B', 'C', 'D', 'E']),
                     },
                   })
                 }}
               >
-                {/* oxlint-disable calibra/no-unlocalized-strings */}
                 <SelectTrigger>
                   <span>
-                    {input.eccentricityIndicator.variant ?? 'circular_platform'}
+                    {i18n._(
+                      ECCENTRICITY_VARIANT_LABELS[
+                        input.eccentricityIndicator.variant ??
+                          'circular_platform'
+                      ],
+                    )}
                   </span>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="circular_platform">
-                    circular_platform
-                  </SelectItem>
-                  <SelectItem value="road_scale">road_scale</SelectItem>
+                  {(['circular_platform', 'road_scale'] as const).map(
+                    (variant) => (
+                      <SelectItem key={variant} value={variant}>
+                        {i18n._(ECCENTRICITY_VARIANT_LABELS[variant])}
+                      </SelectItem>
+                    ),
+                  )}
                 </SelectContent>
-                {/* oxlint-enable calibra/no-unlocalized-strings */}
               </Select>
-              <Input
-                value={input.eccentricityIndicator.pointColumn ?? ''}
-                onChange={(event) =>
-                  onChange({
-                    eccentricityIndicator: {
-                      ...input.eccentricityIndicator,
-                      enabled: true,
-                      pointColumn: event.target.value,
-                    },
-                  })
-                }
-                placeholder={t`Coluna do ponto`}
-              />
-              <Input
-                value={input.eccentricityIndicator.loadPoints?.join(', ') ?? ''}
-                onChange={(event) =>
-                  onChange({
-                    eccentricityIndicator: {
-                      ...input.eccentricityIndicator,
-                      enabled: true,
-                      loadPoints: event.target.value
-                        .split(',')
-                        .map((point) => point.trim())
-                        .filter(Boolean),
-                    },
-                  })
-                }
-                placeholder="A, B, C, D, E"
-              />
             </div>
           )}
         </div>
@@ -655,13 +719,15 @@ function TableColumnsEditor({
               }
             >
               <SelectTrigger>
-                <span>{column.role ?? t`sem papel`}</span>
+                <span>
+                  {column.role ? columnRoleLabel(column.role) : t`sem papel`}
+                </span>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">{t`sem papel`}</SelectItem>
                 {tableColumnRoles.map((role) => (
                   <SelectItem key={role} value={role}>
-                    {role}
+                    {columnRoleLabel(role)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -684,6 +750,32 @@ function TableColumnsEditor({
             />
             {t`Incluir no certificado (desmarque colunas de cálculo interno)`}
           </label>
+          <div className="md:max-w-xs">
+            <Field label={t`Fase do ajuste`}>
+              <Select
+                value={column.phase ?? 'none'}
+                onValueChange={(value) =>
+                  updateColumn(index, { phase: toColumnPhase(value) })
+                }
+              >
+                <SelectTrigger>
+                  <span>
+                    {column.phase
+                      ? i18n._(COLUMN_PHASE_LABELS[column.phase])
+                      : t`Sem fase`}
+                  </span>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t`Sem fase`}</SelectItem>
+                  {columnPhases.map((phase) => (
+                    <SelectItem key={phase} value={phase}>
+                      {i18n._(COLUMN_PHASE_LABELS[phase])}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          </div>
           {column.type === 'number' && (
             <div className="md:max-w-xs">
               <QuantityKindField
@@ -777,13 +869,21 @@ function MassCompositionColumnEditor({
         }
       >
         <SelectTrigger>
-          <span>{column.massComposition?.uncertaintyMode ?? t`sem modo`}</span>
+          <span>
+            {column.massComposition?.uncertaintyMode
+              ? i18n._(
+                  UNCERTAINTY_MODE_LABELS[
+                    column.massComposition.uncertaintyMode
+                  ],
+                )
+              : t`sem modo`}
+          </span>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="none">{t`sem modo`}</SelectItem>
           {massCompositionUncertaintyModes.map((mode) => (
             <SelectItem key={mode} value={mode}>
-              {mode}
+              {i18n._(UNCERTAINTY_MODE_LABELS[mode])}
             </SelectItem>
           ))}
         </SelectContent>
@@ -810,6 +910,34 @@ function MassCompositionColumnEditor({
           {massCompositionQuantityModes.map((mode) => (
             <SelectItem key={mode} value={mode}>
               {mode}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        value={column.massComposition?.referenceBasis ?? 'certificate'}
+        onValueChange={(referenceBasis) =>
+          onChange({
+            massComposition: {
+              ...column.massComposition,
+              referenceBasis: toMassCompositionReferenceBasis(referenceBasis),
+            },
+          })
+        }
+      >
+        <SelectTrigger>
+          <span>
+            {i18n._(
+              REFERENCE_BASIS_LABELS[
+                column.massComposition?.referenceBasis ?? 'certificate'
+              ],
+            )}
+          </span>
+        </SelectTrigger>
+        <SelectContent>
+          {MASS_COMPOSITION_REFERENCE_BASES.map((basis) => (
+            <SelectItem key={basis} value={basis}>
+              {i18n._(REFERENCE_BASIS_LABELS[basis])}
             </SelectItem>
           ))}
         </SelectContent>
@@ -902,13 +1030,17 @@ function toTableColumnType(value: unknown): MethodDraftTableColumn['type'] {
 }
 
 function toTableColumnRole(value: unknown): TableColumnRole {
-  switch (value) {
-    case 'standard_value':
-    case 'mass_standard_composition':
-      return value
-    default:
-      return 'standard_value'
-  }
+  return tableColumnRoles.find((role) => role === value) ?? 'standard_value'
+}
+
+function toTableRole(value: unknown): MethodTableRole | undefined {
+  return tableRoles.find((role) => role === value)
+}
+
+function toColumnPhase(
+  value: unknown,
+): MethodDraftTableColumn['phase'] | undefined {
+  return columnPhases.find((phase) => phase === value)
 }
 
 function toQuantityKind(value: unknown): MethodDraftQuantityKind {
@@ -939,14 +1071,20 @@ function toMassCompositionQuantityMode(
   }
 }
 
+function toMassCompositionReferenceBasis(
+  value: unknown,
+): MassCompositionReferenceBasis {
+  return value === 'nominal_tolerance' ? 'nominal_tolerance' : 'certificate'
+}
+
 function toMassCompositionUncertaintyMode(
   value: unknown,
 ): MassCompositionUncertaintyMode {
   switch (value) {
-    case 'expanded_rss':
     case 'expanded_arithmetic':
+    case 'standard_arithmetic':
       return value
     default:
-      return 'expanded_rss'
+      return 'standard_arithmetic'
   }
 }

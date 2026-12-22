@@ -1,6 +1,6 @@
 import { recordedCoverage } from "@calibra-facil/certificate-data";
 import {
-  formatCoveragePercent,
+  approximateCoveragePercent,
   REPORTED_DEGREES_OF_FREEDOM_CAP,
 } from "@calibra-facil/shared/decimal";
 import {
@@ -15,14 +15,18 @@ const INFINITE_DOF = "∞";
 
 const ABOVE_CAP_PREFIX = ">";
 
+type DominantDistribution = "rectangular" | "triangular" | "uShaped";
+
 export type CoverageRowFacts = {
   coverageFactor?: string | null;
   effectiveDegreesOfFreedom?: string | null;
+  dominantDistribution?: DominantDistribution;
+  dominantKeptStudent?: DominantDistribution;
 };
 
 export type CertificateCoverage =
   | { kind: "probability"; probability: string }
-  | { kind: "factor" }
+  | { kind: "factor"; probability: string }
   | { kind: "per_point" };
 
 export type CertificateCoverageResult =
@@ -60,40 +64,124 @@ export function certificateCoverage(
   }
 }
 
-function factorOnlyStatement(
+function fixedFactorStatement(
   rows: readonly CoverageRowFacts[],
+  probability: string,
   m: CertificateMessages,
 ): string {
+  const percent = approximateCoveragePercent(probability) ?? "";
   const factors = uniqueNonNull(rows.map((row) => row.coverageFactor));
   const [k] = factors;
   return factors.length === 1 && k !== undefined && rows.every(hasFactor)
-    ? fillMessage(m.coverageFactorStated, { k })
-    : m.coverageFactorPerPoint;
+    ? fillMessage(m.coverageFactorStated, { k, percent })
+    : fillMessage(m.coverageFactorPerPoint, { percent });
 }
 
 export function buildCoverageStatement(params: {
   rows: readonly CoverageRowFacts[];
   coverage: CertificateCoverage;
   messages?: CertificateMessages;
+  statesEvaluationGuide?: boolean;
 }): string {
   const m = params.messages ?? certificateMessages(null);
   const { coverage } = params;
-  if (coverage.kind === "factor") return factorOnlyStatement(params.rows, m);
+  if (coverage.kind === "factor") {
+    return fixedFactorStatement(params.rows, coverage.probability, m);
+  }
+  const dominantRows = params.rows.filter((row) => row.dominantDistribution);
+  const statement =
+    dominantRows.length > 0
+      ? dominantStatement(params.rows, dominantRows, coverage, m)
+      : effectiveDegreesStatement(params.rows, coverage, m);
+  const kept = params.rows.find((row) => row.dominantKeptStudent);
+  const keptNote =
+    kept?.dominantKeptStudent && coverage.kind === "probability"
+      ? fillMessage(m.coverageDominantKeptStudent, {
+          distribution: distributionName(kept.dominantKeptStudent, m),
+          percent: approximateCoveragePercent(coverage.probability) ?? "",
+        })
+      : null;
+  return [
+    statement,
+    keptNote,
+    params.statesEvaluationGuide === true ? m.coverageEvaluationGuide : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" ");
+}
 
+function distributionName(
+  distribution: DominantDistribution,
+  m: CertificateMessages,
+): string {
+  switch (distribution) {
+    case "rectangular":
+      return m.distributionRectangular;
+    case "triangular":
+      return m.distributionTriangular;
+    case "uShaped":
+      return m.distributionUShaped;
+  }
+}
+
+function dominantStatement(
+  rows: readonly CoverageRowFacts[],
+  dominantRows: readonly CoverageRowFacts[],
+  coverage: Exclude<CertificateCoverage, { kind: "factor" }>,
+  m: CertificateMessages,
+): string {
   const probability =
     coverage.kind === "per_point"
       ? m.coverageProbabilityPerPoint
       : fillMessage(m.coverageProbabilityApproximate, {
-          percent: formatCoveragePercent(coverage.probability) ?? "",
+          percent: approximateCoveragePercent(coverage.probability) ?? "",
+        });
+  const distributions = uniqueNonNull(
+    dominantRows.map((row) => row.dominantDistribution),
+  );
+  const factors = uniqueNonNull(rows.map((row) => row.coverageFactor));
+  const [distribution] = distributions;
+  const [k] = factors;
+  if (
+    dominantRows.length === rows.length &&
+    distributions.length === 1 &&
+    factors.length === 1 &&
+    distribution !== undefined &&
+    k !== undefined
+  ) {
+    return fillMessage(m.coverageDominantDistribution, {
+      k,
+      distribution: distributionName(
+        distribution === "rectangular" ||
+          distribution === "triangular" ||
+          distribution === "uShaped"
+          ? distribution
+          : "rectangular",
+        m,
+      ),
+      probability,
+    });
+  }
+  return fillMessage(m.coverageDominantPerPoint, { probability });
+}
+
+function effectiveDegreesStatement(
+  rows: readonly CoverageRowFacts[],
+  coverage: Exclude<CertificateCoverage, { kind: "factor" }>,
+  m: CertificateMessages,
+): string {
+  const probability =
+    coverage.kind === "per_point"
+      ? m.coverageProbabilityPerPoint
+      : fillMessage(m.coverageProbabilityApproximate, {
+          percent: approximateCoveragePercent(coverage.probability) ?? "",
         });
   const sentence = (
     template: string,
     values: Record<string, string> = {},
   ): string => fillMessage(template, { ...values, probability });
-  const factors = uniqueNonNull(params.rows.map((row) => row.coverageFactor));
-  const dofs = uniqueNonNull(
-    params.rows.map((row) => row.effectiveDegreesOfFreedom),
-  );
+  const factors = uniqueNonNull(rows.map((row) => row.coverageFactor));
+  const dofs = uniqueNonNull(rows.map((row) => row.effectiveDegreesOfFreedom));
   const everyDofInfinite =
     dofs.length > 0 && dofs.every((dof) => dof === INFINITE_DOF);
 

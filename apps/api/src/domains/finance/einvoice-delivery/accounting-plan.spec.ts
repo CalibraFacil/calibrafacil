@@ -203,6 +203,9 @@ describe("accounting plan", () => {
       customerKey: "cust-1",
       taxJurisdiction: "GB",
       taxCents: 0,
+      customerId: null,
+      correctionReason: null,
+      originals: {},
     };
     const connection = {
       id: "c-1",
@@ -210,6 +213,7 @@ describe("accounting plan", () => {
       channel: "xero" as const,
       environment: "production" as const,
       status: "ACTIVE",
+      hasCertificate: false,
     };
     const blocked = planChannel(
       deliverySubject,

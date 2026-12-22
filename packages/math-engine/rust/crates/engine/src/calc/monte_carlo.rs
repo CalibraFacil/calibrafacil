@@ -81,14 +81,14 @@ use crate::gum::Dof;
 use crate::mc::cost::WORK_LIMIT;
 use crate::mc::{
     AdaptiveOptions, Distribution, DomainPolicy, GumInterval, InputSpec, IntervalKind, McError,
-    McModel, McOptions, Probability, Procedure, ProcedureOutcome, Validation, ValidationRequest,
+    McModel, McOptions, Probability, Procedure, ProcedureOutcome, ValidationRequest, Verdict,
 };
 use crate::protocol::limits::MC_MAX_TRIALS;
 use crate::protocol::{
     Diagnostic, DiagnosticCode, ErrorCode, Interval, McCheck, MonteCarlo, MonteCarloResult,
     Outcome, Params, ProtocolError, Request, UncertaintyKind, input_fingerprint, internal_error,
 };
-use crate::real::{Exact, Work};
+use crate::real::{Exact, RealError, Work};
 use crate::second_order::{SecondOrder, SecondOrderError};
 
 use super::convert::{exact_of_f64, nearest_f64, six_digits};
@@ -99,6 +99,18 @@ use super::sampled;
 /// The significant digits of u(y) that fix δ for a run of a fixed number of
 /// trials.
 pub const FIXED_RUN_DIGITS: u32 = 2;
+
+/// The adaptive run aims at δ/5, as JCGM 101 8.2 recommends for results
+/// that validate a GUM interval.
+pub const VALIDATION_DIVISOR: f64 = 5.0;
+
+/// The second-order interval y₂ ± k·u₂, formed exactly from the binary64
+/// figures, and u₂ (the basis of its δ).
+struct ExactInterval {
+    estimate: Exact,
+    expanded: Exact,
+    standard_uncertainty: Exact,
+}
 
 /// The seed derived from an input fingerprint: its first 64 bits.
 pub fn derived_seed(fingerprint: &str) -> Outcome<u64> {
@@ -111,7 +123,7 @@ pub fn derived_seed(fingerprint: &str) -> Outcome<u64> {
 /// The groups of quantities joined by a non-zero covariance, each listed by
 /// its members' indices in budget order, the groups in the order of their
 /// first members. A quantity alone is a group of one.
-fn groups(solved: &Solved<'_>) -> Vec<Vec<usize>> {
+pub(super) fn groups(solved: &Solved<'_>) -> Vec<Vec<usize>> {
     let count = solved.symbols.len();
     let mut parent: Vec<usize> = (0..count).collect();
     let root = |parent: &[usize], mut at: usize| {
@@ -203,6 +215,58 @@ fn distribution(
             mean: nearest_f64(x),
             standard_deviation: u,
         },
+        UncertaintyKind::Trapezoidal => {
+            let (lower, upper) = match limits(work)? {
+                Ok(pair) => pair,
+                Err(reason) => return Ok(Err(reason)),
+            };
+            let beta = match solved
+                .symbols
+                .get(index)
+                .and_then(|symbol| solved.request.quantities.get(symbol))
+                .map(|given| &given.uncertainty)
+            {
+                Some(crate::protocol::Uncertainty::Trapezoidal { beta, .. }) => {
+                    nearest_f64(&super::convert::exact(beta, work).map_err(at)?)
+                }
+                _ => return Err(internal_error("calc.mcBeta")),
+            };
+            Distribution::Trapezoidal { lower, upper, beta }
+        }
+        UncertaintyKind::CurvilinearTrapezoid => {
+            let (lower, upper) = match limits(work)? {
+                Ok(pair) => pair,
+                Err(reason) => return Ok(Err(reason)),
+            };
+            let d = match solved
+                .symbols
+                .get(index)
+                .and_then(|symbol| solved.request.quantities.get(symbol))
+                .map(|given| &given.uncertainty)
+            {
+                Some(crate::protocol::Uncertainty::CurvilinearTrapezoid {
+                    limit_half_width,
+                    ..
+                }) => nearest_f64(&super::convert::exact(limit_half_width, work).map_err(at)?),
+                _ => return Err(internal_error("calc.mcLimitHalfWidth")),
+            };
+            // The request has d ≤ a exactly (JCGM 101 6.4.3.1); the limits
+            // and d rounded to binary64 can break a + d ≤ b − d by a unit in
+            // the last place, which the sampler refuses. A d at most four
+            // units in the last place lower is sampled then; a model whose
+            // rounding needs more has no run.
+            let mut d = d;
+            let mut steps = 0_u32;
+            while lower + d > upper - d && d > 0.0 && steps < 4 {
+                d = f64::from_bits(d.to_bits().saturating_sub(1));
+                steps = steps.saturating_add(1);
+            }
+            if lower + d > upper - d {
+                return Ok(Err(Unavailable::Precision));
+            }
+            Distribution::CurvilinearTrapezoid { lower, upper, d }
+        }
+        UncertaintyKind::Influences => return Err(internal_error("calc.mcInfluences")),
         UncertaintyKind::Standard | UncertaintyKind::Normal | UncertaintyKind::TypeA => {
             match &quantity.resolved.degrees_of_freedom {
                 Dof::Infinite => Distribution::Gaussian {
@@ -219,10 +283,15 @@ fn distribution(
     }))
 }
 
+/// The inputs of the run, in stream order, and the correlated quantities
+/// whose own distribution is not Gaussian (drawn with normal marginals).
+type Inputs = (Vec<InputSpec>, Vec<String>);
+
 /// The inputs of the run, in stream order (`Err(Unavailable)` as
 /// [`distribution`]).
-fn inputs(solved: &Solved<'_>, work: &mut Work) -> Outcome<Result<Vec<InputSpec>, Unavailable>> {
+fn inputs(solved: &Solved<'_>, work: &mut Work) -> Outcome<Result<Inputs, Unavailable>> {
     let mut specs = Vec::new();
+    let mut normal_marginals = Vec::new();
     // The covariances by pair, built once: a lookup per cell of a joint
     // input's matrix is then a search of at most 32 640 pairs, not a scan of
     // them (256 correlated quantities are 65 536 cells).
@@ -269,6 +338,9 @@ fn inputs(solved: &Solved<'_>, work: &mut Work) -> Outcome<Result<Vec<InputSpec>
                 .quantities
                 .get(row)
                 .ok_or_else(|| internal_error("calc.mcQuantity"))?;
+            if !is_normal(solved, row)? && !quantity.resolved.variance.is_zero() {
+                normal_marginals.push(symbol(row));
+            }
             means.push(nearest_f64(&quantity.estimate));
             for &column in &group {
                 let value = if row == column {
@@ -285,16 +357,193 @@ fn inputs(solved: &Solved<'_>, work: &mut Work) -> Outcome<Result<Vec<InputSpec>
             covariance,
         });
     }
-    Ok(Ok(specs))
+    Ok(Ok((specs, normal_marginals)))
 }
 
-fn check(validation: &Validation) -> Outcome<McCheck> {
-    Ok(McCheck {
-        d_low: six_digits(validation.d_low, "calc.mcLow")?,
-        d_high: six_digits(validation.d_high, "calc.mcHigh")?,
-        delta: six_digits(validation.delta, "calc.mcDelta")?,
-        validated: validation.validated,
+/// Whether a quantity's own distribution, as its source states it (the
+/// table of the module documentation), is Gaussian: a standard, normal or
+/// Type A source with infinite degrees of freedom, or a custom divisor. A
+/// correlated quantity is drawn from the group's multivariate Gaussian
+/// whatever its own distribution, and one that is not Gaussian is named in
+/// `DIAG_MONTE_CARLO_NORMAL_MARGINALS` (SPEC 7).
+fn is_normal(solved: &Solved<'_>, index: usize) -> Outcome<bool> {
+    let kind = solved
+        .symbols
+        .get(index)
+        .and_then(|symbol| solved.request.quantities.get(symbol))
+        .map(|given| given.uncertainty.kind())
+        .ok_or_else(|| internal_error("calc.mcQuantity"))?;
+    let quantity = solved
+        .prepared
+        .quantities
+        .get(index)
+        .ok_or_else(|| internal_error("calc.mcQuantity"))?;
+    Ok(match kind {
+        UncertaintyKind::Custom => true,
+        UncertaintyKind::Standard | UncertaintyKind::Normal | UncertaintyKind::TypeA => {
+            matches!(quantity.resolved.degrees_of_freedom, Dof::Infinite)
+        }
+        UncertaintyKind::Rectangular
+        | UncertaintyKind::Triangular
+        | UncertaintyKind::UShaped
+        | UncertaintyKind::Trapezoidal
+        | UncertaintyKind::CurvilinearTrapezoid
+        | UncertaintyKind::Influences => false,
     })
+}
+
+/// What the numerical tolerance δ of a comparison was formed from (SPEC 7).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeltaBasis {
+    /// The standard uncertainty of the GUM result compared, u_c.
+    Gum,
+    /// The standard uncertainty of the second-order result compared, u₂.
+    SecondOrder,
+    /// The run's own u(y), where the result compared has none (it is zero).
+    MonteCarlo,
+}
+
+impl DeltaBasis {
+    /// The basis's name in a response.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            DeltaBasis::Gum => "gum",
+            DeltaBasis::SecondOrder => "secondOrder",
+            DeltaBasis::MonteCarlo => "monteCarlo",
+        }
+    }
+}
+
+/// δ of JCGM 101 7.9.2 for an exact standard uncertainty `u` above zero and
+/// `ndig` significant digits, decided exactly: `u` rounded to `ndig`
+/// significant digits (half up, as the run's own δ in `mc::validation`, the
+/// rounding being part of 7.9.2's definition) is c × 10^l with c of `ndig`
+/// digits, and δ = 10^l/2. A `u` that rounds up to the next power of ten
+/// (9.96 at two digits is 10) takes the exponent of the rounded form.
+pub fn exact_tolerance(u: &Exact, ndig: u32, work: &mut Work) -> Result<Exact, RealError> {
+    use crate::bigint::BigInt;
+    let lead = super::convert::decade(u, work)?;
+    let mut exponent = lead.saturating_sub(i64::from(ndig)).saturating_add(1);
+    let scaled = u
+        .abs(work)?
+        .div(&super::convert::power_of_ten(exponent, work)?, work)?;
+    let half = Exact::ratio(BigInt::from_u64(1), BigInt::from_u64(2), work)?;
+    let rounded = scaled.add(&half, work)?.floor(work)?;
+    if rounded.compare(&super::convert::power_of_ten(i64::from(ndig), work)?, work)?
+        != std::cmp::Ordering::Less
+    {
+        exponent = exponent.saturating_add(1);
+    }
+    super::convert::power_of_ten(exponent, work)?.mul(&half, work)
+}
+
+/// The Monte Carlo side of a comparison: the probabilistically symmetric
+/// interval's endpoints, the standard errors of the two, and the run's u(y).
+struct RunEnds {
+    low: f64,
+    high: f64,
+    error_low: f64,
+    error_high: f64,
+    standard_uncertainty: Option<f64>,
+}
+
+/// Where an endpoint of the interval compared lies against the run's
+/// (`inside`: the compared interval is shorter there, `outside`: longer).
+fn side(difference: &Exact) -> &'static str {
+    if difference.is_positive() {
+        "inside"
+    } else if difference.is_negative() {
+        "outside"
+    } else {
+        "equal"
+    }
+}
+
+/// One endpoint's state: `within` when d + 2s ≤ δ, `beyond` when d − 2s > δ,
+/// `undecided` otherwise (SPEC 7), decided exactly.
+fn state(
+    d: &Exact,
+    twice_error: &Exact,
+    delta: &Exact,
+    work: &mut Work,
+) -> Result<&'static str, RealError> {
+    if d.add(twice_error, work)?.compare(delta, work)?.is_le() {
+        return Ok("within");
+    }
+    if d.sub(twice_error, work)?.compare(delta, work)?.is_gt() {
+        return Ok("beyond");
+    }
+    Ok("undecided")
+}
+
+/// The comparison of clause 8 of the interval [low, high] (exact) with the
+/// run's symmetric interval, δ formed from `basis` (exact, the standard
+/// uncertainty of the result compared, with its name) or, where that is zero
+/// or absent, from the run's u(y); `None` where neither is above zero. Every
+/// difference, state and the verdict are decided exactly, before any figure
+/// is rounded.
+fn compare(
+    low: &Exact,
+    high: &Exact,
+    basis: Option<(&Exact, DeltaBasis)>,
+    run: &RunEnds,
+    ndig: u32,
+    work: &mut Work,
+) -> Result<Option<(McCheck, Verdict)>, RealError> {
+    let own = basis.filter(|(value, _)| value.is_positive());
+    let (delta, delta_basis) = match own {
+        Some((value, name)) => (exact_tolerance(value, ndig, work)?, name),
+        None => match run
+            .standard_uncertainty
+            .filter(|u| u.is_finite() && *u > 0.0)
+        {
+            Some(u) => (
+                exact_tolerance(&exact_of_f64(u, work)?, ndig, work)?,
+                DeltaBasis::MonteCarlo,
+            ),
+            None => return Ok(None),
+        },
+    };
+    let difference_low = low.sub(&exact_of_f64(run.low, work)?, work)?;
+    let difference_high = exact_of_f64(run.high, work)?.sub(high, work)?;
+    let d_low = difference_low.abs(work)?;
+    let d_high = difference_high.abs(work)?;
+    let two = Exact::from_i64(2);
+    let twice_low = exact_of_f64(run.error_low, work)?.mul(&two, work)?;
+    let twice_high = exact_of_f64(run.error_high, work)?.mul(&two, work)?;
+    let state_low = state(&d_low, &twice_low, &delta, work)?;
+    let state_high = state(&d_high, &twice_high, &delta, work)?;
+    let verdict = if state_low == "beyond" || state_high == "beyond" {
+        Verdict::NotValidated
+    } else if state_low == "within" && state_high == "within" {
+        Verdict::Validated
+    } else {
+        Verdict::Inconclusive
+    };
+    let six = |value: f64, site| six_digits(value, site);
+    let check = McCheck {
+        d_low: super::convert::significant_text(&d_low, 6, work)?,
+        d_high: super::convert::significant_text(&d_high, 6, work)?,
+        delta: super::convert::text(&delta, work)?,
+        delta_basis: delta_basis.as_str(),
+        standard_error_low: six(run.error_low, "calc.mcErrorLow").map_err(|_| {
+            RealError::Internal {
+                what: "calc.mcErrorLow",
+            }
+        })?,
+        standard_error_high: six(run.error_high, "calc.mcErrorHigh").map_err(|_| {
+            RealError::Internal {
+                what: "calc.mcErrorHigh",
+            }
+        })?,
+        side_low: side(&difference_low),
+        side_high: side(&difference_high),
+        state_low,
+        state_high,
+        verdict: verdict.as_str(),
+    };
+    Ok(Some((check, verdict)))
 }
 
 fn interval(value: &crate::mc::Interval) -> Outcome<Interval> {
@@ -470,6 +719,7 @@ fn binary64_holds(
             | SecondOrderError::InvalidOptions { .. }
             | SecondOrderError::TooManyInputs { .. }
             | SecondOrderError::InvalidFormula { .. }
+            | SecondOrderError::BudgetSpent
             | SecondOrderError::Internal { .. },
         ) => return Err(internal_error("calc.monteCarloCheck")),
     };
@@ -511,7 +761,7 @@ fn binary64_holds(
         if !(term.coefficient.is_finite() && term.estimate.is_finite() && binary.is_finite()) {
             return Ok(Some(Unavailable::Overflow));
         }
-        let agrees = (|| -> Result<bool, crate::real::RealError> {
+        let agrees = (|| -> Result<bool, RealError> {
             let exact = coefficient.mul(&quantity.resolved.standard_uncertainty, work)?;
             let difference = exact_of_f64(binary, work)?.sub(&exact, work)?.abs(work)?;
             let limit = exact.abs(work)?.mul(
@@ -574,7 +824,7 @@ fn binary64_holds(
 /// more than 18 decimal places, so both parts fit 64 bits.
 fn probability(solved: &Solved<'_>, asked: &MonteCarlo, work: &mut Work) -> Outcome<Probability> {
     let (p, path) = match (&solved.request.coverage, asked.coverage_probability()) {
-        (crate::protocol::Coverage::Probability(p), None) => (p, "input.coverageProbability"),
+        (crate::protocol::Coverage::Probability(p, _), None) => (p, "input.coverageProbability"),
         (crate::protocol::Coverage::Factor(_), Some(p)) => {
             (p, "options.monteCarlo.coverageProbability")
         }
@@ -667,17 +917,19 @@ pub fn run(
             .map(|u2| (numbers.estimate_shift, u2))
     }) {
         Some((shift, u2)) => {
-            let interval = (|| -> Result<GumInterval, crate::real::RealError> {
-                let shifted = y.add(&exact_of_f64(shift, work)?, work)?;
+            let interval = (|| -> Result<ExactInterval, RealError> {
+                let estimate = y.add(&exact_of_f64(shift, work)?, work)?;
+                let standard_uncertainty = exact_of_f64(u2, work)?;
                 let expanded = solved
                     .gum
                     .expanded
                     .coverage_factor
-                    .mul(&exact_of_f64(u2, work)?, work)?;
-                Ok(GumInterval::new(
-                    nearest_f64(&shifted),
-                    nearest_f64(&expanded),
-                ))
+                    .mul(&standard_uncertainty, work)?;
+                Ok(ExactInterval {
+                    estimate,
+                    expanded,
+                    standard_uncertainty,
+                })
             })();
             match interval {
                 Ok(interval) => Some(interval),
@@ -687,8 +939,8 @@ pub fn run(
         }
         None => None,
     };
-    let specs = match inputs(solved, work)? {
-        Ok(specs) => specs,
+    let (specs, normal_marginals) = match inputs(solved, work)? {
+        Ok(found) => found,
         Err(reason) => return Ok(not_reported(reason, diagnostics)),
     };
     let terms = linear_terms(solved)?;
@@ -740,10 +992,20 @@ pub fn run(
                     cap
                 }
             };
+            // JCGM 101 8.2: results that validate a GUM interval are
+            // obtained to δ/5, as far as the cap allows; δ is formed from the
+            // exact GUM u_c, known before the first draw, so that it cannot
+            // jump tenfold when the run's u(y) crosses a power of ten (SPEC
+            // 7). With u_c zero (a first order that vanishes) the run's own
+            // u(y) is the basis, as 7.9.2 has it.
+            let reference = nearest_f64(&solved.gum.combined.combined_standard_uncertainty);
             let options = AdaptiveOptions {
                 ndig: u32::try_from(*significant_digits)
                     .map_err(|_| internal_error("calc.mcDigits"))?,
                 max_trials: cap,
+                tolerance_divisor: VALIDATION_DIVISOR,
+                reference_uncertainty: (reference.is_finite() && reference > 0.0)
+                    .then_some(reference),
                 ..AdaptiveOptions::default()
             };
             (Procedure::Adaptive(options), options.ndig, Some(cap))
@@ -761,16 +1023,25 @@ pub fn run(
             ndig,
             interval: IntervalKind::ProbabilisticallySymmetric,
             gum: Some(gum),
-            second_order: second_interval,
+            second_order: second_interval.as_ref().and_then(|interval| {
+                let estimate = nearest_f64(&interval.estimate);
+                let expanded = nearest_f64(&interval.expanded);
+                (estimate.is_finite() && expanded.is_finite())
+                    .then(|| GumInterval::new(estimate, expanded))
+            }),
         }),
     };
     let report = match model.run_within(&options, WORK_LIMIT) {
         Ok(report) => report,
         Err(error) => return Ok(not_reported(mc_outcome(&error)?, diagnostics)),
     };
-    let stabilized = match report.procedure {
-        ProcedureOutcome::Fixed => None,
-        ProcedureOutcome::Adaptive(outcome) => Some(outcome.stabilized),
+    let (stabilized, tolerance, achieved_tolerance) = match report.procedure {
+        ProcedureOutcome::Fixed => (None, None, None),
+        ProcedureOutcome::Adaptive(outcome) => (
+            Some(outcome.stabilized),
+            optional(outcome.test_tolerance, "calc.mcTolerance")?,
+            optional(outcome.achieved_tolerance, "calc.mcAchieved")?,
+        ),
     };
     if let ProcedureOutcome::Adaptive(outcome) = report.procedure
         && !outcome.stabilized
@@ -807,6 +1078,12 @@ pub fn run(
                 .text("degreesOfFreedom", text),
         ));
     }
+    if !normal_marginals.is_empty() {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::MonteCarloNormalMarginals,
+            Params::new().list("quantities", normal_marginals),
+        ));
+    }
     let failed = report.failures.total();
     if failed > 0 {
         diagnostics.push(Diagnostic::new(
@@ -816,27 +1093,85 @@ pub fn run(
                 .big_int("trials", report.trials),
         ));
     }
-    let validation = report.validation.as_ref();
-    let against_gum = validation.and_then(|v| v.gum.as_ref());
-    let against_second = validation.and_then(|v| v.second_order.as_ref());
-    for (against, outcome) in [("gum", against_gum), ("secondOrder", against_second)] {
-        if let Some(outcome) = outcome
-            && !outcome.validated
-        {
-            diagnostics.push(Diagnostic::new(
-                DiagnosticCode::MonteCarloNotValidated,
-                Params::new()
-                    .text("against", against)
-                    .text("dLow", six_digits(outcome.d_low, "calc.mcLow")?)
-                    .text("dHigh", six_digits(outcome.d_high, "calc.mcHigh")?)
-                    .text("delta", six_digits(outcome.delta, "calc.mcDelta")?),
-            ));
+    let validation = report
+        .validation
+        .as_ref()
+        .ok_or_else(|| internal_error("calc.mcValidation"))?;
+    let ends = RunEnds {
+        low: validation.interval_low,
+        high: validation.interval_high,
+        error_low: validation.standard_error_low,
+        error_high: validation.standard_error_high,
+        standard_uncertainty: report.standard_uncertainty,
+    };
+    let expanded = &solved.gum.expanded.expanded_uncertainty;
+    let against_gum = {
+        let low = y.sub(expanded, work).map_err(at_input)?;
+        let high = y.add(expanded, work).map_err(at_input)?;
+        let basis = &solved.gum.combined.combined_standard_uncertainty;
+        compare(
+            &low,
+            &high,
+            Some((basis, DeltaBasis::Gum)),
+            &ends,
+            ndig,
+            work,
+        )
+        .map_err(at_input)?
+    };
+    let against_second = match &second_interval {
+        Some(interval) => {
+            let compared = (|| -> Result<_, RealError> {
+                let low = interval.estimate.sub(&interval.expanded, work)?;
+                let high = interval.estimate.add(&interval.expanded, work)?;
+                compare(
+                    &low,
+                    &high,
+                    Some((&interval.standard_uncertainty, DeltaBasis::SecondOrder)),
+                    &ends,
+                    ndig,
+                    work,
+                )
+            })();
+            match compared {
+                Ok(compared) => compared,
+                Err(error) if super::second::is_size(&error) => None,
+                Err(error) => return Err(at_input(error)),
+            }
         }
+        None => None,
+    };
+    for (against, outcome) in [("gum", &against_gum), ("secondOrder", &against_second)] {
+        let Some((check, verdict)) = outcome else {
+            continue;
+        };
+        let code = match verdict {
+            Verdict::Validated => continue,
+            Verdict::NotValidated => DiagnosticCode::MonteCarloNotValidated,
+            Verdict::Inconclusive => DiagnosticCode::MonteCarloValidationInconclusive,
+        };
+        diagnostics.push(Diagnostic::new(
+            code,
+            Params::new()
+                .text("against", against)
+                .text("dLow", check.d_low.as_str())
+                .text("dHigh", check.d_high.as_str())
+                .text("delta", check.delta.as_str())
+                .text("deltaBasis", check.delta_basis)
+                .text("standardErrorLow", check.standard_error_low.as_str())
+                .text("standardErrorHigh", check.standard_error_high.as_str())
+                .text("sideLow", check.side_low)
+                .text("sideHigh", check.side_high)
+                .text("stateLow", check.state_low)
+                .text("stateHigh", check.state_high),
+        ));
     }
     Ok(Some(MonteCarloResult {
         trials: report.trials,
         stabilized,
         trial_cap,
+        tolerance,
+        achieved_tolerance,
         seed: seed.to_string(),
         mean: optional(report.mean, "calc.mcMean")?,
         standard_deviation: optional(report.standard_uncertainty, "calc.mcDeviation")?,
@@ -845,7 +1180,7 @@ pub fn run(
         shortest_interval: interval(&report.shortest)?,
         skewness: optional(report.skewness, "calc.mcSkewness")?,
         excess_kurtosis: optional(report.excess_kurtosis, "calc.mcKurtosis")?,
-        against_gum: against_gum.map(check).transpose()?,
-        against_second_order: against_second.map(check).transpose()?,
+        against_gum: against_gum.map(|(check, _)| check),
+        against_second_order: against_second.map(|(check, _)| check),
     }))
 }

@@ -4,7 +4,10 @@ import type {
 } from "@calibra-facil/shared/calibration-record";
 import { sql } from "drizzle-orm";
 import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
-import type { MethodMeasurementModel } from "@calibra-facil/schemas";
+import type {
+  MethodCurveFit,
+  MethodMeasurementModel,
+} from "@calibra-facil/schemas";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 import {
@@ -36,14 +39,14 @@ import {
 } from "./identity";
 import { customer } from "./customers";
 import { asset } from "./assets";
-import {
-  type MethodCertificateContent,
-  type MethodFormula,
-  type MethodInputField,
-  type MethodTypeBComponent,
-  type MethodValidation,
-  type MethodVariableBinding,
-} from "./methods";
+import type {
+  MethodCertificateContent,
+  MethodFormula,
+  MethodInputField,
+  MethodTypeBComponent,
+  MethodValidation,
+  MethodVariableBinding,
+} from "@calibra-facil/schemas";
 import { service } from "./catalog";
 import {
   type CertifiedValue,
@@ -271,10 +274,10 @@ export type MethodSnapshot = {
   variableBindings: MethodVariableBinding[];
   formulas: MethodFormula[];
   measurementModels: MethodMeasurementModel[];
+  curveFits?: MethodCurveFit[];
   validations: MethodValidation[];
   uncertaintyParams: MethodTypeBComponent[];
   certificateContent?: MethodCertificateContent | null;
-  accreditedScope?: boolean;
 };
 
 export type AssetSnapshot = {

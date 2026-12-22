@@ -479,7 +479,7 @@ export function StandardFormSections({
                     k
                   </TableHead>
                   <TableHead numeric className="w-24">
-                    {t`Deriva`}
+                    {t`Limite de deriva`}
                   </TableHead>
                   <TableHead className="w-10">
                     <span className="sr-only">{t`Ações`}</span>
@@ -631,7 +631,7 @@ export function StandardFormSections({
                       {t`Erro`}
                     </TableHead>
                     <TableHead numeric className="w-24">
-                      {t`Deriva`}
+                      {t`Limite de deriva`}
                     </TableHead>
                     <TableHead numeric className="w-24">
                       {t`Empuxo`}
@@ -801,7 +801,8 @@ export function StandardFormSections({
           </Field>
           <NumberField
             id="standard-drift"
-            label={t`Deriva geral`}
+            label={t`Limite de deriva (D)`}
+            description={t`O maior desvio do valor esperado até a próxima calibração, como limite: o cálculo usa D/√3 (distribuição retangular). Sem histórico, use o erro máximo admissível da classe.`}
             value={formData.drift}
             onChange={(value) => updateField('drift', value)}
             disabled={disabled}
@@ -897,6 +898,7 @@ function DateField(props: {
 function NumberField(props: {
   id: string
   label: string
+  description?: string
   value: string
   onChange: (value: string) => void
   error?: string
@@ -916,6 +918,9 @@ function NumberField(props: {
         autoComplete="off"
         className="tabular-nums"
       />
+      {props.description ? (
+        <FieldDescription>{props.description}</FieldDescription>
+      ) : null}
       {props.error && <FieldError>{props.error}</FieldError>}
     </Field>
   )

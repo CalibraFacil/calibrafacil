@@ -35,12 +35,13 @@ function massJob(
       methodId: 6,
       methodName: "Massa — balança",
       methodVersion: 1,
-      accreditedScope: true,
       dataFields: [
         {
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -48,6 +49,57 @@ function massJob(
               type: "number",
               unit: "g",
               quantityKind: "reference",
+            },
+          ],
+        },
+        {
+          key: "repeticoes",
+          label: "Repetibilidade",
+          type: "table",
+          tableRole: "repeatability",
+          columns: [
+            {
+              key: "condicao",
+              label: "Condição",
+              type: "text",
+              role: "condition",
+            },
+            ...["leitura_1", "leitura_2", "leitura_3"].map((key) => ({
+              key,
+              label: key,
+              type: "number" as const,
+              unit: "g",
+              role: "reading" as const,
+            })),
+          ],
+        },
+        {
+          key: "excentric",
+          label: "Excentricidade",
+          type: "table",
+          tableRole: "eccentricity",
+          columns: [
+            {
+              key: "posicao",
+              label: "Posição",
+              type: "text",
+              role: "position",
+            },
+            {
+              key: "antes",
+              label: "Antes",
+              type: "number",
+              unit: "g",
+              role: "reading",
+              phase: "before",
+            },
+            {
+              key: "apos",
+              label: "Após",
+              type: "number",
+              unit: "g",
+              role: "reading",
+              phase: "after",
             },
           ],
         },
@@ -433,6 +485,26 @@ describe("buildCertificateLayoutData", () => {
     expect(data.repeatability?.rows[0]?.readings).toHaveLength(3);
   });
 
+  it("prints a dispersion at its recorded decimals up to four, and with at least two significant digits, ties to even", () => {
+    const printedDispersion = (dispersao: string) => {
+      const job = massJob();
+      return unwrap(
+        buildCheckedLayoutData({
+          ...job,
+          results: { ...job.results, dispersao: [dispersao] },
+        }),
+      ).repeatability?.rows[0]?.value;
+    };
+    expect(printedDispersion("0.5")).toBe("0,5");
+    expect(printedDispersion("12.5")).toBe("12,5");
+    expect(printedDispersion("0.123456")).toBe("0,1235");
+    expect(printedDispersion("0.12345")).toBe("0,1234");
+    expect(printedDispersion("0.000114")).toBe("0,00011");
+    expect(printedDispersion("0.0000125")).toBe("0,000012");
+    expect(printedDispersion("0.0000135")).toBe("0,000014");
+    expect(printedDispersion("0")).toBe("0");
+  });
+
   it("formats block values exactly like the results table", () => {
     const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.eccentricity?.rows[0]?.before).toBe("499500");
@@ -455,6 +527,147 @@ describe("buildCertificateLayoutData", () => {
   it("never invents a conformity verdict", () => {
     const data = unwrap(buildCheckedLayoutData(massJob()));
     expect(data.conformity).toBeNull();
+  });
+
+  describe("the statement of conformity (ISO/IEC 17025 7.8.6.2)", () => {
+    const point = (
+      row: number,
+      decision: string,
+      conformanceProbability: string,
+      decisionRisk: string,
+    ) => ({
+      row,
+      value: "-1.2",
+      lowerLimit: "-20",
+      upperLimit: "20",
+      expandedUncertainty: "12.345",
+      combinedStandardUncertainty: "6",
+      decision,
+      margin: "18.8",
+      distribution: { kind: "student_t", degreesOfFreedom: "Infinity" },
+      conformanceProbability,
+      decisionRisk,
+    });
+    const withConformity = (
+      rule: Record<string, unknown>,
+      claimHolds: boolean,
+      ilacBound: string | null,
+      points = [
+        point(0, "pass", "0.99781", "0.02275"),
+        point(1, "fail", "0.9312", "0.02275"),
+      ],
+    ) => {
+      const job = massJob();
+      return {
+        ...job,
+        results: {
+          ...job.results,
+          __conformity: {
+            rule,
+            risk:
+              rule.kind === "guarded_rejection"
+                ? "false_reject"
+                : "false_accept",
+            ilacBound,
+            claimHolds,
+            tables: [
+              {
+                tableKey: "pontos",
+                phase: "after",
+                valueKey: "erro_antes",
+                points,
+              },
+            ],
+          },
+        },
+      };
+    };
+    const guarded = {
+      kind: "guarded_acceptance",
+      guardBand: { basis: "ilac_g8", multiplier: "1" },
+      specification:
+        "Erro máximo admissível da classe III (Portaria Inmetro 157/2022)",
+      conformanceProbabilityOnCertificate: false,
+    };
+
+    it("states which results, which specification, the rule and its bound", () => {
+      const data = unwrap(
+        buildCheckedLayoutData(withConformity(guarded, true, "0.025")),
+      );
+      expect(data.conformity).toEqual({
+        verdict: "Conforme em 500 g; Não conforme em 1000 g",
+        appliesTo:
+          "erro_antes (Resultados após o ajuste), nos pontos 500 g e 1000 g",
+        specification:
+          "Erro máximo admissível da classe III (Portaria Inmetro 157/2022)",
+        decisionRule:
+          "Aceitação com banda de guarda w = 1 × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): o resultado é conforme quando o valor medido está dentro do intervalo de tolerância e a pelo menos w de cada limite. Em nenhum ponto a probabilidade de que o item aceito seja não conforme excede 2,5 %, o limite que a ILAC-G8:09/2019 (Tabela 1) associa a esta banda de guarda; a probabilidade foi calculada em cada ponto aceito, na distribuição do seu resultado, contando cada limite de tolerância.",
+      });
+    });
+
+    it("says every point conforms in one phrase", () => {
+      const data = unwrap(
+        buildCheckedLayoutData(
+          withConformity(guarded, true, "0.025", [
+            point(0, "pass", "1", "0.02275"),
+            point(1, "pass", "0.9999", "0.02275"),
+          ]),
+        ),
+      );
+      expect(data.conformity?.verdict).toBe("Conforme em todos os pontos");
+    });
+
+    it("prints no bound it cannot keep, and states each point's conformance probability instead", () => {
+      const data = unwrap(
+        buildCheckedLayoutData(withConformity(guarded, false, "0.025")),
+      );
+      expect(data.conformity?.decisionRule).toContain(
+        "supõe um único limite de tolerância e uma distribuição normal dos resultados de medição; o risco calculado em cada ponto, na distribuição do seu resultado e contando cada limite de tolerância, não se mantém dentro desse limite em todos os pontos",
+      );
+      expect(data.conformity?.decisionRule).not.toContain("não excede");
+      expect(data.conformity?.conformanceProbability).toMatch(
+        /^500 g: 99,8 %; 1000 g: 93,1 %\. É a probabilidade/,
+      );
+    });
+
+    it("a customer's guard band claims no bound and prints the probabilities only when the rule asks", () => {
+      const customer = {
+        ...guarded,
+        guardBand: { basis: "customer_agreed", multiplier: "0.5" },
+        conformanceProbabilityOnCertificate: true,
+      };
+      const data = unwrap(
+        buildCheckedLayoutData(withConformity(customer, false, null)),
+      );
+      expect(data.conformity?.decisionRule).toContain("w = 0,5 × U");
+      expect(data.conformity?.decisionRule).toContain(
+        "O multiplicador da banda de guarda foi acordado com o cliente.",
+      );
+      expect(data.conformity?.decisionRule).not.toContain("Tabela 1");
+      expect(data.conformity?.conformanceProbability).toContain(
+        "500 g: 99,8 %",
+      );
+    });
+
+    it("is written in the certificate's language, and in both languages of a bilingual one", () => {
+      const job = withConformity(guarded, true, "0.025");
+      const english = unwrap(buildCheckedLayoutData(job, { language: "en" }));
+      expect(english.conformity?.verdict).toBe(
+        "Conforming at 500 g; Non-conforming at 1000 g",
+      );
+      expect(english.conformity?.decisionRule).toContain(
+        "At no point does the probability that an accepted item is non-conforming exceed 2.5 %",
+      );
+      const bilingual = unwrap(
+        buildCheckedLayoutData(job, { language: "fr-FR+en" }),
+      );
+      expect(bilingual.conformity?.verdict).toBe(
+        "Conforme aux points 500 g\u202f; Non conforme aux points 1000 g",
+      );
+      expect(bilingual.secondary?.conformity?.verdict).toBe(
+        "Conforming at 500 g; Non-conforming at 1000 g",
+      );
+    });
   });
 
   it("prints a standard's validity on the calendar day that was typed, not the evening before", () => {
@@ -567,7 +780,7 @@ describe("certificate date block (REQ-FMT-2)", () => {
         },
         "environment": {
           "humidityText": "55 %",
-          "pressureText": "1.013,3 hPa",
+          "pressureText": "1.013,2 hPa",
           "temperatureText": "21,5 °C",
         },
         "placeAndDateText": "Canoas/RS, 26 de junho de 2026",

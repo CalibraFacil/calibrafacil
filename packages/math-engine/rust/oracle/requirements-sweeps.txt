@@ -9,3 +9,10 @@
 mpmath==1.4.1 \
     --hash=sha256:dc4f0ea2304480d4a9a48a94c1020571558ade522b44a6912efac63a586e140f \
     --hash=sha256:efd6d1b75f09d69524a67609949812668b28e81ecbfe0ab449ced8c13e92642e
+# The second, rigorous reference of the statistics sweeps (arb_reference.py):
+# FLINT's ball arithmetic (Arb) through python-flint, LGPL-2.1-or-later, used
+# as a test tool only, like mpmath.
+python-flint==0.9.0 \
+    --hash=sha256:376b88cacd30612479e839ffdba887599d3f9c8c0e214852bf80bb2b194e4d76 \
+    --hash=sha256:2a0d8db1fab69104afdc7a9763a690337a1cecafbf476b310f5bcd8ccc97b29b \
+    --hash=sha256:2736832e42fa5487026fe8431d62e626c083f01fde86c6e45a402e808466778e

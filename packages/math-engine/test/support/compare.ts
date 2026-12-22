@@ -205,12 +205,29 @@ export function compareError(engine: ErrorShape, oracle: Record<string, unknown>
   if (!sameParams(engine.params, oracle.params ?? {})) out.push({ where: "error.params", kind: "error-params", engine: engine.params, oracle: oracle.params });
 }
 
-/** The result as the comparison reads it: plain JSON, the `message` of each failed step left out. */
+/**
+ * The result as the comparison reads it: plain JSON, the `message` of each failed step left out, and the parameters
+ * of `DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION` as the member `dominantNonNormalContribution`, which is where the oracle
+ * writes what that diagnostic must carry (as rust/oracle/e2e_compare.py reads it).
+ */
 export function comparable(result: unknown): unknown {
   const copy: unknown = JSON.parse(JSON.stringify(result));
   if (isRecord(copy) && Array.isArray(copy.steps)) {
     for (const step of copy.steps) {
       if (isRecord(step) && isRecord(step.error)) delete step.error.message;
+    }
+  }
+  const lift = (target: Record<string, unknown>): void => {
+    if (!Array.isArray(target.diagnostics)) return;
+    const dominant = target.diagnostics.find((diagnostic: unknown) => isRecord(diagnostic) && diagnostic.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION");
+    if (isRecord(dominant)) target.dominantNonNormalContribution = dominant.params;
+  };
+  if (isRecord(copy)) lift(copy);
+  if (isRecord(copy) && Array.isArray(copy.measurands)) {
+    for (const measurand of copy.measurands) {
+      if (!isRecord(measurand)) continue;
+      lift(measurand);
+      delete measurand.diagnostics;
     }
   }
   return copy;

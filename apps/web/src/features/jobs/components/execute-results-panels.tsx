@@ -35,6 +35,7 @@ import {
   variableDisplayName,
   type MethodVariableGlossary,
 } from '@/features/methods/variable-glossary'
+import { glossaryNames } from '@/features/methods/runtime/method-names'
 
 const FINGERPRINT_LABELS = [
   [msg`Método`, 'methodFingerprint'],
@@ -400,7 +401,10 @@ function modelDiagnosticLines(
   })
 }
 
-function methodLines(execution: CompiledMethodExecutionResult): DetailLine[] {
+function methodLines(
+  execution: CompiledMethodExecutionResult,
+  glossary: MethodVariableGlossary,
+): DetailLine[] {
   return execution.diagnostics
     .filter(
       (diagnostic) =>
@@ -409,7 +413,11 @@ function methodLines(execution: CompiledMethodExecutionResult): DetailLine[] {
     )
     .map((diagnostic, index) => ({
       key: `method:${index}`,
-      text: methodDiagnosticText(diagnostic, 'operator'),
+      text: methodDiagnosticText(
+        diagnostic,
+        'operator',
+        glossaryNames(glossary),
+      ),
       tone: diagnostic.severity === 'error' ? 'warning' : 'info',
     }))
 }
@@ -431,7 +439,7 @@ export function ExecuteCalculationDetailsCard({
 }) {
   const lines = execution
     ? [
-        ...methodLines(execution),
+        ...methodLines(execution, glossary),
         ...modelDiagnosticLines(execution, formulas, glossary),
       ]
     : []

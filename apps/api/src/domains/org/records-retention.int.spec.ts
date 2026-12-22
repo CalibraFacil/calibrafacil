@@ -220,7 +220,7 @@ async function seedNonConformance(fixture: LabFixture, at: Date) {
     tx.insert(nonConformance).values({
       ncNumber: `NC-${fixture.orgId}`,
       organizationId: fixture.orgId,
-      type: "calibration",
+      type: "work",
       description: "desvio",
       detectedBy: fixture.userId,
       detectedAt: at,

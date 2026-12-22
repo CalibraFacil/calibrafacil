@@ -104,6 +104,7 @@ export function buildInitialSampleData(
       if (quantity.source) addMeasurementSourceSample(sample, quantity.source)
       if (quantity.uncertainty.kind !== 'typeA') continue
       const observations = quantity.uncertainty.observations
+      if (observations === undefined) continue
       if (observations.kind === 'values') {
         for (const source of observations.sources) {
           addMeasurementSourceSample(sample, source)

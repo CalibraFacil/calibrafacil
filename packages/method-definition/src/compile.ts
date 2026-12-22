@@ -1,10 +1,19 @@
+import { compileCurveFits } from "./curve-fit";
+import { validatePhaseBlocks } from "./phase-blocks";
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import type {
+  DecimalText,
   FormulaCheckResult,
   Outcome,
   SyntaxNode,
 } from "@calibra-facil/math-engine";
-import { coverageBindings, validateCoverage } from "./coverage";
+import { isPositiveDecimal } from "@calibra-facil/shared";
+import {
+  coverageBindings,
+  validateCoverage,
+  validateFixedCoverageFactors,
+} from "./coverage";
+import { validateInputRoles } from "./input-roles";
 import { validateReportingRoles } from "./reporting-roles";
 import { splitComparison } from "./criteria";
 import {
@@ -33,6 +42,7 @@ import {
   type MethodNamespace,
   type OwnerKind,
 } from "./namespace";
+import { jointGroups } from "./links";
 import { parseMethodDraft } from "./normalize";
 import { activationOf, orderSteps } from "./plan";
 import { runMethodPreview } from "./preview";
@@ -54,6 +64,7 @@ import {
   type MethodDiagnostic,
   type MethodDraft,
   type MethodMeasurementModel,
+  type MethodPooledRepeatability,
   type MethodQuantity,
   type MethodValue,
   type NormalizedAcceptanceCriterion,
@@ -432,9 +443,14 @@ export function compileMethodDraft(
   };
 
   validateNamespace(context);
+  validatePooledRepeatabilities(context);
   diagnostics.push(...validateCoverage(draft, context.namespace));
-  diagnostics.push(...validateReportingRoles(draft));
+  const publishing = { publishing: options.requirePublishable === true };
+  diagnostics.push(...validateReportingRoles(draft, publishing));
+  diagnostics.push(...validateInputRoles(draft, publishing));
+  diagnostics.push(...validatePhaseBlocks(draft));
   const coverage = coverageBindings(draft, engine);
+  diagnostics.push(...validateFixedCoverageFactors(draft, engine));
 
   const formulaJobs = draft.formulas.map((formula) =>
     prepareExpression(
@@ -552,6 +568,9 @@ export function compileMethodDraft(
     if (compiled) compiledModels.push(compiled);
   });
 
+  const linked = jointGroups(compiledModels, draft.measurementModels);
+  diagnostics.push(...linked.diagnostics);
+
   const compiledCriteria: NormalizedAcceptanceCriterion[] = [];
   const planCriteria: PlanCriterion[] = [];
   const earlyCriterionRoots: string[] = [];
@@ -621,9 +640,13 @@ export function compileMethodDraft(
       const activation = activationOf(model.metadata);
       return { key: model.key, ...(activation ? { activation } : {}) };
     }),
+    ...(linked.groups.length > 0 ? { jointGroups: linked.groups } : {}),
     criterionSteps: lateOrdered.steps,
     criteria: planCriteria,
   };
+
+  const curveFits = compileCurveFits(draft);
+  diagnostics.push(...curveFits.diagnostics);
 
   const previewScenarios = options.previewScenarios ?? draft.previewScenarios;
   if (options.requirePublishable && previewScenarios.length === 0) {
@@ -674,6 +697,10 @@ export function compileMethodDraft(
     inputs: draft.inputs,
     formulas: compiledFormulas,
     measurementModels: compiledModels,
+    ...(draft.pooledRepeatabilities
+      ? { pooledRepeatabilities: draft.pooledRepeatabilities }
+      : {}),
+    ...(curveFits.fits.length > 0 ? { curveFits: curveFits.fits } : {}),
     acceptanceCriteria: compiledCriteria,
     ...(draft.coverage ? { coverage: draft.coverage } : {}),
     plan,
@@ -792,6 +819,12 @@ function validateNamespace(context: CompileContext): void {
   for (const model of context.draft.measurementModels) {
     addUnique(model.key, "measurementModel");
   }
+  for (const pooled of context.draft.pooledRepeatabilities ?? []) {
+    addUnique(pooled.key, "pooledRepeatability");
+  }
+  for (const fit of context.draft.curveFits ?? []) {
+    addUnique(fit.key, "curveFit");
+  }
   for (const input of context.draft.inputs) {
     if (input.kind !== "table") continue;
     const columnKeys = new Set<string>();
@@ -854,10 +887,21 @@ function modelReferences(
     const uncertainty = quantity.uncertainty;
     switch (uncertainty.kind) {
       case "standard":
-        references.push(...valueReferences(uncertainty.standardUncertainty));
+        references.push(
+          ...valueReferences(
+            "variance" in uncertainty
+              ? uncertainty.variance
+              : uncertainty.standardUncertainty,
+          ),
+        );
         break;
       case "typeA":
-        if (uncertainty.observations.kind === "values") {
+        if ("spread" in uncertainty) {
+          references.push(
+            ...valueReferences(uncertainty.spread.value),
+            ...valueReferences(uncertainty.averagedReadings),
+          );
+        } else if (uncertainty.observations.kind === "values") {
           references.push(
             ...uncertainty.observations.values.flatMap(valueReferences),
           );
@@ -874,6 +918,20 @@ function modelReferences(
           ...valueReferences(uncertainty.divisor),
           ...bound(uncertainty.bound),
         );
+        break;
+      case "trapezoidal":
+        references.push(
+          ...valueReferences(uncertainty.beta),
+          ...bound(uncertainty.bound),
+        );
+        break;
+      case "curvilinearTrapezoid":
+        references.push(
+          ...valueReferences(uncertainty.limitHalfWidth),
+          ...bound(uncertainty.bound),
+        );
+        break;
+      case "measurementModel":
         break;
       default:
         references.push(...bound(uncertainty.bound));
@@ -973,10 +1031,18 @@ function collectModelFields(model: MethodMeasurementModel): ModelField[] {
     const at = `${base}.uncertainty`;
     switch (uncertainty.kind) {
       case "standard":
-        add(`${at}.standardUncertainty`, uncertainty.standardUncertainty);
+        if (uncertainty.variance !== undefined) {
+          add(`${at}.variance`, uncertainty.variance);
+        } else {
+          add(`${at}.standardUncertainty`, uncertainty.standardUncertainty);
+        }
         break;
       case "typeA":
-        if (uncertainty.observations.kind === "values") {
+        if (uncertainty.observations === undefined) {
+          add(`${at}.standardDeviation`, uncertainty.standardDeviation);
+          add(`${at}.variance`, uncertainty.variance);
+          add(`${at}.averagedReadings`, uncertainty.averagedReadings);
+        } else if (uncertainty.observations.kind === "values") {
           uncertainty.observations.sources.forEach((source, index) => {
             if (source.kind === "constant") {
               add(`${at}.observations.sources.${index}.value`, source.value);
@@ -988,9 +1054,15 @@ function collectModelFields(model: MethodMeasurementModel): ModelField[] {
         add(`${at}.expandedUncertainty`, uncertainty.expandedUncertainty);
         add(`${at}.coverageFactor`, uncertainty.coverageFactor);
         break;
+      case "measurementModel":
+        break;
       default:
         if (uncertainty.kind === "custom")
           add(`${at}.divisor`, uncertainty.divisor);
+        if (uncertainty.kind === "trapezoidal")
+          add(`${at}.beta`, uncertainty.beta);
+        if (uncertainty.kind === "curvilinearTrapezoid")
+          add(`${at}.limitHalfWidth`, uncertainty.limitHalfWidth);
         if (uncertainty.limits) {
           add(`${at}.limits.lower`, uncertainty.limits.lower);
           add(`${at}.limits.upper`, uncertainty.limits.upper);
@@ -1027,6 +1099,7 @@ function prepareModel(
     );
     return undefined;
   }
+  if (!validateTypeASpreads(context, model)) return undefined;
   const fields = new Map<string, ModelField>();
   for (const field of collectModelFields(model)) {
     if (readDecimal(field.value).ok) {
@@ -1186,6 +1259,28 @@ function finishModel(
       reference: referenceToStep(scope, finished.owner.stepName),
     });
   }
+  if (model.coverageProbability !== undefined) {
+    if (model.degreesOfFreedomRule === undefined) {
+      failed = true;
+      context.diagnostics.push(
+        errorDiagnostic(
+          "MEASUREMENT_MODEL_DEGREES_OF_FREEDOM_RULE_MISSING",
+          `Measurement model ${model.key} states a coverage probability without the rule for the degrees of freedom its coverage factor is taken at: truncated (EA-4/02 Appendix E, NIT-DICLA-021 Appendix E) or fractional (GUM G.6.4 allows either)`,
+          `${path}.degreesOfFreedomRule`,
+        ),
+      );
+    }
+    if (model.dominantContributionCoverage === undefined) {
+      failed = true;
+      context.diagnostics.push(
+        errorDiagnostic(
+          "MEASUREMENT_MODEL_DOMINANT_CONTRIBUTION_COVERAGE_MISSING",
+          `Measurement model ${model.key} states a coverage probability without saying which coverage factor it takes when one rectangular, triangular or U-shaped contribution dominates: that distribution's own factor (EA-4/02 S9.14, EURAMET cg-18 B4) or Student's t`,
+          `${path}.dominantContributionCoverage`,
+        ),
+      );
+    }
+  }
   if (failed) return undefined;
 
   const valueAt = (fieldPath: string): CompiledValue => {
@@ -1219,8 +1314,20 @@ function finishModel(
         ? {
             kind: "probability",
             probability: probabilityText(model.coverageProbability),
+            degreesOfFreedomRule: declared(
+              model.degreesOfFreedomRule,
+              "degreesOfFreedomRule",
+            ),
+            dominantContributionCoverage: declared(
+              model.dominantContributionCoverage,
+              "dominantContributionCoverage",
+            ),
           }
-        : { kind: "factor", factor: valueAt("coverageFactor") };
+        : {
+            kind: "factor",
+            factor: valueAt("coverageFactor"),
+            probability: probabilityText(model.coverageFactorProbability),
+          };
     const compiled = {
       key: model.key,
       label: model.label,
@@ -1255,6 +1362,11 @@ function finishModel(
   }
 }
 
+function declared<T>(value: T | undefined, field: string): T {
+  if (value === undefined) throw new Error(`${field} is not declared`);
+  return value;
+}
+
 function probabilityText(value: MethodValue) {
   const reading = readDecimal(value);
   if (!reading.ok)
@@ -1282,7 +1394,15 @@ function compileQuantity(
   const bound = (
     uncertainty: Extract<
       MethodQuantity["uncertainty"],
-      { kind: "rectangular" | "triangular" | "uShaped" | "custom" }
+      {
+        kind:
+          | "rectangular"
+          | "triangular"
+          | "uShaped"
+          | "custom"
+          | "trapezoidal"
+          | "curvilinearTrapezoid";
+      }
     >,
   ): CompiledBound =>
     uncertainty.limits
@@ -1293,15 +1413,54 @@ function compileQuantity(
         }
       : { kind: "halfWidth", halfWidth: valueAt(`${at}.halfWidth`) };
   let uncertainty: CompiledUncertainty;
+  let pooledDegreesOfFreedom: CompiledValue | undefined;
   const declared = quantity.uncertainty;
   switch (declared.kind) {
     case "standard":
-      uncertainty = {
-        kind: "standard",
-        standardUncertainty: valueAt(`${at}.standardUncertainty`),
-      };
+      uncertainty =
+        declared.variance !== undefined
+          ? { kind: "standard", variance: valueAt(`${at}.variance`) }
+          : {
+              kind: "standard",
+              standardUncertainty: valueAt(`${at}.standardUncertainty`),
+            };
       break;
     case "typeA":
+      if (declared.observations === undefined) {
+        const averagedReadings = valueAt(`${at}.averagedReadings`);
+        if (declared.pooled !== undefined) {
+          const pooled = pooledRepeatabilityOf(context, declared.pooled);
+          pooledDegreesOfFreedom = {
+            kind: "decimal",
+            value: decimalTextOf(pooled.degreesOfFreedom),
+          };
+          uncertainty = {
+            kind: "typeA",
+            spread: {
+              kind: "standardDeviation",
+              value: {
+                kind: "decimal",
+                value: decimalTextOf(pooled.standardDeviation),
+              },
+            },
+            averagedReadings,
+            pooled: pooled.key,
+          };
+        } else {
+          uncertainty = {
+            kind: "typeA",
+            spread:
+              declared.variance !== undefined
+                ? { kind: "variance", value: valueAt(`${at}.variance`) }
+                : {
+                    kind: "standardDeviation",
+                    value: valueAt(`${at}.standardDeviation`),
+                  },
+            averagedReadings,
+          };
+        }
+        break;
+      }
       uncertainty = {
         kind: "typeA",
         observations:
@@ -1335,22 +1494,139 @@ function compileQuantity(
         bound: bound(declared),
       };
       break;
+    case "trapezoidal":
+      uncertainty = {
+        kind: "trapezoidal",
+        beta: valueAt(`${at}.beta`),
+        bound: bound(declared),
+      };
+      break;
+    case "curvilinearTrapezoid":
+      uncertainty = {
+        kind: "curvilinearTrapezoid",
+        limitHalfWidth: valueAt(`${at}.limitHalfWidth`),
+        bound: bound(declared),
+      };
+      break;
+    case "measurementModel":
+      uncertainty = { kind: "measurementModel", model: declared.key };
+      break;
     default:
       uncertainty = { kind: declared.kind, bound: bound(declared) };
   }
   const estimate = quantity.source
     ? source(quantity.source, `${base}.source.value`)
     : undefined;
-  const degreesOfFreedom = optionalValueAt(`${base}.degreesOfFreedom`);
+  const degreesOfFreedom =
+    pooledDegreesOfFreedom ?? optionalValueAt(`${base}.degreesOfFreedom`);
   const sensitivity = optionalValueAt(`${base}.sensitivity`);
   return {
     symbol: quantity.symbol,
+    ...(quantity.label ? { label: quantity.label } : {}),
     ...(estimate ? { estimate } : {}),
     uncertainty,
     ...(degreesOfFreedom ? { degreesOfFreedom } : {}),
     ...(sensitivity ? { sensitivity } : {}),
     ...(quantity.unit ? { unit: quantity.unit } : {}),
+    ...(quantity.shared !== undefined ? { shared: quantity.shared } : {}),
   };
+}
+
+function pooledRepeatabilityOf(
+  context: CompileContext,
+  key: string,
+): MethodPooledRepeatability {
+  const pooled = context.draft.pooledRepeatabilities?.find(
+    (item) => item.key === key,
+  );
+  if (pooled === undefined) {
+    throw new Error(`no pooled repeatability ${key}`);
+  }
+  return pooled;
+}
+
+function decimalTextOf(value: MethodValue): DecimalText {
+  const reading = readDecimal(value);
+  if (!reading.ok) throw new Error(`${String(value)} is not a decimal`);
+  return reading.text;
+}
+
+function validatePooledRepeatabilities(context: CompileContext): void {
+  for (const pooled of context.draft.pooledRepeatabilities ?? []) {
+    const path = `pooledRepeatabilities.${pooled.key}`;
+    const deviation = readDecimal(pooled.standardDeviation);
+    if (!deviation.ok || deviation.text.startsWith("-")) {
+      context.diagnostics.push(
+        errorDiagnostic(
+          "POOLED_REPEATABILITY_INVALID",
+          `Pooled repeatability ${pooled.key}: the standard deviation of one reading is a decimal of at least zero`,
+          `${path}.standardDeviation`,
+          { field: "standardDeviation" },
+        ),
+      );
+    }
+    if (!isPositiveDecimal(pooled.degreesOfFreedom)) {
+      context.diagnostics.push(
+        errorDiagnostic(
+          "POOLED_REPEATABILITY_INVALID",
+          `Pooled repeatability ${pooled.key}: its degrees of freedom are a decimal greater than zero`,
+          `${path}.degreesOfFreedom`,
+          { field: "degreesOfFreedom" },
+        ),
+      );
+    }
+  }
+}
+
+function validateTypeASpreads(
+  context: CompileContext,
+  model: MethodMeasurementModel,
+): boolean {
+  let valid = true;
+  for (const quantity of model.quantities) {
+    const uncertainty = quantity.uncertainty;
+    if (uncertainty.kind !== "typeA" || uncertainty.observations !== undefined)
+      continue;
+    const path = `measurementModels.${model.key}.quantities.${quantity.symbol}`;
+    if (uncertainty.pooled !== undefined) {
+      const known = context.draft.pooledRepeatabilities?.some(
+        (item) => item.key === uncertainty.pooled,
+      );
+      if (!known) {
+        valid = false;
+        context.diagnostics.push(
+          errorDiagnostic(
+            "MEASUREMENT_MODEL_POOLED_REPEATABILITY_UNKNOWN",
+            `Measurement model ${model.key}: quantity ${quantity.symbol} takes the pooled repeatability ${uncertainty.pooled}, which the method does not declare`,
+            `${path}.uncertainty.pooled`,
+            { pooled: uncertainty.pooled },
+          ),
+        );
+      }
+      if (quantity.degreesOfFreedom !== undefined) {
+        valid = false;
+        context.diagnostics.push(
+          errorDiagnostic(
+            "MEASUREMENT_MODEL_POOLED_DEGREES_OF_FREEDOM_STATED",
+            `Measurement model ${model.key}: quantity ${quantity.symbol} takes its degrees of freedom from the pooled repeatability ${uncertainty.pooled}; remove the ones it states`,
+            `${path}.degreesOfFreedom`,
+          ),
+        );
+      }
+      continue;
+    }
+    if (quantity.degreesOfFreedom === undefined) {
+      valid = false;
+      context.diagnostics.push(
+        errorDiagnostic(
+          "MEASUREMENT_MODEL_TYPE_A_DEGREES_OF_FREEDOM_MISSING",
+          `Measurement model ${model.key}: quantity ${quantity.symbol} states its repeatability by a standard deviation or a variance of one reading, and needs the degrees of freedom of that standard deviation (n − 1 for the n readings it came from)`,
+          `${path}.degreesOfFreedom`,
+        ),
+      );
+    }
+  }
+  return valid;
 }
 
 function sourceReference(
@@ -1399,7 +1675,10 @@ function validateMeasurementModelSources(
     if (quantity.source) {
       validateQuantitySource(quantity.source, quantity.symbol, model, context);
     }
-    if (quantity.uncertainty.kind === "typeA") {
+    if (
+      quantity.uncertainty.kind === "typeA" &&
+      quantity.uncertainty.observations !== undefined
+    ) {
       const observations = quantity.uncertainty.observations;
       if (observations.kind === "series") {
         const observationsInput = context.namespace.inputs.get(

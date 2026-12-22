@@ -100,8 +100,11 @@ perfis é do Administrador e do Proprietário.
 Na execução, uma coluna de composição de massa (veja
 [Campos de entrada](../metodos/campos-de-entrada.mdx)) usa os perfis ou os valores certificados
 dos padrões ativos: o técnico escolhe os pesos do ponto em **Compor pesos**, ou pede
-**Sugerir composição** para um alvo. O método define como as incertezas dos pesos se combinam
-(soma quadrática ou aritmética das incertezas expandidas).
+**Sugerir composição** para um alvo. O método define como as incertezas dos pesos se combinam:
+soma aritmética das incertezas-padrão, cada $U$ dividida pelo $k$ do próprio certificado (o que a
+EURAMET cg-18, 7.1.2.1, e o DOQ-CGCRE-097, 10.7.4, prescrevem para os pesos de uma carga de ensaio,
+tratados como correlacionados; é o que o método de balanças do catálogo usa), ou soma quadrática
+ou aritmética das incertezas expandidas.
 
 <Aside type="note">
   A tela de perfis não liga um perfil ao certificado de um padrão. A frase de rastreabilidade do

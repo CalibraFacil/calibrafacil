@@ -143,7 +143,6 @@ function methodVocabulary(): AuditEventVocabulary {
       name: t`Nome`,
       description: t`Descrição`,
       status: t`Status`,
-      accreditedScope: t`Escopo acreditado`,
     },
     formatValue: (field, value) => {
       if (field !== 'status' || typeof value !== 'string') return undefined

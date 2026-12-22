@@ -1,3 +1,9 @@
+import type {
+  ConformityPoint,
+  ConformityRecord,
+  DecisionRule,
+  PointDecision,
+} from '@calibra-facil/shared/decision-rule'
 import { describe, expect, it } from 'vitest'
 import { plainDecimalText } from '@calibra-facil/shared/decimal'
 
@@ -35,11 +41,48 @@ function phased(
   }
 }
 
+const SIMPLE: DecisionRule = {
+  kind: 'simple_acceptance',
+  specification: 'EMT',
+  conformanceProbabilityOnCertificate: false,
+}
+
+function decided(decision: PointDecision, margin: string): ConformityPoint {
+  return {
+    row: 0,
+    value: '0',
+    lowerLimit: '-1',
+    upperLimit: '1',
+    expandedUncertainty: '0.02',
+    combinedStandardUncertainty: '0.01',
+    decision,
+    margin,
+    distribution: { kind: 'student_t', degreesOfFreedom: 'Infinity' },
+    conformanceProbability: '0.9',
+    decisionRisk: '0.5',
+  }
+}
+
+function recordedDecisions(
+  tables: Array<['before' | 'after', ConformityPoint]>,
+): ConformityRecord {
+  return {
+    rule: SIMPLE,
+    risk: 'false_accept',
+    ilacBound: '0.5',
+    claimHolds: true,
+    tables: tables.map(([phase, point]) => ({
+      tableKey: 'pontos_indicacao',
+      phase,
+      valueKey: 'erro',
+      points: [point],
+    })),
+  }
+}
+
 const PHASED_FORMULAS = [
   phased('erro_indicacao_antes', 'primary_result', 'before'),
   phased('erro_indicacao_apos', 'primary_result', 'after'),
-  phased('margem_conformidade_antes', 'conformity_margin', 'before'),
-  phased('margem_conformidade_apos', 'conformity_margin', 'after'),
   phased('incerteza_expandida_antes', 'expanded_uncertainty', 'before'),
   phased('incerteza_expandida_apos', 'expanded_uncertainty', 'after'),
 ]
@@ -96,6 +139,7 @@ describe('job detail model', () => {
               key,
               label: key,
               type: 'number' as const,
+              role: 'reading',
               phase: 'before',
             }),
           ),
@@ -104,6 +148,7 @@ describe('job detail model', () => {
               key,
               label: key,
               type: 'number' as const,
+              role: 'reading',
               phase: 'after',
             }),
           ),
@@ -114,12 +159,14 @@ describe('job detail model', () => {
           {
             erro_indicacao_antes: ['0.2'],
             erro_indicacao_apos: ['0.05'],
-            margem_conformidade_antes: ['-0.1'],
-            margem_conformidade_apos: ['0.2'],
             incerteza_expandida_antes: ['0.03'],
             incerteza_expandida_apos: ['0.02'],
           },
         ),
+        conformity: recordedDecisions([
+          ['before', decided('fail', '-0.1')],
+          ['after', decided('pass', '0.2')],
+        ]),
         uncertaintyComparable: { before: false, after: true },
       }),
     ).toEqual([
@@ -132,13 +179,15 @@ describe('job detail model', () => {
         afterError: '0.05',
         beforeMargin: '-0.1',
         afterMargin: '0.2',
+        beforePoint: decided('fail', '-0.1'),
+        afterPoint: decided('pass', '0.2'),
         beforeUncertainty: null,
         afterUncertainty: '0.02',
       },
     ])
   })
 
-  it('summarizes acceptance statuses from review validation expressions', () => {
+  it('reads each criterion’s outcome from the recorded execution, never from its text', () => {
     const items = buildAcceptanceItems({
       validations: [
         {
@@ -163,17 +212,14 @@ describe('job detail model', () => {
           severity: 'warning',
         },
       ],
-      displayReviewData: {
-        tolerancia_maxima: 0.3,
+      results: {
+        __compiledExecution: {
+          acceptanceCriteriaResults: [
+            { key: 'criterion_1', passed: true },
+            { key: 'criterion_2', passed: false },
+          ],
+        },
       },
-      displayReviewResults: {
-        margem_conformidade_antes: [0.1, 0.2],
-        maior_desvio_excentricidade_apos: [0.2, 0.4],
-      },
-      record: recordResults(
-        { formulas: PHASED_FORMULAS },
-        { margem_conformidade_antes: ['0.1', '0.2'] },
-      ),
     })
 
     expect(items).toMatchObject([
@@ -199,6 +245,8 @@ describe('job detail model', () => {
             key: 'pontos_indicacao',
             label: 'Pontos de indicação',
             type: 'table',
+            tableRole: 'calibration_points',
+            pointColumn: 'valor_padrao',
             columns: [
               {
                 key: 'valor_padrao',
@@ -210,12 +258,14 @@ describe('job detail model', () => {
                 key: 'antes_leitura_1',
                 label: 'Antes 1',
                 type: 'number',
+                role: 'reading',
                 phase: 'before',
               },
               {
                 key: 'apos_leitura_1',
                 label: 'Após 1',
                 type: 'number',
+                role: 'reading',
                 phase: 'after',
               },
             ],
@@ -232,7 +282,7 @@ describe('job detail model', () => {
             ...phased('erro_indicacao_antes', 'primary_result', 'before'),
             label: 'Erro antes',
           },
-          phased('margem_conformidade_antes', 'conformity_margin', 'before'),
+          phased('emt_superior_antes', 'tolerance_upper_limit', 'before'),
         ],
         validations: [
           {
@@ -269,9 +319,13 @@ describe('job detail model', () => {
         ],
       },
       results: {
-        margem_conformidade_antes: [0.1],
         erro_indicacao_antes: [0.2],
+        emt_superior_antes: [0.3],
+        __conformity: recordedDecisions([['before', decided('pass', '0.1')]]),
         resultado_auxiliar: 5,
+        __compiledExecution: {
+          acceptanceCriteriaResults: [{ key: 'criterion_1', passed: true }],
+        },
       },
       environmentalSnapshot: { withinLimits: false },
     })
@@ -289,7 +343,7 @@ describe('job detail model', () => {
       model.orderedReviewFormulas.map((formula) => formula.outputKey),
     ).toEqual([
       'erro_indicacao_antes',
-      'margem_conformidade_antes',
+      'emt_superior_antes',
       'resultado_auxiliar',
     ])
     expect(model.adjustmentSummaryRows[0]).toMatchObject({
@@ -334,6 +388,8 @@ describe('job detail model', () => {
             key: 'pontos_indicacao',
             label: 'Pontos de indicação',
             type: 'table',
+            tableRole: 'calibration_points',
+            pointColumn: 'valor_padrao',
           },
           {
             key: 'observacoes',
@@ -450,6 +506,10 @@ describe('job detail model', () => {
   })
 
   it('derives the approval verdict from criteria and tolerance margins', () => {
+    const pointOf = (margin: number | null) =>
+      margin === null
+        ? null
+        : decided(margin >= 0 ? 'pass' : 'fail', String(margin))
     const row = (after: number | null, before: number | null) => ({
       key: `${after}-${before}`,
       point: 10,
@@ -459,10 +519,13 @@ describe('job detail model', () => {
       afterError: null,
       beforeMargin: before === null ? null : String(before),
       afterMargin: after === null ? null : String(after),
+      beforePoint: pointOf(before),
+      afterPoint: pointOf(after),
       beforeUncertainty: null,
       afterUncertainty: null,
     })
     const base = {
+      decisionRule: SIMPLE,
       acceptanceItems: [],
       adjustmentSummaryRows: [row(0.2, 0.1), row(0.05, -0.3)],
       reviewHasData: true,
@@ -548,20 +611,33 @@ describe('reviewColumnDisplayLabel', () => {
         key: 'apos_leitura_1',
         label: 'Leitura 1',
         type: 'number',
+        role: 'reading',
         phase: 'after',
       }),
     ).toBe('Após o ajuste · Leitura 1')
   })
 
-  it('passes through labels that already mention the phase', () => {
+  it('names an eccentricity reading by its phase, and never reads the label for one', () => {
+    expect(
+      reviewColumnDisplayLabel(
+        {
+          key: 'antes',
+          label: 'Antes do ajuste',
+          type: 'number',
+          role: 'reading',
+          phase: 'before',
+        },
+        'eccentricity',
+      ),
+    ).toBe('Antes do ajuste')
     expect(
       reviewColumnDisplayLabel({
-        key: 'antes',
-        label: 'Antes do ajuste',
+        key: 'before',
+        label: 'Before adjustment',
         type: 'number',
         phase: 'before',
       }),
-    ).toBe('Antes do ajuste')
+    ).toBe('Antes do ajuste · Before adjustment')
     expect(
       reviewColumnDisplayLabel({
         key: 'leitura_1',

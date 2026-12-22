@@ -16,6 +16,8 @@ const inputs: MethodDraft["inputs"] = [
     kind: "table",
     key: "pontos",
     label: "Pontos",
+    role: "calibration_points",
+    pointColumn: "ref",
     columns: [
       { key: "ref", label: "Referência", type: "number" },
       { key: "l1", label: "Leitura 1", type: "number" },
@@ -33,6 +35,7 @@ function row(
   phase?: "before" | "after",
 ): MethodFormula {
   return {
+    required: true,
     key,
     label: key,
     expression,
@@ -64,7 +67,11 @@ function draft(formulas: MethodFormula[] = BASE): MethodDraft {
   return validDraft({
     inputs,
     formulas,
-    coverage: { kind: "probability", probability: "0.9545" },
+    coverage: {
+      kind: "probability",
+      probability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+    },
     acceptanceCriteria: [],
     previewScenarios: [],
   });
@@ -187,12 +194,17 @@ describe("the method declares which output is which, and the compiler checks it"
         inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
         formulas: [
           {
+            required: true,
             key: "z",
             label: "z",
             expression: "normal_coverage_factor + 0 * x",
           },
         ],
-        coverage: { kind: "probability", probability: "0.95" },
+        coverage: {
+          kind: "probability",
+          probability: "0.95",
+          degreesOfFreedomRule: "truncated",
+        },
         acceptanceCriteria: [],
         previewScenarios: [],
       }),
@@ -211,12 +223,13 @@ describe("the method declares which output is which, and the compiler checks it"
         inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
         formulas: [
           {
+            required: true,
             key: "z",
             label: "z",
             expression: "normal_coverage_factor * coverage_factor + 0 * x",
           },
         ],
-        coverage: { kind: "factor", factor: "2" },
+        coverage: { kind: "factor", factor: "2", probability: "0.9545" },
         acceptanceCriteria: [],
         previewScenarios: [],
       }),
@@ -272,7 +285,9 @@ describe("the method declares which output is which, and the compiler checks it"
     const result = compileMethodDraft(
       validDraft({
         inputs: [{ kind: "scalar", key: "x", label: "x", required: true }],
-        formulas: [{ key: "y", label: "y", expression: "2 * x" }],
+        formulas: [
+          { required: true, key: "y", label: "y", expression: "2 * x" },
+        ],
         acceptanceCriteria: [],
         previewScenarios: [],
       }),
@@ -315,6 +330,8 @@ describe("the method declares which output is which, and the compiler checks it"
             measurand: "E",
             expression: "x",
             coverageProbability: "0.9545",
+            degreesOfFreedomRule: "fractional",
+            dominantContributionCoverage: "student_t",
             reporting: { role: "primary_result" },
             quantities: [
               {

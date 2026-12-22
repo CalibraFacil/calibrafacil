@@ -1,8 +1,8 @@
 # The math engine
 
-The measurement-uncertainty engine of Calibra Fácil, version 1.0.0: Rust compiled to one WebAssembly module, which every application runs through the typed client of the package ([`../README.md`](../README.md)). What it computes is [`SPEC.md`](./SPEC.md); the requests it answers and the responses it writes are [`PROTOCOL.md`](./PROTOCOL.md), whose tables the engine's tests and the client's tests read, so that code and document cannot differ.
+The measurement-uncertainty engine of Calibra Fácil, version 1.3.0: Rust compiled to one WebAssembly module, which every application runs through the typed client of the package ([`../README.md`](../README.md)). What it computes is [`SPEC.md`](./SPEC.md); the requests it answers and the responses it writes are [`PROTOCOL.md`](./PROTOCOL.md), whose tables the engine's tests and the client's tests read, so that code and document cannot differ.
 
-Every result is exact or correctly rounded to 34 significant digits (RN34). Two assessments are computed in binary64 and labelled so: the second-order terms of GUM Amendment 1 (SPEC 6) and Monte Carlo (SPEC 7). Both run on the engine's own elementary functions, so they too give the same bits on every runtime.
+Every result is exact, or correctly rounded to 34 significant digits (RN34), or refused (`ERR_ROUNDING_UNDECIDED`, SPEC 2.2, where the precision cap is reached first): never a wrong digit. Two assessments are computed in binary64 and labelled so: the second-order terms of GUM Amendment 1 (SPEC 6), correlated inputs included, and Monte Carlo (SPEC 7). Both run on the engine's own elementary functions, so they too give the same bits on every runtime; the second-order figures carry proved bounds (the error of every call of an elementary function is certified by the exact layer). A calibration curve is fitted by least squares in exact arithmetic (SPEC 4.5).
 
 ## Layout
 
@@ -14,15 +14,16 @@ rust/
   build-pins.json         the toolchain identity and the module's interface, which the build checks
   .cargo/config.toml      the module's link arguments: its stack and its memory ceiling
   build-wasm.mjs          builds the module and writes it, its digest and its build record to ../wasm
+  wasm-features.mjs       the WebAssembly features a module uses, against the engine's set
   reproduce-wasm.mjs      proves that build reproducible, and refusing where it could drift
   crates/
     engine/               the engine: a library with no dependency, no unsafe, no I/O, no clock
       src/protocol/       the request read and typed, the response written, the fingerprints
-      src/calc/           one request through the layers below, under one work budget
+      src/calc/           one request through the layers below, under one work budget; the fit of a curve (calc/fit.rs)
       src/formula/        the formula: grammar, normal form, exact evaluation, exact derivatives
       src/gum/            variances, relationships and their positive-semidefinite decision, u_c, ν_eff, the budget
       src/stats/          the normal and Student's t distributions, exact and correctly rounded
-      src/second_order/   the binary64 assessment of the second-order terms
+      src/second_order/   the binary64 assessment of the second-order terms, its certified bounds, correlated inputs whitened
       src/mc/             Monte Carlo in binary64: Philox, the samplers, the adaptive procedure
       src/real/           exact values, the correctly rounded functions (Ziv), RN34, the work budget
       src/tree.rs         the formula tree the exact and binary64 layers share
@@ -33,6 +34,8 @@ rust/
                           wasm32-wasip1 it is the shipped module; built natively it is the driver
   oracle/                 the independent Python oracle, its cases and their expected answers
 ```
+
+Beside it, in the package: `test/ledger/` (published worked examples of other authors, each printed figure classified, run by `test/ledger.test.ts`) and `test/differential/` (the comparison with GTC, an implementation the project did not write; weekly in CI).
 
 ## Rules
 
@@ -76,13 +79,13 @@ pnpm --dir packages/math-engine wasm:stack       # the stack the deepest request
 pnpm --dir packages/math-engine wasm:memory      # the memory every oracle request and the largest shapes need
 ```
 
-`build-wasm.mjs` refuses rather than drifts. It checks the toolchain against `build-pins.json` (release, commit hash, LLVM version, host, a rustup sysroot, and a digest of the `wasm32-wasip1` libraries); refuses any cargo configuration file but `.cargo/config.toml` (which it parses strictly); gives cargo an environment built from nothing (`RUSTFLAGS`, wrappers, profile overrides never reach it); builds `--locked` with every machine path remapped, then searches the output for those paths; and gates the module's interface, memory maximum and stack size. Nothing is done to the file after the linker. `reproduce-wasm.mjs` builds from this checkout, from a copy at another and deeper path with another target directory and cargo home, and with another rustup home in the environment of a hostile shell: the three digests and build records must be identical and equal to the committed module, and the build must refuse a parent cargo configuration, one in the cargo home, another toolchain and a module with a wider interface. Not covered: another operating system or CPU architecture; the pinned host is `x86_64-unknown-linux-gnu`.
+`build-wasm.mjs` refuses rather than drifts. It checks the toolchain against `build-pins.json` (release, commit hash, LLVM version, host, a rustup sysroot, and a digest of the `wasm32-wasip1` libraries); refuses any cargo configuration file but `.cargo/config.toml` (which it parses strictly); gives cargo an environment built from nothing (`RUSTFLAGS`, wrappers, profile overrides never reach it); builds `--locked` with every machine path remapped, then searches the output for those paths; and gates the module's interface, memory maximum, stack size and WebAssembly features (`wasm-features.mjs`: WebAssembly 1.0 with mutable globals, sign extension, saturating conversions, bulk memory and reference types, and none of SIMD, f32, `f64.min`/`max`, threads, tail calls, exceptions, GC, multiple memories or results, which `test/module.test.ts` also holds the pinned module to). Nothing is done to the file after the linker. `reproduce-wasm.mjs` builds from this checkout, from a copy at another and deeper path with another target directory and cargo home, and with another rustup home in the environment of a hostile shell: the three digests and build records must be identical and equal to the committed module, and the build must refuse a parent cargo configuration, one in the cargo home, another toolchain and a module with a wider interface. Not covered: another operating system or CPU architecture; the pinned host is `x86_64-unknown-linux-gnu`.
 
 A release that changes the module (any change to the crates, the toolchain or the link arguments) rebuilds it with `wasm:build` and commits the three files of `../wasm` with `../src/module-digest.generated.ts`; `wasm:check` and `wasm:reproduce` must pass, and a module with other bytes is a new engine version (the workspace `version` here and the package's, which `info` and every response report as `build.engineVersion`) with its own validation dossier under `validation/math-engine/v<version>/`: the package's `test/dossier.test.ts` fails while the pinned module is not the one the current version's dossier records.
 
 ## The oracle
 
-`oracle/` is an independent implementation in Python (exact fractions, mpmath, symbolic derivatives) that wrote the expected answers of 36 651 requests: every function on thousands of arguments with the hard cases, the statistics, formulas, worksheets, generated models and the published worked examples (GUM Annex H, EA-4/02, JCGM 101). The cases and the expected answers are committed ([`oracle/README.md`](./oracle/README.md) says how they are made). Three runs hold the engine to them:
+`oracle/` is an independent implementation in Python (exact fractions, mpmath, symbolic derivatives) that wrote the expected answers of 38 651 requests: every function on thousands of arguments with the hard cases, the statistics, formulas, worksheets, generated models, the published worked examples (GUM Annex H, EA-4/02, JCGM 101), least-squares fits (NIST StRD, GUM H.3, 400 generated) and conformance data of other projects (Boost.Math, Intel). The cases and the expected answers are committed ([`oracle/README.md`](./oracle/README.md) says how they are made). Three runs hold the engine to them:
 
 ```bash
 BOUNDS_WRITE=<quanta.jsonl> cargo test --release -p calibra-math-engine -- --ignored every_second_order_figure

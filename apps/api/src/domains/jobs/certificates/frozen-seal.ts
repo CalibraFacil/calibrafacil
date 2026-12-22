@@ -6,7 +6,7 @@ import {
   resolveAccreditationScheme,
   issuedScopeVerdict,
   resolveIssuedAccreditationSeal,
-  type AccreditationSealEligibilityParams,
+  type AccreditationProfile,
   type ScopeVerdict,
 } from "@calibra-facil/shared";
 import { and, eq, sql } from "drizzle-orm";
@@ -73,7 +73,7 @@ export type IssuedSeal = {
   accredited: boolean;
   withheldReason: string | null;
   verdict: ScopeVerdict;
-  source: "frozen" | "legacy";
+  source: "frozen" | "unfrozen";
   accreditationNumber: string | null;
   accreditationBodyCode: string;
   accreditationBodyName: string | null;
@@ -137,18 +137,20 @@ export function issuedSealOf(params: {
   frozenSeal: unknown;
   frozenAccreditationNumber?: string | null;
   frozenAccreditationBody?: FrozenAccreditationBody;
-  legacy: AccreditationSealEligibilityParams;
+  lab: AccreditationProfile;
+  atDate?: Date;
 }): IssuedSeal {
   const { accredited, withheldReason, verdict, source } =
     resolveIssuedAccreditationSeal({
       frozenSeal: isRecord(params.frozenSeal) ? params.frozenSeal : null,
-      legacy: params.legacy,
+      lab: params.lab,
+      ...(params.atDate ? { atDate: params.atDate } : {}),
     });
   const frozenNumber = params.frozenAccreditationNumber;
   const accreditationNumber =
     source === "frozen" && typeof frozenNumber === "string"
       ? frozenNumber
-      : (params.legacy.lab.accreditationNumber ?? null);
+      : (params.lab.accreditationNumber ?? null);
   const frozenBody =
     source === "frozen" ? params.frozenAccreditationBody : undefined;
   const scheme = resolveAccreditationScheme(

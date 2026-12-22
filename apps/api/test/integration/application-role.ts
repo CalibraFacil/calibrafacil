@@ -17,7 +17,9 @@ function closerOf(database: object): () => Promise<void> {
   };
 }
 
-export async function asApplicationRole<T>(work: () => Promise<T>): Promise<T> {
+export async function asApplicationRole<T>(
+  work: () => T | Promise<T>,
+): Promise<T> {
   const ownerUrl = process.env.DATABASE_URL;
   if (!ownerUrl) throw new Error("DATABASE_URL is not set");
   assertHarnessWorkerDb(ownerUrl);

@@ -5,7 +5,6 @@
 
 use super::power::pow;
 use super::{inverse, trig};
-use crate::binary64;
 
 const INF: f64 = f64::INFINITY;
 const NAN: f64 = f64::NAN;
@@ -484,7 +483,7 @@ fn trigonometric_special_values() {
 
 #[test]
 fn sin_of_huge_arguments_is_the_known_value() {
-    assert_eq!(binary64::sign(trig::sin(1e300)), -1.0);
+    assert!(trig::sin(1e300) < 0.0);
     assert_eq!(trig::sin(1e300).to_bits(), libm::sin(1e300).to_bits());
     assert_eq!(trig::sin(1e22).to_bits(), libm::sin(1e22).to_bits());
 }

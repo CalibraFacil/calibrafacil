@@ -1,6 +1,13 @@
+import { plainDecimalText } from "@calibra-facil/shared/decimal";
+import {
+  nominalMassInMilligrams,
+  oimlR111MaximumPermissibleErrorMg,
+} from "@calibra-facil/shared/oiml-r111";
+
 import type { DemoTemplateKey } from "./methods";
 import type { StandardKey } from "./standards";
 import type { Rng } from "./prng";
+import type { PlannedJob } from "./job-plan";
 
 export type ExecutionData = {
   data: Record<string, unknown>;
@@ -81,41 +88,16 @@ const LOAD_LADDER_G = [
   1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000,
 ];
 
-const E2_MPE_MG: ReadonlyArray<readonly [number, number]> = [
-  [1, 0.04],
-  [2, 0.05],
-  [5, 0.06],
-  [10, 0.08],
-  [20, 0.1],
-  [50, 0.12],
-  [100, 0.16],
-  [200, 0.3],
-  [500, 0.8],
-  [1000, 1.6],
-  [2000, 3.2],
-  [5000, 8],
-  [10000, 16],
-  [20000, 32],
-];
-
 export function e2MpeMg(nominalG: number): number {
-  const first = E2_MPE_MG[0];
-  const last = E2_MPE_MG[E2_MPE_MG.length - 1];
-  if (!first || !last) return 0;
-  if (nominalG <= first[0]) return first[1];
-  if (nominalG >= last[0]) return last[1];
-  for (let i = 1; i < E2_MPE_MG.length; i += 1) {
-    const lower = E2_MPE_MG[i - 1];
-    const upper = E2_MPE_MG[i];
-    if (!lower || !upper || nominalG > upper[0]) continue;
-    const t =
-      (Math.log(nominalG) - Math.log(lower[0])) /
-      (Math.log(upper[0]) - Math.log(lower[0]));
-    return Math.exp(
-      Math.log(lower[1]) + t * (Math.log(upper[1]) - Math.log(lower[1])),
-    );
+  const nominalMg = nominalMassInMilligrams(nominalG, "g");
+  const mpe =
+    nominalMg === null
+      ? null
+      : oimlR111MaximumPermissibleErrorMg(nominalMg, "E2");
+  if (mpe === null) {
+    throw new Error(`${nominalG} g has no OIML R 111 class E2 error`);
   }
-  return last[1];
+  return Number(plainDecimalText(mpe));
 }
 
 export function weighingLoads(capacityG: number): number[] {
@@ -146,12 +128,6 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
     const reference = Number((nominal * (1 + correction)).toFixed(7));
     const error = bias + rng.normal(0, 0.5 * resolution);
     const indication = roundTo(reference + error, resolution);
-    const readings = withSpread(
-      Array.from({ length: 5 }, () =>
-        roundTo(indication + rng.normal(0, 0.45 * resolution), resolution),
-      ),
-      resolution,
-    );
     return {
       carga_nominal: nominal,
       m_ref: reference,
@@ -161,24 +137,48 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
       ),
       k_referencia: 2,
       resolucao: resolution,
-      rep_1: readings[0],
-      rep_2: readings[1],
-      rep_3: readings[2],
-      rep_4: readings[3],
-      rep_5: readings[4],
-      excentricidade_max: roundTo(
-        Math.abs(rng.normal(0, 1.1)) * resolution,
-        resolution,
-      ),
-      carga_excentricidade: eccentricityLoad,
       u_empuxo: Number(
         (nominal * 8.9e-6 * Math.min(uncertaintyFactor, 1)).toPrecision(3),
       ),
-      u_deriva: Number((nominal * 3.6e-7 * uncertaintyFactor).toPrecision(3)),
+      deriva: Number((nominal * 6.25e-7 * uncertaintyFactor).toPrecision(3)),
     };
   });
+  const repeatabilityLoad = rows.at(-1)?.carga_nominal ?? capacity;
+  const repeatabilityIndication = roundTo(repeatabilityLoad + bias, resolution);
+  const readings = withSpread(
+    Array.from({ length: 5 }, () =>
+      roundTo(
+        repeatabilityIndication + rng.normal(0, 0.45 * resolution),
+        resolution,
+      ),
+    ),
+    resolution,
+  );
+  const centre = roundTo(eccentricityLoad + bias, resolution);
+  const positions = ["2", "3", "4", "5"].map((posicao) => ({
+    posicao,
+    indicacao: roundTo(centre + rng.normal(0, 1.1) * resolution, resolution),
+  }));
 
-  return { data: { pontos_pesagem: rows }, standardKeys: [standardKey] };
+  return {
+    data: {
+      pontos_pesagem: rows,
+      repetibilidade: [
+        {
+          carga: `${repeatabilityLoad} g`,
+          leitura_1: readings[0],
+          leitura_2: readings[1],
+          leitura_3: readings[2],
+          leitura_4: readings[3],
+          leitura_5: readings[4],
+        },
+      ],
+      excentricidade: positions,
+      indicacao_centro: centre,
+      carga_excentricidade: eccentricityLoad,
+    },
+    standardKeys: [standardKey],
+  };
 }
 
 const DC_POINTS: ReadonlyArray<readonly [number, number]> = [
@@ -242,15 +242,23 @@ function buildForce(specs: Specs, rng: Rng): ExecutionData {
       valor_referencia: reference,
       incerteza_referencia: Number((reference * 0.0005 + 0.05).toPrecision(3)),
       k_referencia: 2,
+      resolucao_zero: resolution,
       resolucao: resolution,
-      u_deriva: 0,
-      u_temperatura: 0,
+      u_aproximacao: 0,
       leitura_1: readings[0],
       leitura_2: readings[1],
       leitura_3: readings[2],
     };
   });
-  return { data: { pontos_forca: rows }, standardKeys: ["celula-carga"] };
+  return {
+    data: {
+      pontos_forca: rows,
+      deriva_padrao: 0.02,
+      coef_temperatura_padrao: 0.001,
+      diferenca_temperatura: 1,
+    },
+    standardKeys: ["celula-carga"],
+  };
 }
 
 function buildFrequency(specs: Specs, rng: Rng): ExecutionData {
@@ -277,7 +285,7 @@ function buildFrequency(specs: Specs, rng: Rng): ExecutionData {
         ),
         k_referencia: 2,
         resolucao: resolution,
-        u_deriva_padrao: 0,
+        deriva_padrao: 0,
         u_resolucao_referencia: 0,
         leitura_1: readings[0],
         leitura_2: readings[1],
@@ -302,4 +310,48 @@ export function buildExecutionData(
     case "frequency-indication":
       return buildFrequency(specs, rng);
   }
+}
+
+const EXECUTION_ATTEMPTS = 12;
+
+export function slotEnvironment(rng: Rng): {
+  temperature: string;
+  humidity: string;
+  pressure: string;
+} {
+  return {
+    temperature: rng.normal(22.3, 0.5).toFixed(1),
+    humidity: rng.normal(48, 3.5).toFixed(0),
+    pressure: rng.normal(1013, 4).toFixed(0),
+  };
+}
+
+export function* executionAttempts(
+  planned: Pick<PlannedJob, "templateKey" | "final" | "filledPoints">,
+  specs: Specs,
+  rng: Rng,
+): Generator<Record<string, unknown>> {
+  for (let attempt = 0; attempt < EXECUTION_ATTEMPTS; attempt += 1) {
+    yield limitRows(
+      buildExecutionData(planned.templateKey, specs, rng).data,
+      planned,
+    );
+  }
+}
+
+export function limitRows(
+  data: Record<string, unknown>,
+  planned: Pick<PlannedJob, "final" | "filledPoints">,
+): Record<string, unknown> {
+  const key = Object.keys(data)[0];
+  const rows = key ? data[key] : undefined;
+  if (
+    planned.final === "IN_PROGRESS" &&
+    planned.filledPoints &&
+    key &&
+    Array.isArray(rows)
+  ) {
+    return { ...data, [key]: rows.slice(0, planned.filledPoints) };
+  }
+  return data;
 }

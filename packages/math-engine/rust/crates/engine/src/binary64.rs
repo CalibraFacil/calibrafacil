@@ -28,6 +28,8 @@
 )]
 
 mod elementary;
+#[cfg(test)]
+mod nan;
 
 pub use elementary::{acos, asin, atan, cos, exp, log, log1p, log10, pow, sin, tan};
 
@@ -92,27 +94,6 @@ pub fn round_half_up(x: f64) -> f64 {
 #[must_use]
 pub fn trunc(x: f64) -> f64 {
     x.trunc()
-}
-
-/// -1, +1, or `x` itself for a zero (with its sign) and for NaN.
-#[must_use]
-pub fn sign(x: f64) -> f64 {
-    if x.is_nan() || x == 0.0 {
-        x
-    } else if x > 0.0 {
-        1.0
-    } else {
-        -1.0
-    }
-}
-
-/// The remainder truncated toward zero, with the sign of the dividend (C's
-/// `fmod`). It is exact (the result is always representable), so every
-/// correct implementation agrees to the bit, and Rust's `%` on a double is one
-/// on every target.
-#[must_use]
-pub fn remainder(dividend: f64, divisor: f64) -> f64 {
-    dividend % divisor
 }
 
 /// Whether `x` is an integer (finite, no fraction bits).
@@ -326,19 +307,9 @@ mod tests {
     }
 
     #[test]
-    fn trunc_sign_and_remainder() {
-        assert_eq!(bits(trunc(-0.5)), bits(-0.0));
-        assert_eq!(bits(trunc(2.9)), bits(2.0));
-        assert_eq!(bits(sign(-0.0)), bits(-0.0));
-        assert_eq!(sign(-3.0), -1.0);
-        assert!(sign(f64::NAN).is_nan());
-        assert_eq!(remainder(5.5, 2.0), 1.5);
-        assert_eq!(remainder(-5.5, 2.0), -1.5);
-        assert_eq!(remainder(5.0, -3.0), 2.0);
-        assert_eq!(bits(remainder(-0.0, 5.0)), bits(-0.0));
-        assert!(remainder(1.0, 0.0).is_nan());
-        assert_eq!(remainder(1.0, f64::INFINITY), 1.0);
-        assert_eq!(bits(remainder(0.3, 0.1)), bits(0.09999999999999998));
+    fn trunc() {
+        assert_eq!(bits(super::trunc(-0.5)), bits(-0.0));
+        assert_eq!(bits(super::trunc(2.9)), bits(2.0));
     }
 
     #[test]

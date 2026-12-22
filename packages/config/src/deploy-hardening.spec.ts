@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+import { headersWithApiOrigin } from "./content-security-policy";
+
 const repoRoot = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -255,6 +257,47 @@ describe("deploy/Caddyfile", () => {
   it("the lab app's index.html has no inline script the policy would block", () => {
     expect(read("apps/web/index.html")).not.toMatch(INLINE_SCRIPT_TAG);
   });
+});
+
+describe("the hosted policy and an API on another origin", () => {
+  it.each(["web", "portal"] as const)(
+    "apps/%s/public/_headers connects to its own origin only, and the build adds exactly the configured API origin",
+    (app) => {
+      const hosted = headersFilePolicy(app);
+      const connect = hosted.get("connect-src") ?? [];
+      expect(connect[0]).toBe("'self'");
+      expect(connect.every((source) => !source.includes("api."))).toBe(true);
+      const built = parsePolicy(
+        (
+          headersWithApiOrigin(
+            read(`apps/${app}/public/_headers`),
+            "https://api.example.com",
+          )
+            .split("\n")
+            .find((line) =>
+              line.trim().startsWith("Content-Security-Policy:"),
+            ) ?? ""
+        ).replace(/^\s*Content-Security-Policy:/, ""),
+      );
+      expect(built.get("connect-src")).toEqual([
+        ...connect,
+        "https://api.example.com",
+      ]);
+      for (const [name, sources] of hosted) {
+        if (name !== "connect-src")
+          expect(built.get(name), name).toEqual(sources);
+      }
+    },
+  );
+
+  it.each(["web", "portal"] as const)(
+    "apps/%s builds its _headers through the step that adds the API origin",
+    (app) => {
+      expect(read(`apps/${app}/vite.config.ts`)).toContain(
+        "contentSecurityPolicyForApi()",
+      );
+    },
+  );
 });
 
 describe("apps/web/index.html", () => {

@@ -17,21 +17,27 @@ partir de modelo** tem três etapas: **Modelo**, **Contexto** e **Confirmação*
 
 Só entram no catálogo os modelos com o contexto metrológico completo. Hoje são seis:
 
-| Modelo (nome em português)                                                       | Grandeza             | Como calcula        | Fontes citadas                                                    | Exemplo                                     |
-| :------------------------------------------------------------------------------- | :------------------- | :------------------ | :---------------------------------------------------------------- | :------------------------------------------ |
-| Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação | **Massa**            | Fórmulas explícitas | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14                   | Reproduz o guia (cg-18, Apêndice H1, 100 g) |
-| Calibração de Força por Erro de Indicação                                        | **Força**            | Fórmulas explícitas | EURAMET cg-04 v3.0, EA-4/02 M:2022                                | Recalculado de forma independente           |
-| Calibração de Multímetro (Tensão DC) por Erro de Indicação                       | **Tensão (DC)**      | Fórmulas explícitas | EURAMET cg-15 v2.0, EA-4/02 M:2022 (Suplemento 2, S9)             | Recalculado de forma independente           |
-| Calibração de Tacômetro por Erro de Indicação                                    | **Frequência / RPM** | Fórmulas explícitas | EA-4/02 M:2022 (não há guia EURAMET da disciplina)                | Recalculado de forma independente           |
-| Calibração Gravimétrica de Volume (vidraria)                                     | **Volume**           | Modelo GUM (motor)  | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022                 | Recalculado de forma independente           |
-| Calibração de Termohigrômetro (UR) por Erro de Indicação                         | **Umidade**          | Modelo GUM (motor)  | WMO No. 8 (Anexo 4.B), Alduchov e Eskridge (1996), EA-4/02 M:2022 | Recalculado de forma independente           |
+| Modelo (nome em português)                                                            | Grandeza             | Como calcula       | Fontes citadas                                              | Exemplo                                                |
+| :------------------------------------------------------------------------------------ | :------------------- | :----------------- | :---------------------------------------------------------- | :----------------------------------------------------- |
+| Calibração de Instrumento de Pesagem Não-Automático (NAWI) por Erro de Indicação      | **Massa**            | Modelo GUM (motor) | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14             | Reproduz o guia (cg-18, Apêndice H1, 100 g)            |
+| Calibração de Instrumento de Medição de Força em Uso Industrial por Comparação Direta | **Força**            | Modelo GUM (motor) | EURAMET cg-4 v3.0, EA-4/02 M:2022                           | Reproduz o guia (cg-4, Anexo B, 2 kN)                  |
+| Calibração de Multímetro (Tensão DC) por Erro de Indicação                            | **Tensão (DC)**      | Modelo GUM (motor) | EURAMET cg-15 v3.0, EA-4/02 M:2022 (Suplemento 2, S9)       | Recalculado de forma independente                      |
+| Calibração de Tacômetro por Erro de Indicação                                         | **Frequência / RPM** | Modelo GUM (motor) | EA-4/02 M:2022 (não há guia EURAMET da disciplina)          | Recalculado de forma independente                      |
+| Calibração Gravimétrica de Volume (vidraria)                                          | **Volume**           | Modelo GUM (motor) | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022           | Recalculado de forma independente                      |
+| Calibração de Higrômetro (UR) por Comparação em Câmara Climática                      | **Umidade**          | Modelo GUM (motor) | DKD-R 5-8:2019, DOQ-CGCRE-009, Hardy (1998), EA-4/02 M:2022 | Reproduz o guia (DKD-R 5-8, Apêndice A, câmara a 80 %) |
 
-O fator de abrangência também vem do guia de cada modelo. Nos modelos de massa, força e
-tacômetro, $k$ sai dos graus de liberdade efetivos (Welch-Satterthwaite) e da distribuição t
-de Student a 95,45 %, porque a repetibilidade usa poucas leituras (EA-4/02 §5.3 e Apêndice E).
-O de multímetro usa $k = 2$, como recomenda a EURAMET cg-15 §5.1.5.4 para orçamentos dominados
-pela resolução. O de umidade usa $k = 2$ porque todas as entradas são do Tipo B
-($\nu_{\text{eff}} = \infty$). O de volume propaga pelo modelo GUM a 95 %.
+O fator de abrangência também vem do guia de cada modelo. Nos modelos de massa, força, tacômetro,
+multímetro e umidade, $k$ sai dos graus de liberdade efetivos (Welch-Satterthwaite) e da
+distribuição t de Student a 95,45 %, porque a repetibilidade pode vir de poucas leituras (EA-4/02
+§5.3 e Apêndice E); no de multímetro é também o que recomenda a EURAMET cg-15 v3.0 (§5.2.3.4,
+Nota). No de umidade, com as 60 leituras do exemplo do DKD-R 5-8, $k$ dá 2,00, o fator do guia; com
+poucas leituras, cresce. O de força é o caso industrial da EURAMET cg-4 (calibração contra uma
+força de referência, Anexo B), não a classificação pela ISO 376. O de umidade encadeia quatro modelos
+ligados (temperatura do gás, ponto de orvalho, UR de referência e erro), como os quatro passos do
+guia. O resultado do modelo de volume é a média de pelo menos dois enchimentos, com
+u(δV_rep) = s(V₀)/√n dos próprios enchimentos e ν = n − 1, como faz a EURAMET cg-19 (6.3.9); a
+balança, o termômetro, o menisco, as densidades do ar e dos pesos e o coeficiente de expansão são
+dados de cada calibração. Com três enchimentos, $k$ fica perto de 4,5 (ν ≈ 2).
 
 Cada cartão do catálogo mostra o nome, a grandeza, o modelo de medição (por exemplo
 `E = indicação − m_ref`), as **Fontes**, quantos itens há **a verificar** e quantos
@@ -138,8 +144,8 @@ O modelo não substitui a verificação do método antes do uso nem a validaçã
 Antes de enviar o rascunho para revisão, confira pelo menos:
 
 1. **Os valores marcados A verificar.** Alguns modelos trazem valores representativos que
-   precisam ser trocados pelos do laboratório: as incertezas de entrada do modelo de volume vêm
-   do exemplo da cg-19, e o código de procedimento do modelo de pesagem é o marcador.
+   precisam ser trocados pelos do laboratório: o código de procedimento do modelo de pesagem é o
+   marcador.
 2. **Os componentes situacionais.** Some ao orçamento os que se aplicam ao seu processo.
 3. **A regra de decisão.** Nenhum modelo declara uma. Sem ela, a conformidade como encontrada
    é julgada por aceitação simples (veja

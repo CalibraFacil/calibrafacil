@@ -99,8 +99,7 @@ async function seedRun(
       trigger: "manual",
       target,
       status,
-      requestedLimit: 10,
-    }),
+    } satisfies typeof integrationSyncRun.$inferInsert),
   );
 }
 

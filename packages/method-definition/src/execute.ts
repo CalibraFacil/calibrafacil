@@ -180,6 +180,12 @@ export function executeCompiledMethod(
     ...executionFingerprints(method, evaluation),
     formulaResults: evaluation.formulaResults,
     measurementModelResults: evaluation.measurementModelResults,
+    ...(evaluation.jointResults.length > 0
+      ? { jointResults: [...evaluation.jointResults] }
+      : {}),
+    ...(evaluation.fitResults.length > 0
+      ? { fitResults: [...evaluation.fitResults] }
+      : {}),
     acceptanceCriteriaResults: evaluation.acceptanceCriteriaResults,
     diagnostics: evaluation.diagnostics,
     outputs: evaluation.outputs,

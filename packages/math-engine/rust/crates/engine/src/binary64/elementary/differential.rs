@@ -326,39 +326,3 @@ fn the_precisions_of_the_large_reduction_agree_with_one_another() {
     assert_eq!(rem_pio2::rem_pio2_large(&[], &mut none, 0, 1), 0);
     assert_eq!(rem_pio2::rem_pio2_large(&[1.0], &mut none, 0, 4), 0);
 }
-
-#[test]
-fn remainder_agrees_with_libm_fmod() {
-    let mut rng = Rng::new(0xf30d);
-    let specials = [
-        0.0,
-        -0.0,
-        1.0,
-        -1.0,
-        0.1,
-        3.0,
-        f64::INFINITY,
-        f64::NEG_INFINITY,
-        f64::NAN,
-        5e-324,
-        f64::MAX,
-        4294967296.0,
-        1e300,
-    ];
-    for &a in &specials {
-        for &b in &specials {
-            assert!(
-                same_bits(binary64::remainder(a, b), libm::fmod(a, b)),
-                "{a:e} % {b:e}"
-            );
-        }
-    }
-    for index in 0..REGULAR {
-        let a = unary_argument(&mut rng, index);
-        let b = unary_argument(&mut rng, index.wrapping_add(7));
-        assert!(
-            same_bits(binary64::remainder(a, b), libm::fmod(a, b)),
-            "{a:e} % {b:e}"
-        );
-    }
-}

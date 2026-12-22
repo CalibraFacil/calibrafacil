@@ -95,8 +95,7 @@ const JOB_QUERY = `
     service_order_link.repair_mark_numbers,
     service_order_link.received_at as service_order_received_at,
     service_order_link.intake_condition as service_order_intake_condition,
-    service_order_link.accessories as service_order_accessories,
-    snapshot_method.accredited_scope as method_accredited_scope_current
+    service_order_link.accessories as service_order_accessories
   FROM calibration_job cj
   LEFT JOIN organization o ON cj.organization_id = o.id
   LEFT JOIN LATERAL (
@@ -106,9 +105,6 @@ const JOB_QUERY = `
     ORDER BY la.active DESC, la.position ASC, la.id ASC
     LIMIT 1
   ) primary_accreditation ON true
-  LEFT JOIN calibration_method snapshot_method
-    ON snapshot_method.id = NULLIF(cj.method_snapshot->>'methodId', '')::int
-    AND snapshot_method.organization_id = cj.organization_id
   LEFT JOIN customer c ON cj.customer_id = c.id
   LEFT JOIN asset a ON cj.asset_id = a.id
   LEFT JOIN "user" u ON cj.approved_by = u.id
@@ -197,7 +193,6 @@ export async function resolveCertificateJobData(
     performedAt: row.performed_at,
     approvedAt: row.approved_at,
     methodSnapshot: row.method_snapshot,
-    methodAccreditedScopeCurrent: row.method_accredited_scope_current,
     assetSnapshot: row.asset_snapshot,
     standardsSnapshot: row.standards_snapshot,
     environmentalSnapshot: row.environmental_snapshot,

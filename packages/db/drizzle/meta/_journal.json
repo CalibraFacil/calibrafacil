@@ -1415,6 +1415,41 @@
       "when": 1800000000000,
       "tag": "0202_method_coverage",
       "breakpoints": true
+    },
+    {
+      "idx": 203,
+      "version": "7",
+      "when": 1800000000001,
+      "tag": "0203_method_monte_carlo_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1800000000002,
+      "tag": "0204_method_pooled_repeatabilities",
+      "breakpoints": true
+    },
+    {
+      "idx": 205,
+      "version": "7",
+      "when": 1800000000003,
+      "tag": "0205_drop_method_accredited_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1800000000004,
+      "tag": "0206_method_curve_fits",
+      "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1800000000005,
+      "tag": "0207_method_monte_carlo_run",
+      "breakpoints": true
     }
   ]
 }

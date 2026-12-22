@@ -38,6 +38,8 @@ vi.mock('@calibra-facil/ui/toast-facade', () => ({
 
 function makeDraft(patch: Partial<MethodDraft> = {}): MethodDraft {
   return {
+    pooledRepeatabilities: [],
+    curveFits: [],
     id: 10,
     name: 'Método inicial',
     description: '',

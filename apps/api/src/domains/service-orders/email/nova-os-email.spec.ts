@@ -68,6 +68,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
 
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
+    if (!call) throw new Error("expected call");
     const emailInput = call[0];
     expect(emailInput.subject("pt-BR")).toContain("OS-2026-099");
   });
@@ -78,6 +79,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
 
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
+    if (!call) throw new Error("expected call");
     const emailInput = call[0];
     const ctx = {
       serviceOrder: {
@@ -111,6 +113,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
 
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
+    if (!call) throw new Error("expected call");
     const emailInput = call[0];
     const ctx = {
       serviceOrder: {
@@ -146,6 +149,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
 
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
+    if (!call) throw new Error("expected call");
     const emailInput = call[0];
     const ctx = {
       serviceOrder: {
@@ -164,7 +168,9 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
       brand: undefined,
     };
     emailInput.renderEmail(ctx);
-    const callArgs = mockNovaOsEmail.mock.calls[0][0];
+    const [firstCall] = mockNovaOsEmail.mock.calls;
+    if (!firstCall) throw new Error("expected a call");
+    const callArgs = firstCall[0];
     expect(callArgs.intakeDate).toEqual(new Date("2026-06-19T01:30:00.000Z"));
   });
 
@@ -174,6 +180,7 @@ describe("REQ-SOEMAIL-011: nova OS email sent on service order creation", () => 
 
     const call = mockSendSOEmail.mock.calls[0];
     expect(call).toBeDefined();
+    if (!call) throw new Error("expected call");
     const emailInput = call[0];
     const ctx = {
       serviceOrder: {

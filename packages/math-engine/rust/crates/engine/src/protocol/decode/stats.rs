@@ -10,7 +10,7 @@ use crate::protocol::request::{
 };
 
 use super::common::{
-    Budget, check_symbol, dof, open_probability, relationships, required, symbol_path,
+    Budget, check_symbol, dof, dof_rule, open_probability, relationships, required, symbol_path,
 };
 use super::model::{observation_series, uncertainty};
 
@@ -18,15 +18,22 @@ use super::model::{observation_series, uncertainty};
 pub(super) fn type_a(reader: &mut Reader<'_>) -> Outcome<Request> {
     let mut budget = Budget::default();
     let mut observations = None;
-    reader.object(&["observations"], |reader, name| {
+    let mut averaged = None;
+    reader.object(&["observations", "averagedReadings"], |reader, name| {
         match name {
             "observations" => observations = Some(observation_series(reader, &mut budget)?),
+            "averagedReadings" => {
+                averaged = Some(reader.integer(1, crate::protocol::limits::MAX_AVERAGED_READINGS)?);
+            }
             _ => return Err(reader.internal("decode.typeA")),
         }
         Ok(())
     })?;
+    let observations: Vec<_> = required(reader, observations, "observations")?;
+    let count = u64::try_from(observations.len()).unwrap_or(u64::MAX);
     Ok(Request::UncertaintyTypeA(TypeARequest {
-        observations: required(reader, observations, "observations")?,
+        observations,
+        averaged_readings: averaged.filter(|readings| *readings != count),
     }))
 }
 
@@ -42,12 +49,18 @@ pub(super) fn type_b(reader: &mut Reader<'_>) -> Outcome<Request> {
 pub(super) fn coverage_factor(reader: &mut Reader<'_>) -> Outcome<Request> {
     let mut probability = None;
     let mut degrees_of_freedom = None;
+    let mut rule = None;
     reader.object(
-        &["coverageProbability", "degreesOfFreedom"],
+        &[
+            "coverageProbability",
+            "degreesOfFreedom",
+            "degreesOfFreedomRule",
+        ],
         |reader, name| {
             match name {
                 "coverageProbability" => probability = Some(open_probability(reader)?),
                 "degreesOfFreedom" => degrees_of_freedom = Some(dof(reader)?),
+                "degreesOfFreedomRule" => rule = Some(dof_rule(reader)?),
                 _ => return Err(reader.internal("decode.coverageFactor")),
             }
             Ok(())
@@ -56,6 +69,7 @@ pub(super) fn coverage_factor(reader: &mut Reader<'_>) -> Outcome<Request> {
     Ok(Request::StatisticsCoverageFactor(CoverageFactorRequest {
         coverage_probability: required(reader, probability, "coverageProbability")?,
         degrees_of_freedom: degrees_of_freedom.unwrap_or(Dof::Infinite),
+        rule: required(reader, rule, "degreesOfFreedomRule")?,
     }))
 }
 

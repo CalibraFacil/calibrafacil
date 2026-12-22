@@ -26,7 +26,44 @@ use super::program::Program;
 use super::*;
 use crate::formula::{Formula, FormulaLimits};
 use crate::mc::{Distribution, InputSpec, McModel, McOptions, Probability};
-use crate::tree::{BinaryOp, Function, NodeView, Number, OwnedNode};
+use crate::tree::{BinaryOp, FormulaTree, Function, NodeView, Number, OwnedNode};
+
+/// The assessment with every elementary call certified by the exact layer,
+/// as the calculation layer makes it.
+fn assess<T: FormulaTree + ?Sized>(
+    tree: &T,
+    inputs: &[Input],
+    options: &Options,
+) -> Result<Assessment, SecondOrderError> {
+    let mut work = crate::real::Work::new(crate::real::DEFAULT_WORK_LIMIT);
+    super::assess(
+        tree,
+        inputs,
+        options,
+        &mut ExactCertificates::new(&mut work),
+    )
+}
+
+/// [`super::run`] with the certificates of [`assess`].
+fn run<T: FormulaTree + ?Sized>(
+    tree: &T,
+    inputs: &[Input],
+    options: &Options,
+) -> Result<(Assessment, Option<Coefficients>), SecondOrderError> {
+    let mut work = crate::real::Work::new(crate::real::DEFAULT_WORK_LIMIT);
+    super::run(
+        tree,
+        inputs,
+        options,
+        &mut ExactCertificates::new(&mut work),
+    )
+}
+
+/// A computation given exact certificates.
+fn certified<R>(compute: impl FnOnce(&mut dyn Certify) -> R) -> R {
+    let mut work = crate::real::Work::new(crate::real::DEFAULT_WORK_LIMIT);
+    compute(&mut ExactCertificates::new(&mut work))
+}
 
 fn tree(formula: &str) -> Formula {
     Formula::parse(formula, &FormulaLimits::DEFAULT).unwrap_or_else(|_| panic!("parse {formula}"))
@@ -78,20 +115,20 @@ mod coefficient_tables {
     use super::*;
 
     fn table(name: &str, parameter: &str, a: Bounded) -> [Bounded; 4] {
-        match name {
-            "exp" => coefficients::exp(a),
-            "log" => coefficients::log(a),
-            "log10" => coefficients::log10(a),
+        certified(|certify| match name {
+            "exp" => coefficients::exp(a, certify),
+            "log" => coefficients::log(a, certify),
+            "log10" => coefficients::log10(a, certify),
             "sqrt" => coefficients::sqrt(a),
-            "sin" => coefficients::sin(a),
-            "cos" => coefficients::cos(a),
-            "tan" => coefficients::tan(a),
-            "asin" => coefficients::asin(a),
-            "acos" => coefficients::acos(a),
-            "atan" => coefficients::atan(a),
-            "pow" => coefficients::power(a, Bounded::rounded(float(parameter))),
+            "sin" => coefficients::sin(a, certify),
+            "cos" => coefficients::cos(a, certify),
+            "tan" => coefficients::tan(a, certify),
+            "asin" => coefficients::asin(a, certify),
+            "acos" => coefficients::acos(a, certify),
+            "atan" => coefficients::atan(a, certify),
+            "pow" => coefficients::power(a, Bounded::rounded(float(parameter)), certify),
             other => panic!("function {other}"),
-        }
+        })
         .unwrap_or_else(|reason| panic!("{name} {parameter} at {a:?}: {reason:?}"))
     }
 
@@ -1311,7 +1348,7 @@ mod behaviours {
         ));
         let bad_options = Options {
             left_out_variance: -1.0,
-            ..options
+            ..options.clone()
         };
         assert!(matches!(
             assess(
@@ -1803,14 +1840,26 @@ mod resolution {
     }
 }
 
-/// The relative error `mc::student::two_tailed_inverse` is held to by its
-/// tests against the exact layer (`mc::student`: every method within 1e-13;
-/// measured 4.7e-14 on 12 475 points): the bound of `program.rs` (`2^-30` of
-/// `max(|t|, 1)`) keeps a margin of a thousand over it.
-const STUDENT_T_MEASURED: f64 = 1.0e-13;
-
+/// The certificates of the exact layer: a call is proved once per argument
+/// and computed value, and a power's exponent is part of its argument, so
+/// that 2^2 = 4 (exact, its bound 10^-33 of the value) and a wrong 2^3 = 4
+/// (off by 4) are two calls with their own bounds.
 #[test]
-fn the_student_t_bound_is_the_power_of_two_it_names() {
-    assert_eq!(program::STUDENT_T_ACCURACY, binary64::pow2(-30));
-    const { assert!(program::STUDENT_T_ACCURACY > 1000.0 * STUDENT_T_MEASURED) };
+fn a_certificate_belongs_to_its_whole_argument() {
+    let mut work = crate::real::Work::new(crate::real::DEFAULT_WORK_LIMIT);
+    let mut certificates = ExactCertificates::new(&mut work);
+    let exact = certificates
+        .error(Certified::Pow, [2.0, 2.0], 4.0)
+        .unwrap_or(f64::INFINITY);
+    assert!(exact <= 1.0e-32, "{exact}");
+    assert_eq!(
+        certificates.error(Certified::Pow, [2.0, 2.0], 4.0).ok(),
+        Some(exact)
+    );
+    assert_eq!(certificates.count(), 1);
+    let wrong = certificates
+        .error(Certified::Pow, [2.0, 3.0], 4.0)
+        .unwrap_or(0.0);
+    assert!(wrong >= 4.0, "{wrong}");
+    assert_eq!(certificates.count(), 2);
 }

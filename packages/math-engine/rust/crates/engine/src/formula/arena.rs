@@ -24,6 +24,11 @@ pub type NodeId = u32;
 pub struct Literal {
     pub(super) value: Exact,
     pub(super) text: String,
+    /// For a literal the engine built rather than read (`compose`): the bits
+    /// of the binary64 number the binary64 layers use for it and of a bound
+    /// on its distance from `value`. `None` for a literal of the text, which
+    /// they read from `text`.
+    pub(super) binary: Option<(u64, u64)>,
 }
 
 /// One node of the arena.

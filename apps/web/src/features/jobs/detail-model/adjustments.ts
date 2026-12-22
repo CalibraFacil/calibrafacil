@@ -1,47 +1,53 @@
+import { canonicalTextOf } from '@calibra-facil/shared/decimal'
 import {
-  canonicalTextOf,
-  compareDecimals,
-  readReportValue,
-  signOfDecimal,
-} from '@calibra-facil/shared/decimal'
-import type { ResultRowRole } from '@calibra-facil/shared/measurement-report'
+  conformityTableIn,
+  type ConformityPoint,
+  type ConformityRecord,
+} from '@calibra-facil/shared/decision-rule'
+import {
+  acceptanceCriterionKey,
+  recordedCriterionOutcomes,
+  type ResultRowRole,
+} from '@calibra-facil/shared/measurement-report'
 import {
   type AcceptanceItem,
   type AdjustmentSummaryRow,
   type ReviewMethodColumn,
   type ReviewValidation,
 } from './types'
-import { decimalValues } from './job-values'
 import { phaseOutput, type RecordResults } from './reported-results'
-
-function mentions(expression: string, key: string): boolean {
-  return new RegExp(`(^|[^A-Za-z0-9_])${key}([^A-Za-z0-9_]|$)`).test(expression)
-}
 
 export function buildAdjustmentSummaryRows({
   indicationRows,
   columns,
   pointKey,
   record,
+  conformity = null,
   uncertaintyComparable = { before: true, after: true },
 }: {
   indicationRows: Array<Record<string, unknown>>
   columns: ReadonlyArray<ReviewMethodColumn>
   pointKey: string | null
   record: RecordResults
+  conformity?: ConformityRecord | null
   uncertaintyComparable?: { before: boolean; after: boolean }
 }): AdjustmentSummaryRow[] {
   const series = (role: ResultRowRole, phase: 'before' | 'after') =>
     record.valuesOf(phaseOutput(record, role, phase))
   const beforeErrors = series('primary_result', 'before')
   const afterErrors = series('primary_result', 'after')
-  const beforeMargins = series('conformity_margin', 'before')
-  const afterMargins = series('conformity_margin', 'after')
+  const decidedIn = (phase: 'before' | 'after') => {
+    const points = conformityTableIn(conformity, [phase])?.points ?? []
+    return (index: number): ConformityPoint | null =>
+      points.find((point) => point.row === index) ?? null
+  }
+  const beforePointAt = decidedIn('before')
+  const afterPointAt = decidedIn('after')
   const beforeUncertainties = series('expanded_uncertainty', 'before')
   const afterUncertainties = series('expanded_uncertainty', 'after')
   const readingsIn = (phase: 'before' | 'after') =>
     columns.filter(
-      (column) => column.type === 'number' && column.phase === phase,
+      (column) => column.role === 'reading' && column.phase === phase,
     )
   const beforeColumns = readingsIn('before')
   const afterColumns = readingsIn('after')
@@ -54,8 +60,10 @@ export function buildAdjustmentSummaryRows({
       afterReadings: afterColumns.map((column) => row[column.key]),
       beforeError: beforeErrors[index] ?? undefined,
       afterError: afterErrors[index] ?? undefined,
-      beforeMargin: canonicalTextOf(beforeMargins[index]),
-      afterMargin: canonicalTextOf(afterMargins[index]),
+      beforeMargin: canonicalTextOf(beforePointAt(index)?.margin),
+      afterMargin: canonicalTextOf(afterPointAt(index)?.margin),
+      beforePoint: beforePointAt(index),
+      afterPoint: afterPointAt(index),
       beforeUncertainty: uncertaintyComparable.before
         ? canonicalTextOf(beforeUncertainties[index])
         : null,
@@ -68,52 +76,25 @@ export function buildAdjustmentSummaryRows({
 
 export function buildAcceptanceItems({
   validations,
-  displayReviewData,
-  displayReviewResults,
-  record,
+  results,
 }: {
   validations: ReviewValidation[]
-  displayReviewData: Record<string, unknown> | null | undefined
-  displayReviewResults: Record<string, unknown> | null | undefined
-  record: RecordResults
+  results: Readonly<Record<string, unknown>> | null | undefined
 }): AcceptanceItem[] {
-  const marginOutputs = record.sets.flatMap((set) =>
-    set.outputs.conformity_margin ? [set.outputs.conformity_margin] : [],
-  )
+  const outcomes = recordedCriterionOutcomes(results)
   return validations.map((validation, index) => {
     const expression = `${validation.leftExpression} ${validation.operator} ${validation.rightExpression}`
-    let status: AcceptanceItem['status'] = 'unknown'
-
-    const margin = marginOutputs.find((output) =>
-      mentions(expression, output.key),
-    )
-    if (margin) {
-      const margins = decimalValues(record.valuesOf(margin))
-      status =
-        margins.length === 0
-          ? 'unknown'
-          : margins.every((value) => signOfDecimal(value) >= 0)
-            ? 'ok'
+    const passed = outcomes.get(acceptanceCriterionKey(index))
+    const status: AcceptanceItem['status'] =
+      passed === true
+        ? 'ok'
+        : passed === false
+          ? validation.severity === 'warning'
+            ? 'warning'
             : 'error'
-    } else if (
-      expression.includes('maior_desvio_excentricidade_apos') &&
-      expression.includes('tolerancia_maxima')
-    ) {
-      const deviations = decimalValues(
-        displayReviewResults?.maior_desvio_excentricidade_apos,
-      )
-      const tolerance = readReportValue(displayReviewData?.tolerancia_maxima)
-      status =
-        deviations.length === 0 || tolerance == null
-          ? 'unknown'
-          : deviations.every(
-                (deviation) => compareDecimals(deviation, tolerance) <= 0,
-              )
-            ? 'ok'
-            : 'error'
-    } else if (validation.severity === 'warning') {
-      status = 'warning'
-    }
+          : validation.severity === 'warning'
+            ? 'warning'
+            : 'unknown'
 
     return {
       key: `${expression}-${index}`,

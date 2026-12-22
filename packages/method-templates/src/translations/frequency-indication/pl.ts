@@ -12,25 +12,21 @@ export const pl: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Współczynnik k ze świadectwa wzorca",
   "field.pontos_rotacao.column.resolucao.label": "Rozdzielczość przyrządu",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Niepewność dryfu/starzenia się wzorca",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Granica dryfu/starzenia wzorca (± największa zmiana)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Niepewność rozdzielczości odczytu wzorca",
   "field.pontos_rotacao.column.leitura_1.label": "Odczyt 1",
   "field.pontos_rotacao.column.leitura_2.label": "Odczyt 2",
   "field.pontos_rotacao.column.leitura_3.label": "Odczyt 3",
-  "formula.media.label": "Średnie wskazanie",
-  "formula.erro.label": "Błąd wskazania (E)",
-  "formula.desvio_padrao.label": "Odchylenie standardowe eksperymentalne",
-  "formula.var_repetibilidade.label": "Wariancja powtarzalności (typ A)",
-  "formula.u_repetibilidade.label": "Niepewność powtarzalności (typ A)",
-  "formula.u_resolucao.label": "Niepewność rozdzielczości",
-  "formula.u_referencia.label": "Niepewność wzorca odniesienia",
-  "formula.var_combinada.label": "Wariancja złożona",
-  "formula.u_combinada.label": "Niepewność standardowa złożona",
-  "formula.veff.label": "Efektywna liczba stopni swobody (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Współczynnik rozszerzenia (k)",
-  "formula.u_expandida.label": "Niepewność rozszerzona (U)",
+  "model.erro_rotacao.label": "Błąd wskazania (E)",
+  "model.erro_rotacao.quantity.n_i.label": "Średnie wskazanie tachometru",
+  "model.erro_rotacao.quantity.n_ref.label": "Prędkość obrotowa odniesienia",
+  "model.erro_rotacao.quantity.dn_res.label": "Rozdzielczość tachometru",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Dryft i starzenie się wzorca odniesienia",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Rozdzielczość odczytu wzorca odniesienia",
   "certificate.section.0.title": "METODA",
   "certificate.section.0.paragraph.0":
     "Wzorcowanie wykonuje się przez bezpośrednie porównanie prędkości obrotowej odniesienia ze wskazaniem tachometru. Błąd wskazania wynosi E = średnie wskazanie − wartość odniesienia.",
@@ -50,7 +46,7 @@ export const pl: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "Niepewność standardową złożoną wyznaczono zgodnie z EA-4/02 (§4.1), łącząc metodą pierwiastka z sumy kwadratów udziały powtarzalności (typ A), rozdzielczości przyrządu, wzorca odniesienia, dryfu/starzenia się wzorca i rozdzielczości odczytu wzorca.",
   "certificate.section.2.paragraph.1":
-    "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (EA-4/02 Załącznik E). Ponieważ badanie obejmuje 3 odczyty (mniej niż 10 obserwacji), stały współczynnik k = 2 nie ma zastosowania (EA-4/02 §5.3): k dąży do 2, gdy przeważają składniki typu B, i rośnie, gdy przeważa powtarzalność.",
+    "Niepewność rozszerzona wynosi U = k·u_c, przy czym współczynnik rozszerzenia k wyznaczono na podstawie efektywnej liczby stopni swobody (Welch–Satterthwaite) i rozkładu t-Studenta dla prawdopodobieństwa rozszerzenia wynoszącego około 95,45% (EA-4/02 Załącznik E). Ponieważ badanie obejmuje 3 odczyty (mniej niż 10 obserwacji), stały współczynnik k = 2 nie ma zastosowania (EA-4/02 §5.3): k dąży do 2, gdy przeważają składniki typu B, i rośnie, gdy przeważa powtarzalność. Gdy dominuje udział prostokątny (pozostałe łącznie nie przekraczają 0,3 jego wartości), k jest współczynnikiem rozkładu prostokątnego, 1,65 dla 95 % (EA-4/02 §S9.14). Metoda przyjmuje współczynnik rozkładu tylko wtedy, gdy przedział, który on daje, pokrywa deklarowane prawdopodobieństwo z dokładnością do 0,5 punktu procentowego (dla składowej prostokątnej przy 95,45 %, gdy pozostałe razem wynoszą co najwyżej 0,114 jej wartości); w przeciwnym razie zachowuje współczynnik Studenta, a świadectwo podaje, że przedział pokrywa więcej niż deklarowane prawdopodobieństwo.",
   "certificate.section.2.paragraph.2":
     "Spójność pomiarowa: prędkość obrotowa odniesienia jest spójna pomiarowo z SI (sekunda / herc) poprzez łańcuch wzorcowań wzorca odniesienia zadeklarowany w jego świadectwie; ta metoda nie wprowadza własnego wzorca czasu/częstotliwości. Nie istnieje dedykowany przewodnik dziedzinowy dla prędkości obrotowej/częstotliwości — stosuje się ogólny EA-4/02, który może wymagać uzupełnienia specyficznego dla dziedziny (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -84,12 +80,18 @@ export const pl: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (spójność pomiarowa)",
   "governance.conformance.4.note":
     "Prędkość obrotowa odniesienia jest spójna pomiarowo z SI (sekunda / herc) poprzez łańcuch wzorcowań wzorca, zadeklarowany w świadectwie wzorca; ta metoda nie wprowadza własnego wzorca czasu/częstotliwości. Nie istnieje dedykowany przewodnik dziedzinowy dla prędkości obrotowej/częstotliwości: stosuje się ogólny EA-4/02, który może wymagać uzupełnienia specyficznego dla dziedziny.",
+  "governance.conformance.5.ref": "EA-4/02 i NIT-DICLA-021 (stopnie swobody k)",
+  "governance.conformance.5.note":
+    "Zadeklarowana reguła dla stopni swobody współczynnika rozszerzenia: obcięta. Współczynnik k rozkładu t przyjmuje się przy efektywnych stopniach swobody obciętych do najbliższej mniejszej liczby całkowitej, jak przepisują EA-4/02 i NIT-DICLA-021 przy odczycie ich tablicy współczynników rozszerzenia i jak dopuszcza GUM; świadectwo drukuje tę liczbę całkowitą. Ta metoda jest napisana dla laboratoriów akredytowanych według zasad EA lub Cgcre; poza nimi GUM dopuszcza też regułę ułamkową, którą laboratorium może zadeklarować w metodzie.",
+  "governance.conformance.6.ref": "EA-4/02 i EURAMET cg-18 (dominujący udział)",
+  "governance.conformance.6.note":
+    "Zadeklarowany wybór, gdy dominuje jeden udział o rozkładzie prostokątnym, trójkątnym lub w kształcie litery U (pozostałe łącznie nie przekraczają 0,3 jego wartości): współczynnik tego rozkładu. Wynik ma wtedy zasadniczo rozkład tego udziału i metoda efektywnych stopni swobody nie ma zastosowania; k jest współczynnikiem rozkładu dla zadeklarowanego prawdopodobieństwa (1,65 dla prostokątnego przy 95 %), a świadectwo podaje, z którego rozkładu pochodzi. Silnik wskazuje dominujący udział; ekran przeglądu go pokazuje. Metoda przyjmuje współczynnik rozkładu tylko wtedy, gdy przedział, który on daje, pokrywa deklarowane prawdopodobieństwo z dokładnością do 0,5 punktu procentowego (dla składowej prostokątnej przy 95,45 %, gdy pozostałe razem wynoszą co najwyżej 0,114 jej wartości); w przeciwnym razie zachowuje współczynnik Studenta, a świadectwo podaje, że przedział pokrywa więcej niż deklarowane prawdopodobieństwo.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (wzorzec odniesienia)",
   "governance.verificar.0.item":
     "Wartość umowna, niepewność rozszerzona U i współczynnik k wzorca odniesienia są wypełniane automatycznie na podstawie wybranego wzorca odniesienia (z możliwością edycji); przed wystawieniem świadectwa sprawdź je ze świadectwem wzorca.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (dryf wzorca)",
   "governance.verificar.1.item":
-    "Niepewność standardowa dryfu/starzenia się wzorca odniesienia (u_deriva_padrao), rozkład prostokątny ± maksymalna zmiana podzielona przez √3, jest wypełniana automatycznie na podstawie wybranego wzorca odniesienia, gdy świadectwo deklaruje dryf (z możliwością edycji); 0 w razie braku historii — sprawdź ze świadectwem.",
+    "Granica dryfu/starzenia wzorca odniesienia (deriva_padrao), największa oczekiwana zmiana ± między wzorcowaniami, wchodzi jako rozkład prostokątny, u = granica/√3; jest wypełniana automatycznie na podstawie wybranego wzorca odniesienia, gdy wzorzec deklaruje granicę dryfu (z możliwością edycji); 0 w razie braku historii — sprawdź ze świadectwem.",
   "governance.verificar.2.ref": "EA-4/02 M:2022 (rozdzielczość odczytu wzorca)",
   "governance.verificar.2.item":
     "WARTOŚĆ do podania: niepewność standardowa rozdzielczości ODCZYTU wzorca (u_resolucao_referencia), gdy wartość odniesienia jest ODCZYTYWANA (stroboskop/licznik), a nie jest certyfikowaną wartością umowną. Wpisz 0, gdy odniesieniem jest certyfikowana wartość nastawy; w przeciwnym razie podaj miejsce dziesiętne swojego wzorca.",

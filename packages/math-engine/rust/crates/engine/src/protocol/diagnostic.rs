@@ -73,6 +73,7 @@ diagnostic_codes! {
     DegreesOfFreedomCorrelated, "DIAG_DEGREES_OF_FREEDOM_CORRELATED", Info;
     CoverageFactorFixed, "DIAG_COVERAGE_FACTOR_FIXED", Info;
     TypeAEstimateGiven, "DIAG_TYPE_A_ESTIMATE_GIVEN", Info;
+    DominantNonNormalContribution, "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION", Warning;
     SecondOrderSignificant, "DIAG_SECOND_ORDER_SIGNIFICANT", Warning;
     SecondOrderNearDomainEdge, "DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE", Warning;
     SecondOrderCorrelatedInputs, "DIAG_SECOND_ORDER_CORRELATED_INPUTS", Info;
@@ -82,10 +83,14 @@ diagnostic_codes! {
     SecondOrderVarianceNegative, "DIAG_SECOND_ORDER_VARIANCE_NEGATIVE", Warning;
     SecondOrderRatioUndefined, "DIAG_SECOND_ORDER_RATIO_UNDEFINED", Info;
     MonteCarloNotValidated, "DIAG_MONTE_CARLO_NOT_VALIDATED", Warning;
+    MonteCarloValidationInconclusive, "DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE", Warning;
     MonteCarloNotStabilized, "DIAG_MONTE_CARLO_NOT_STABILIZED", Warning;
     MonteCarloMomentsUndefined, "DIAG_MONTE_CARLO_MOMENTS_UNDEFINED", Info;
     MonteCarloUndefinedDraws, "DIAG_MONTE_CARLO_UNDEFINED_DRAWS", Warning;
     MonteCarloUnavailable, "DIAG_MONTE_CARLO_UNAVAILABLE", Warning;
+    MonteCarloNormalMarginals, "DIAG_MONTE_CARLO_NORMAL_MARGINALS", Warning;
+    FitSharedDegreesOfFreedom, "DIAG_FIT_SHARED_DEGREES_OF_FREEDOM", Warning;
+    FitQuantitiesOmitted, "DIAG_FIT_QUANTITIES_OMITTED", Info;
 }
 
 /// One diagnostic of a result.

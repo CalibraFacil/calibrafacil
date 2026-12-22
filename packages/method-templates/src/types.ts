@@ -6,6 +6,7 @@ import type {
 import type {
   MethodCertificateContent,
   MethodCoverage,
+  MethodCurveFit,
   MethodTemplateLanguage,
   MethodFormula,
   MethodInputField,
@@ -31,6 +32,7 @@ export type TemplateProductDefinition = {
   variableBindings: MethodVariableBinding[];
   formulas: MethodFormula[];
   measurementModels: MethodMeasurementModel[];
+  curveFits: MethodCurveFit[];
   coverage: MethodCoverage | null;
   validations: MethodValidation[];
   uncertaintyParams: MethodTypeBComponent[];
@@ -86,6 +88,8 @@ export type TemplateSource = {
   dataFields: readonly JsonRecord[];
   formulas: readonly JsonRecord[];
   measurementModels?: readonly JsonRecord[];
+  curveFits?: readonly JsonRecord[];
+  validations?: readonly JsonRecord[];
   coverage?: MethodCoverage;
   certificateContent?: JsonRecord;
   previewScenarios?: readonly MethodPreviewScenario[];
@@ -111,7 +115,6 @@ export type TemplateModule = {
   templateVersion: number;
   discipline: string;
   defaultName: string;
-  defaultAccreditedScope: boolean;
   citations: readonly string[];
   buildDraft(args?: BuildDraftArgs): MethodDraft;
   productDefinition: TemplateProductDefinition;

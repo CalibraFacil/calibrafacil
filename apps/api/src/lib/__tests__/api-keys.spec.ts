@@ -103,9 +103,9 @@ describe("extractApiKeyFromRequest", () => {
       "Bearer token-mixed",
     ];
     const expected = ["token-upper", "token-lower", "token-mixed"];
-    for (let i = 0; i < variants.length; i++) {
+    for (const [i, variant] of variants.entries()) {
       const req = new Request("https://example.com/api", {
-        headers: { authorization: variants[i] },
+        headers: { authorization: variant },
       });
       expect(extractApiKeyFromRequest(req)).toBe(expected[i]);
     }

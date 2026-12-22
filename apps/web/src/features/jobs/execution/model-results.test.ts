@@ -28,7 +28,7 @@ const evaluator = await loadMethodEvaluator()
 
 const MODEL_TEMPLATES = [
   { key: 'humidity-magnus', model: 'erro_ur', table: 'pontos_umidade' },
-  { key: 'volume-glassware', model: 'volume_v0', table: 'determinacoes' },
+  { key: 'volume-glassware', model: 'volume_v0', table: 'ponto' },
 ] as const
 
 function setup(templateKey: (typeof MODEL_TEMPLATES)[number]['key']) {
@@ -139,7 +139,13 @@ describe('a measurement model shows its result while the method is executed', ()
       expect(readout.uncertainty?.k).toBe(
         formatCoverageFactor(Array.isArray(k) ? k[0] : k),
       )
-      expect(readout.uncertainty?.degreesOfFreedom).toBeTruthy()
+      expect(readout.uncertainty?.degreesOfFreedom).toBe(
+        results[`${entry.model}:veff`]?.displayValues?.[0],
+      )
+      expect(readout.uncertainty?.unit).toBe(
+        formulas.find((formula) => formula.outputKey === `${entry.model}:U`)
+          ?.unit,
+      )
     })
 
     it(`${entry.key}: the saved result shows the same figures as the preview`, () => {

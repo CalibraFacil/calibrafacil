@@ -1,7 +1,6 @@
 import {
   accreditationBodyName,
   accreditationNumberText,
-  isAccreditationSealEligible,
   resolveAccreditationScheme,
   resolveLabTimeZone,
   type CalibrationPhaseMode,
@@ -22,6 +21,11 @@ import {
   formatInstant,
 } from "@calibra-facil/shared/format";
 import { certificateVerificationUrl } from "@calibra-facil/shared/public-urls";
+import type {
+  MeasurementUnit,
+  MethodTableColumnRole,
+  MethodTableRole,
+} from "@calibra-facil/shared";
 import type {
   CalibrationProviderFacts,
   FrozenAccreditation,
@@ -120,6 +124,8 @@ export type CertificateJobData = {
 export type StatedCoverageRow = {
   coverageFactor: string;
   effectiveDegreesOfFreedom: string | null;
+  dominantDistribution?: "rectangular" | "triangular" | "uShaped";
+  dominantKeptStudent?: "rectangular" | "triangular" | "uShaped";
 };
 
 export type StatedCoverageTable = {
@@ -171,6 +177,7 @@ type MethodInputField = {
   allowOverride?: boolean;
   phaseBlockKey?: string;
   phaseBlockLabel?: string;
+  tableRole?: MethodTableRole;
   pointColumn?: string;
   eccentricityIndicator?: {
     enabled?: boolean;
@@ -179,8 +186,7 @@ type MethodInputField = {
   weighingRangeResolver?: {
     enabled?: boolean;
     assetSpecKey?: string;
-    pointColumn?: string;
-    pointUnit?: "mg" | "g" | "kg";
+    pointUnit?: MeasurementUnit;
     targetColumns?: {
       rangeLabel?: string;
       rangeMin?: string;
@@ -204,7 +210,7 @@ type MethodInputField = {
       | "uncertainty"
       | "resolution"
       | "other";
-    role?: "standard_value" | "mass_standard_composition";
+    role?: MethodTableColumnRole;
     phase?: "before" | "after" | "always";
     massComposition?: {
       targetUnit?: "mg" | "g" | "kg";
@@ -213,7 +219,7 @@ type MethodInputField = {
         certifiedValue?: string;
         compositionLabel?: string;
         expandedUncertainty?: string;
-        expandedUncertaintySquares?: string;
+        standardUncertainty?: string;
         maxError?: string;
         drift?: string;
         buoyancy?: string;
@@ -233,6 +239,7 @@ type MethodMeasurementModelSnapshot = {
   key: string;
   label?: string;
   outputUnit?: string;
+  quantities?: unknown[];
   scope?: MethodFormulaScope;
   reporting?: {
     includeInCertificate?: boolean;
@@ -254,13 +261,35 @@ export type MethodFormula = {
   reporting?: MethodFormulaReporting;
 };
 
+type CurveFitSourceSnapshot =
+  | { kind: "column"; columnKey: string }
+  | { kind: "formula"; key: string }
+  | { kind: "model"; key: string };
+
+export type MethodCurveFitSnapshot = {
+  key: string;
+  label: string;
+  tableKey: string;
+  x: CurveFitSourceSnapshot;
+  y: CurveFitSourceSnapshot;
+  uncertainty: "stated" | "residuals";
+  degree: number;
+  intercept: boolean;
+  center?: string | number;
+  coverageProbability?: string | number;
+  sharedQuantities?: string[];
+  xUnit?: string;
+  outputUnit?: string;
+  reporting?: { includeInCertificate: boolean };
+};
+
 type MethodCertificateContent = {
   procedureCode?: string;
   referenceStandards?: string[];
   certifiedValuesDisplay?: "full" | "hidden";
   massCompositionDisplay?: "full" | "hidden";
   uncertaintyBudgetDisplay?: "full" | "hidden";
-  decisionRuleStatement?: string;
+  decisionRule?: unknown;
 };
 
 export type MethodSnapshot = {
@@ -270,8 +299,8 @@ export type MethodSnapshot = {
   dataFields?: MethodInputField[];
   formulas?: MethodFormula[];
   measurementModels?: MethodMeasurementModelSnapshot[];
+  curveFits?: MethodCurveFitSnapshot[];
   certificateContent?: MethodCertificateContent | null;
-  accreditedScope?: boolean;
   engineVersion?: string | null;
   methodFingerprint?: string | null;
 };
@@ -353,6 +382,7 @@ export type AssetSnapshot = {
 };
 
 export type BuildCertificateDataOptions = {
+  accredited?: boolean;
   renderAccreditationSeal?: (
     accreditationNumber: string | null | undefined,
   ) => string;
@@ -739,12 +769,7 @@ export function buildCertificateData(
   const calibrationResults = resultRows.filter(
     (row) => row.group === "calibration_result",
   );
-  const certificateAccredited = isAccreditationSealEligible({
-    lab: job.lab,
-    methodAccreditedScope: job.methodSnapshot?.accreditedScope,
-    scopeOverrideJustification: job.scopeOverrideJustification,
-    atDate: new Date(),
-  });
+  const certificateAccredited = options.accredited ?? false;
   const accreditationScheme = resolveAccreditationScheme(job.lab);
   const accreditationNumberFormatted = accreditationNumberText(job.lab);
   const lab = {
@@ -794,7 +819,6 @@ export function buildCertificateData(
     accreditation: {
       accredited: certificateAccredited,
       labActive: job.lab.accreditationActive ?? false,
-      methodAccreditedScope: job.methodSnapshot?.accreditedScope ?? false,
       number: job.lab.accreditationNumber,
       numberFormatted: accreditationNumberFormatted,
       body: job.lab.accreditationBody,

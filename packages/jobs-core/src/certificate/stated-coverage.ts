@@ -1,6 +1,7 @@
 import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
 import {
   recordedDeclaredCoverage,
+  recordedModelFactorProbability,
   type CertificateJobData,
   type CertificateStatedCoverage,
   type StatedCoverageRow,
@@ -9,10 +10,12 @@ import {
 import {
   checkStatedCoverage,
   isProbabilityText,
+  reportGrid,
   type CoverageFactorOf,
   type CoverageFacts,
 } from "@calibra-facil/shared/decimal";
 import {
+  recordedDominantDistribution,
   recordedResultSource,
   reportedResultSets,
   reportedValues,
@@ -22,6 +25,7 @@ import {
   type ReportedResultSource,
 } from "@calibra-facil/shared/measurement-report";
 import { isRecord } from "@calibra-facil/shared/record";
+import { pointOfRow, tableLabelOf } from "./point-labels";
 
 export type CertificateResultsSource = Pick<
   CertificateJobData,
@@ -79,28 +83,98 @@ function modelEntryAt(
   return isRecord(row) ? row : null;
 }
 
+type RowCoverageFacts = {
+  coverage: RowCoverage;
+  coverageDegreesOfFreedom?: unknown;
+  dominantContribution?: CoverageFacts["dominantContribution"];
+};
+
+function degreesOfFreedomRuleOf(
+  value: unknown,
+): "truncated" | "fractional" | null {
+  return value === "truncated" || value === "fractional" ? value : null;
+}
+
+function dominantDiagnosticOf(
+  entry: Record<string, unknown>,
+): CoverageFacts["dominantContribution"] {
+  const diagnostics = Array.isArray(entry.diagnostics) ? entry.diagnostics : [];
+  for (const diagnostic of diagnostics) {
+    if (
+      !isRecord(diagnostic) ||
+      diagnostic.code !== "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION" ||
+      !isRecord(diagnostic.params)
+    ) {
+      continue;
+    }
+    const { quantity, distribution } = diagnostic.params;
+    if (
+      typeof quantity === "string" &&
+      (distribution === "rectangular" ||
+        distribution === "triangular" ||
+        distribution === "uShaped")
+    ) {
+      return { quantity, distribution };
+    }
+  }
+  return null;
+}
+
+export function rowCoverageFactsOf(
+  job: CertificateResultsSource,
+  set: ReportedResultSet,
+  index: number,
+): RowCoverageFacts | null {
+  const expanded = set.outputs.expanded_uncertainty;
+  if (expanded?.source.kind === "model") {
+    const source = recordedResultSource(job.results);
+    const model = source.models.find((item) => item.key === expanded.key);
+    const entry = modelEntryAt(expanded, source, index);
+    if (!model || !entry) return null;
+    const dominant = recordedDominantDistribution(model, index);
+    if (dominant) {
+      return {
+        coverage: {
+          kind: "dominant_distribution",
+          probability: dominant.probability,
+          distribution: dominant.distribution,
+        },
+      };
+    }
+    const dominantContribution = dominantDiagnosticOf(entry);
+    const probability = entry.coverageProbability;
+    if (isProbabilityText(probability)) {
+      const rule = degreesOfFreedomRuleOf(model.degreesOfFreedomRule);
+      return rule === null
+        ? null
+        : {
+            coverage: {
+              kind: "probability",
+              probability,
+              degreesOfFreedomRule: rule,
+            },
+            coverageDegreesOfFreedom: entry.coverageDegreesOfFreedom,
+            dominantContribution,
+          };
+    }
+    const claimed = recordedModelFactorProbability(job.results, expanded.key);
+    return claimed === null
+      ? null
+      : {
+          coverage: { kind: "factor", factor: null, probability: claimed },
+          dominantContribution,
+        };
+  }
+  const declared = recordedDeclaredCoverage(job.results);
+  return declared === null ? null : { coverage: declared };
+}
+
 export function rowCoverageOf(
   job: CertificateResultsSource,
   set: ReportedResultSet,
   index: number,
 ): RowCoverage | null {
-  const expanded = set.outputs.expanded_uncertainty;
-  if (expanded?.source.kind === "model") {
-    const entry = modelEntryAt(
-      expanded,
-      recordedResultSource(job.results),
-      index,
-    );
-    const probability = entry?.coverageProbability;
-    return isProbabilityText(probability)
-      ? { kind: "probability", probability }
-      : { kind: "factor", factor: null };
-  }
-  const declared = recordedDeclaredCoverage(job.results);
-  if (declared === null) return null;
-  return declared.kind === "probability"
-    ? declared
-    : { kind: "factor", factor: declared.factor };
+  return rowCoverageFactsOf(job, set, index)?.coverage ?? null;
 }
 
 function valuesOf(
@@ -118,6 +192,7 @@ function checkSet(
   coverageFactorOf: CoverageFactorOf,
 ): SetCheck {
   const tableKey = set.tableKey ?? "";
+  const table = { tableKey, tableLabel: tableLabelOf(job, tableKey) };
   const anchor = resultValueOutput(set);
   if (!anchor || set.ambiguous.length > 0) return { rows: [], gaps: [] };
   const source = recordedResultSource(job.results);
@@ -127,7 +202,7 @@ function checkSet(
     gaps.push({
       gap: "result_role_undeclared",
       role: "combined_standard_uncertainty",
-      tableKey,
+      ...table,
     });
     return { rows: [], gaps };
   }
@@ -138,15 +213,19 @@ function checkSet(
   const degrees = valuesOf(outputs.effective_degrees_of_freedom, source);
   const rows: StatedCoverageRow[] = [];
   anchorValues.forEach((_, index) => {
-    const coverage = rowCoverageOf(job, set, index);
-    if (coverage === null) {
+    const facts = rowCoverageFactsOf(job, set, index);
+    if (facts === null) {
       gaps.push({ gap: "coverage_unrecorded" });
       return;
     }
-    if (coverage.kind === "probability") {
+    const { coverage } = facts;
+    {
       const missing = (
         [
-          ["coverage_factor", outputs.coverage_factor],
+          [
+            "coverage_factor",
+            coverage.kind === "probability" ? outputs.coverage_factor : true,
+          ],
           [
             "effective_degrees_of_freedom",
             outputs.effective_degrees_of_freedom,
@@ -154,7 +233,7 @@ function checkSet(
         ] as const
       ).filter(([, output]) => !output);
       for (const [role] of missing) {
-        gaps.push({ gap: "result_role_undeclared", role, tableKey });
+        gaps.push({ gap: "result_role_undeclared", role, ...table });
       }
       if (missing.length > 0) return;
     }
@@ -165,6 +244,8 @@ function checkSet(
         combinedStandardUncertainty: combined[index] ?? null,
         expandedUncertainty: expanded[index] ?? null,
         effectiveDegreesOfFreedom: degrees[index] ?? null,
+        coverageDegreesOfFreedom: facts.coverageDegreesOfFreedom,
+        dominantContribution: facts.dominantContribution ?? null,
       },
       coverageFactorOf,
     );
@@ -172,15 +253,19 @@ function checkSet(
       rows.push(result.stated);
       return;
     }
-    const at = { tableKey, phase: set.phase, row: index };
+    const point = {
+      ...table,
+      row: index,
+      point: pointOfRow(job, tableKey, index, reportGrid(expanded[index])),
+    };
+    const at = { ...point, phase: set.phase };
     const failure = result.failure;
     switch (failure.relation) {
       case "uncomputed":
         gaps.push({
           gap: "result_role_uncomputed",
           role: failure.role,
-          tableKey,
-          row: index,
+          ...point,
         });
         return;
       case "expanded_uncertainty":
@@ -206,6 +291,33 @@ function checkSet(
           coverageFactor: failure.coverageFactor,
           expectedCoverageFactor: failure.expectedCoverageFactor,
           probability: failure.probability,
+          effectiveDegreesOfFreedom: failure.effectiveDegreesOfFreedom,
+        });
+        return;
+      case "fixed_coverage_factor":
+        gaps.push({
+          gap: "fixed_coverage_factor_too_small",
+          ...at,
+          coverageFactor: failure.coverageFactor,
+          requiredCoverageFactor: failure.requiredCoverageFactor,
+          probability: failure.probability,
+          effectiveDegreesOfFreedom: failure.effectiveDegreesOfFreedom,
+        });
+        return;
+      case "fixed_coverage_factor_not_normal":
+        gaps.push({
+          gap: "fixed_coverage_factor_not_normal",
+          ...at,
+          coverageFactor: failure.coverageFactor,
+          probability: failure.probability,
+          quantity: failure.quantity,
+          distribution: failure.distribution,
+        });
+        return;
+      case "degrees_of_freedom_below_one":
+        gaps.push({
+          gap: "degrees_of_freedom_below_one",
+          ...at,
           effectiveDegreesOfFreedom: failure.effectiveDegreesOfFreedom,
         });
         return;

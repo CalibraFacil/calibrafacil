@@ -17,14 +17,14 @@ português europeu, ou um deles junto com o inglês (veja [Idioma do certificado
 
 ### O que vem de onde
 
-| No certificado | De onde vem |
-| :--- | :--- |
-| Logotipo, nome, CNPJ, endereço, telefone, e-mail e site do laboratório | **Configurações → Geral** (a página **Organização**) |
-| Laboratório calibrador (razão social, CNPJ, endereço) | A unidade que calibrou, se ela tem CNPJ próprio; senão, a organização |
-| Selo e frase de acreditação | **Configurações → Geral**, seção **Acreditação**, mais o escopo acreditado (veja abaixo) |
-| Signatário (nome e cargo) | Quem aprovou a calibração e o cadastro de signatários autorizados em [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx) |
-| Cliente, instrumento, padrões, método, condições ambientais, resultados | A calibração, congelados na aprovação |
-| Número do certificado | O perfil de numeração (abaixo) |
+| No certificado                                                          | De onde vem                                                                                                                              |
+| :---------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| Logotipo, nome, CNPJ, endereço, telefone, e-mail e site do laboratório  | **Configurações → Geral** (a página **Organização**)                                                                                     |
+| Laboratório calibrador (razão social, CNPJ, endereço)                   | A unidade que calibrou, se ela tem CNPJ próprio; senão, a organização                                                                    |
+| Selo e frase de acreditação                                             | **Configurações → Geral**, seção **Acreditação**, mais o escopo acreditado (veja abaixo)                                                 |
+| Signatário (nome e cargo)                                               | Quem aprovou a calibração e o cadastro de signatários autorizados em [Pessoal e competências](../laboratorio/pessoal-e-competencias.mdx) |
+| Cliente, instrumento, padrões, método, condições ambientais, resultados | A calibração, congelados na aprovação                                                                                                    |
+| Número do certificado                                                   | O perfil de numeração (abaixo)                                                                                                           |
 
 O signatário impresso é quem aprovou, com o cargo do cadastro de signatários autorizados. O campo
 **Responsável técnico** do perfil do laboratório não é impresso no certificado.
@@ -66,22 +66,43 @@ calibração é enviada para revisão e de novo na aprovação, antes de os dado
    probabilidade do método com os graus de liberdade como o certificado os imprime, arredondado a duas
    casas, tem de ser o $k$ impresso; com ∞, o fator da distribuição normal; com >100, um valor entre o
    fator normal e o fator t com 100 graus. Com um fator fixo, o $k$ registrado tem de ser o fator
-   declarado, e nenhuma probabilidade é afirmada.
-3. **O $\nu_{\text{eff}}$ impresso é o que torna a frase verdadeira** (veja
-   [Arredondamento dos resultados](../incerteza/motor-matematico.mdx#arredondamento-dos-resultados)): o
-   inteiro truncado, ou, para um modelo com poucos graus de liberdade, a fração com o menor número de
-   casas que reproduz o $k$.
+   declarado, e ele tem de valer nas condições em que a EA-4/02 e a NIT-DICLA-021 admitem um fator
+   fixo (EA-4/02 5.1 e 5.3, NIT-DICLA-021 A.5.1 e A.5.3): a incerteza tem confiabilidade suficiente,
+   o que nenhuma contribuição do Tipo A com menos de dez leituras garante. Com 9 graus de liberdade
+   efetivos ou mais (o inteiro truncado), os de dez leituras, o $k$ fixo vale como declarado: o
+   método não compila com um fator fixo abaixo do fator da distribuição normal para a sua
+   probabilidade. Com menos, o fator t dessa
+   probabilidade com esses graus de liberdade (como a Tabela E.1 da EA-4/02), arredondado a duas
+   casas, não pode passar do $k$ fixo: com 95,45 % e $\nu_{\text{eff}}$ = 8, um $k = 2$ é recusado
+   (o fator t é 2,37), e um $k = 3$ passa. O método com fator fixo declara, por isso, a saída que
+   calcula $\nu_{\text{eff}}$.
+3. **O $\nu_{\text{eff}}$ impresso é o que o motor declara ter usado.** O motor informa os graus de
+   liberdade em que tomou $k$, pela regra que o método declara: com a regra truncada, o inteiro,
+   que o certificado imprime; com a regra fracionária, a fração com o menor número de casas que
+   reproduz o $k$. Abaixo de 1 grau de liberdade a regra truncada não tem inteiro, e o certificado
+   recusa. Um fator fixo imprime o inteiro da regra truncada nos seus $\nu_{\text{eff}}$.
+4. **Uma contribuição não normal dominante.** Onde uma contribuição retangular, triangular ou em U
+   domina a incerteza combinada e o modelo toma o fator dessa distribuição, o certificado imprime
+   esse $k$ sem $\nu_{\text{eff}}$ e a frase diz, como na EA-4/02: "…multiplicada pelo fator de
+   abrangência k = 1,65, o qual foi obtido da distribuição retangular da contribuição que domina a
+   incerteza combinada, para uma probabilidade de abrangência de aproximadamente 95 %". Onde o
+   modelo mantém o fator de t, a frase acrescenta que o intervalo cobre mais que a probabilidade
+   declarada. Um fator fixo ao lado de uma contribuição não normal dominante é recusado: um fator
+   fixo afirma uma saída normal (EA-4/02 5.1 e 5.2), e o motor encontrou outra.
 
 O que foi conferido é congelado com a calibração, e o certificado imprime esse $k$ e esse
 $\nu_{\text{eff}}$, sem recalcular nada. Um ponto que não passa recusa o envio ou a aprovação, e a
 mensagem diz qual tabela, qual ponto, qual relação e os dois números:
 
-| Recusa | O que corrigir |
-| :--- | :--- |
-| $U$ não é $k$ vezes $u_c$ | Escreva a fórmula de $U$ como a de $k$ vezes a de $u_c$, ou declare o papel de $u_c$ na saída certa |
-| $k$ não é o fator fixo declarado | Use `coverage_factor` na fórmula de $k$ |
-| $k$ não é o fator da probabilidade com esses graus de liberdade | Calcule $k$ com `student_t_inverse_2t(1 - coverage_probability, ν)` e, onde $\nu$ é infinito, com `normal_coverage_factor` |
-| O método não declara $u_c$ | Declare a saída que calcula $u_c$ como **Incerteza-padrão combinada** |
+| Recusa                                                                                                                | O que corrigir                                                                                      |
+| :-------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
+| $U$ não é $k$ vezes $u_c$                                                                                             | Escreva a fórmula de $U$ como a de $k$ vezes a de $u_c$, ou declare o papel de $u_c$ na saída certa |
+| $k$ não é o fator fixo declarado                                                                                      | Use `coverage_factor` na fórmula de $k$                                                             |
+| O $k$ fixo vem com menos de 9 graus de liberdade efetivos e é menor que o fator t da probabilidade declarada com eles | Faça mais leituras, ou tome $k$ de uma probabilidade num modelo de medição                          |
+| O $k$ fixo vem ao lado de uma contribuição não normal dominante                                                       | Tome $k$ de uma probabilidade num modelo de medição, que usa o fator dessa distribuição             |
+| Os graus de liberdade efetivos ficam abaixo de 1 com a regra truncada                                                 | Faça mais leituras                                                                                  |
+| $k$ não é o fator da probabilidade com esses graus de liberdade                                                       | Reexecute a calibração: o fator registrado não é o do motor                                         |
+| O método não declara $u_c$                                                                                            | Declare a saída que calcula $u_c$ como **Incerteza-padrão combinada**                               |
 
 O que o certificado não pode conferir é que o papel esteja na fórmula certa quando duas grandezas têm a
 mesma dimensão: o "resultado principal" declarado na média em vez do erro, por exemplo. Isso é
@@ -96,20 +117,29 @@ A seção **Incerteza de medição** do certificado é uma frase só, montada a 
 da calibração registrou. Ela nunca supõe uma abrangência: declara a que o método declarou e o
 motor usou.
 
+As frases em português são as da NIT-DICLA-021 (A.6.1.1 para o fator fixo, A.6.2 para o fator
+da distribuição t); as dos outros idiomas seguem a nota explicativa da ILAC-P14 (5.2). Num
+certificado acreditado pela Cgcre, quando $k$ vem dos graus de liberdade efetivos (o procedimento do
+Apêndice E da EA-4/02), a frase termina como a NIT-DICLA-021 pede (A.6.2): "A incerteza padrão da
+medição foi determinada de acordo com a publicação EA-4/02.", no idioma do certificado; com um
+fator fixo, não. A
+probabilidade sai como a palavra "aproximadamente" pede: o percentual inteiro, truncado, da
+probabilidade declarada (0,9545 e 0,95 viram "aproximadamente 95 %", 0,9973 vira "99 %"), nunca
+acima dela.
+
 **Probabilidade declarada.** O método (ou o modelo de medição) declarou uma probabilidade de
-abrangência, e o certificado a escreve com os algarismos declarados (0,9545 vira "95,45 %"),
-junto com o $k$ e os graus de liberdade efetivos:
+abrangência, e o certificado a escreve junto com o $k$ e os graus de liberdade efetivos:
 
-![A seção 8. Incerteza de medição de um certificado em português: fator de abrangência k = 2,37, distribuição t com ν(eff) = 8 graus de liberdade efetivos, probabilidade de abrangência de aproximadamente 95,45 %](./certificado-abrangencia-probabilidade.webp)
+![A seção 8. Incerteza de medição de um certificado em português: fator de abrangência k = 2,37, distribuição t com ν(eff) = 8 graus de liberdade efetivos, probabilidade de abrangência de aproximadamente 95 %](./certificado-abrangencia-probabilidade.webp)
 
-> A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza
-> padrão combinada pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
+> A incerteza expandida de medição relatada é declarada como a incerteza padrão de medição
+> multiplicada pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
 > ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
-> aproximadamente 95,45 %.
+> aproximadamente 95 %.
 
 A frase segue o que o cálculo registrou, nunca o valor de $k$: só com
 $\nu_{\text{eff}} = \infty$ ela fala de "uma distribuição normal" ("com ν(eff) = ∞ graus de
-liberdade efetivos"); um $k$ = 2,00 calculado com $\nu_{\text{eff}}$ grande mas finito fica com a
+liberdade efetivos", e também quando o $k$ varia por ponto e todo $\nu_{\text{eff}}$ é infinito); um $k$ = 2,00 calculado com $\nu_{\text{eff}}$ grande mas finito fica com a
 distribuição t, escrita "com mais de 100 graus de liberdade efetivos (ν(eff) > 100)" quando
 $\nu_{\text{eff}}$ passa de 100; com $k$ ou $\nu_{\text{eff}}$ diferentes por ponto, "indicado para
 cada ponto na tabela de resultados". Com probabilidades diferentes entre os modelos, a abrangência
@@ -122,12 +152,15 @@ declara uma probabilidade e a linha de resultado não declara o $k$ ou o $\nu_{\
 cálculo não os registrou para um ponto, a emissão é recusada e o cartão da calibração diz qual
 papel falta e em que tabela.
 
-**Fator fixo.** O método fixou $k$; o certificado declara só o fator, sem nenhuma probabilidade:
+**Fator fixo.** O método fixou $k$ e declarou a probabilidade que ele dá; o certificado declara
+os dois, como pedem a ILAC-P14 (5.2) e a NIT-DICLA-021 (A.6.1.1), depois de conferir que o $k$
+fixo dá essa probabilidade com os graus de liberdade registrados:
 
-![A seção 8. Incerteza de medição com o fator de abrangência k = 2,00 e nenhuma probabilidade](./certificado-abrangencia-fator.webp)
+![A seção 8. Incerteza de medição com o fator de abrangência k = 2,00 e a probabilidade de abrangência de aproximadamente 95 %](./certificado-abrangencia-fator.webp)
 
-> A incerteza de medição relatada é a incerteza expandida, obtida multiplicando-se a incerteza
-> padrão combinada pelo fator de abrangência k = 2,00.
+> A incerteza expandida de medição relatada é declarada como a incerteza padrão da medição
+> multiplicada pelo fator de abrangência k = 2,00, de tal forma que a probabilidade de abrangência
+> corresponda a aproximadamente 95 %.
 
 **Nenhuma das duas.** Um cálculo que não registrou nem a probabilidade nem um fator fixo não tem
 certificado: a emissão é recusada, e o cartão da calibração diz "O cálculo não registrou a
@@ -146,7 +179,7 @@ em inglês, por exemplo, "…by the coverage factor k = 2.37, which for a t-dist
 **Proveniência.** No fim do certificado, abaixo das declarações, uma linha liga o documento ao
 cálculo que o produziu:
 
-![A linha de proveniência do certificado: motor 1.0.0, módulo SHA-256, método e resultado, cada um com o seu identificador](./certificado-proveniencia.webp)
+![A linha de proveniência do certificado: a versão do motor, o SHA-256 do módulo, o método e o resultado, cada um com o seu identificador](./certificado-proveniencia.webp)
 
 - **motor**: a versão do motor matemático;
 - **módulo SHA-256**: o digest do módulo que calculou; quando a aplicação não pôde conferir os
@@ -175,11 +208,11 @@ As acreditações ficam na seção **Acreditações** da mesma página: uma linh
 organismo, o número, a vigência, o símbolo do organismo e o selo combinado de reconhecimento mútuo
 que ele autorizou. Veja [Acreditações e símbolos](../laboratorio/acreditacoes.mdx).
 
-| Organismo | Número | O que o topo da primeira página imprime |
-| :--- | :--- | :--- |
-| Cgcre (RBC) | Só os dígitos; o prefixo CAL é fixo no selo (**0123** sai como **CAL 0123**) | O selo RBC e "ABNT NBR ISO/IEC 17025", e o selo combinado ao lado quando autorizado |
-| Qualquer outro, com o símbolo enviado | Exatamente como o organismo emitiu (**7486.01** sai **7486.01**) | O símbolo do organismo, o selo combinado quando autorizado, e o número ao lado |
-| Qualquer outro, sem símbolo | Exatamente como o organismo emitiu | Um bloco de texto com "ISO/IEC 17025", o nome do organismo e o número |
+| Organismo                             | Número                                                                       | O que o topo da primeira página imprime                                             |
+| :------------------------------------ | :--------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- |
+| Cgcre (RBC)                           | Só os dígitos; o prefixo CAL é fixo no selo (**0123** sai como **CAL 0123**) | O selo RBC e "ABNT NBR ISO/IEC 17025", e o selo combinado ao lado quando autorizado |
+| Qualquer outro, com o símbolo enviado | Exatamente como o organismo emitiu (**7486.01** sai **7486.01**)             | O símbolo do organismo, o selo combinado quando autorizado, e o número ao lado      |
+| Qualquer outro, sem símbolo           | Exatamente como o organismo emitiu                                           | Um bloco de texto com "ISO/IEC 17025", o nome do organismo e o número               |
 
 Ao lado do símbolo saem as frases que o organismo prescreve com o número, quando a pesquisa as
 encontrou palavra por palavra: a ema pede uma linha por acreditação, com o número e a data da
@@ -215,14 +248,14 @@ acreditação pela Cgcre com o número e as declarações finais incluem a do Ac
 da ILAC. Sem o selo (layout 1.3.0), o certificado não faz nenhuma menção à acreditação quando a
 calibração está toda fora do escopo ou o laboratório não tem acreditação; quando só parte dos pontos
 está fora, a declaração final diz **Este certificado é emitido fora do escopo da acreditação do
-laboratório.** Certificados congelados em layout anterior continuam com a frase da época (*não estão
-cobertos pela acreditação Cgcre/Inmetro*).
+laboratório.** Certificados congelados em layout anterior continuam com a frase da época (_não estão
+cobertos pela acreditação Cgcre/Inmetro_).
 
 ![Topo da primeira página de um certificado de laboratório Cgcre: a frase de acreditação pela Cgcre de acordo com a ABNT NBR ISO/IEC 17025 sob o número CAL 0123 no cabeçalho corrido, a identidade do laboratório e o selo RBC com CAL 0123](./accreditation-certificate-cgcre.webp)
 
 Com outro organismo e a acreditação aplicada, a primeira página mostra o bloco de texto, e o cabeçalho
-corrido diz *Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de
-acreditação A2LA, sob o número 7486.01*. Nenhuma frase cita a Cgcre nem a ABNT NBR. Sem a acreditação,
+corrido diz _Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de
+acreditação A2LA, sob o número 7486.01_. Nenhuma frase cita a Cgcre nem a ABNT NBR. Sem a acreditação,
 o certificado segue a mesma regra de layout 1.3.0 (layouts anteriores diziam **não estão cobertos pela
 acreditação do laboratório (A2LA)**). Com a A2LA e outros organismos que permitem, uma calibração com
 parte dos pontos fora do escopo mantém a acreditação e marca esses pontos com **\***.
@@ -246,30 +279,30 @@ retificação recebe o seu próprio número ao ser criada). A página mostra um 
 
 ### Os campos
 
-| Campo | Padrão | O que é |
-| :--- | :--- | :--- |
-| **Nome do perfil** | Padrão | Identifica o perfil. |
-| **Código do laboratório** | `CAL` | O código usado no token `{labCode}`. |
-| **Formato do número** | `{labCode}-{yyyy}-{seq}` | O modelo do número, com tokens entre chaves. Precisa conter `{seq}`. |
-| **Nome do certificado** | `Certificado {number}` | O nome para listas, e-mails e portal. `{number}` insere o número gerado. |
-| **Reinício da sequência** | **A cada ano** | Quando o contador volta ao início: **Nunca**, **A cada ano**, **A cada mês** ou **Por projeto**. |
-| **Iniciar em** | `1` | O primeiro valor. Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão. |
-| **Incremento** | `1` | O passo entre números consecutivos. |
-| **Dígitos** | `4` | A largura mínima do contador, preenchida com zeros (`0001`), de 1 a 12. |
-| **Código do projeto padrão** | vazio | Só aparece com o reinício **Por projeto**. |
+| Campo                        | Padrão                   | O que é                                                                                             |
+| :--------------------------- | :----------------------- | :-------------------------------------------------------------------------------------------------- |
+| **Nome do perfil**           | Padrão                   | Identifica o perfil.                                                                                |
+| **Código do laboratório**    | `CAL`                    | O código usado no token `{labCode}`.                                                                |
+| **Formato do número**        | `{labCode}-{yyyy}-{seq}` | O modelo do número, com tokens entre chaves. Precisa conter `{seq}`.                                |
+| **Nome do certificado**      | `Certificado {number}`   | O nome para listas, e-mails e portal. `{number}` insere o número gerado.                            |
+| **Reinício da sequência**    | **A cada ano**           | Quando o contador volta ao início: **Nunca**, **A cada ano**, **A cada mês** ou **Por projeto**.    |
+| **Iniciar em**               | `1`                      | O primeiro valor. Só vale quando uma sequência nova é criada; as já iniciadas seguem de onde estão. |
+| **Incremento**               | `1`                      | O passo entre números consecutivos.                                                                 |
+| **Dígitos**                  | `4`                      | A largura mínima do contador, preenchida com zeros (`0001`), de 1 a 12.                             |
+| **Código do projeto padrão** | vazio                    | Só aparece com o reinício **Por projeto**.                                                          |
 
 ### Os tokens
 
-| Token | Vira |
-| :--- | :--- |
-| `{labCode}` | O código do laboratório |
-| `{labName}` | O nome do laboratório |
-| `{labSlug}` | O nome em minúsculas, sem acentos e com hífens |
-| `{projectCode}` | O código do projeto (`GERAL` se vazio) |
-| `{yyyy}`, `{yy}` | O ano com 4 ou 2 dígitos |
-| `{mm}`, `{mon}`, `{dd}` | O mês com 2 dígitos, o mês abreviado (`JAN`…`DEC`) e o dia |
-| `{seq}` | O contador, com os zeros à esquerda (obrigatório no formato do número) |
-| `{number}` | Só no nome do certificado: o número já gerado |
+| Token                   | Vira                                                                   |
+| :---------------------- | :--------------------------------------------------------------------- |
+| `{labCode}`             | O código do laboratório                                                |
+| `{labName}`             | O nome do laboratório                                                  |
+| `{labSlug}`             | O nome em minúsculas, sem acentos e com hífens                         |
+| `{projectCode}`         | O código do projeto (`GERAL` se vazio)                                 |
+| `{yyyy}`, `{yy}`        | O ano com 4 ou 2 dígitos                                               |
+| `{mm}`, `{mon}`, `{dd}` | O mês com 2 dígitos, o mês abreviado (`JAN`…`DEC`) e o dia             |
+| `{seq}`                 | O contador, com os zeros à esquerda (obrigatório no formato do número) |
+| `{number}`              | Só no nome do certificado: o número já gerado                          |
 
 O ano, o mês e o dia são os do **dia do laboratório**, não os do servidor. Um token desconhecido é
 recusado ao salvar. Exemplos de formatos: `LAB01-2026-000123`, `CHEM/BR/2026/0456`, `MICROBIO-APR-26-789`.
@@ -287,6 +320,7 @@ Com os padrões, o primeiro certificado de 2026 é `CAL-2026-0001`.
   **Rev. 1**, **Rev. 2**… no registro. Ela não reaproveita o número do certificado que substitui.
 
 <Aside type="caution">
-  Mudar o formato com certificados já emitidos faz números de formatos diferentes conviverem na lista.
-  Isso confunde clientes e auditores: decida o formato antes da primeira calibração e raramente o mude.
+  Mudar o formato com certificados já emitidos faz números de formatos
+  diferentes conviverem na lista. Isso confunde clientes e auditores: decida o
+  formato antes da primeira calibração e raramente o mude.
 </Aside>

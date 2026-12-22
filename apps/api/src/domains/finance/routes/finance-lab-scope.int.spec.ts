@@ -1,3 +1,4 @@
+import { normalizeGenericFinancialErpConfig } from "@calibra-facil/shared";
 import { orgDb } from "../../../lib/org-db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
@@ -589,25 +590,22 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
       integrationId,
       organizationId: lab.orgId,
       credentialType: "bearer",
-      config: {
+      config: normalizeGenericFinancialErpConfig({
         baseUrl: "https://erp.example.test",
         healthPath: "/health",
         customerPath: "/customers",
         serviceOrderPath: "/service-orders",
         billingDocumentPath: "/billing-documents",
-        authType: "bearer",
-        schedules: {},
-        mappings: {},
-      },
+      }),
       encryptedSecret: encryptedPassword,
       secretIv: iv,
       createdBy: lab.userId,
-    });
+    } satisfies typeof integrationConnection.$inferInsert);
     return integrationId;
   }
 
   function stubErpFetch() {
-    const fetchMock = vi.fn(
+    const fetchMock = vi.fn<typeof fetch>(
       async () =>
         new Response(JSON.stringify({ id: "erp-doc-1" }), {
           status: 200,
@@ -954,7 +952,9 @@ describe("finance routes — success paths and cross-laboratory negatives", () =
     expect(await confirmedFor(String(other.id))).toBe(11_000);
   });
 
-  async function withFailingAuditInsert<T>(run: () => Promise<T>): Promise<T> {
+  async function withFailingAuditInsert<T>(
+    run: () => T | Promise<T>,
+  ): Promise<T> {
     await db.execute(sql`
       create function test_fail_financial_audit() returns trigger as $$
       begin raise exception 'audit write refused' using errcode = 'XX000'; end;

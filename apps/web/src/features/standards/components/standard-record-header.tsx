@@ -196,8 +196,8 @@ export function StandardPropertyRows({
         {t`Distribuição ${distribution}`}
       </PropertyRow>
       {drift ? (
-        <PropertyRow icon={<TrendingUpIcon />} label={t`Deriva`}>
-          <span className="tabular-nums">{t`Deriva ${drift}`}</span>
+        <PropertyRow icon={<TrendingUpIcon />} label={t`Limite de deriva`}>
+          <span className="tabular-nums">{t`Limite de deriva ${drift}`}</span>
         </PropertyRow>
       ) : null}
     </PropertyRows>

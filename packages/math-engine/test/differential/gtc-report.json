@@ -1,0 +1,1594 @@
+{
+ "gtc": "1.5.2",
+ "models": 4099,
+ "jointEvaluations": 305,
+ "compared": 2881,
+ "agree": 2691,
+ "differ": 190,
+ "engineRefused": 59,
+ "skipped": {
+  "explicit sensitivity": 344,
+  "GTC cannot evaluate it in binary64 (ValueError)": 105,
+  "correlated inputs of different degrees of freedom (GTC accepts only one ensemble with a common ν)": 698,
+  "non-smooth function": 10,
+  "GTC cannot evaluate it in binary64 (ZeroDivisionError)": 2
+ },
+ "jointCompared": 237,
+ "jointAgree": 202,
+ "figuresNotCompared": {
+  "k below one degree of freedom (GTC's k_factor refuses it)": 2
+ },
+ "differencesByFigure": {
+  "k": 146,
+  "ν_eff": 36,
+  "u_c": 40
+ },
+ "differencesByCause": {
+  "threshold": 146,
+  "zero": 8,
+  "binary64": 49,
+  "correlated": 19
+ },
+ "causes": {
+  "threshold": "GTC takes the normal quantile above 10^5 degrees of freedom (reporting.inf_dof); the engine takes Student's t at every finite ν, within 5e-34 of mpmath",
+  "correlated": "the rules for correlated inputs with finite ν differ: the engine's generalised Welch-Satterthwaite (SPEC 4.3, Castrup 2010 Eq. 46), GTC the common ν of the ensemble (Willink 2007, 4.1)",
+  "zero": "u_c is exactly zero: the engine reports ν_eff infinite (SPEC 4.3), GTC's Welch-Satterthwaite divides zero by zero",
+  "binary64": "GTC evaluates at the binary64 estimates in binary64 (a cancellation, a sensitivity that is exactly zero, a periodic function of a large argument); the oracle, which evaluates exactly, gives the engine's figure"
+ },
+ "differences": [
+  {
+   "where": "generated.jsonl:41",
+   "what": "k",
+   "engine": "2.99997709030845420951083896980699",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:43",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:51",
+   "what": "k",
+   "engine": "3.290534949486919875476676832116653",
+   "gtc": "3.2905267314919255",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:67",
+   "what": "k",
+   "engine": "1.540247777358026774932327056096382",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:90",
+   "what": "k",
+   "engine": "0.6744899113768284749755888792178706",
+   "gtc": "0.6744897501960817",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:120",
+   "what": "k",
+   "engine": "2.000016477757493559964730791278676",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:151",
+   "what": "u_c",
+   "engine": "67976342572290458.64608538086590567",
+   "gtc": "4.343058314400861e+18",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:213",
+   "what": "k",
+   "engine": "2.999977020498205631224680302570296",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:275",
+   "what": "k",
+   "engine": "1.959964005612706870942021289699987",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:332",
+   "what": "u_c",
+   "engine": "37229636798254.01090714922842002425",
+   "gtc": "37229636798187.484",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:342",
+   "what": "u_c",
+   "engine": "1831138805030588104908068320293.282",
+   "gtc": "1.8311388050462548e+30",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:440",
+   "what": "k",
+   "engine": "2.000002452720177914883362366470783",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:449",
+   "what": "u_c",
+   "engine": "207961557487419.9339989964931423448",
+   "gtc": "207961557493179.22",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:462",
+   "what": "k",
+   "engine": "2.24140463161353503708860053900755",
+   "gtc": "2.241402727604947",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:471",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:510",
+   "what": "k",
+   "engine": "1.000021898563013991850133034118902",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:556",
+   "what": "k",
+   "engine": "1.000021729316043863880892689757678",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:581",
+   "what": "k",
+   "engine": "1.000021715116121388546922147284726",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:591",
+   "what": "k",
+   "engine": "1.0000217166418428478154470542211",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:607",
+   "what": "k",
+   "engine": "2.57582935645658360613626753271644",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:618",
+   "what": "k",
+   "engine": "2.575829334941137691077310817635085",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:697",
+   "what": "k",
+   "engine": "1.540260524371098870402980935614283",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:707",
+   "what": "u_c",
+   "engine": "2.360001982523612716536187897700432E+105",
+   "gtc": "2.3600019343428186e+105",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:729",
+   "what": "ν_eff",
+   "engine": "9.020291487626396891320693943085974",
+   "gtc": "nan",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:758",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:769",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:772",
+   "what": "k",
+   "engine": "1.644853631824600142998280012005935",
+   "gtc": "1.6448536269514722",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:774",
+   "what": "k",
+   "engine": "2.241403070417646588150725630728007",
+   "gtc": "2.241402727604947",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:782",
+   "what": "k",
+   "engine": "3.290528791799904487750581475046368",
+   "gtc": "3.2905267314919255",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:808",
+   "what": "u_c",
+   "engine": "102407024477552112.8009852535364236",
+   "gtc": "6.688642651011674e+16",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:811",
+   "what": "k",
+   "engine": "1.540248384808530873385252877424038",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:832",
+   "what": "u_c",
+   "engine": "5.428382039250171436411620369725669E-39",
+   "gtc": "5.4285762409348645e-39",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:832",
+   "what": "ν_eff",
+   "engine": "18",
+   "gtc": "18.002575955700387",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:841",
+   "what": "u_c",
+   "engine": "4992861.743736623027068406442212691",
+   "gtc": "4992861.743749793",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:999",
+   "what": "k",
+   "engine": "2.999977002858892054151417211160348",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1000",
+   "what": "u_c",
+   "engine": "329088201886791191187617846.42748",
+   "gtc": "3.290882023024826e+26",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1012",
+   "what": "k",
+   "engine": "1.540247685826277876912139993740756",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1039",
+   "what": "u_c",
+   "engine": "0.000401656924634340802905091643066149",
+   "gtc": "0.0004016569246468765",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1071",
+   "what": "k",
+   "engine": "1.644853629842627526471328776664046",
+   "gtc": "1.6448536269514722",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1135",
+   "what": "u_c",
+   "engine": "180448.7740419981462444673004362546",
+   "gtc": "180448.7740436793",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1162",
+   "what": "k",
+   "engine": "1.000021716218727873498800048665512",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1166",
+   "what": "u_c",
+   "engine": "0.004877274370715278547516960545449695",
+   "gtc": "0.004877274948186531",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1166",
+   "what": "ν_eff",
+   "engine": "3.315049201158153272566230035390822",
+   "gtc": "3.315050773754102",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1204",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:1224",
+   "what": "u_c",
+   "engine": "123014609966907092584353640.7266413",
+   "gtc": "7.170601673063357e+27",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1276",
+   "what": "k",
+   "engine": "1.959964394604515708143047443815394",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1297",
+   "what": "k",
+   "engine": "2.575829372317427673315630485683773",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1298",
+   "what": "k",
+   "engine": "1.644853636410992709967947312295177",
+   "gtc": "1.6448536269514722",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1320",
+   "what": "u_c",
+   "engine": "15746509339101.61113547702121614058",
+   "gtc": "15746509338175.56",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1352",
+   "what": "u_c",
+   "engine": "567229.1384109018295485560056277488",
+   "gtc": "573496.7967243127",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1381",
+   "what": "k",
+   "engine": "1.540247806072548141847441023654435",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1382",
+   "what": "k",
+   "engine": "3.290527071269364405272802734557652",
+   "gtc": "3.2905267314919255",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1438",
+   "what": "k",
+   "engine": "1.000023946055302275821295065638028",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1455",
+   "what": "u_c",
+   "engine": "2.696886049050810130455035389308638E+43",
+   "gtc": "2.842534979415227e+43",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1457",
+   "what": "u_c",
+   "engine": "2097354152766284962.761394511894124",
+   "gtc": "2.0973541527358792e+18",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1507",
+   "what": "u_c",
+   "engine": "146749.6399917672064009654213145627",
+   "gtc": "146734.86489286894",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1507",
+   "what": "ν_eff",
+   "engine": "196673479446260920228194369996.3388",
+   "gtc": "1.9622379925405184e+29",
+   "cause": "correlated"
+  },
+  {
+   "where": "generated.jsonl:1524",
+   "what": "k",
+   "engine": "2.000002470995329820553339860374522",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1543",
+   "what": "ν_eff",
+   "engine": "9.000000000000000006464630155990236",
+   "gtc": "nan",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1619",
+   "what": "u_c",
+   "engine": "30605.64710871750301095581548812848",
+   "gtc": "30605.647108684447",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1683",
+   "what": "u_c",
+   "engine": "10.8751190574142553046046381093456",
+   "gtc": "10.875664374241367",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1683",
+   "what": "ν_eff",
+   "engine": "1073151.996552167315002413356294751",
+   "gtc": "980169.332006562",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1683",
+   "what": "k",
+   "engine": "2.241405873008800435893107080803354",
+   "gtc": "2.241402727604947",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1695",
+   "what": "k",
+   "engine": "1.540258858858923059821685856473824",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1705",
+   "what": "k",
+   "engine": "1.95996490818327968434319437675",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1710",
+   "what": "u_c",
+   "engine": "256900.8436888513209194423644279146",
+   "gtc": "256900.84368837613",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1781",
+   "what": "k",
+   "engine": "1.540247676917431392946084865713013",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1790",
+   "what": "u_c",
+   "engine": "31.9922827113178107447632608472296",
+   "gtc": "31.992282710800204",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:1828",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:1841",
+   "what": "k",
+   "engine": "2.999977000958577050347591891464503",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1859",
+   "what": "k",
+   "engine": "3.290526879232520741840982970107583",
+   "gtc": "3.2905267314919255",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1883",
+   "what": "k",
+   "engine": "3.290555181386562324593809824213324",
+   "gtc": "3.2905267314919255",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1922",
+   "what": "k",
+   "engine": "2.241402859440206801516253527495781",
+   "gtc": "2.241402727604947",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:1978",
+   "what": "k",
+   "engine": "1.644853630543569713206557471976742",
+   "gtc": "1.6448536269514722",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2113",
+   "what": "u_c",
+   "engine": "0",
+   "gtc": "1.3552527156068805e-20",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2119",
+   "what": "u_c",
+   "engine": "34956.05236576164501679903603180329",
+   "gtc": "34956.05212375055",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2120",
+   "what": "u_c",
+   "engine": "22947.17890908383655935583951437192",
+   "gtc": "39604.9032002215",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2120",
+   "what": "ν_eff",
+   "engine": "5587926168332555924598242797.623771",
+   "gtc": "1.7648763908283573e+29",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2163",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:2198",
+   "what": "k",
+   "engine": "1.54024765637214204156597045835082",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2199",
+   "what": "k",
+   "engine": "2.575829309689602891557871258169665",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2316",
+   "what": "k",
+   "engine": "0.6744897941744606256263886511460851",
+   "gtc": "0.6744897501960817",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2357",
+   "what": "u_c",
+   "engine": "12729007172323258670061085.53539986",
+   "gtc": "4.3747673022301494e+24",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2378",
+   "what": "k",
+   "engine": "2.999977007216214106707050878382755",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2381",
+   "what": "ν_eff",
+   "engine": "Infinity",
+   "gtc": "nan",
+   "cause": "zero"
+  },
+  {
+   "where": "generated.jsonl:2390",
+   "what": "u_c",
+   "engine": "55817467179636954.18565765658238663",
+   "gtc": "5.603042534827884e+16",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2394",
+   "what": "u_c",
+   "engine": "35889118.13147049021402143606522828",
+   "gtc": "35735864.48061186",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2394",
+   "what": "ν_eff",
+   "engine": "617313549160906877998342.9082070765",
+   "gtc": "6.035129345217658e+23",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2422",
+   "what": "u_c",
+   "engine": "30947.45461013333333333333333333333",
+   "gtc": "30947.45462628975",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2428",
+   "what": "u_c",
+   "engine": "803139826319522254122.9655214187457",
+   "gtc": "5.619369844974185e+20",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2447",
+   "what": "u_c",
+   "engine": "0.0009006745185250707801954634790748971",
+   "gtc": "0.0009006745090844043",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2490",
+   "what": "k",
+   "engine": "1.000021752272394334641546622036435",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2496",
+   "what": "k",
+   "engine": "1.540247712575585129092564998245754",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2511",
+   "what": "k",
+   "engine": "1.959964301610372239199888398308275",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2517",
+   "what": "u_c",
+   "engine": "37180500748291901718550872.54208508",
+   "gtc": "3.7180484076618535e+25",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2517",
+   "what": "ν_eff",
+   "engine": "7.020865165127850404291794914781675E+85",
+   "gtc": "7.020852642267287e+85",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2545",
+   "what": "k",
+   "engine": "1.959964097980749483786892922027274",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2565",
+   "what": "k",
+   "engine": "2.000002469452894231588448584958292",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2627",
+   "what": "u_c",
+   "engine": "75518.3562174662100787749631845948",
+   "gtc": "75517.06498282932",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2644",
+   "what": "u_c",
+   "engine": "586016294453.5856769107410870453523",
+   "gtc": "585954552362.1019",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2661",
+   "what": "u_c",
+   "engine": "3.169465556975290834200652005114917E+62",
+   "gtc": "1.1533076757358423e+62",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2764",
+   "what": "k",
+   "engine": "2.999977155436316945080625820056328",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2768",
+   "what": "u_c",
+   "engine": "0.006009054003518769229367292552638728",
+   "gtc": "0.006009054002731617",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2768",
+   "what": "ν_eff",
+   "engine": "1.081298772324442607478510037602715E+64",
+   "gtc": "1.0812987516509038e+64",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2806",
+   "what": "u_c",
+   "engine": "2621626677950.523799888134682514159",
+   "gtc": "2621626677906.5615",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2808",
+   "what": "u_c",
+   "engine": "484750718076498254271515465.9690385",
+   "gtc": "4.528149087604904e+26",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2855",
+   "what": "k",
+   "engine": "3.290526767460160972790324644472575",
+   "gtc": "3.2905267314919255",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2859",
+   "what": "k",
+   "engine": "2.000002564438531233323469021415946",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2866",
+   "what": "u_c",
+   "engine": "344.7065962923225126550336265786684",
+   "gtc": "344.70659612962163",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2880",
+   "what": "u_c",
+   "engine": "20727420.56137281040906864585995418",
+   "gtc": "20727420.637038685",
+   "cause": "binary64"
+  },
+  {
+   "where": "generated.jsonl:2912",
+   "what": "k",
+   "engine": "1.540247687631960964361391142004017",
+   "gtc": "1.540247645854495",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2913",
+   "what": "k",
+   "engine": "2.999977578071721860299428709905311",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "generated.jsonl:2989",
+   "what": "k",
+   "engine": "2.999978383930455233059818862249631",
+   "gtc": "2.9999769927033766",
+   "cause": "threshold"
+  },
+  {
+   "where": "published.jsonl:5",
+   "what": "ν_eff",
+   "engine": "0.8412693156503404080001669142142201",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "published.jsonl:6",
+   "what": "ν_eff",
+   "engine": "0.8724413400636143615357092009381291",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "published.jsonl:8",
+   "what": "ν_eff",
+   "engine": "11.44133481047700791947257912310979",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "published.jsonl:9",
+   "what": "ν_eff",
+   "engine": "11.43817028405296307348267888439313",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "published.jsonl:22",
+   "what": "ν_eff",
+   "engine": "3.202242154567109180622098562353881",
+   "gtc": "9.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "published.jsonl:25",
+   "what": "ν_eff",
+   "engine": "13.85163109151932454622847281859228",
+   "gtc": "17.373927294347855",
+   "cause": "correlated"
+  },
+  {
+   "where": "sources.jsonl:10",
+   "what": "k",
+   "engine": "1.95996399388685227242388762836245",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:21",
+   "what": "k",
+   "engine": "1.000021742195836307140383669206192",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:23",
+   "what": "k",
+   "engine": "2.000019276275044657095558708774579",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:26",
+   "what": "k",
+   "engine": "2.575832387197410702606008756600631",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:28",
+   "what": "k",
+   "engine": "2.575830473147587430361505531008451",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:34",
+   "what": "k",
+   "engine": "1.00002244636513840542786325545474",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:51",
+   "what": "k",
+   "engine": "1.959964141912645119141442764326424",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:82",
+   "what": "ν_eff",
+   "engine": "4.108529559312738913249967319591238",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "sources.jsonl:89",
+   "what": "k",
+   "engine": "2.575829374911562780209700862278398",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:90",
+   "what": "k",
+   "engine": "2.000002504023130542147008460345757",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:110",
+   "what": "k",
+   "engine": "1.00002174265249855228771568863541",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:127",
+   "what": "k",
+   "engine": "1.959964207113857117758190865622251",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:155",
+   "what": "k",
+   "engine": "1.959964092320251877529600770131589",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:168",
+   "what": "k",
+   "engine": "2.575829349072225104028739793703841",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:224",
+   "what": "k",
+   "engine": "2.575829306417438582155100236743923",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:241",
+   "what": "k",
+   "engine": "1.00002171451932204668952250462366",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:242",
+   "what": "k",
+   "engine": "1.0000235695859560993399238150645",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:248",
+   "what": "k",
+   "engine": "1.959964077712941666386366397984647",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:251",
+   "what": "k",
+   "engine": "2.000007866924735994335900466440901",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:265",
+   "what": "k",
+   "engine": "1.959976014690634120950560865733638",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:290",
+   "what": "k",
+   "engine": "2.575876863034228995531368054281572",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:291",
+   "what": "k",
+   "engine": "2.575832301496419264232404201081841",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:293",
+   "what": "k",
+   "engine": "1.000021797662402564812260453388151",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:308",
+   "what": "k",
+   "engine": "1.000021717448943783905709406364958",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:315",
+   "what": "k",
+   "engine": "1.959964004663745427879567300683246",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:319",
+   "what": "k",
+   "engine": "1.959964507948733978911479684767836",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:325",
+   "what": "k",
+   "engine": "1.95996414505831335036731373020129",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:329",
+   "what": "k",
+   "engine": "1.000021715692539154626176004178286",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:334",
+   "what": "ν_eff",
+   "engine": "3.017326520597175285757823320406179",
+   "gtc": "3.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "sources.jsonl:335",
+   "what": "k",
+   "engine": "2.575829307248215551030089370798038",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:366",
+   "what": "ν_eff",
+   "engine": "3.011476135690537216941405390389804",
+   "gtc": "3.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "sources.jsonl:378",
+   "what": "k",
+   "engine": "2.575859915446092885479991511972756",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:382",
+   "what": "k",
+   "engine": "1.959963989976720451485491208005922",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:412",
+   "what": "k",
+   "engine": "1.000021808421692343086929574648351",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:423",
+   "what": "k",
+   "engine": "1.000022063231389205313386072673896",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:464",
+   "what": "k",
+   "engine": "1.000023432564577839911647356446126",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:481",
+   "what": "k",
+   "engine": "1.000023267756793872325585744181125",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:538",
+   "what": "k",
+   "engine": "1.959964703761766328960795431103641",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:542",
+   "what": "k",
+   "engine": "2.575857876661011099909575899421064",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:545",
+   "what": "k",
+   "engine": "2.575832699385739885013325339715915",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:574",
+   "what": "k",
+   "engine": "2.575843988787110373442504020572829",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:575",
+   "what": "k",
+   "engine": "2.575841390372489328049199923558822",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:578",
+   "what": "k",
+   "engine": "2.575830343281261612171726422365275",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:584",
+   "what": "k",
+   "engine": "2.000011922690124579759845479434076",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "sources.jsonl:596",
+   "what": "k",
+   "engine": "2.575832971536714344638936736571563",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:7",
+   "what": "m0.k",
+   "engine": "2.575829395397897800161370080650215",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:10",
+   "what": "m3.k",
+   "engine": "2.575844637151918648167763661136882",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:22",
+   "what": "m2.k",
+   "engine": "2.575834939326315010994327318075138",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:64",
+   "what": "m2.k",
+   "engine": "2.000003712995591820854818142399917",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:78",
+   "what": "m1.k",
+   "engine": "2.575832233725668432235779812244129",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:78",
+   "what": "m3.k",
+   "engine": "2.57582954152645517077975326253463",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:81",
+   "what": "m0.k",
+   "engine": "1.000021714453206900130897922800212",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:97",
+   "what": "m0.k",
+   "engine": "2.57583314513832503210106641034598",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:97",
+   "what": "m3.k",
+   "engine": "2.575832617275900349276496828629808",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:114",
+   "what": "m0.k",
+   "engine": "1.95996711576574857262229041590129",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:114",
+   "what": "m1.k",
+   "engine": "1.95996711576574857262229041590129",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:117",
+   "what": "m2.k",
+   "engine": "2.57582965343272306036844168494687",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:131",
+   "what": "m3.k",
+   "engine": "1.000021885118145674235301947378417",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:134",
+   "what": "m0.k",
+   "engine": "1.000021717724107759225121056546747",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:134",
+   "what": "m1.k",
+   "engine": "1.00002308168384159688205395066111",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:173",
+   "what": "m2.k",
+   "engine": "2.575829324098246107540147724612625",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:176",
+   "what": "m1.k",
+   "engine": "1.959965498258774879107966261549662",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:176",
+   "what": "m3.k",
+   "engine": "1.959963989972412998014912690223601",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:179",
+   "what": "m1.k",
+   "engine": "1.959964124050979495681680114416588",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:187",
+   "what": "m0.k",
+   "engine": "2.575837738497356258614055823675331",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:187",
+   "what": "m3.k",
+   "engine": "2.575837737585769035222709121342775",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:190",
+   "what": "m1.k",
+   "engine": "1.959970322966625392549356950075513",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:220",
+   "what": "m1.k",
+   "engine": "2.575829338442939540120653516354779",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:220",
+   "what": "m3.k",
+   "engine": "2.57583029494941518597366921001174",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:223",
+   "what": "m0.k",
+   "engine": "2.575829416654582859222663528464226",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:223",
+   "what": "m2.k",
+   "engine": "2.575829310620280657214991794144779",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:223",
+   "what": "m3.k",
+   "engine": "2.575829308864792751666327280358411",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:229",
+   "what": "m0.k",
+   "engine": "1.95996597809921603699438792831815",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:229",
+   "what": "m1.k",
+   "engine": "1.959966925320596259777694973577287",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:229",
+   "what": "m3.k",
+   "engine": "1.959965073119962734256740884708951",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:235",
+   "what": "m3.k",
+   "engine": "2.575843565440575271311336395223129",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:239",
+   "what": "m1.k",
+   "engine": "2.000012574667926788822714432608482",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:262",
+   "what": "m1.k",
+   "engine": "1.959964135453858971773176399121245",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:270",
+   "what": "m3.k",
+   "engine": "2.000002480707013098551484359855108",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:271",
+   "what": "m0.k",
+   "engine": "1.959971758507158574273579439933656",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:272",
+   "what": "m1.k",
+   "engine": "1.959986871975627409666045237968514",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:272",
+   "what": "m2.k",
+   "engine": "1.959977462859778516266884045652505",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:277",
+   "what": "m1.k",
+   "engine": "1.00002473903568217535684894080374",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:277",
+   "what": "m3.k",
+   "engine": "1.000024740482791223895150603075959",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:278",
+   "what": "m0.k",
+   "engine": "1.959964295875302335334791835264244",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:283",
+   "what": "m1.k",
+   "engine": "2.575829312964975210763734889233932",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:283",
+   "what": "m2.k",
+   "engine": "2.575831707749578532953367227886985",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:286",
+   "what": "m2.k",
+   "engine": "2.575829311783458176468905379853273",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:286",
+   "what": "m3.k",
+   "engine": "2.575829359019698777847952895928325",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:297",
+   "what": "m2.k",
+   "engine": "1.00002180945670104793768954805645",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:297",
+   "what": "m3.k",
+   "engine": "1.000021809560741039852323804644475",
+   "gtc": "1.0000217133229992",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:298",
+   "what": "m3.k",
+   "engine": "1.959964520841111265255482210166046",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:298",
+   "what": "m4.k",
+   "engine": "1.9599641220233580999633643262643",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:300",
+   "what": "m0.k",
+   "engine": "2.000002688055459943332092043034967",
+   "gtc": "2.0000024438996027",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:302",
+   "what": "R.ν_eff",
+   "engine": "0.8724413400636143615357092009381291",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "joint.jsonl:302",
+   "what": "X.ν_eff",
+   "engine": "11.43817028405296307348267888439313",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "joint.jsonl:302",
+   "what": "Z.ν_eff",
+   "engine": "7.637203235885878430827444679497462",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "ledger:gum-h2-joint[0]",
+   "what": "R.ν_eff",
+   "engine": "0.8724413400636143615357092009381291",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "ledger:gum-h2-joint[0]",
+   "what": "X.ν_eff",
+   "engine": "11.43817028405296307348267888439313",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "ledger:gum-h2-joint[0]",
+   "what": "Z.ν_eff",
+   "engine": "7.637203235885878430827444679497462",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "ledger:gum-h2-joint[1]",
+   "what": "R.ν_eff",
+   "engine": "0.8412693156503404080001669142142201",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "ledger:gum-h2-joint[1]",
+   "what": "X.ν_eff",
+   "engine": "11.44133481047700791947257912310979",
+   "gtc": "4.0",
+   "cause": "correlated"
+  },
+  {
+   "where": "ledger:gum-h2-joint[1]",
+   "what": "Z.ν_eff",
+   "engine": "7.638738981608220065018724415958065",
+   "gtc": "4.0",
+   "cause": "correlated"
+  }
+ ]
+}

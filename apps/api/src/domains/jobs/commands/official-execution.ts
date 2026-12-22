@@ -7,12 +7,12 @@ import type {
 } from "@calibra-facil/db/schema";
 import {
   parseCompiledMethod,
-  runOfficialExecution,
   type CompiledMethod,
   type CompiledMethodExecutionResult,
   type MethodDiagnostic,
   type MethodDiagnosticCode,
   type MethodEngine,
+  runRecordedOfficialExecution,
 } from "@calibra-facil/method-definition";
 
 function executionDiagnostic(
@@ -172,15 +172,19 @@ export function executeOfficialCompiledSnapshot(params: {
     return snapshot;
   }
 
-  const { execution, results } = runOfficialExecution(snapshot.compiledMethod, {
-    data: params.data,
-    dataFields: params.methodSnapshot.dataFields,
-    assetSpecifications: params.assetSnapshot.specifications,
-    environmental: params.environmentalSnapshot,
-    standards: params.standardsSnapshot,
-    calibrationPhases: params.calibrationPhaseSnapshot,
-    engine: params.engine,
-  });
+  const { execution, results } = runRecordedOfficialExecution(
+    snapshot.compiledMethod,
+    {
+      methodSnapshot: params.methodSnapshot,
+      data: params.data,
+      dataFields: params.methodSnapshot.dataFields,
+      assetSpecifications: params.assetSnapshot.specifications,
+      environmental: params.environmentalSnapshot,
+      standards: params.standardsSnapshot,
+      calibrationPhases: params.calibrationPhaseSnapshot,
+      engine: params.engine,
+    },
+  );
 
   if (!execution.ok && params.requireSuccess) {
     return {

@@ -202,7 +202,7 @@ export interface WrittenRequest {
  * engine's "first error in document order" is the same for every caller.
  */
 export function writeRequest(op: unknown, input: unknown, options: unknown): WrittenRequest {
-  const writer = new Writer(op === "model.evaluate");
+  const writer = new Writer(op === "model.evaluate" || op === "model.evaluateJoint");
   const members: [string, unknown][] = [
     ["op", op],
     ["input", input],

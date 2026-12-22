@@ -3,11 +3,12 @@ import {
   formatLocale,
   formatNumber,
   groupSeparator,
-} from "../format";
+} from "../format.js";
 import {
   absoluteDecimal,
   canonicalDecimalText,
   compareDecimals,
+  exactDecimal,
   fixedDecimalText,
   fractionDigitsOf,
   isZeroDecimal,
@@ -25,9 +26,9 @@ import {
   truncateToInteger,
   type ExactDecimal,
   type RoundingRule,
-} from "./exact";
+} from "./exact.js";
 
-export const REPORT_ROUNDING: RoundingRule = "half-away-from-zero";
+export const REPORT_ROUNDING: RoundingRule = "half-even";
 
 export const EXPANDED_UNCERTAINTY_SIGNIFICANT_DIGITS = 2;
 
@@ -84,6 +85,11 @@ function written(value: ExactDecimal, decimals: number): string {
   return localizeDecimalText(
     fixedDecimalText(value, decimals, REPORT_ROUNDING),
   );
+}
+
+export function formatAsRecorded(value: unknown): string | null {
+  const exact = toExactDecimal(value);
+  return exact === null ? null : written(exact, Math.max(0, -exact.exponent));
 }
 
 export function decimalPlacesOf(value: unknown): number {
@@ -167,6 +173,15 @@ export function reportGrid(expandedUncertainty: unknown): ReportGrid | null {
   return { uncertainty, exponent, decimals: Math.max(0, -exponent) };
 }
 
+export const SHARE_PERCENT_DECIMALS = 1;
+
+export function formatSharePercent(fraction: unknown): string | null {
+  const exact = readReportValue(fraction);
+  return exact === null
+    ? null
+    : written(shiftDecimal(exact, 2), SHARE_PERCENT_DECIMALS);
+}
+
 export function formatExpandedUncertainty(
   expandedUncertainty: unknown,
 ): string | null {
@@ -215,15 +230,36 @@ export function resolutionDecimalPlaces(resolution: unknown): number | null {
   return decimals > MAX_RESOLUTION_DECIMALS ? null : decimals;
 }
 
-export function formatNominalPoint(
+export function nominalPointDecimalText(
   value: unknown,
   options: { resolution?: unknown; grid?: ReportGrid | null } = {},
 ): string | null {
   const exact = readReportValue(value);
   if (exact === null) return null;
   const decimals = resolutionDecimalPlaces(options.resolution);
-  if (decimals !== null) return written(exact, decimals);
-  return formatOnReportGrid(exact, options.grid ?? null);
+  if (decimals !== null) {
+    return fixedDecimalText(exact, decimals, REPORT_ROUNDING);
+  }
+  const grid = options.grid ?? null;
+  if (grid) {
+    return fixedDecimalText(
+      roundToExponent(exact, grid.exponent, REPORT_ROUNDING),
+      grid.decimals,
+      REPORT_ROUNDING,
+    );
+  }
+  const rounded = normalizedDecimal(
+    roundToFractionDigits(exact, NATURAL_REPORT_DECIMALS, REPORT_ROUNDING),
+  );
+  return fixedDecimalText(rounded, fractionDigitsOf(rounded), REPORT_ROUNDING);
+}
+
+export function formatNominalPoint(
+  value: unknown,
+  options: { resolution?: unknown; grid?: ReportGrid | null } = {},
+): string | null {
+  const text = nominalPointDecimalText(value, options);
+  return text === null ? null : localizeDecimalText(text);
 }
 
 export function formatReading(
@@ -260,6 +296,37 @@ export function formatCombinedUncertainty(
   const rounded = roundToSignificantDigits(exact, digits, REPORT_ROUNDING);
   const exponent = leadingDigitExponent(rounded) - (digits - 1);
   return written(rounded, Math.max(0, -exponent));
+}
+
+export function roundParameterForReport(
+  value: unknown,
+  standardUncertainty: unknown,
+): { value: string; standardUncertainty: string } | null {
+  const exact = readReportValue(value);
+  const uncertainty = readReportValue(standardUncertainty);
+  if (exact === null || uncertainty === null) return null;
+  const formatted = formatCombinedUncertainty(uncertainty);
+  if (formatted === null) return null;
+  if (isZeroDecimal(uncertainty)) {
+    return {
+      value: formatNaturalValue(exact) ?? "",
+      standardUncertainty: formatted,
+    };
+  }
+  const digits = COMBINED_UNCERTAINTY_SIGNIFICANT_DIGITS;
+  const rounded = roundToSignificantDigits(
+    absoluteDecimal(uncertainty),
+    digits,
+    REPORT_ROUNDING,
+  );
+  const exponent = leadingDigitExponent(rounded) - (digits - 1);
+  return {
+    value: written(
+      roundToExponent(exact, exponent, REPORT_ROUNDING),
+      Math.max(0, -exponent),
+    ),
+    standardUncertainty: formatted,
+  };
 }
 
 export const COVERAGE_FACTOR_REPORT_DECIMALS = 2;
@@ -331,24 +398,54 @@ export const COVERAGE_RELATION_RELATIVE_TOLERANCE_EXPONENT = -12;
 
 export const INFINITE_DEGREES_OF_FREEDOM_ARGUMENT = "Infinity";
 
+export const FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM = 9;
+
+export type DegreesOfFreedomRuleName = "truncated" | "fractional";
+
+export type DominantDistributionName = "rectangular" | "triangular" | "uShaped";
+
+export type CoverageStatement = {
+  coverageFactor: string;
+  coverageDegreesOfFreedom: string;
+};
+
+export const DEGREES_OF_FREEDOM_BELOW_ONE = "below_one";
+
 export type CoverageFactorOf = (
   probability: string,
   degreesOfFreedom: string,
-) => string | null;
+  rule: DegreesOfFreedomRuleName,
+) => CoverageStatement | typeof DEGREES_OF_FREEDOM_BELOW_ONE | null;
 
 export type CoverageFacts = {
   coverage:
-    | { kind: "probability"; probability: string }
-    | { kind: "factor"; factor: string | null };
+    | {
+        kind: "probability";
+        probability: string;
+        degreesOfFreedomRule: DegreesOfFreedomRuleName;
+      }
+    | { kind: "factor"; factor: string | null; probability: string }
+    | {
+        kind: "dominant_distribution";
+        probability: string;
+        distribution: DominantDistributionName;
+      };
   coverageFactor: unknown;
   combinedStandardUncertainty: unknown;
   expandedUncertainty: unknown;
   effectiveDegreesOfFreedom: unknown;
+  coverageDegreesOfFreedom?: unknown;
+  dominantContribution?: {
+    quantity: string;
+    distribution: DominantDistributionName;
+  } | null;
 };
 
 export type StatedCoverage = {
   coverageFactor: string;
   effectiveDegreesOfFreedom: string | null;
+  dominantDistribution?: DominantDistributionName;
+  dominantKeptStudent?: DominantDistributionName;
 };
 
 export type CoverageFactRole =
@@ -375,6 +472,24 @@ export type CoverageRelationFailure =
       expectedCoverageFactor: string;
       probability: string;
       effectiveDegreesOfFreedom: string;
+    }
+  | {
+      relation: "fixed_coverage_factor";
+      coverageFactor: string;
+      requiredCoverageFactor: string;
+      probability: string;
+      effectiveDegreesOfFreedom: string;
+    }
+  | {
+      relation: "fixed_coverage_factor_not_normal";
+      coverageFactor: string;
+      probability: string;
+      quantity: string;
+      distribution: DominantDistributionName;
+    }
+  | {
+      relation: "degrees_of_freedom_below_one";
+      effectiveDegreesOfFreedom: string;
     };
 
 export type StatedCoverageResult =
@@ -397,18 +512,123 @@ function withinRelationTolerance(
   return compareDecimals(difference, bound) <= 0;
 }
 
+function statementAt(
+  coverageFactorOf: CoverageFactorOf,
+  probability: string,
+  degreesOfFreedom: string,
+  rule: DegreesOfFreedomRuleName,
+): CoverageStatement | typeof DEGREES_OF_FREEDOM_BELOW_ONE | null {
+  try {
+    return coverageFactorOf(probability, degreesOfFreedom, rule);
+  } catch {
+    return null;
+  }
+}
+
 function roundedFactorAt(
   coverageFactorOf: CoverageFactorOf,
   probability: string,
   degreesOfFreedom: string,
+  rule: DegreesOfFreedomRuleName,
 ): string | null {
-  let factor: string | null;
-  try {
-    factor = coverageFactorOf(probability, degreesOfFreedom);
-  } catch {
-    return null;
+  const statement = statementAt(
+    coverageFactorOf,
+    probability,
+    degreesOfFreedom,
+    rule,
+  );
+  return statement === null || statement === DEGREES_OF_FREEDOM_BELOW_ONE
+    ? null
+    : reportedCoverageFactorText(statement.coverageFactor);
+}
+
+function degreesOfFreedomArgument(reading: DegreesOfFreedomReading): string {
+  return reading.kind === "infinite"
+    ? INFINITE_DEGREES_OF_FREEDOM_ARGUMENT
+    : canonicalDecimalText(reading.value);
+}
+
+function reliableForFixedFactor(degrees: DegreesOfFreedomReading): boolean {
+  return (
+    degrees.kind === "infinite" ||
+    truncateToInteger(degrees.value) >=
+      BigInt(FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM)
+  );
+}
+
+function checkFixedFactor(
+  stated: string,
+  probability: string,
+  reading: DegreesOfFreedomReading,
+  coverageFactorOf: CoverageFactorOf,
+):
+  | { ok: true; printed: string }
+  | { ok: false; failure: CoverageRelationFailure } {
+  const statement = statementAt(
+    coverageFactorOf,
+    probability,
+    degreesOfFreedomArgument(reading),
+    "truncated",
+  );
+  if (statement === DEGREES_OF_FREEDOM_BELOW_ONE) {
+    return {
+      ok: false,
+      failure: {
+        relation: "degrees_of_freedom_below_one",
+        effectiveDegreesOfFreedom: degreesOfFreedomArgument(reading),
+      },
+    };
   }
-  return factor === null ? null : reportedCoverageFactorText(factor);
+  if (statement === null && reliableForFixedFactor(reading)) {
+    const printed = formatEffectiveDegreesOfFreedom(
+      degreesOfFreedomArgument(reading),
+    );
+    if (printed !== null) return { ok: true, printed };
+  }
+  const taken =
+    statement === null
+      ? null
+      : readDegreesOfFreedom(statement.coverageDegreesOfFreedom);
+  const printed = taken === null ? null : printedWholeDegreesOfFreedom(taken);
+  if (taken !== null && printed !== null && reliableForFixedFactor(taken)) {
+    return { ok: true, printed };
+  }
+  const required =
+    statement === null
+      ? null
+      : reportedCoverageFactorText(statement.coverageFactor);
+  const k = readReportValue(stated);
+  const needed = readReportValue(required);
+  if (
+    printed !== null &&
+    k !== null &&
+    needed !== null &&
+    compareDecimals(k, needed) >= 0
+  ) {
+    return { ok: true, printed };
+  }
+  return {
+    ok: false,
+    failure: {
+      relation: "fixed_coverage_factor",
+      coverageFactor: stated,
+      requiredCoverageFactor: required ?? "",
+      probability,
+      effectiveDegreesOfFreedom:
+        statement?.coverageDegreesOfFreedom ??
+        degreesOfFreedomArgument(reading),
+    },
+  };
+}
+
+function printedWholeDegreesOfFreedom(
+  reading: DegreesOfFreedomReading,
+): string | null {
+  if (reading.kind === "infinite") return INFINITE_DEGREES_OF_FREEDOM_SYMBOL;
+  if (isAboveReportedCap(reading.value)) {
+    return ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT;
+  }
+  return plainDecimalText(reading.value);
 }
 
 function truncatedDegreesOfFreedom(
@@ -419,34 +639,25 @@ function truncatedDegreesOfFreedom(
 }
 
 function statedDegreesOfFreedom(
-  reading: DegreesOfFreedomReading,
+  taken: DegreesOfFreedomReading,
+  rule: DegreesOfFreedomRuleName,
   stated: string,
   probability: string,
   coverageFactorOf: CoverageFactorOf,
 ):
   | { ok: true; text: string }
   | { ok: false; expected: string | null; text: string } {
-  if (reading.kind === "infinite") {
-    const expected = roundedFactorAt(
-      coverageFactorOf,
-      probability,
-      INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
-    );
+  const factorAt = (degreesOfFreedom: string) =>
+    roundedFactorAt(coverageFactorOf, probability, degreesOfFreedom, rule);
+  if (taken.kind === "infinite") {
+    const expected = factorAt(INFINITE_DEGREES_OF_FREEDOM_ARGUMENT);
     return expected === stated
       ? { ok: true, text: INFINITE_DEGREES_OF_FREEDOM_SYMBOL }
       : { ok: false, expected, text: INFINITE_DEGREES_OF_FREEDOM_SYMBOL };
   }
-  if (isAboveReportedCap(reading.value)) {
-    const normal = roundedFactorAt(
-      coverageFactorOf,
-      probability,
-      INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
-    );
-    const atCap = roundedFactorAt(
-      coverageFactorOf,
-      probability,
-      String(REPORTED_DEGREES_OF_FREEDOM_CAP),
-    );
+  if (isAboveReportedCap(taken.value)) {
+    const normal = factorAt(INFINITE_DEGREES_OF_FREEDOM_ARGUMENT);
+    const atCap = factorAt(String(REPORTED_DEGREES_OF_FREEDOM_CAP));
     const text = ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT;
     if (normal === null || atCap === null) {
       return { ok: false, expected: null, text };
@@ -466,8 +677,14 @@ function statedDegreesOfFreedom(
       text,
     };
   }
-  const whole = truncatedDegreesOfFreedom(reading.value, 0);
-  const wholeText = plainDecimalText(whole);
+  if (rule === "truncated") {
+    const text = plainDecimalText(taken.value);
+    const expected = factorAt(text);
+    return expected === stated
+      ? { ok: true, text }
+      : { ok: false, expected, text };
+  }
+  const wholeText = plainDecimalText(truncatedDegreesOfFreedom(taken.value, 0));
   let firstExpected: string | null = null;
   let previous: ExactDecimal | null = null;
   for (
@@ -475,16 +692,64 @@ function statedDegreesOfFreedom(
     decimals <= MAX_REPORTED_DEGREES_OF_FREEDOM_DECIMALS;
     decimals += 1
   ) {
-    const candidate = truncatedDegreesOfFreedom(reading.value, decimals);
+    const candidate = truncatedDegreesOfFreedom(taken.value, decimals);
     if (previous !== null && sameDecimalValue(candidate, previous)) continue;
     previous = candidate;
     if (isZeroDecimal(candidate)) continue;
     const text = fixedDecimalText(candidate, decimals, "toward-zero");
-    const expected = roundedFactorAt(coverageFactorOf, probability, text);
+    const expected = factorAt(text);
     if (firstExpected === null) firstExpected = expected;
     if (expected === stated) return { ok: true, text };
   }
   return { ok: false, expected: firstExpected, text: wholeText };
+}
+
+function takenDegreesOfFreedom(
+  facts: CoverageFacts,
+  reading: DegreesOfFreedomReading,
+  probability: string,
+  rule: DegreesOfFreedomRuleName,
+  coverageFactorOf: CoverageFactorOf,
+):
+  | { ok: true; taken: DegreesOfFreedomReading }
+  | { ok: false; failure: CoverageRelationFailure } {
+  const recorded = readDegreesOfFreedom(facts.coverageDegreesOfFreedom);
+  if (recorded !== null) return { ok: true, taken: recorded };
+  if (
+    rule === "fractional" ||
+    reading.kind === "infinite" ||
+    isAboveReportedCap(reading.value)
+  ) {
+    return { ok: true, taken: reading };
+  }
+  const statement = statementAt(
+    coverageFactorOf,
+    probability,
+    degreesOfFreedomArgument(reading),
+    rule,
+  );
+  if (statement === DEGREES_OF_FREEDOM_BELOW_ONE) {
+    return {
+      ok: false,
+      failure: {
+        relation: "degrees_of_freedom_below_one",
+        effectiveDegreesOfFreedom: degreesOfFreedomArgument(reading),
+      },
+    };
+  }
+  const taken =
+    statement === null
+      ? null
+      : readDegreesOfFreedom(statement.coverageDegreesOfFreedom);
+  return taken === null
+    ? {
+        ok: false,
+        failure: {
+          relation: "uncomputed",
+          role: "effective_degrees_of_freedom",
+        },
+      }
+    : { ok: true, taken };
 }
 
 export function checkStatedCoverage(
@@ -526,23 +791,27 @@ export function checkStatedCoverage(
     REPORT_ROUNDING,
   );
 
-  if (facts.coverage.kind === "factor") {
-    if (declared !== null && !sameDecimalValue(factor, declared)) {
-      return failed({
-        relation: "declared_factor",
-        coverageFactor: canonicalDecimalText(factor),
-        declaredFactor: canonicalDecimalText(declared),
-      });
-    }
+  if (facts.coverage.kind === "dominant_distribution") {
     return {
       ok: true,
       stated: {
         coverageFactor: stated,
-        effectiveDegreesOfFreedom: formatEffectiveDegreesOfFreedom(
-          facts.effectiveDegreesOfFreedom,
-        ),
+        effectiveDegreesOfFreedom: null,
+        dominantDistribution: facts.coverage.distribution,
       },
     };
+  }
+
+  if (
+    facts.coverage.kind === "factor" &&
+    declared !== null &&
+    !sameDecimalValue(factor, declared)
+  ) {
+    return failed({
+      relation: "declared_factor",
+      coverageFactor: canonicalDecimalText(factor),
+      declaredFactor: canonicalDecimalText(declared),
+    });
   }
 
   const reading = readDegreesOfFreedom(facts.effectiveDegreesOfFreedom);
@@ -552,9 +821,45 @@ export function checkStatedCoverage(
       role: "effective_degrees_of_freedom",
     });
   }
-  const probability = facts.coverage.probability;
-  const dof = statedDegreesOfFreedom(
+
+  if (facts.coverage.kind === "factor") {
+    if (facts.dominantContribution) {
+      return failed({
+        relation: "fixed_coverage_factor_not_normal",
+        coverageFactor: stated,
+        probability: facts.coverage.probability,
+        quantity: facts.dominantContribution.quantity,
+        distribution: facts.dominantContribution.distribution,
+      });
+    }
+    const fixed = checkFixedFactor(
+      stated,
+      facts.coverage.probability,
+      reading,
+      coverageFactorOf,
+    );
+    if (!fixed.ok) return failed(fixed.failure);
+    return {
+      ok: true,
+      stated: {
+        coverageFactor: stated,
+        effectiveDegreesOfFreedom: fixed.printed,
+      },
+    };
+  }
+
+  const { probability, degreesOfFreedomRule: rule } = facts.coverage;
+  const taken = takenDegreesOfFreedom(
+    facts,
     reading,
+    probability,
+    rule,
+    coverageFactorOf,
+  );
+  if (!taken.ok) return failed(taken.failure);
+  const dof = statedDegreesOfFreedom(
+    taken.taken,
+    rule,
     stated,
     probability,
     coverageFactorOf,
@@ -570,7 +875,13 @@ export function checkStatedCoverage(
   }
   return {
     ok: true,
-    stated: { coverageFactor: stated, effectiveDegreesOfFreedom: dof.text },
+    stated: {
+      coverageFactor: stated,
+      effectiveDegreesOfFreedom: dof.text,
+      ...(facts.dominantContribution
+        ? { dominantKeptStudent: facts.dominantContribution.distribution }
+        : {}),
+    },
   };
 }
 
@@ -583,6 +894,38 @@ export function isProbabilityText(value: unknown): value is string {
     !isZeroDecimal(exact) &&
     leadingDigitExponent(exact) < 0
   );
+}
+
+export function approximateCoveragePercent(
+  probability: unknown,
+): string | null {
+  const exact = readReportValue(probability);
+  if (exact === null || exact.negative || isZeroDecimal(exact)) return null;
+  return truncateToInteger(shiftDecimal(exact, 2)).toString();
+}
+
+export const CONFORMANCE_PERCENT_DECIMALS = 1;
+
+export function formatConformancePercent(probability: unknown): string | null {
+  const exact = readReportValue(probability);
+  if (exact === null || exact.negative) return null;
+  const percent = shiftDecimal(exact, 2);
+  const rounded = roundToFractionDigits(
+    percent,
+    CONFORMANCE_PERCENT_DECIMALS,
+    REPORT_ROUNDING,
+  );
+  const hundred = shiftDecimal(exactDecimal(false, 1n, 0), 2);
+  if (
+    compareDecimals(rounded, hundred) >= 0 &&
+    compareDecimals(percent, hundred) < 0
+  ) {
+    return `> ${written(shiftDecimal(exactDecimal(false, 999n, 0), -1), CONFORMANCE_PERCENT_DECIMALS)}`;
+  }
+  if (isZeroDecimal(rounded) && !isZeroDecimal(percent)) {
+    return `< ${written(shiftDecimal(exactDecimal(false, 1n, 0), -1), CONFORMANCE_PERCENT_DECIMALS)}`;
+  }
+  return written(rounded, CONFORMANCE_PERCENT_DECIMALS);
 }
 
 export function formatCoveragePercent(probability: unknown): string | null {

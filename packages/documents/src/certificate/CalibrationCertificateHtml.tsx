@@ -22,6 +22,7 @@ import {
 import type {
   CalibrationCertificateData,
   CertificateAccreditationBlock,
+  CertificateCurveFit,
   CertificateEccentricity,
   CertificateRepeatability,
   CertificateResultTable,
@@ -48,7 +49,7 @@ function Section(props: {
 
 function FieldRow(props: {
   label: React.ReactNode;
-  value?: string | null;
+  value?: React.ReactNode;
   mono?: boolean;
   wide?: boolean;
 }) {
@@ -164,6 +165,68 @@ function ResultTable({
   );
 }
 
+function CurveFitBlock({
+  data,
+  t,
+}: {
+  data: CertificateCurveFit;
+  t: CertificateText;
+}) {
+  const unit = data.unit ? <span className="unit">{data.unit}</span> : null;
+  const xUnit = data.xUnit ? <span className="unit">{data.xUnit}</span> : null;
+  return (
+    <>
+      {data.statements.map((statement, index) => (
+        <p className="prose" key={statement}>
+          {t.both(statement, data.secondaryStatements?.[index])}
+        </p>
+      ))}
+      <table>
+        <thead>
+          <tr>
+            <th>{t.tx("columnFitParameter")}</th>
+            <th className="num">{t.tx("columnFitValue")}</th>
+            <th className="num">{t.tx("columnFitStandardUncertainty")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.parameters.map((parameter) => (
+            <tr key={parameter.symbol}>
+              <td className="no-caps">{parameter.symbol}</td>
+              <td className="num">{parameter.value}</td>
+              <td className="num">{parameter.standardUncertainty}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <table>
+        <thead>
+          <tr>
+            <th className="num">
+              {data.xLabel}
+              {xUnit}
+            </th>
+            <th className="num">
+              {t.tx("columnFitApproximated")}
+              {unit}
+            </th>
+            <th className="num">U{unit}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.points.map((point, index) => (
+            <tr key={`${point.x}-${index}`}>
+              <td className="num">{point.x}</td>
+              <td className="num">{point.value}</td>
+              <td className="num">{point.expandedUncertainty ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 function RepeatabilityTable({
   data,
   t,
@@ -229,30 +292,57 @@ function EccentricityBlock({
     <>
       <div className="ecc">
         <div className="ecc__table">
-          <table>
-            <thead>
-              <tr>
-                <th>{t.tx("columnPosition")}</th>
-                <th className="num">
-                  {t.tx("columnBeforeAdjustment")}
-                  {unit}
-                </th>
-                <th className="num">
-                  {t.tx("columnAfterAdjustment")}
-                  {unit}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => (
-                <tr key={row.position}>
-                  <td>{row.position}</td>
-                  <td className="num">{row.before ?? "—"}</td>
-                  <td className="num">{row.after ?? "—"}</td>
+          {data.single ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>{t.tx("columnPosition")}</th>
+                  <th className="num">
+                    {t.tx("columnIndication")}
+                    {unit}
+                  </th>
+                  <th className="num">
+                    {t.tx("columnEccentricityDifference")}
+                    {unit}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr key={row.position}>
+                    <td>{row.position}</td>
+                    <td className="num">{row.reading ?? "—"}</td>
+                    <td className="num">{row.difference ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>{t.tx("columnPosition")}</th>
+                  <th className="num">
+                    {t.tx("columnBeforeAdjustment")}
+                    {unit}
+                  </th>
+                  <th className="num">
+                    {t.tx("columnAfterAdjustment")}
+                    {unit}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr key={row.position}>
+                    <td>{row.position}</td>
+                    <td className="num">{row.before ?? "—"}</td>
+                    <td className="num">{row.after ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
         {data.indicatorSvg ? (
           <div
@@ -808,6 +898,17 @@ export function CalibrationCertificateHtml({
           </Section>
         ) : null}
 
+        {(data.curveFits ?? []).map((fit) => (
+          <Section
+            key={fit.title}
+            index={next()}
+            title={fit.title}
+            keepTogether
+          >
+            <CurveFitBlock data={fit} t={t} />
+          </Section>
+        ))}
+
         <Section
           index={next()}
           title={t.tx("sectionUncertainty", "inline")}
@@ -846,11 +947,17 @@ export function CalibrationCertificateHtml({
             <div className="fields fields--single">
               <FieldRow
                 label={t.tx("fieldConformityVerdict")}
-                value={data.conformity.verdict}
+                value={t.both(
+                  data.conformity.verdict,
+                  second?.conformity?.verdict,
+                )}
               />
               <FieldRow
                 label={t.tx("fieldConformityAppliesTo")}
-                value={data.conformity.appliesTo}
+                value={t.both(
+                  data.conformity.appliesTo,
+                  second?.conformity?.appliesTo,
+                )}
               />
               <FieldRow
                 label={t.tx("fieldConformitySpecification")}
@@ -858,8 +965,20 @@ export function CalibrationCertificateHtml({
               />
               <FieldRow
                 label={t.tx("fieldConformityDecisionRule")}
-                value={data.conformity.decisionRule}
+                value={t.both(
+                  data.conformity.decisionRule,
+                  second?.conformity?.decisionRule,
+                )}
               />
+              {data.conformity.conformanceProbability ? (
+                <FieldRow
+                  label={t.tx("fieldConformanceProbability")}
+                  value={t.both(
+                    data.conformity.conformanceProbability,
+                    second?.conformity?.conformanceProbability,
+                  )}
+                />
+              ) : null}
             </div>
           </Section>
         ) : null}

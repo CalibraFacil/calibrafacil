@@ -65,19 +65,6 @@ pub struct Covariances {
     pub route: Route,
 }
 
-impl Covariances {
-    /// No relationship.
-    #[must_use]
-    pub fn none(quantities: usize) -> Covariances {
-        Covariances {
-            quantities,
-            entries: Vec::new(),
-            declared: 0,
-            route: Route::default(),
-        }
-    }
-}
-
 /// The structural checks a request layer makes too, in the order of
 /// PROTOCOL 2.2 (5): both indices are quantities, the pair is two different
 /// quantities, a correlation is within [−1, 1], the pair is new.

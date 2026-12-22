@@ -208,6 +208,9 @@ pub enum Number<'a> {
     Binary64(f64),
     /// Decimal text (`0.5`, `1.5E-7`, `1E+40`): the exact literal.
     Decimal(&'a str),
+    /// A binary64 value within `bound` of the exact literal it stands for (a
+    /// literal the engine built, whose exact value no decimal text holds).
+    Bounded { value: f64, bound: f64 },
 }
 
 impl Number<'_> {
@@ -217,7 +220,7 @@ impl Number<'_> {
     #[must_use]
     pub fn to_f64(self) -> f64 {
         match self {
-            Number::Binary64(value) => value,
+            Number::Binary64(value) | Number::Bounded { value, .. } => value,
             Number::Decimal(text) => from_decimal_text(text),
         }
     }

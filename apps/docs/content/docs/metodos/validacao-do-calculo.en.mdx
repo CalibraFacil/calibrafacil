@@ -1,0 +1,110 @@
+---
+title: "Validating the calculation: what an assessor asks"
+description: "An assessor's questions about the calculation software, in the order they come, each with where the evidence is and what remains the laboratory's duty."
+---
+
+ISO/IEC 17025 asks that the system processing and reporting data be validated by the laboratory
+before use and at every change (7.11.2), protected from unauthorized access, tampering and loss
+(7.11.3), and that calculations be checked systematically (7.11.6). This page answers the
+questions of an assessment, in the order they usually come, and says where each piece of
+evidence is. It does not replace the laboratory's validation of its methods.
+
+## 1. Which version computed this certificate, and how is it reproduced?
+
+Each calibration records, with its results, the calculation engine's version, the SHA-256 of the
+module that computed, the method fingerprint (the SHA-256 of the normalized definition of the
+version used) and the fingerprints of the inputs and result of each call to the engine.
+Approval freezes the certificate with them, and the certificate prints the calculation's
+provenance (see
+[Uncertainty and calculation provenance](../certificados/layout-e-numeracao.mdx#uncertainty-and-calculation-provenance)).
+To reproduce: the same engine version, with the same inputs, gives the same bytes; the engine's
+dossier describes how to rebuild and verify the module (<EngineDossierLink>the dossier of version <EngineVersion /></EngineDossierLink>).
+
+## 2. How is the calculation validated?
+
+**The engine** has a validation dossier per version (<EngineDossierLink>that of version <EngineVersion /></EngineDossierLink>): <EngineOracleRequests />
+cases compared with an independent reference, the examples of the GUM, EA-4/02 and JCGM 101
+recomputed, the proofs repeated every week, and the known limits.
+
+**The rest of the chain** (the templates, the compiler, the rounding, the certificate's checks
+and sentences, the decision rules) is checked by tests that recompute published examples to
+the printed digits. Continuous integration runs them all on every change:
+
+| Test                                                     | What it recomputes                                                                                                                                                                                                  |
+| :------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `method-templates/src/mass-balance-guide.test.ts`        | EURAMET cg-18 v4.0, Appendix H1, with the guide's data as printed: each contribution, u(E) beside the guide's (the mean of three readings), the dominant-contribution rule for k, the arithmetic sum of the weights |
+| `method-templates/src/weighing-instrument-guide.test.ts` | EURAMET cg-18 v4.0, Appendix H1: the zero-load column (u 0.000118 g, ν 4, k 2.87, U 0.00034 g)                                                                                                                      |
+| `method-templates/src/volume-glassware-guide.test.ts`    | EURAMET cg-19 v4.1, Example 1, Table 2: u, ν_eff and U with the guide's data; the 10 mL pipette with three fills                                                                                                    |
+| `method-templates/src/humidity-chamber-guide.test.ts`    | DKD-R 5-8, Appendix A, Tables 4 to 7; the frost point over ice (Hardy 1998)                                                                                                                                         |
+| `method-templates/src/independent-reference.test.ts`     | each template's example, recomputed by an independent implementation                                                                                                                                                |
+| `method-templates/src/stated-numbers.test.ts`            | every number a template states                                                                                                                                                                                      |
+| `method-templates/src/change-record.test.ts`             | each template's numbers against the change record                                                                                                                                                                   |
+| `method-definition/tests/monte-carlo-validation.test.ts` | JCGM 101, 9.2 (Tables 2 and 4), 9.3 and 9.4                                                                                                                                                                         |
+| `method-definition/tests/conformity.test.ts`             | JCGM 106, 7.3 (Examples 1 and 2), 7.4 (p_c = 0.66), 8.3.3; ILAC-G8, Table 1, with both limits                                                                                                                       |
+| `method-definition/tests/coverage-rule.test.ts`          | EA-4/02, Table E.1 and S9.14, and the dominant-contribution rule                                                                                                                                                    |
+| `shared/src/decimal/report-rounding.test.ts`             | the examples of ABNT NBR 5891 and the GUM's rounding                                                                                                                                                                |
+| `jobs-core/src/certificate/coverage-statement.spec.ts`   | the coverage sentences of NIT-DICLA-021 (A.6.1.1, A.6.2) and ILAC-P14                                                                                                                                               |
+
+The [numerical change
+record](https://github.com/CalibraFacil/calibrafacil/tree/main/validation/calculation-chain)
+shows, for each template, its example before and after each change, recomputed.
+
+For each method version, the laboratory downloads the
+[validation record](./registro-de-validacao.mdx), which brings together the scenarios evaluated,
+the budgets, the Monte Carlo validation and what changed.
+
+## 3. Who reviewed it, and how competent are they?
+
+The engine, the templates and the compiler were written and reviewed by AI agents. **No human
+metrologist has reviewed the engine or the templates yet.** That is why every template carries
+the mark **draft pending revalidation**, and the product does what the mark promises:
+
+- at adoption, the laboratory states that it read the items to verify and the omitted
+  components and accepts the duty to verify them; the method starts as a **Draft**, outside the
+  accredited scope;
+- the method calibrates nothing before the technical review and the quality approval, by two
+  different people;
+- the validation record prints the mark and says the template awaits the laboratory's
+  validation.
+
+What the mark does not do: it does not stop the laboratory from approving the method and
+declaring it within the accredited scope without recording its own validation. That step is the
+laboratory's (section 6).
+
+## 4. How are changes controlled?
+
+- **Methods**: each change is a new revision, with a technical review and a quality approval;
+  each revision has its fingerprint, and each calibration keeps the revision it used. The
+  validation record lists, numerically, what changed since the previous revision.
+- **Templates**: each template has a version; the numerical change record keeps each version's
+  example, and a test fails when a template's numbers change without a new entry.
+- **Engine**: a module with other bytes is a new version, with a new dossier; the client refuses
+  a module whose SHA-256 does not match.
+
+## 5. Protection against tampering and loss
+
+- **Access**: each laboratory table has a row-level security policy in PostgreSQL; the
+  application connects with a role that only sees the session's laboratory.
+- **Audit trail**: each step of a method and of a calibration records who, when and what
+  changed; the laboratory's validation is an event of that trail.
+- **Immutability**: approved calibrations and issued certificates do not change; the database
+  refuses the write, and a correction goes through a certificate revision. States follow state
+  machines that the database enforces too.
+- **Signature**: the certificate can be signed in PAdES with a timestamp, and has a public
+  verification page.
+- **Loss**: on a self-hosted installation, backups are the operator's (see
+  [Backups](../auto-hospedagem/backups.mdx)).
+
+## 6. What remains the laboratory's duty
+
+The note to 7.11.2 on commercial software in general use does not cover a method the laboratory
+configures: the formulas, models, tables and decision rules are the laboratory's, and so is
+their validation. For each method version, the laboratory:
+
+1. defines the intended use and the requirements (range, target uncertainty);
+2. compares the method with a reference result it chose (a guide's example, an
+   interlaboratory comparison, a standard of known value);
+3. records the validation and the statement of fitness on the method (see
+   [Validation record](./registro-de-validacao.mdx#the-validation-only-the-laboratory-can-do));
+4. keeps the validation record and redoes it at each new revision of the method, the template or
+   the engine.

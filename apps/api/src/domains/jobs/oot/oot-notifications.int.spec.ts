@@ -23,7 +23,7 @@ vi.mock("../../../lib/background-jobs", () => ({
 function queuedTypes(): string[] {
   return vi
     .mocked(enqueueBackgroundJob)
-    .mock.calls.map(([message]) => message.type)
+    .mock.calls.map(([message]) => message.type ?? "CERTIFICATE")
     .toSorted();
 }
 

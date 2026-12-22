@@ -6,8 +6,9 @@ import {
   type ExactDecimal,
 } from "@calibra-facil/shared/decimal";
 import {
-  decidePoints,
-  decisionRuleKindOf,
+  conformityTableIn,
+  recordedConformity,
+  summarizeDecisions,
   type PointsConformity,
 } from "@calibra-facil/shared/decision-rule";
 import {
@@ -62,11 +63,6 @@ export function buildPortalCertificateVerdict(input: {
 }): PortalCertificateVerdict {
   const source = recordedResultSource(input.results);
   const sets = reportedResultSets(input.method ?? {});
-  const asLeft = preferredResultSet(
-    sets,
-    ["after", null],
-    (set) => set.outputs.conformity_margin !== undefined,
-  );
   const reported = preferredResultSet(
     sets,
     ["after", null, "before"],
@@ -77,18 +73,12 @@ export function buildPortalCertificateVerdict(input: {
         (value) => value !== null,
       ),
   );
-  const marginOutput = asLeft?.outputs.conformity_margin;
-  const uncertaintyOutput = asLeft?.outputs.expanded_uncertainty;
-  const margins = marginOutput
-    ? decimalValues(reportedValues(marginOutput, source))
-    : [];
-  const uncertainties = uncertaintyOutput
-    ? decimalValues(reportedValues(uncertaintyOutput, source))
-    : [];
-  const { conformity, pointsTotal, pointsWithin } = decidePoints(
-    decisionRuleKindOf(input.method) ?? "simple_acceptance",
-    margins,
-    uncertainties,
+  const asLeft = conformityTableIn(recordedConformity(input.results), [
+    "after",
+    null,
+  ]);
+  const { conformity, pointsTotal, pointsWithin } = summarizeDecisions(
+    asLeft?.points.map((point) => point.decision) ?? [],
   );
 
   return {

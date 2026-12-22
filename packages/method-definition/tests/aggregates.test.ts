@@ -142,6 +142,87 @@ describe("aggregates are exact, computed by the engine", () => {
     });
   });
 
+  it("takes the first row of a column, the first item of a list, and a row's difference from the first row", () => {
+    const compiled = method([
+      scalar("centre", "first(points_a)"),
+      scalar("listed", "first([points_a, -7])"),
+      {
+        key: "from_centre",
+        label: "from centre",
+        expression: "a - first(points_a)",
+        required: true,
+        scope: { kind: "table_row", tableKey: "points" },
+      },
+    ]);
+    const execution = executeCompiledMethod(
+      compiled,
+      {
+        inputs: {
+          readings: [1],
+          points: [
+            { a: "100.0006", b: 0, c: 0 },
+            { a: "100.0004", b: 0, c: 0 },
+            { a: "100.0007", b: 0, c: 0 },
+          ],
+        },
+      },
+      { engine },
+    );
+    expect(execution.outputs).toMatchObject({
+      centre: "100.0006",
+      listed: "100.0006",
+      from_centre: ["0", "-0.0002", "0.0001"],
+    });
+  });
+
+  it("counts the rows of a column, and in a list the column's rows with the other items", () => {
+    const compiled = method([
+      scalar("rows", "count(points_a)"),
+      scalar("listed", "count([points_a, -7, 2])"),
+      scalar("spread_of_mean", "std(points_a) / sqrt(count(points_a))"),
+    ]);
+    const execution = executeCompiledMethod(
+      compiled,
+      {
+        inputs: {
+          readings: [1],
+          points: [
+            { a: "10.000", b: 0, c: 0 },
+            { a: "10.007", b: 0, c: 0 },
+            { a: "9.993", b: 0, c: 0 },
+          ],
+        },
+      },
+      { engine },
+    );
+    expect(execution.outputs).toMatchObject({
+      rows: "3",
+      listed: "5",
+    });
+    expect(
+      String(execution.outputs.spread_of_mean).startsWith("0.00404145"),
+    ).toBe(true);
+  });
+
+  it("does not move on to the second row when the first has no value", () => {
+    const compiled = method([scalar("centre", "first(points_a)")]);
+    const execution = executeCompiledMethod(
+      compiled,
+      {
+        inputs: {
+          readings: [1],
+          points: [
+            { b: 0, c: 0 },
+            { a: "100.0004", b: 0, c: 0 },
+          ],
+        },
+      },
+      { engine },
+    );
+    expect(execution.outputs.centre).toBeUndefined();
+    expect(execution.ok).toBe(false);
+  });
+
   it("reduces a long series through partial steps without losing exactness", () => {
     const compiled = method([
       scalar("average", "mean(readings)"),

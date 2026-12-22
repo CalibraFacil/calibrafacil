@@ -10,7 +10,10 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import {
   auditActions,
   changeJobBeforeNextTransaction,
@@ -99,7 +102,12 @@ async function push(
             remoteId: jobId,
             status:
               operation === "submit_local_execution" ? "REVIEW" : "IN_PROGRESS",
-            data: { indication: "10", reference: "9", marcador: eventId },
+            data: {
+              indication: "10",
+              reference: "9",
+              ...executablePoints(),
+              marcador: eventId,
+            },
             calibrationLocationSnapshot: desktopLocationSnapshot(actor.userId),
           },
           occurredAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),

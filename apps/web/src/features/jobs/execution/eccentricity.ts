@@ -1,4 +1,4 @@
-import { foldText } from '@calibra-facil/shared/text'
+import { columnWithRole } from '@calibra-facil/shared/measurement-report'
 import type { MethodInputField } from '@/features/methods/runtime/types'
 import {
   ECCENTRICITY_INDICATOR_SPEC_KEY,
@@ -24,10 +24,7 @@ export function getCircularEccentricityLoadPositions(
   field: MethodInputField,
   rows: Array<Record<string, unknown>>,
 ) {
-  const positionColumn = field.columns?.find((column) => {
-    const text = foldText(`${column.key} ${column.label}`)
-    return text.includes('posicao') || text.includes('ponto')
-  })
+  const positionColumn = columnWithRole(field, 'position')
 
   if (!positionColumn) return undefined
 

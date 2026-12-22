@@ -35,13 +35,23 @@
 //! Batches of `M = max(ceil(100 / (1 - p)), 10^4)` trials; after each batch
 //! (from the `minimum_batches`-th, 10 by default, the standard's literal
 //! procedure being 2) the estimate, u(y) and the interval endpoints of every
-//! batch are compared as the standard prescribes: the run has stabilized when
-//! twice the standard deviation of the average of the h batch values of each
-//! of them (7.9.4 g, h) is below the numerical tolerance delta of 7.9.2 for
-//! the u(y) of all the trials so far, divided by `tolerance_divisor` (5 for
-//! the results used to validate a GUM interval, 8.2). Which endpoints are
-//! tested is an option; the default is the endpoints of both intervals the
-//! report gives, so that "stabilized" holds for every number reported.
+//! batch are compared as the standard prescribes: the run ends when twice the
+//! standard deviation of the average of the h batch values of each of them
+//! (7.9.4 g, h) is below the numerical tolerance delta of 7.9.2, divided by
+//! `tolerance_divisor` (5 for the results used to validate a GUM interval,
+//! 8.2). delta is formed from the u(y) of all the trials so far and, when a
+//! `reference_uncertainty` is given (the calculation layer gives the exact
+//! GUM u_c, known before the first draw), it is the finer of that and the
+//! reference's delta, so that it cannot jump tenfold coarser when u(y)
+//! crosses a power of ten (`reached`). Which endpoints are tested is
+//! an option; the default is the endpoints of both intervals the report
+//! gives, so that "stabilized" holds for every number reported.
+//!
+//! What the run achieved is reported as the *achieved tolerance*, twice the
+//! largest of those standard deviations at its last batch; it has
+//! *stabilized* when that is at most delta itself (the digits asked for),
+//! whether or not the cap on trials let it reach delta divided by the
+//! divisor.
 //!
 //! ## Memory
 //!
@@ -71,7 +81,8 @@ use super::summary::{
     standard_error_of_mean, summarize, symmetric_interval,
 };
 use super::validation::{
-    IntervalKind, ValidationReport, ValidationRequest, numerical_tolerance, validate_gum_interval,
+    IntervalKind, ValidationReport, ValidationRequest, numerical_tolerance,
+    order_statistic_standard_error, validate_with_errors,
 };
 
 /// The most trials a run may evaluate: 2^25, what the module's memory ceiling
@@ -117,6 +128,9 @@ pub struct AdaptiveOptions {
     pub max_trials: u64,
     /// Which endpoints the stabilization test looks at.
     pub endpoints: StabilizationEndpoints,
+    /// A value whose delta bounds that of the u(y) of the trials so far
+    /// (7.9.2 to the letter) from above; `None`: u(y) alone.
+    pub reference_uncertainty: Option<f64>,
     /// The test of 7.9.4 k) is not made before this many batches have been
     /// run. The standard's procedure tests from the second batch (g needs at
     /// least two values); the standard deviation of the average is then
@@ -134,6 +148,7 @@ impl Default for AdaptiveOptions {
             batch_trials: None,
             max_trials: MAX_TRIALS,
             endpoints: StabilizationEndpoints::Both,
+            reference_uncertainty: None,
             minimum_batches: DEFAULT_MINIMUM_BATCHES,
         }
     }
@@ -232,8 +247,11 @@ pub struct StandardErrors {
 }
 
 /// The value whose significant digits delta of 7.9.2 is taken from.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ToleranceBasis {
+    /// A value given before the run (the GUM u_c); delta is the finer of
+    /// its own and that of u(y).
+    Reference(f64),
     StandardUncertainty,
     HalfLengthOfSymmetricInterval,
 }
@@ -242,10 +260,14 @@ pub enum ToleranceBasis {
 pub struct AdaptiveOutcome {
     pub batch_trials: u64,
     pub batches: u64,
-    /// Whether the test of 7.9.4 k) was passed. When it was not, the cap on
-    /// trials was reached: the numbers are the best the cap allows, and say
-    /// less than the requested number of digits.
+    /// Whether the achieved tolerance is at most delta (the digits asked
+    /// for). When it is not, the cap on trials (or the work limit) was
+    /// reached: the numbers are the best it allows, and say less than the
+    /// requested number of digits.
     pub stabilized: bool,
+    /// Twice the largest standard deviation the test looked at, at the last
+    /// batch: the tolerance the run reached. `None` before two batches.
+    pub achieved_tolerance: Option<f64>,
     /// Whether the run ended because it spent its work limit
     /// ([`McModel::run_within`]) rather than at its cap on trials.
     pub work_exhausted: bool,
@@ -539,7 +561,7 @@ impl McModel {
         let mut estimates = BatchEstimates::default();
         let mut running = Running::empty();
         let mut batches = 0u64;
-        let mut stabilized = false;
+        let mut achieved: Option<f64> = None;
         loop {
             let start = collector.values.len();
             collector.evaluate(self, options.seed, batch_trials, cap)?;
@@ -582,10 +604,17 @@ impl McModel {
             estimates.shortest_low.push(shortest.low);
             estimates.shortest_high.push(shortest.high);
             running.merge(&batch_moments);
+            achieved = achieved_tolerance(adaptive, moments_exist, &estimates);
             if batches >= adaptive.minimum_batches
-                && has_stabilized(adaptive, moments_exist, &estimates, &running)
+                && reached(
+                    adaptive,
+                    moments_exist,
+                    &estimates,
+                    &running,
+                    achieved,
+                    true,
+                )
             {
-                stabilized = true;
                 break;
             }
             let next_total = collector
@@ -597,6 +626,15 @@ impl McModel {
             }
         }
         let errors = standard_errors(&estimates);
+        let stabilized = batches >= adaptive.minimum_batches
+            && reached(
+                adaptive,
+                moments_exist,
+                &estimates,
+                &running,
+                achieved,
+                false,
+            );
         let exhausted = collector.exhausted;
         let evaluated = collector.evaluated;
         let report = self.finish(
@@ -606,13 +644,14 @@ impl McModel {
                 batch_trials,
                 batches,
                 stabilized,
+                achieved_tolerance: achieved,
                 work_exhausted: exhausted,
                 ndig: adaptive.ndig,
                 tolerance_divisor: adaptive.tolerance_divisor,
-                tolerance_basis: if moments_exist {
-                    ToleranceBasis::StandardUncertainty
-                } else {
-                    ToleranceBasis::HalfLengthOfSymmetricInterval
+                tolerance_basis: match (moments_exist, adaptive.reference_uncertainty) {
+                    (true, Some(value)) => ToleranceBasis::Reference(value),
+                    (true, None) => ToleranceBasis::StandardUncertainty,
+                    (false, _) => ToleranceBasis::HalfLengthOfSymmetricInterval,
                 },
                 delta: None,
                 test_tolerance: None,
@@ -680,13 +719,16 @@ impl McModel {
             Some(moments.mean)
         };
         if let ProcedureOutcome::Adaptive(outcome) = &mut procedure {
-            let basis = match outcome.tolerance_basis {
-                ToleranceBasis::StandardUncertainty => standard_uncertainty,
+            let of = |value: Option<f64>| value.and_then(|v| numerical_tolerance(v, outcome.ndig));
+            let unscaled = match outcome.tolerance_basis {
+                ToleranceBasis::Reference(value) => {
+                    finer(of(Some(value)), of(standard_uncertainty))
+                }
+                ToleranceBasis::StandardUncertainty => of(standard_uncertainty),
                 ToleranceBasis::HalfLengthOfSymmetricInterval => {
-                    Some((summary.symmetric.high - summary.symmetric.low) / 2.0)
+                    of(Some((summary.symmetric.high - summary.symmetric.low) / 2.0))
                 }
             };
-            let unscaled = basis.and_then(|value| numerical_tolerance(value, outcome.ndig));
             outcome.delta = unscaled;
             outcome.test_tolerance = unscaled.map(|value| value / outcome.tolerance_divisor);
         }
@@ -697,11 +739,26 @@ impl McModel {
                 IntervalKind::ProbabilisticallySymmetric => summary.symmetric,
                 IntervalKind::Shortest => summary.shortest,
             };
-            let compare = |gum| delta.map(|value| validate_gum_interval(gum, &chosen, value));
+            // The endpoints' standard errors, from the order statistics
+            // around them (`validation`); a constant sample has none.
+            let low_error =
+                order_statistic_standard_error(&values, chosen.first_rank).unwrap_or(0.0);
+            let high_error = order_statistic_standard_error(
+                &values,
+                chosen.first_rank.saturating_add(summary.coverage_count),
+            )
+            .unwrap_or(0.0);
+            let compare = |gum| {
+                delta.map(|value| validate_with_errors(gum, &chosen, value, low_error, high_error))
+            };
             ValidationReport {
                 ndig: request.ndig,
                 interval: request.interval,
                 delta,
+                interval_low: chosen.low,
+                interval_high: chosen.high,
+                standard_error_low: low_error,
+                standard_error_high: high_error,
                 gum: request.gum.and_then(compare),
                 second_order: request.second_order.and_then(compare),
             }
@@ -742,20 +799,15 @@ fn usize_of(trials: u64) -> usize {
     usize::try_from(trials).unwrap_or(usize::MAX)
 }
 
-/// The test of 7.9.4 k): twice the standard deviation of each tested value
-/// below the tolerance of 7.9.2 (divided as the options say). The value the
-/// tolerance is read from is u(y) over all the trials so far, or, where the
-/// standard deviation does not exist, the mean over the batches of the
-/// half-length of the symmetric interval.
-fn has_stabilized(
+/// Twice the largest standard deviation (of the average over the batches)
+/// among the values the test of 7.9.4 k) looks at: the tolerance the run has
+/// reached. `None` before two batches.
+fn achieved_tolerance(
     adaptive: &AdaptiveOptions,
     moments_exist: bool,
     estimates: &BatchEstimates,
-    running: &Running,
-) -> bool {
-    let Some(errors) = standard_errors(estimates) else {
-        return false;
-    };
+) -> Option<f64> {
+    let errors = standard_errors(estimates)?;
     let mut tested = Vec::new();
     if moments_exist {
         tested.push(errors.estimate);
@@ -778,17 +830,64 @@ fn has_stabilized(
         }
         StabilizationEndpoints::None => {}
     }
-    let basis = if moments_exist {
-        running.standard_deviation().unwrap_or(0.0)
-    } else {
-        mean_half_length(&estimates.symmetric_low, &estimates.symmetric_high)
+    Some(2.0 * tested.into_iter().fold(0.0, binary64::max))
+}
+
+/// The finer of two tolerances (either may be absent).
+fn finer(a: Option<f64>, b: Option<f64>) -> Option<f64> {
+    match (a, b) {
+        (Some(a), Some(b)) => Some(binary64::min(a, b)),
+        (a, None) => a,
+        (None, b) => b,
+    }
+}
+
+/// The test of 7.9.4 k): the achieved tolerance at most delta of 7.9.2,
+/// divided by the options' divisor when `divided` (the test that ends the
+/// run) and undivided otherwise (whether the run stabilized). Where the
+/// moments exist, delta is formed from u(y) over all the trials so far
+/// (7.9.2 to the letter) and, when the options give a reference uncertainty
+/// (the exact GUM u_c), it is the finer of that and the delta of the
+/// reference: the reference fixes it so that it cannot jump tenfold coarser
+/// when the run's u(y) crosses a power of ten, and u(y) keeps it fine enough
+/// for the run's own validation (whose delta is u(y)'s, 8.1.3) when u_c is
+/// far above u(y). Where the standard deviation does not exist, delta is
+/// formed from the mean over the batches of the half-length of the symmetric
+/// interval.
+fn reached(
+    adaptive: &AdaptiveOptions,
+    moments_exist: bool,
+    estimates: &BatchEstimates,
+    running: &Running,
+    achieved: Option<f64>,
+    divided: bool,
+) -> bool {
+    let Some(achieved) = achieved else {
+        return false;
     };
-    match numerical_tolerance(basis, adaptive.ndig) {
-        Some(delta) => {
-            let tolerance = delta / adaptive.tolerance_divisor;
-            tested.iter().all(|error| 2.0 * error <= tolerance)
+    let tolerance = if moments_exist {
+        let running_delta =
+            numerical_tolerance(running.standard_deviation().unwrap_or(0.0), adaptive.ndig);
+        match adaptive.reference_uncertainty {
+            Some(reference) => finer(numerical_tolerance(reference, adaptive.ndig), running_delta),
+            None => running_delta,
         }
-        None => tested.iter().all(|error| *error == 0.0),
+    } else {
+        numerical_tolerance(
+            mean_half_length(&estimates.symmetric_low, &estimates.symmetric_high),
+            adaptive.ndig,
+        )
+    };
+    match tolerance {
+        Some(delta) => {
+            let tolerance = if divided {
+                delta / adaptive.tolerance_divisor
+            } else {
+                delta
+            };
+            achieved <= tolerance
+        }
+        None => achieved == 0.0,
     }
 }
 

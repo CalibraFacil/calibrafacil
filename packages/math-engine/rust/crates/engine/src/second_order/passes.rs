@@ -1,12 +1,17 @@
-//! The passes: the model evaluated on jets, once per pair of active inputs.
+//! The passes: the model evaluated on jets, once per pair of directions.
 //!
 //! Before any pass the program is run once on the estimates (degree zero); that
 //! gives the value of every node, and from the value of a function's argument
 //! the Taylor coefficients of the function there (`coefficients.rs`), once per
-//! node. A pass for the pair of inputs `(i, j)` then sets `X_i = x_i + u_i s`
-//! and `X_j = x_j + u_j t` and runs the nodes that depend on `i` or `j` on
+//! node. A *direction* is a vector of scales over the inputs: an independent
+//! input `i` is the direction `u_i e_i`, and a group of correlated inputs
+//! gives one direction per column of a factor of its covariance matrix
+//! (`whiten.rs`), so that `X = x + sum_k d_k z_k` with the `z_k` independent.
+//! A pass for the pair of directions `(d, e)` then sets `X = x + d s + e t`
+//! and runs the nodes that depend on an input either direction moves on
 //! jets; every other node is the constant it has in the first run, and costs
-//! nothing. The jet of the formula holds, as coefficients:
+//! nothing. For the directions of two independent inputs `(i, j)` the jet of
+//! the formula holds, as coefficients:
 //!
 //! ```text
 //! c10 = f_i u_i          c01 = f_j u_j
@@ -15,12 +20,15 @@
 //! c11 = f_ij u_i u_j     c21 = f_iij u_i^2 u_j / 2    c12 = f_ijj u_i u_j^2 / 2
 //! ```
 //!
-//! With one active input there is one pass with `t` unused. With `A >= 2`
-//! there are `A (A - 1) / 2` passes, and every input's own coefficients are
+//! and for directions in general the same with every derivative taken along
+//! the directions (`c10 = f'(x)[d]`, `c11 = f''(x)[d, e]`, ...).
+//!
+//! With one direction there is one pass with `t` unused. With `A >= 2`
+//! there are `A (A - 1) / 2` passes, and every direction's own coefficients are
 //! read from the first pass it is in: a coefficient in `s` alone depends only
 //! on coefficients in `s` alone (the truncated ring has no way to feed a mixed
 //! term back into a pure one), so they are the same bits in every pass that
-//! contains the input.
+//! contains the direction.
 //!
 //! Every coefficient carries a bound on its error (`bounded.rs`, `jet.rs`):
 //! the nodes that do not vary in a pass are constants with the bound of their
@@ -29,6 +37,7 @@
 //! functions from the bounds of their arguments.
 
 use super::bounded::{self, Bounded};
+use super::certify::Certify;
 use super::coefficients::{self, Table as Coefficients4};
 use super::error::{Fail, Reason};
 use super::jet::Jet;
@@ -73,6 +82,7 @@ pub(super) fn build_tables(
     program: &Program,
     values: &[f64],
     bounds: &[f64],
+    certify: &mut dyn Certify,
 ) -> Result<Vec<Table>, Fail> {
     let mut tables = vec![Table::default(); program.ops.len()];
     let at_run = |at: usize| -> Result<Bounded, Fail> {
@@ -87,7 +97,7 @@ pub(super) fn build_tables(
         }
         let table = match *op {
             Op::Smooth(function, argument) => Table {
-                main: smooth_table(function, at_run(argument)?),
+                main: held(smooth_table(function, at_run(argument)?, certify))?,
                 ..Table::default()
             },
             Op::Power(base, exponent) => {
@@ -95,18 +105,18 @@ pub(super) fn build_tables(
                 let alpha = at_run(exponent)?;
                 let mut table = Table::default();
                 if !program.is_constant(base) {
-                    table.fixed = coefficients::power(a, alpha);
+                    table.fixed = held(coefficients::power(a, alpha, certify))?;
                 }
                 if !program.is_constant(exponent) {
                     table.log = if a.value.is_nan() || a.value <= 0.0 {
                         Err(Reason::Undefined)
                     } else if program.is_constant(base) {
                         let zero = Bounded::exact(0.0);
-                        Ok([bounded::log(a), zero, zero, zero])
+                        held(bounded::log(a, certify).map(|log| [log, zero, zero, zero]))?
                     } else {
-                        coefficients::log(a)
+                        held(coefficients::log(a, certify))?
                     };
-                    table.main = coefficients::exp_scaled(at_run(at)?);
+                    table.main = held(coefficients::exp_scaled(at_run(at)?))?;
                 }
                 table
             }
@@ -119,18 +129,33 @@ pub(super) fn build_tables(
     Ok(tables)
 }
 
-fn smooth_table(function: SmoothFn, a: Bounded) -> Result<Coefficients4, Reason> {
+/// A table as it is held: a reason it cannot be made is kept for the pass
+/// that needs it, and a failure that is not of the model (work, a defect)
+/// ends the assessment now.
+fn held(table: Result<Coefficients4, Fail>) -> Result<Result<Coefficients4, Reason>, Fail> {
+    match table {
+        Ok(table) => Ok(Ok(table)),
+        Err(Fail::Unavailable(reason)) => Ok(Err(reason)),
+        Err(other) => Err(other),
+    }
+}
+
+fn smooth_table(
+    function: SmoothFn,
+    a: Bounded,
+    certify: &mut dyn Certify,
+) -> Result<Coefficients4, Fail> {
     match function {
         SmoothFn::Sqrt => coefficients::sqrt(a),
-        SmoothFn::Sin => coefficients::sin(a),
-        SmoothFn::Cos => coefficients::cos(a),
-        SmoothFn::Tan => coefficients::tan(a),
-        SmoothFn::Asin => coefficients::asin(a),
-        SmoothFn::Acos => coefficients::acos(a),
-        SmoothFn::Atan => coefficients::atan(a),
-        SmoothFn::Log => coefficients::log(a),
-        SmoothFn::Log10 => coefficients::log10(a),
-        SmoothFn::Exp => coefficients::exp(a),
+        SmoothFn::Sin => coefficients::sin(a, certify),
+        SmoothFn::Cos => coefficients::cos(a, certify),
+        SmoothFn::Tan => coefficients::tan(a, certify),
+        SmoothFn::Asin => coefficients::asin(a, certify),
+        SmoothFn::Acos => coefficients::acos(a, certify),
+        SmoothFn::Atan => coefficients::atan(a, certify),
+        SmoothFn::Log => coefficients::log(a, certify),
+        SmoothFn::Log10 => coefficients::log10(a, certify),
+        SmoothFn::Exp => coefficients::exp(a, certify),
     }
 }
 
@@ -141,10 +166,57 @@ fn value(values: &[f64], at: usize) -> Result<f64, Fail> {
         .ok_or(Fail::Internal("a register is out of range"))
 }
 
-/// The coefficients the passes produce, for the active inputs in order.
+/// A direction of the inputs (module documentation): the scale it gives
+/// each input it moves, by input position in increasing order, the bit set
+/// of those inputs, and the kurtosis of its `z`.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Direction {
+    pub(super) entries: Vec<(usize, Bounded)>,
+    pub(super) support: Vec<u64>,
+    pub(super) kurtosis: f64,
+}
+
+impl Direction {
+    /// The direction `u_i e_i` of one input.
+    pub(super) fn single(
+        program: &Program,
+        input: usize,
+        scale: Bounded,
+        kurtosis: f64,
+    ) -> Direction {
+        Direction {
+            entries: vec![(input, scale)],
+            support: program.support([input]),
+            kurtosis,
+        }
+    }
+
+    /// Whether operation `at` of `program` depends on an input this
+    /// direction moves: one bit for the direction of one input (as 1.2 tested
+    /// it), the bit set otherwise.
+    fn moves(&self, program: &Program, at: usize) -> bool {
+        match self.entries.as_slice() {
+            [(input, _)] => program.depends_on(at, *input),
+            _ => program.touches(at, &self.support),
+        }
+    }
+
+    /// The scale this direction gives input `input` (an exact zero when it
+    /// does not move it).
+    fn scale_of(&self, input: usize) -> Bounded {
+        self.entries
+            .binary_search_by(|(position, _)| position.cmp(&input))
+            .ok()
+            .and_then(|at| self.entries.get(at))
+            .map_or(Bounded::exact(0.0), |(_, scale)| *scale)
+    }
+}
+
+/// The coefficients the passes produce, for the directions in order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Coefficients {
-    /// Positions in the input list of the active inputs.
+    /// The first input each direction moves (for a direction of one input,
+    /// that input's position).
     pub(super) active: Vec<usize>,
     pub(super) c10: Vec<Bounded>,
     pub(super) c20: Vec<Bounded>,
@@ -152,8 +224,8 @@ pub(super) struct Coefficients {
     pub(super) pairs: Vec<PairCoefficients>,
 }
 
-/// The mixed coefficients of the active inputs at positions `a < b` (in
-/// `Coefficients::active`): `s` belongs to `a` and `t` to `b`.
+/// The mixed coefficients of the directions at positions `a < b`: `s`
+/// belongs to `a` and `t` to `b`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct PairCoefficients {
     pub(super) a: usize,
@@ -164,15 +236,13 @@ pub(super) struct PairCoefficients {
 }
 
 /// What a pass needs: the program, its first-run values, their bounds and
-/// the tables, and the estimates and standard uncertainties of the inputs
-/// with their bounds.
+/// the tables, and the estimates of the inputs with their bounds.
 pub(super) struct Passes<'a> {
     pub(super) program: &'a Program,
     pub(super) values: &'a [f64],
     pub(super) bounds: &'a [f64],
     pub(super) tables: &'a [Table],
     pub(super) estimates: &'a [Bounded],
-    pub(super) scales: &'a [Bounded],
 }
 
 /// The value of node `at` in the run at the estimates, with its bound.
@@ -208,11 +278,11 @@ fn is_active(active: &[bool], at: usize) -> bool {
 }
 
 impl Passes<'_> {
-    /// One pass: `s` for input `first`, `t` for input `second` when given.
+    /// One pass: `s` along direction `first`, `t` along `second` when given.
     fn pass(
         &self,
-        first: usize,
-        second: Option<usize>,
+        first: &Direction,
+        second: Option<&Direction>,
         jets: &mut Vec<Jet>,
         active: &mut Vec<bool>,
     ) -> Result<Jet, Fail> {
@@ -227,8 +297,8 @@ impl Passes<'_> {
         active.clear();
         active.resize(count, false);
         for (at, op) in self.program.ops.iter().enumerate() {
-            let touched = self.program.depends_on(at, first)
-                || second.is_some_and(|input| self.program.depends_on(at, input));
+            let touched = first.moves(self.program, at)
+                || second.is_some_and(|direction| direction.moves(self.program, at));
             if !touched {
                 continue;
             }
@@ -245,14 +315,11 @@ impl Passes<'_> {
                         .estimates
                         .get(index)
                         .ok_or(Fail::Internal("input out of range"))?;
-                    let scale = *self
-                        .scales
-                        .get(index)
-                        .ok_or(Fail::Internal("input out of range"))?;
-                    if index == first {
-                        Jet::in_s(estimate, scale)
-                    } else {
-                        Jet::in_t(estimate, scale)
+                    Jet {
+                        c10: first.scale_of(index),
+                        c01: second
+                            .map_or(Bounded::exact(0.0), |direction| direction.scale_of(index)),
+                        ..Jet::constant(estimate)
                     }
                 }
                 Op::Negate(a) => child(jets, active, self.values, self.bounds, a)?.negate(),
@@ -342,24 +409,32 @@ impl Passes<'_> {
         child(jets, active, self.values, self.bounds, self.program.root)
     }
 
-    /// The first-order coefficient `c10 = f_i u_i` of each active input, one
-    /// pass of one input each (no pairs): what a caller that only checks the
+    /// The first-order coefficient `c10` along each direction, one pass of
+    /// one direction each (no pairs): what a caller that only checks the
     /// first-order terms needs ([`super::first_order`]).
-    pub(super) fn first_order(&self, active_inputs: &[usize]) -> Result<Vec<Bounded>, Fail> {
-        let mut terms = Vec::with_capacity(active_inputs.len());
+    pub(super) fn first_order(&self, directions: &[Direction]) -> Result<Vec<Bounded>, Fail> {
+        let mut terms = Vec::with_capacity(directions.len());
         let mut jets = Vec::new();
         let mut active = Vec::new();
-        for &input in active_inputs {
-            terms.push(self.pass(input, None, &mut jets, &mut active)?.c10);
+        for direction in directions {
+            terms.push(self.pass(direction, None, &mut jets, &mut active)?.c10);
         }
         Ok(terms)
     }
 
     /// All the passes.
-    pub(super) fn coefficients(&self, active_inputs: &[usize]) -> Result<Coefficients, Fail> {
-        let count = active_inputs.len();
+    pub(super) fn coefficients(&self, directions: &[Direction]) -> Result<Coefficients, Fail> {
+        let count = directions.len();
         let mut result = Coefficients {
-            active: active_inputs.to_vec(),
+            active: directions
+                .iter()
+                .map(|direction| {
+                    direction
+                        .entries
+                        .first()
+                        .map_or(0, |(position, _)| *position)
+                })
+                .collect(),
             c10: vec![Bounded::default(); count],
             c20: vec![Bounded::default(); count],
             c30: vec![Bounded::default(); count],
@@ -370,13 +445,13 @@ impl Passes<'_> {
         match count {
             0 => {}
             1 => {
-                let input = *active_inputs.first().ok_or(Fail::Internal("no input"))?;
-                let jet = self.pass(input, None, &mut jets, &mut active)?;
+                let direction = directions.first().ok_or(Fail::Internal("no direction"))?;
+                let jet = self.pass(direction, None, &mut jets, &mut active)?;
                 record(&mut result, 0, (jet.c10, jet.c20, jet.c30))?;
             }
             _ => {
-                for (a, &first) in active_inputs.iter().enumerate() {
-                    for (b, &second) in active_inputs.iter().enumerate().skip(a.saturating_add(1)) {
+                for (a, first) in directions.iter().enumerate() {
+                    for (b, second) in directions.iter().enumerate().skip(a.saturating_add(1)) {
                         let jet = self.pass(first, Some(second), &mut jets, &mut active)?;
                         if b == a.saturating_add(1) {
                             record(&mut result, a, (jet.c10, jet.c20, jet.c30))?;

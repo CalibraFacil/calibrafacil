@@ -21,6 +21,14 @@ COUNT = int(sys.argv[1]) if len(sys.argv) > 1 else 100000
 SEED = 20261217
 
 
+
+def worker_count():
+    """The worker processes: ORACLE_JOBS, 6 by default (the machine is shared
+    with other suites; the answers do not depend on it)."""
+    import os
+
+    return max(1, int(os.environ.get("ORACLE_JOBS", "6")))
+
 def random_decimal(rng, positive, lo, hi):
     ndig = rng.choice([1, 2, 3, 5, 8, 12, 17, 22, 27, 30, 34])
     mant = rng.randrange(10 ** (ndig - 1), 10**ndig) if ndig > 1 else rng.randrange(1, 10)
@@ -107,7 +115,7 @@ def textbook_check():
     out = []
     for label, formula, quantities, correlations, variances, dofs, c in textbook_cases():
         names = list(quantities)
-        case = {"formula": formula, "quantities": quantities, "coverageProbability": "0.95"}
+        case = {"formula": formula, "quantities": quantities, "coverageProbability": "0.95", "degreesOfFreedomRule": "fractional"}
         if correlations:
             case["correlations"] = correlations
         r = model.evaluate_case(case)
@@ -233,7 +241,7 @@ def welch_worker(line):
 
 def welch_forms_check():
     lines = [l for l in open(HERE / "cases" / "generated.jsonl") if l.startswith('{"op":"model.evaluate"')]
-    with multiprocessing.Pool(14) as pool:
+    with multiprocessing.Pool(worker_count()) as pool:
         results = pool.map(welch_worker, lines, chunksize=20)
     checked = [r for r in results if r is not None]
     return len(checked), sum(1 for r in checked if not r)
@@ -371,7 +379,7 @@ def main():
     for name in names:
         for i in range(14):
             jobs.append((name, f"{SEED}-{i}", per))
-    with multiprocessing.Pool(14) as pool:
+    with multiprocessing.Pool(worker_count()) as pool:
         results = pool.map(compare_function, jobs, chunksize=1)
     summary = {}
     for name, count, bad in results:

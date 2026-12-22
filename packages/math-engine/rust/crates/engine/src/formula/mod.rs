@@ -152,6 +152,7 @@
 //! with `ERR_WORK_EXCEEDED` at the first charge beyond it.
 
 mod arena;
+mod compose;
 mod diff;
 mod error;
 mod eval;
@@ -169,6 +170,7 @@ use crate::real::{Exact, Work};
 
 pub use crate::tree::{Arity, BinaryOp, Function};
 pub use arena::{NodeId, View};
+pub use compose::{Built, ComposeError};
 pub use diff::Differentiated;
 pub use error::{EvalError, FormulaError};
 pub use eval::{NoQuantiles, Quantiles};
@@ -176,7 +178,7 @@ pub use limits::{FormulaLimits, Limit, LimitOutOfRange};
 pub use text::decimal_text;
 
 use crate::tree::{FormulaTree, NodeView, Number, TreeError};
-use arena::Node;
+use arena::{Literal, Node};
 
 /// Units charged for each node a walk visits.
 pub const NODE_UNITS: u64 = 40;
@@ -278,6 +280,13 @@ impl Formula {
         work: &mut Work,
     ) -> Result<Formula, FormulaError> {
         let parsed = parse::parse(text, limits, work)?;
+        Formula::from_parsed(parsed)
+    }
+
+    /// The formula of a tree already built (by the parser, or by
+    /// `compose`): its subtrees are checked contiguous, and the tables every
+    /// walk reads are made.
+    fn from_parsed(parsed: parse::Parsed) -> Result<Formula, FormulaError> {
         let internal = |site| FormulaError::Internal { site };
         let count = parsed.nodes.len();
         let mut starts: Vec<NodeId> = Vec::with_capacity(count);
@@ -503,6 +512,16 @@ impl FormulaTree for Formula {
         let lost = TreeError {
             what: "a node id outside the formula",
         };
+        if let Some(Node::Literal(Literal {
+            binary: Some((value, bound)),
+            ..
+        })) = self.nodes.get(index(node))
+        {
+            return Ok(NodeView::Number(Number::Bounded {
+                value: f64::from_bits(*value),
+                bound: f64::from_bits(*bound),
+            }));
+        }
         Ok(match self.node(node).ok_or(lost)? {
             View::Literal { text, .. } => NodeView::Number(Number::Decimal(text)),
             View::Variable(name) => NodeView::Variable(name),

@@ -10,15 +10,17 @@
 // to PROTOCOL.md is one edit here.
 
 /** The contract version of SPEC.md the module answers (`info.contractVersion`, the `contract` member of every input fingerprint). */
-export const CONTRACT_VERSION = "1.0";
+export const CONTRACT_VERSION = "1.3";
 
-/** The twelve operations, in the order `info` lists them, with the `options` members each accepts and whether it has an `input`. */
+/** The fourteen operations, in the order `info` lists them, with the `options` members each accepts and whether it has an `input`. */
 export const OPERATIONS = {
   info: { options: [], input: false },
   "formula.check": { options: ["formulaLimits", "tree"], input: true },
   "formula.evaluate": { options: ["formulaLimits"], input: true },
   "formula.evaluateSteps": { options: ["formulaLimits"], input: true },
   "model.evaluate": { options: ["formulaLimits", "secondOrder", "monteCarlo"], input: true },
+  "model.evaluateJoint": { options: ["formulaLimits", "secondOrder"], input: true },
+  "curve.fit": { options: [], input: true },
   "uncertainty.typeA": { options: [], input: true },
   "uncertainty.typeB": { options: [], input: true },
   "statistics.coverageFactor": { options: [], input: true },
@@ -31,7 +33,7 @@ export const OPERATIONS = {
 export type Operation = keyof typeof OPERATIONS;
 
 /** The variants of an uncertainty source (PROTOCOL 4.5), in the order of its table. */
-export const UNCERTAINTY_KINDS = ["standard", "typeA", "normal", "rectangular", "triangular", "uShaped", "custom"] as const;
+export const UNCERTAINTY_KINDS = ["standard", "typeA", "normal", "rectangular", "triangular", "uShaped", "custom", "trapezoidal", "curvilinearTrapezoid", "influences"] as const;
 
 export type UncertaintyKind = (typeof UNCERTAINTY_KINDS)[number];
 
@@ -55,10 +57,18 @@ export const BOUNDARY_LIMITS = {
   metadataEntries: 32,
   steps: 4096,
   stepValues: 16384,
+  measurands: 64,
+  averagedReadings: 1000000000,
+  composedNodes: 65536,
   monteCarloMinTrials: 1000,
   monteCarloMaxTrials: 10000000,
   monteCarloMaxSignificantDigits: 4,
   monteCarloWork: 500000000,
+  fitPoints: 1000,
+  fitDegree: 10,
+  fitRegressors: 10,
+  fitEvaluations: 64,
+  fitPrefixBytes: 250,
 } as const;
 
 export type BoundaryLimit = keyof typeof BOUNDARY_LIMITS;
@@ -128,7 +138,7 @@ const JSON_SYNTAX_REASONS = [
   "invalid_number",
 ] as const;
 
-/** The 48 error codes of PROTOCOL 6, in the order of its table, with the layer that raises each and its parameters. */
+/** The 50 error codes of PROTOCOL 6, in the order of its table, with the layer that raises each and its parameters. */
 export const ERROR_CODES = {
   ERR_REQUEST_TOO_LARGE: { layer: "request", params: { maximum: "decimal" } },
   ERR_JSON_SYNTAX: { layer: "request", params: { offset: "decimal", reason: { oneOf: JSON_SYNTAX_REASONS } } },
@@ -170,6 +180,7 @@ export const ERROR_CODES = {
   ERR_UNKNOWN_SYMBOL: { layer: "request", params: { symbol: "text" } },
   ERR_SELF_RELATIONSHIP: { layer: "request", params: { symbol: "text" } },
   ERR_DUPLICATE_RELATIONSHIP: { layer: "request", params: { first: "text", second: "text" } },
+  ERR_DERIVED_QUANTITY: { layer: "request", params: { symbol: "text" } },
   ERR_FORMULA_SYNTAX: { layer: "calculation", params: { position: "decimal", found: "text" } },
   ERR_FORMULA_LIMIT: { layer: "calculation", params: { limit: { oneOf: LIMIT_NAMES }, maximum: "decimal" } },
   ERR_UNKNOWN_IDENTIFIER: { layer: "calculation", params: { identifier: "text", identifiers: "list" } },
@@ -185,13 +196,15 @@ export const ERROR_CODES = {
   ERR_DERIVATIVE_UNDEFINED: { layer: "calculation", params: { function: "text", quantity: "text" } },
   ERR_INVALID_COVARIANCE: { layer: "calculation", params: { first: "text", second: "text" } },
   ERR_COVARIANCE_NOT_PSD: { layer: "calculation", params: { symbol: "text" } },
+  ERR_DEGREES_OF_FREEDOM_BELOW_ONE: { layer: "calculation", params: { degreesOfFreedom: "decimal" } },
   ERR_DEPENDENCY_FAILED: { layer: "calculation", params: { step: "text" } },
+  ERR_SINGULAR_DESIGN: { layer: "calculation", params: { parameters: "decimal" } },
   ERR_INTERNAL: { layer: "calculation", params: { site: "text" } },
 } as const satisfies Readonly<Record<string, { readonly layer: "request" | "calculation"; readonly params: ParamsSpec }>>;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 
-/** The 21 diagnostic codes of PROTOCOL 7, in the order of its table, with the severity each always has and its parameters. */
+/** The 26 diagnostic codes of PROTOCOL 7, in the order of its table, with the severity each always has and its parameters. */
 export const DIAGNOSTIC_CODES = {
   DIAG_ZERO_COMBINED_UNCERTAINTY: { severity: "warning", params: {} },
   DIAG_EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE: { severity: "warning", params: { effectiveDegreesOfFreedom: "decimal" } },
@@ -201,9 +214,13 @@ export const DIAGNOSTIC_CODES = {
   DIAG_DEGREES_OF_FREEDOM_CORRELATED: { severity: "info", params: {} },
   DIAG_COVERAGE_FACTOR_FIXED: { severity: "info", params: { coverageFactor: "decimal" } },
   DIAG_TYPE_A_ESTIMATE_GIVEN: { severity: "info", params: { quantity: "text" } },
+  DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION: {
+    severity: "warning",
+    params: { quantity: "text", distribution: { oneOf: ["rectangular", "triangular", "uShaped"] }, share: "decimal", ratio: "decimal", coverageFactor: "decimal?" },
+  },
   DIAG_SECOND_ORDER_SIGNIFICANT: { severity: "warning", params: { relativeIncrease: "decimal" } },
   DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE: { severity: "warning", params: { quantity: "text" } },
-  DIAG_SECOND_ORDER_CORRELATED_INPUTS: { severity: "info", params: { count: "decimal" } },
+  DIAG_SECOND_ORDER_CORRELATED_INPUTS: { severity: "info", params: { count: "decimal", quantities: "list" } },
   DIAG_SECOND_ORDER_KURTOSIS_ASSUMED: { severity: "info", params: { quantities: "list" } },
   DIAG_SECOND_ORDER_UNAVAILABLE: { severity: "info", params: { reason: { oneOf: ["undefined", "overflow", "precision"] } } },
   DIAG_SECOND_ORDER_QUANTITIES_LEFT_OUT: { severity: "info", params: { quantities: "list" } },
@@ -211,11 +228,18 @@ export const DIAGNOSTIC_CODES = {
   DIAG_SECOND_ORDER_RATIO_UNDEFINED: { severity: "info", params: {} },
   DIAG_MONTE_CARLO_NOT_VALIDATED: {
     severity: "warning",
-    params: { against: { oneOf: ["gum", "secondOrder"] }, dLow: "decimal", dHigh: "decimal", delta: "decimal" },
+    params: { against: { oneOf: ["gum", "secondOrder"] }, dLow: "decimal", dHigh: "decimal", delta: "decimal", deltaBasis: { oneOf: ["gum", "secondOrder", "monteCarlo"] }, standardErrorLow: "decimal", standardErrorHigh: "decimal", sideLow: { oneOf: ["inside", "outside", "equal"] }, sideHigh: { oneOf: ["inside", "outside", "equal"] }, stateLow: { oneOf: ["within", "undecided", "beyond"] }, stateHigh: { oneOf: ["within", "undecided", "beyond"] } },
+  },
+  DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE: {
+    severity: "warning",
+    params: { against: { oneOf: ["gum", "secondOrder"] }, dLow: "decimal", dHigh: "decimal", delta: "decimal", deltaBasis: { oneOf: ["gum", "secondOrder", "monteCarlo"] }, standardErrorLow: "decimal", standardErrorHigh: "decimal", sideLow: { oneOf: ["inside", "outside", "equal"] }, sideHigh: { oneOf: ["inside", "outside", "equal"] }, stateLow: { oneOf: ["within", "undecided", "beyond"] }, stateHigh: { oneOf: ["within", "undecided", "beyond"] } },
   },
   DIAG_MONTE_CARLO_NOT_STABILIZED: { severity: "warning", params: { trials: "decimal", reason: { oneOf: ["trialCap", "work"] } } },
   DIAG_MONTE_CARLO_MOMENTS_UNDEFINED: { severity: "info", params: { quantity: "text", degreesOfFreedom: "decimal" } },
   DIAG_MONTE_CARLO_UNDEFINED_DRAWS: { severity: "warning", params: { count: "decimal", trials: "decimal" } },
+  DIAG_MONTE_CARLO_NORMAL_MARGINALS: { severity: "warning", params: { quantities: "list" } },
+  DIAG_FIT_SHARED_DEGREES_OF_FREEDOM: { severity: "warning", params: { degreesOfFreedom: "decimal", observations: "decimal" } },
+  DIAG_FIT_QUANTITIES_OMITTED: { severity: "info", params: { points: "decimal", maximum: "decimal" } },
   DIAG_MONTE_CARLO_UNAVAILABLE: { severity: "warning", params: { reason: { oneOf: ["precision", "overflow", "undefined"] } } },
 } as const satisfies Readonly<Record<string, { readonly severity: "info" | "warning"; readonly params: ParamsSpec }>>;
 

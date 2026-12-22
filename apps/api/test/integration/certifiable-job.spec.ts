@@ -8,8 +8,12 @@ import {
   certifiableExecutableMethodSnapshot,
   certifiableReviewJob,
   certifiableWorksheet,
-  withConformityMargins,
+  withRecordedConformity,
 } from "./certifiable-job";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "./executable-method";
 
 const coverageFactorOf = engineCoverageFactorOf(testMethodEngine);
 
@@ -53,8 +57,8 @@ describe("the certifiable job fixture states a certificate the check accepts", (
     ).toEqual([]);
   });
 
-  it("a job seeded with as-found conformity margins has no gap", () => {
-    const job = { ...certifiableReviewJob(), ...withConformityMargins([0.2]) };
+  it("a job seeded with a recorded as-found conformity has no gap", () => {
+    const job = { ...certifiableReviewJob(), ...withRecordedConformity([0.2]) };
     expect(
       certificateResultGapsOfJob(
         {
@@ -130,5 +134,32 @@ describe("the certifiable job fixture states a certificate the check accepts", (
     ).toEqual([
       expect.objectContaining({ gap: "expanded_uncertainty_not_k_times_uc" }),
     ]);
+  });
+
+  it("the executable method the submission specs submit, run by the engine on their data, has no gap", () => {
+    const methodSnapshot = methodSnapshotOf(executableMethodSnapshot());
+    const data = { indication: "10", reference: "9", ...executablePoints() };
+    const outcome = executeOfficialCompiledSnapshot({
+      engine: testMethodEngine,
+      methodSnapshot,
+      data,
+      assetSnapshot: ASSET,
+      standardsSnapshot: null,
+      environmentalSnapshot: null,
+      calibrationPhaseSnapshot: null,
+      requireSuccess: true,
+    });
+    if (!outcome.ok) throw new Error(outcome.message);
+    expect(
+      certificateResultGapsOfJob(
+        {
+          methodSnapshot,
+          data,
+          results: outcome.results,
+          assetSnapshot: ASSET,
+        },
+        coverageFactorOf,
+      ),
+    ).toEqual([]);
   });
 });

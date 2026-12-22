@@ -36,6 +36,8 @@ function modelDraft(
         measurand: "y",
         expression: "x * c",
         coverageProbability: 0.95,
+        degreesOfFreedomRule: "fractional",
+        dominantContributionCoverage: "student_t",
         quantities: [
           {
             symbol: "x",
@@ -147,7 +149,7 @@ describe("execution fingerprints", () => {
     expect(execution.inputFingerprint).toBe(
       fingerprintJson(
         {
-          contract: "1.0",
+          contract: "1.3",
           methodFingerprint: method.methodFingerprint,
           calls: [call.inputFingerprint],
         },

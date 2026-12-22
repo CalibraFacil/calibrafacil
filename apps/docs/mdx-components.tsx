@@ -10,7 +10,9 @@ import {
 } from "@/components/mdx/scroll-regions";
 import { Steps } from "@/components/mdx/steps";
 import {
+  EngineContract,
   EngineDossierLink,
+  EngineOracleRequests,
   EngineVersion,
 } from "@/components/mdx/engine-version";
 
@@ -41,6 +43,8 @@ export function getMDXComponents(components?: MDXComponents) {
     Steps,
     EngineVersion,
     EngineDossierLink,
+    EngineContract,
+    EngineOracleRequests,
     ...components,
   } satisfies MDXComponents;
 }

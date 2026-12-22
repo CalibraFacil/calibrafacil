@@ -16,10 +16,6 @@ const es: Partial<CertificateMessages> = {
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución t con los grados de libertad efectivos ν(eff) indicados para cada punto en la tabla de resultados corresponde a {probability}.",
   coverageStudentDofAbove:
     "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}, que para una distribución t con más de {cap} grados de libertad efectivos (ν(eff) > {cap}) corresponde a {probability}.",
-  coverageFactorStated:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k = {k}.",
-  coverageFactorPerPoint:
-    "La incertidumbre de medida declarada es la incertidumbre expandida, obtenida multiplicando la incertidumbre típica combinada por el factor de cobertura k, indicado para cada punto en la tabla de resultados.",
 };
 
 export const TEXT_BEFORE_LAYOUT_1_7: Partial<
@@ -40,10 +36,6 @@ export const TEXT_BEFORE_LAYOUT_1_7: Partial<
       "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną dla każdego punktu w tabeli wyników odpowiada {probability}.",
     coverageStudentDofAbove:
       "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody większą niż {cap} (ν(eff) > {cap}) odpowiada {probability}.",
-    coverageFactorStated:
-      "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k = {k}.",
-    coverageFactorPerPoint:
-      "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie złożonej niepewności standardowej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników.",
   },
   "fr-CA": {
     fieldCapacity: "Capacité",

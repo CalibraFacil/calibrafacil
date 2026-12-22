@@ -85,6 +85,21 @@ export const it: CertificateMessages = {
   columnBeforeAdjustment: "Prima della regolazione",
   columnAfterAdjustment: "Dopo la regolazione",
   maxEccentricityPrefix: "Massimo scostamento di eccentricità: ",
+  columnEccentricityDifference: "Differenza dal centro (ΔI_ecc)",
+  columnFitParameter: "Parametro",
+  columnFitValue: "Valore",
+  columnFitStandardUncertainty: "Incertezza tipo",
+  columnFitApproximated: "Valore approssimato",
+  curveFitStated:
+    "L’approssimazione {equation}, adattata con i minimi quadrati ai {count} punti di taratura, ciascuno pesato con l’inverso del quadrato della sua incertezza tipo, vale per {x} da {low} a {high}.",
+  curveFitResiduals:
+    "L’approssimazione {equation}, adattata con i minimi quadrati ai {count} punti di taratura, con l’incertezza stimata dalla dispersione dei punti attorno alla curva ({dof} gradi di libertà), vale per {x} da {low} a {high}.",
+  curveFitCoverage:
+    "L’incertezza estesa del valore approssimato in ciascun punto è U = k·u, con k = {k}, per una probabilità di copertura di circa il {percent} %; non include l’incertezza della lettura in cui l’approssimazione è usata.",
+  curveFitShared:
+    "I punti di taratura condividono {quantities}, che rappresentano fino al {share} % della varianza di un punto; l’adattamento pondera i punti come indipendenti, e le incertezze dell’approssimazione risommano questa parte condivisa come completamente correlata tra i punti, senza la riduzione che l’adattamento le dà, così che non sono sottostimate.",
+  curveFitScatter:
+    "I punti si disperdono attorno all’approssimazione più di quanto spieghino le loro incertezze tipo; lo scarto tipo di questa dispersione, s = {s}, è stato quindi combinato in quadratura con l’incertezza tipo di ciascun punto, e l’approssimazione è stata adattata di nuovo con le incertezze risultanti.",
   eccentricityDiagramLabel: "Posizione dell’indicatore",
   positionFallback: "Posizione {n}",
 
@@ -96,7 +111,7 @@ export const it: CertificateMessages = {
   coveragePerPointStudent:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che per una distribuzione t con i gradi di libertà effettivi ν(eff) indicati nella tabella dei risultati corrisponde a {probability}.",
   coveragePerPointNormal:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che corrisponde a {probability}.",
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che per una distribuzione normale corrisponde a {probability}.",
   coverageInfiniteDof:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, con ν(eff) = ∞ gradi di libertà effettivi, che per una distribuzione normale corrisponde a {probability}.",
   coverageStudentDof:
@@ -106,9 +121,20 @@ export const it: CertificateMessages = {
   coverageStudentPerPointDof:
     "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che per una distribuzione t con i gradi di libertà effettivi ν(eff) indicati per ciascun punto nella tabella dei risultati corrisponde a {probability}.",
   coverageFactorStated:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}.",
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, in modo che la probabilità di copertura corrisponda a circa il {percent} %.",
   coverageFactorPerPoint:
-    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati.",
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, in modo che la probabilità di copertura corrisponda a circa il {percent} %.",
+  coverageDominantDistribution:
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k = {k}, che è stato ricavato dalla distribuzione {distribution} del contributo che domina l’incertezza composta, per {probability}.",
+  coverageDominantPerPoint:
+    "L’incertezza di misura riportata è l’incertezza estesa, ottenuta moltiplicando l’incertezza tipo composta per il fattore di copertura k, indicato per ciascun punto nella tabella dei risultati, che, nei punti in cui un contributo rettangolare, triangolare o a U domina l’incertezza composta, è stato ricavato dalla distribuzione di quel contributo e, negli altri, da una distribuzione t con i gradi di libertà effettivi ν(eff) indicati nella tabella dei risultati, per {probability}.",
+  coverageDominantKeptStudent:
+    "Dove un contributo con distribuzione {distribution} domina l’incertezza composta, il fattore della distribuzione t è maggiore di quello di quella distribuzione, e la probabilità di copertura dell’intervallo è maggiore di circa il {percent} %.",
+  distributionRectangular: "rettangolare",
+  distributionTriangular: "triangolare",
+  distributionUShaped: "a U",
+  coverageEvaluationGuide:
+    "L’incertezza tipo di misura è stata determinata in conformità alla pubblicazione EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Scostamenti dal metodo",
@@ -117,6 +143,35 @@ export const it: CertificateMessages = {
   fieldConformityAppliesTo: "Si applica a",
   fieldConformitySpecification: "Specifica",
   fieldConformityDecisionRule: "Regola decisionale",
+  fieldConformanceProbability: "Probabilità di conformità",
+  conformityVerdictAll: "Conforme in tutti i punti",
+  conformityOutcomePass: "Conforme",
+  conformityOutcomeConditionalPass: "Conforme condizionato",
+  conformityOutcomeConditionalFail: "Non conforme condizionato",
+  conformityOutcomeFail: "Non conforme",
+  conformityOutcomeUndetermined: "Non determinato",
+  conformityOutcomeAt: "{outcome} nei punti {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), nei punti {points}",
+  conformityRuleSimple:
+    "Accettazione semplice (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): un risultato è conforme quando il valore misurato è nell’intervallo di tolleranza, limiti compresi.",
+  conformityRuleGuardedAcceptance:
+    "Accettazione con banda di guardia w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): un risultato è conforme quando il valore misurato è nell’intervallo di tolleranza e ad almeno w da ciascun limite.",
+  conformityRuleGuardedRejection:
+    "Rifiuto con banda di guardia w = {multiplier} × U (JCGM 106:2012, 8.3.3): un risultato non è conforme quando il valore misurato è fuori dall’intervallo di tolleranza di più di w.",
+  conformityRuleNonBinary:
+    "Regola non binaria con banda di guardia w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): conforme quando il valore misurato è nell’intervallo di tolleranza e ad almeno w da ciascun limite; conforme condizionato quando è nell’intervallo a meno di w da un limite; non conforme condizionato quando è fuori dall’intervallo di non più di w; non conforme quando è fuori di più di w.",
+  conformityRuleCustomerAgreed:
+    "Il moltiplicatore della banda di guardia è stato concordato con il cliente.",
+  conformityRiskFalseAccept:
+    "In nessun punto la probabilità che un elemento accettato non sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; la probabilità è stata calcolata in ciascun punto accettato, con la distribuzione del suo risultato e contando ciascun limite di tolleranza.",
+  conformityRiskFalseReject:
+    "In nessun punto la probabilità che un elemento rifiutato sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; la probabilità è stata calcolata in ciascun punto rifiutato, con la distribuzione del suo risultato e contando ciascun limite di tolleranza.",
+  conformityRiskNotClaimed:
+    "Il limite di rischio che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia presuppone un solo limite di tolleranza e una distribuzione normale dei risultati di misura; il rischio calcolato in ciascun punto, con la distribuzione del suo risultato e contando ciascun limite di tolleranza, non resta entro tale limite in tutti i punti di questo certificato; per questo si dichiara la probabilità di conformità di ciascun punto.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "È la probabilità che il valore del misurando sia nell’intervallo di tolleranza (JCGM 106:2012, 7.1), calcolata con la distribuzione di ciascun risultato: la distribuzione t ai gradi di libertà a cui è stato preso il fattore di copertura, o la distribuzione del contributo che domina l’incertezza tipo composta (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Note",
 
   supersedes: "Il presente certificato sostituisce il certificato {original}.",

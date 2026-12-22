@@ -230,8 +230,7 @@ describe("sync change log triggers", () => {
       .values({
         organizationId: org.orgId,
         unitId: org.unitId,
-        limits: {},
-      })
+      } satisfies typeof environmentalLimits.$inferInsert)
       .returning({ id: environmentalLimits.id });
     const { jobId, assetId } = await seedJobForOrg({
       orgId: org.orgId,
@@ -395,9 +394,10 @@ describe("sync change log triggers", () => {
         uncertainty: 0.001,
       }),
     );
-    await db
-      .insert(environmentalLimits)
-      .values({ organizationId: org.orgId, unitId: org.unitId, limits: {} });
+    await db.insert(environmentalLimits).values({
+      organizationId: org.orgId,
+      unitId: org.unitId,
+    } satisfies typeof environmentalLimits.$inferInsert);
     await withStatusRepair((tx) =>
       tx
         .update(organization)

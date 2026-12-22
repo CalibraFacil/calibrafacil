@@ -1,6 +1,11 @@
 import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
+import { nominalBoundWeightRefusal } from "./weight-fitness-refusal";
+import type { DomainError } from "../../../lib/domain-errors";
 import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
-import { engineCoverageFactorOf } from "@calibra-facil/method-definition";
+import {
+  engineCoverageFactorOf,
+  type FirstOrderDoubtCode,
+} from "@calibra-facil/method-definition";
 import { methodEngine } from "../../../lib/method-engine";
 import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { canPerformCalibrationAction } from "@calibra-facil/auth/access";
@@ -50,6 +55,7 @@ import {
   laboratoryIsAccredited,
   selfApprovalBlocked,
   standardsRefusalAtApproval,
+  unexaminedDoubtsAtApproval,
 } from "./approval-gates";
 import type { StandardsRefusal } from "./standards-judgement";
 import {
@@ -114,6 +120,8 @@ export type ApproveJobResult =
       scopeCompliance: ScopeComplianceResult;
       scopeVerdict: ScopeVerdict;
     }
+  | { status: "unexamined_doubts"; doubts: FirstOrderDoubtCode[] }
+  | { status: "weight_unfit"; error: DomainError }
   | {
       status: "approved";
       job: JobRow;
@@ -136,6 +144,7 @@ type PreparedApproval =
       approvedAt: Date;
       evaluation: Extract<ReleaseEvaluation, { status: "ok" }>;
       imageKeys: CertificateImageKeys;
+      unexaminedDoubts: FirstOrderDoubtCode[];
     };
 
 type ReleaseEvaluation =
@@ -182,8 +191,6 @@ async function evaluateRelease(
 
   const asFound = buildAsFoundReliabilityVerdict({
     results: existing.results,
-    method: existing.methodSnapshot,
-    decisionRule: existing.methodSnapshot?.certificateContent?.decisionRuleKind,
   });
 
   const { compliance, verdict, matchedScopeLineIds } =
@@ -363,6 +370,28 @@ export async function approveJob(
         };
       }
 
+      const unfitWeight = nominalBoundWeightRefusal(
+        existing.methodSnapshot.dataFields,
+        existing.data,
+      );
+      if (unfitWeight) {
+        return {
+          kind: "refused",
+          result: { status: "weight_unfit", error: unfitWeight },
+        };
+      }
+
+      const unexaminedDoubts = await unexaminedDoubtsAtApproval(existing, o);
+      if (
+        unexaminedDoubts.length > 0 &&
+        values.unexaminedDoubtsConfirmed !== true
+      ) {
+        return {
+          kind: "refused",
+          result: { status: "unexamined_doubts", doubts: unexaminedDoubts },
+        };
+      }
+
       const approvedAt = new Date();
       const evaluation = await evaluateRelease(
         {
@@ -381,11 +410,19 @@ export async function approveJob(
         organizationId: memberData.organizationId,
       });
 
-      return { kind: "ready", existing, approvedAt, evaluation, imageKeys };
+      return {
+        kind: "ready",
+        existing,
+        approvedAt,
+        evaluation,
+        imageKeys,
+        unexaminedDoubts,
+      };
     },
   );
   if (prepared.kind === "refused") return prepared.result;
-  const { existing, approvedAt, evaluation, imageKeys } = prepared;
+  const { existing, approvedAt, evaluation, imageKeys, unexaminedDoubts } =
+    prepared;
 
   const scopeChanges =
     existing.scopeComplianceStatus !== evaluation.scopeCompliance.status
@@ -481,6 +518,9 @@ export async function approveJob(
           scopeVerdict: evaluation.scopeVerdict,
           ...(evaluation.outsideScopeConfirmed
             ? { outsideScopeConfirmed: true }
+            : {}),
+          ...(unexaminedDoubts.length > 0
+            ? { unexaminedDoubtsConfirmed: unexaminedDoubts }
             : {}),
           ...scopeChanges,
           ...(appliedScopeOverride

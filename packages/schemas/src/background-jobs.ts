@@ -138,6 +138,12 @@ const InstrumentCatalogSyncJobMessageSchema = z.object({
   type: z.literal("INSTRUMENT_CATALOG_SYNC"),
 });
 
+const MethodMonteCarloValidationJobMessageSchema = z.object({
+  type: z.literal("METHOD_MONTE_CARLO_VALIDATION"),
+  runId: id,
+  organizationId: z.string(),
+});
+
 const RetentionSweepJobMessageSchema = z.object({
   type: z.literal("RETENTION_SWEEP"),
 });
@@ -161,6 +167,7 @@ export const QueueMessageSchema = z.discriminatedUnion("type", [
   EmailDomainHealthJobMessageSchema,
   InstrumentCatalogSyncJobMessageSchema,
   RetentionSweepJobMessageSchema,
+  MethodMonteCarloValidationJobMessageSchema,
 ]);
 
 export const BackgroundJobMessageSchema = z.discriminatedUnion("type", [
@@ -195,6 +202,9 @@ export type NfseIssueBackgroundJobMessage = z.infer<
 >;
 export type NfseDanfseBackgroundJobMessage = z.infer<
   typeof NfseDanfseJobMessageSchema
+>;
+export type MethodMonteCarloValidationBackgroundJobMessage = z.infer<
+  typeof MethodMonteCarloValidationJobMessageSchema
 >;
 export type QueueMessage = z.infer<typeof QueueMessageSchema>;
 export type BackgroundJobMessage = z.infer<typeof BackgroundJobMessageSchema>;
@@ -242,6 +252,7 @@ const BACKGROUND_JOB_TYPES = {
   EMAIL_DOMAIN_HEALTH: { queue: true, retry: INTERNAL_RETRY },
   INSTRUMENT_CATALOG_SYNC: { queue: true, retry: INTERNAL_RETRY },
   RETENTION_SWEEP: { queue: true, retry: INTERNAL_RETRY },
+  METHOD_MONTE_CARLO_VALIDATION: { queue: true, retry: INTERNAL_RETRY },
 } as const satisfies Record<
   BackgroundJobType,
   { queue: true; retry: RetryPolicy } | { queue: false }

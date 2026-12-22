@@ -10,6 +10,8 @@ export type Rng = {
   fork(label: string): Rng;
 };
 
+export const DEMO_RNG_SEED = "calibra-facil-demo-v2";
+
 export function hashSeed(seed: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < seed.length; i += 1) {

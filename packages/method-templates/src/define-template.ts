@@ -4,10 +4,12 @@ import type {
 } from "@calibra-facil/method-definition";
 import {
   MethodCertificateContentSchema,
+  MethodCurveFitSchema,
   MethodFormulaSchema,
   MethodInputFieldSchema,
   MethodMeasurementModelSchema,
   type MethodTemplateLanguage,
+  normalizeMethodValidationsInput,
 } from "@calibra-facil/schemas";
 
 import {
@@ -34,7 +36,6 @@ export type TemplateDefinition = {
   key: TemplateKey;
   templateVersion: number;
   discipline: string;
-  defaultAccreditedScope: boolean;
   citations: readonly string[];
   assetTypeSlug: string;
   source: GovernedTemplateSource;
@@ -57,8 +58,9 @@ export function buildTemplateSourceDraft(
       ...(source.measurementModels
         ? { measurementModels: source.measurementModels }
         : {}),
+      ...(source.curveFits ? { curveFits: source.curveFits } : {}),
       coverage: source.coverage ?? null,
-      validations: [],
+      validations: source.validations ?? [],
       metadata: {
         validationStatus: "pending_revalidation",
         source: metadataSource,
@@ -92,7 +94,6 @@ function templateInLanguage(
     templateVersion: definition.templateVersion,
     discipline: definition.discipline,
     defaultName: localized.name,
-    defaultAccreditedScope: definition.defaultAccreditedScope,
     citations: definition.citations,
     buildDraft: (args) =>
       buildTemplateSourceDraft(
@@ -110,8 +111,9 @@ function templateInLanguage(
       formulas: MethodFormulaSchema.array().parse(localized.formulas),
       measurementModels:
         MethodMeasurementModelSchema.array().parse(measurementModels),
+      curveFits: MethodCurveFitSchema.array().parse(localized.curveFits ?? []),
       coverage: localized.coverage ?? null,
-      validations: [],
+      validations: normalizeMethodValidationsInput(localized.validations ?? []),
       uncertaintyParams: [],
       certificateContent: MethodCertificateContentSchema.parse(
         localized.certificateContent ?? {},

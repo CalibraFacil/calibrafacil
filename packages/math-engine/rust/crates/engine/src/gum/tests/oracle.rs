@@ -22,8 +22,8 @@ use std::collections::BTreeMap;
 
 use super::support::{TableQuantiles, dof_of, dof_text, exact, text};
 use crate::gum::{
-    self, Bound, Coverage, GumError, Quantity, Relationship, RelationshipKind, Source, Term,
-    TermCorrelation, TypeBSource,
+    self, Bound, Coverage, DofRule, GumError, Quantity, Relationship, RelationshipKind, Source,
+    Term, TermCorrelation, TypeBSource,
 };
 use crate::real::{Exact, Work};
 
@@ -141,13 +141,13 @@ impl Tally {
 fn bound(fields: &[&str]) -> (Bound, usize) {
     match fields[0] {
         "h" => (Bound::HalfWidth(exact(fields[1])), 2),
-        "l" => (
-            Bound::Limits {
-                lower: exact(fields[1]),
-                upper: exact(fields[2]),
-            },
-            3,
-        ),
+        // Limits, as the request layer turns them into a half-width.
+        "l" => {
+            let mut work = Work::default();
+            let width = exact(fields[2]).sub(&exact(fields[1]), &mut work).unwrap();
+            let half = width.div(&Exact::from_i64(2), &mut work).unwrap();
+            (Bound::HalfWidth(half), 3)
+        }
         other => panic!("bound {other}"),
     }
 }
@@ -231,13 +231,13 @@ pub fn run_model(block: &Block<'_>, tally: &mut Tally) {
         .collect();
     let cover = block.first("cover").unwrap();
     let coverage = if cover[1] == "p" {
-        Coverage::Probability(exact(cover[2]))
+        Coverage::Probability(exact(cover[2]), DofRule::Fractional)
     } else {
         Coverage::Factor(exact(cover[2]))
     };
     let expected = block.expected();
     let mut quantiles = TableQuantiles::default();
-    if let (Coverage::Probability(p), Some(nu), Some(k)) = (
+    if let (Coverage::Probability(p, _), Some(nu), Some(k)) = (
         &coverage,
         expected.get("effectiveDegreesOfFreedom"),
         expected.get("coverageFactor"),

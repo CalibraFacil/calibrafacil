@@ -12,26 +12,21 @@ export const frFR: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Facteur k du certificat de l’étalon",
   "field.pontos_rotacao.column.resolucao.label": "Résolution de l’instrument",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Incertitude de dérive/vieillissement de l’étalon",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Limite de dérive/vieillissement de l’étalon (± variation maximale)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Incertitude de résolution de lecture de l’étalon",
   "field.pontos_rotacao.column.leitura_1.label": "Lecture 1",
   "field.pontos_rotacao.column.leitura_2.label": "Lecture 2",
   "field.pontos_rotacao.column.leitura_3.label": "Lecture 3",
-  "formula.media.label": "Indication moyenne",
-  "formula.erro.label": "Erreur d’indication (E)",
-  "formula.desvio_padrao.label": "Écart-type expérimental",
-  "formula.var_repetibilidade.label": "Variance de répétabilité (type A)",
-  "formula.u_repetibilidade.label": "Incertitude de répétabilité (type A)",
-  "formula.u_resolucao.label": "Incertitude de résolution",
-  "formula.u_referencia.label": "Incertitude de l’étalon de référence",
-  "formula.var_combinada.label": "Variance composée",
-  "formula.u_combinada.label": "Incertitude-type composée",
-  "formula.veff.label":
-    "Nombre effectif de degrés de liberté (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Facteur d’élargissement (k)",
-  "formula.u_expandida.label": "Incertitude élargie (U)",
+  "model.erro_rotacao.label": "Erreur d’indication (E)",
+  "model.erro_rotacao.quantity.n_i.label": "Indication moyenne du tachymètre",
+  "model.erro_rotacao.quantity.n_ref.label": "Vitesse de rotation de référence",
+  "model.erro_rotacao.quantity.dn_res.label": "Résolution du tachymètre",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Dérive et vieillissement de l’étalon de référence",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Résolution de lecture de l’étalon de référence",
   "certificate.section.0.title": "MÉTHODE",
   "certificate.section.0.paragraph.0":
     "L’étalonnage est réalisé par comparaison directe entre la vitesse de rotation de référence et l’indication du tachymètre. L’erreur d’indication est E = indication moyenne − valeur de référence.",
@@ -52,7 +47,7 @@ export const frFR: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "L’incertitude-type composée a été déterminée selon l’EA-4/02 (§4.1), en combinant par somme quadratique les contributions de répétabilité (type A), de résolution de l’instrument, de l’étalon de référence, de dérive/vieillissement de l’étalon et de résolution de lecture de l’étalon.",
   "certificate.section.2.paragraph.1":
-    "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (EA-4/02 annexe E). L’essai comportant 3 lectures (moins de 10 observations), un k = 2 fixe n’est pas applicable (EA-4/02 §5.3) : k tend vers 2 lorsque les termes de type B prédominent et augmente lorsque la répétabilité prédomine.",
+    "L’incertitude élargie est U = k·u_c, le facteur d’élargissement k étant déterminé à partir du nombre effectif de degrés de liberté (Welch–Satterthwaite) et de la loi de Student pour une probabilité de couverture d’environ 95,45 % (EA-4/02 annexe E). L’essai comportant 3 lectures (moins de 10 observations), un k = 2 fixe n’est pas applicable (EA-4/02 §5.3) : k tend vers 2 lorsque les termes de type B prédominent et augmente lorsque la répétabilité prédomine. Lorsqu’une contribution rectangulaire domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci), k est le facteur de la loi rectangulaire, 1,65 pour 95 % (EA-4/02 §S9.14). La méthode ne prend le facteur de la loi que lorsque l’intervalle qu’il donne couvre la probabilité déclarée à 0,5 point de pourcentage près (pour une contribution rectangulaire à 95,45 %, lorsque les autres, ensemble, ne dépassent pas 0,114 fois celle-ci) ; sinon elle garde le facteur de Student, et le certificat indique que l’intervalle couvre plus que la probabilité déclarée.",
   "certificate.section.2.paragraph.2":
     "Traçabilité : la vitesse de rotation de référence est traçable au SI (seconde / hertz) par la chaîne d’étalonnage de l’étalon de référence déclarée dans son certificat ; cette méthode n’ajoute pas d’étalon de temps/fréquence propre. Il n’existe pas de guide spécifique au domaine vitesse de rotation/fréquence — l’EA-4/02 générique s’applique et peut nécessiter un complément propre au domaine (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -86,12 +81,20 @@ export const frFR: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (traçabilité)",
   "governance.conformance.4.note":
     "La vitesse de rotation de référence est traçable au SI (seconde / hertz) par la chaîne d’étalonnage de l’étalon, déclarée dans le certificat de l’étalon ; cette méthode n’ajoute pas d’étalon de temps/fréquence propre. Il n’existe pas de guide spécifique au domaine vitesse de rotation/fréquence : l’EA-4/02 générique s’applique et peut nécessiter un complément propre au domaine.",
+  "governance.conformance.5.ref":
+    "EA-4/02 et NIT-DICLA-021 (degrés de liberté de k)",
+  "governance.conformance.5.note":
+    "Règle déclarée pour les degrés de liberté du facteur d’élargissement : tronquée. Le facteur k de la loi de Student est pris aux degrés de liberté effectifs tronqués à l’entier immédiatement inférieur, comme le prescrivent l’EA-4/02 et la NIT-DICLA-021 pour la lecture de leur tableau des facteurs d’élargissement et comme l’admet le GUM. Le certificat imprime cet entier. Cette méthode est écrite pour des laboratoires accrédités selon les règles de l’EA ou de la Cgcre. En dehors d’elles, le GUM admet aussi la règle fractionnaire, que le laboratoire peut déclarer dans la méthode.",
+  "governance.conformance.6.ref":
+    "EA-4/02 et EURAMET cg-18 (contribution dominante)",
+  "governance.conformance.6.note":
+    "Choix déclaré lorsqu’une contribution rectangulaire, triangulaire ou en U domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci) : le facteur de cette loi. La sortie suit alors essentiellement la loi de cette contribution et la méthode des degrés de liberté effectifs ne s’applique pas. k est le facteur de la loi pour la probabilité déclarée (1,65 pour la loi rectangulaire à 95 %), et le certificat indique de quelle loi il provient. Le moteur identifie la contribution dominante, et l’écran de revue la montre. La méthode ne prend le facteur de la loi que lorsque l’intervalle qu’il donne couvre la probabilité déclarée à 0,5 point de pourcentage près (pour une contribution rectangulaire à 95,45 %, lorsque les autres, ensemble, ne dépassent pas 0,114 fois celle-ci) ; sinon elle garde le facteur de Student, et le certificat indique que l’intervalle couvre plus que la probabilité déclarée.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (étalon de référence)",
   "governance.verificar.0.item":
     "La valeur conventionnelle, l’incertitude élargie U et le facteur k de l’étalon de référence sont renseignés automatiquement à partir de l’étalon de référence sélectionné (modifiables) ; vérifiez-les par rapport au certificat de l’étalon avant l’émission.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (dérive de l’étalon)",
   "governance.verificar.1.item":
-    "L’incertitude-type de la dérive/du vieillissement de l’étalon de référence (u_deriva_padrao), rectangulaire ± la variation maximale divisée par √3, est renseignée automatiquement à partir de l’étalon de référence sélectionné lorsque le certificat indique une dérive (modifiable) ; 0 en l’absence d’historique — vérifiez-la par rapport au certificat.",
+    "La limite de dérive/vieillissement de l’étalon de référence (deriva_padrao), la plus grande variation ± attendue entre étalonnages, entre comme loi rectangulaire, u = limite/√3 ; elle est renseignée automatiquement à partir de l’étalon de référence sélectionné lorsque l’étalon indique une limite de dérive (modifiable) ; 0 en l’absence d’historique — vérifiez-la par rapport au certificat.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (résolution de lecture de l’étalon)",
   "governance.verificar.2.item":

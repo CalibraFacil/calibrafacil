@@ -1,3 +1,4 @@
+import { CurveFitSection } from './curve-fit-section'
 import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { i18n } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -74,12 +75,19 @@ import {
 import { FormulaEditor } from './formula-editor'
 import { InputsSection } from './inputs-section'
 import { MeasurementModelEditor } from './measurement-model-editor'
+import { PooledRepeatabilitySection } from './pooled-repeatability-section'
 import { buildInitialSampleData, parseJsonObject } from './sample-data'
 import { CoverageChoice } from './coverage-choice'
+import { CoverageRuleChoice } from './coverage-rule-choice'
 import {
   methodCoverageValue,
   methodCoverageWithMode,
   methodCoverageWithValue,
+  methodCoverageClaim,
+  methodCoverageWithClaim,
+  methodCoverageWithRule,
+  alignLinkedCoverage,
+  linkedCoverageConflicts,
 } from './measurement-model-forms'
 import { SectionCard } from './section-card'
 import type {
@@ -119,6 +127,7 @@ const SECTION_NAV = [
   { id: 'mb-variaveis', label: msg`Variáveis` },
   { id: 'mb-formulas', label: msg`Fórmulas` },
   { id: 'mb-validacoes', label: msg`Validações` },
+  { id: 'mb-repetibilidade', label: msg`Repetibilidade` },
   { id: 'mb-modelos', label: msg`Modelos GUM` },
   { id: 'mb-incerteza', label: msg`Incerteza` },
   { id: 'mb-certificado', label: msg`Certificado` },
@@ -302,10 +311,8 @@ export function MethodBuilder({
         return requestMethodApproval(draft.id, sampleData)
       }
 
-      const sampleData = parseJsonObject(sampleDataText)
       return publishMethodDraft({
         methodId: draft.id,
-        sampleData,
         reasonForChange: 'Publicação pelo Method Builder',
       })
     },
@@ -604,6 +611,9 @@ export function MethodBuilder({
                   value={
                     draft.coverage ? methodCoverageValue(draft.coverage) : ''
                   }
+                  claim={
+                    draft.coverage ? methodCoverageClaim(draft.coverage) : ''
+                  }
                   onModeChange={(mode) =>
                     setCoverage(methodCoverageWithMode(draft.coverage, mode))
                   }
@@ -612,7 +622,26 @@ export function MethodBuilder({
                       setCoverage(methodCoverageWithValue(draft.coverage, text))
                     }
                   }}
+                  onClaimChange={(text) => {
+                    if (draft.coverage) {
+                      setCoverage(methodCoverageWithClaim(draft.coverage, text))
+                    }
+                  }}
                 />
+                {draft.coverage?.kind === 'probability' ? (
+                  <div className="mt-3">
+                    <CoverageRuleChoice
+                      rule={draft.coverage.degreesOfFreedomRule}
+                      onRuleChange={(rule) => {
+                        if (draft.coverage) {
+                          setCoverage(
+                            methodCoverageWithRule(draft.coverage, rule),
+                          )
+                        }
+                      }}
+                    />
+                  </div>
+                ) : null}
               </div>
               {draft.formulas.map((formula, index) => (
                 <FormulaEditor
@@ -733,6 +762,21 @@ export function MethodBuilder({
               ))}
             </SectionCard>
 
+            <PooledRepeatabilitySection
+              pooledRepeatabilities={draft.pooledRepeatabilities}
+              onChange={(pooledRepeatabilities) =>
+                updateDraft({ pooledRepeatabilities })
+              }
+            />
+
+            <CurveFitSection
+              curveFits={draft.curveFits}
+              inputs={draft.inputs}
+              formulas={draft.formulas}
+              measurementModels={draft.measurementModels}
+              onChange={(curveFits) => updateDraft({ curveFits })}
+            />
+
             <SectionCard
               id="mb-modelos"
               title={t`Modelos GUM`}
@@ -748,8 +792,24 @@ export function MethodBuilder({
                   model={model}
                   inputs={draft.inputs}
                   formulas={draft.formulas}
+                  pooledRepeatabilities={draft.pooledRepeatabilities}
+                  linkableModels={draft.measurementModels
+                    .slice(0, index)
+                    .map((item) => ({ key: item.key, label: item.label }))}
+                  coverageConflicts={linkedCoverageConflicts(
+                    draft.measurementModels,
+                    index,
+                  )}
                   glossary={glossary}
                   onChange={(next) => updateMeasurementModel(index, next)}
+                  onAlignCoverage={() =>
+                    updateDraft({
+                      measurementModels: alignLinkedCoverage(
+                        draft.measurementModels,
+                        index,
+                      ),
+                    })
+                  }
                   onRemove={() =>
                     updateDraft({
                       measurementModels: draft.measurementModels.filter(
@@ -859,6 +919,11 @@ export function MethodBuilder({
             <div id="mb-certificado" className="scroll-mt-16">
               <CertificateContentSection
                 certificate={draft.certificate}
+                hasToleranceLimits={draft.formulas.some(
+                  (formula) =>
+                    formula.reporting?.role === 'tolerance_lower_limit' ||
+                    formula.reporting?.role === 'tolerance_upper_limit',
+                )}
                 onCertificateChange={updateCertificate}
                 onAddSection={addCertificateSection}
                 onSectionChange={updateCertificateSection}

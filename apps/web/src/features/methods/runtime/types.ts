@@ -7,6 +7,7 @@ import type {
   FORMULA_REPORTING_GROUPS,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
@@ -14,6 +15,7 @@ import type {
   METHOD_INPUT_FIELD_TYPES,
   METHOD_TABLE_COLUMN_ROLES,
   METHOD_TABLE_COLUMN_TYPES,
+  MethodTableRole,
   METHOD_VALIDATION_OPERATORS,
   METHOD_VALIDATION_SEVERITIES,
   STANDARD_CHANNEL_PROPERTIES,
@@ -30,14 +32,11 @@ type EccentricityIndicatorVariant =
 interface EccentricityIndicatorConfig {
   enabled?: boolean
   variant?: EccentricityIndicatorVariant
-  pointColumn?: string
-  loadPoints?: string[]
 }
 
 interface WeighingRangeResolverConfig {
   enabled?: boolean
   assetSpecKey?: string
-  pointColumn?: string
   pointUnit?: MeasurementUnit
   targetColumns?: {
     rangeLabel?: string
@@ -58,13 +57,14 @@ interface MassCompositionConfig {
     certifiedValue?: string
     compositionLabel?: string
     expandedUncertainty?: string
-    expandedUncertaintySquares?: string
+    standardUncertainty?: string
     maxError?: string
     drift?: string
     buoyancy?: string
   }
   uncertaintyMode?: (typeof MASS_COMPOSITION_UNCERTAINTY_MODES)[number]
   quantityMode?: (typeof MASS_COMPOSITION_QUANTITY_MODES)[number]
+  referenceBasis?: (typeof MASS_COMPOSITION_REFERENCE_BASES)[number]
 }
 
 interface StandardValueConfig {
@@ -104,6 +104,8 @@ export interface MethodInputField {
   allowOverride?: boolean
   phaseBlockKey?: string
   phaseBlockLabel?: string
+  tableRole?: MethodTableRole
+  pointColumn?: string
   eccentricityIndicator?: EccentricityIndicatorConfig
   weighingRangeResolver?: WeighingRangeResolverConfig
 }
@@ -236,6 +238,7 @@ export interface MethodData {
     moduleSha256?: string
   } | null
   methodCompiledAt?: string | null
+  monteCarloValidation?: unknown
   publicationEvidence?: {
     publicationFingerprint?: string
     previewResults?: Array<unknown>
@@ -254,6 +257,17 @@ export interface FormulaResult {
   error?: string
   errorCode?: string
   rowNotes?: ReadonlyArray<ReadonlyArray<string>>
+  rowBudgets?: ReadonlyArray<ReadonlyArray<BudgetLine>>
+  rowStatements?: ReadonlyArray<string | null>
+}
+
+export interface BudgetLine {
+  key: string
+  label: string
+  evaluation: string | null
+  sensitivity: string
+  text: string
+  share: string | null
 }
 
 export interface ValidationResult {

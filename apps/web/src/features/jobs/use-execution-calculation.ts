@@ -34,6 +34,8 @@ import type {
   useAssetUnitConversion,
 } from './use-asset-unit-conversion'
 import type { useExecutionFieldModel } from './use-execution-field-model'
+import { glossaryNames } from '@/features/methods/runtime/method-names'
+import { methodVariableGlossary } from '@/features/methods/variable-glossary'
 
 type UnitConversion = ReturnType<typeof useAssetUnitConversion>
 
@@ -186,6 +188,17 @@ export function useExecutionCalculation({
     [calculationCriteria, calibrationPhases],
   )
 
+  const nameOf = useMemo(
+    () =>
+      glossaryNames(
+        methodVariableGlossary({
+          dataFields: job.methodSnapshot.dataFields,
+          formulas: calculationFormulas,
+        }),
+      ),
+    [calculationFormulas, job.methodSnapshot],
+  )
+
   const formulaResults = useMemo(
     (): Record<string, FormulaResult> =>
       execution
@@ -193,9 +206,10 @@ export function useExecutionCalculation({
             execution,
             formulas: activeCalculationFormulas,
             assetBaseMeasurementUnit,
+            nameOf,
           })
         : {},
-    [activeCalculationFormulas, assetBaseMeasurementUnit, execution],
+    [activeCalculationFormulas, assetBaseMeasurementUnit, execution, nameOf],
   )
 
   const displayedFormulaResults = useMemo(
@@ -219,9 +233,13 @@ export function useExecutionCalculation({
   const validationResults = useMemo(
     (): ValidationResult[] =>
       execution
-        ? criteriaResultsOf({ execution, criteria: activeCalculationCriteria })
+        ? criteriaResultsOf({
+            execution,
+            criteria: activeCalculationCriteria,
+            nameOf,
+          })
         : [],
-    [activeCalculationCriteria, execution],
+    [activeCalculationCriteria, execution, nameOf],
   )
 
   const certifiedValueOptions = useMemo(

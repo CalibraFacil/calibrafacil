@@ -17,6 +17,7 @@
 //! is known before the first byte is read, comes before everything.
 
 mod common;
+mod fit;
 mod model;
 mod monte_carlo;
 mod stats;
@@ -26,7 +27,8 @@ use crate::protocol::error::{ErrorCode, Outcome, Params, ProtocolError};
 use crate::protocol::limits::{FormulaLimits, MAX_FORMULA_BYTES, MAX_REQUEST_BYTES, MAX_VARIABLES};
 use crate::protocol::reader::Reader;
 use crate::protocol::request::{
-    FormulaCheckRequest, FormulaEvaluateRequest, ModelOptions, MonteCarlo, Operation, Request,
+    FormulaCheckRequest, FormulaEvaluateRequest, JointOptions, ModelOptions, MonteCarlo, Operation,
+    Request,
 };
 
 use common::{check_symbol, required, symbol, variant};
@@ -38,6 +40,7 @@ enum Options {
     /// `formula.check`: the limits and whether the tree is written.
     Check(FormulaLimits, bool),
     Model(ModelOptions),
+    Joint(JointOptions),
 }
 
 /// Reads `bytes` as a request.
@@ -87,7 +90,8 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
         Operation::FormulaCheck
         | Operation::FormulaEvaluate
         | Operation::FormulaEvaluateSteps
-        | Operation::ModelEvaluate => &["op", "options", "input"],
+        | Operation::ModelEvaluate
+        | Operation::ModelEvaluateJoint => &["op", "options", "input"],
         _ => &["op", "input"],
     };
     let mut options = None;
@@ -120,6 +124,9 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
             worksheet.limits = limits;
         }
         (Request::ModelEvaluate(model), Some(Options::Model(options))) => model.options = options,
+        (Request::ModelEvaluateJoint(joint), Some(Options::Joint(options))) => {
+            joint.options = options;
+        }
         _ => {}
     }
     if let Request::ModelEvaluate(model) = &request {
@@ -169,6 +176,18 @@ fn options_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Options>
                 },
             )?;
             Ok(Options::Model(options))
+        }
+        Operation::ModelEvaluateJoint => {
+            let mut options = JointOptions::default();
+            reader.object(&["formulaLimits", "secondOrder"], |reader, name| {
+                match name {
+                    "formulaLimits" => options.limits = model::formula_limits(reader)?,
+                    "secondOrder" => options.second_order = reader.boolean()?,
+                    _ => return Err(reader.internal("decode.options")),
+                }
+                Ok(())
+            })?;
+            Ok(Options::Joint(options))
         }
         _ => Err(reader.internal("decode.options")),
     }
@@ -236,6 +255,7 @@ fn input_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Request> {
         Operation::FormulaEvaluate => formula_evaluate(reader),
         Operation::FormulaEvaluateSteps => steps::formula_evaluate_steps(reader),
         Operation::ModelEvaluate => model::model_input(reader),
+        Operation::ModelEvaluateJoint => model::joint_input(reader),
         Operation::UncertaintyTypeA => stats::type_a(reader),
         Operation::UncertaintyTypeB => stats::type_b(reader),
         Operation::StatisticsCoverageFactor => stats::coverage_factor(reader),
@@ -243,6 +263,7 @@ fn input_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Request> {
         Operation::StatisticsStudentTCdf => stats::student_t_cdf(reader),
         Operation::StatisticsNormalQuantile => stats::normal_quantile(reader),
         Operation::StatisticsWelchSatterthwaite => stats::welch_satterthwaite(reader),
+        Operation::CurveFit => fit::fit(reader),
     }
 }
 

@@ -1,7 +1,4 @@
-import type {
-  CertificateLayoutGap,
-  CertificateRequiredRole,
-} from "@calibra-facil/contracts/certificate-render-failure";
+import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
 import {
   calibratingBodyAddressText,
   certificateCustomerIdentifier,
@@ -27,12 +24,17 @@ import {
   type CertificateMarkRules,
   type CertificateTextRevision,
   type CertificateTypography,
-  type MethodFormula,
 } from "@calibra-facil/certificate-data";
-import { convertDecimal } from "@calibra-facil/shared/units";
 import {
+  absoluteDecimal,
+  canonicalDecimalText,
   canonicalTextOf,
+  compareDecimals,
   type CoverageFactorOf,
+  type ExactDecimal,
+  formatAsRecorded,
+  isZeroDecimal,
+  leadingDigitExponent,
   formatGroupedUpToDecimalPlaces,
   formatAtDecimalPlaces,
   formatOnReportGrid,
@@ -50,7 +52,6 @@ import {
   fillBodyStatement,
   fillMarkLegend,
   markLegendLinesFor,
-  isAccreditationSealEligible,
   resolveAccreditationScheme,
   resolveLabTimeZone,
 } from "@calibra-facil/shared";
@@ -72,6 +73,7 @@ import {
   fillMessage,
   secondaryCertificateMessages,
   type CalibrationCertificateData,
+  type CertificateConformity,
   type CertificateMessages,
   type CertificateResultRow,
   type CertificateResultTable,
@@ -86,6 +88,8 @@ import {
   type CertificateCoverage,
   type CoverageRowFacts,
 } from "./coverage-statement";
+import { buildConformityStatement } from "./conformity-statement";
+import { buildCurveFits } from "./curve-fits";
 import {
   certificateResultSets,
   rowCoverageOf,
@@ -94,14 +98,27 @@ import {
   type CertificateResultsSource,
 } from "./stated-coverage";
 import {
+  columnWithRole,
+  declaredTable,
   pointColumnUnitOf,
+  readingColumnInPhase,
+  readingColumns,
   recordedResultSource,
+  reportedResultSets,
   reportedPointLabel,
   reportedValues,
   resultValueOutput,
   type ReportedOutput,
+  type ReportedPhase,
   type ReportedResultSet,
 } from "@calibra-facil/shared/measurement-report";
+import {
+  assetResolutionIn,
+  pointOfRow,
+  tableFieldOf,
+  tableLabelOf,
+  tableRowsOf,
+} from "./point-labels";
 
 export type LayoutDataResult =
   | { ok: true; data: CalibrationCertificateData }
@@ -111,49 +128,10 @@ function numbered(template: string, index: number): string {
   return fillMessage(template, { n: index + 1 });
 }
 
-function valuesAt(results: Record<string, unknown>, key: string): unknown[] {
-  const value = results[key];
-  return Array.isArray(value) ? value : [value];
-}
-
-function tableKeyOf(formula: MethodFormula): string | null {
-  return formula.scope?.kind === "table_row" ? formula.scope.tableKey : null;
-}
-
-function isReported(formula: MethodFormula): boolean {
-  return formula.reporting?.includeInCertificate !== false;
-}
-
 type RowGaps = CertificateLayoutGap[];
 
 function shown(output: ReportedOutput | undefined): ReportedOutput | null {
   return output && output.includeInCertificate ? output : null;
-}
-
-function tableFieldOf(job: CertificateResultsSource, tableKey: string) {
-  return (job.methodSnapshot.dataFields ?? []).find(
-    (field) => field.key === tableKey,
-  );
-}
-
-function assetResolutionIn(
-  job: CertificateResultsSource,
-  unit: string | null | undefined,
-): number | string | null {
-  const specifications = job.assetSnapshot?.specifications ?? {};
-  const written = specifications.resolution;
-  if (
-    (typeof written !== "number" && typeof written !== "string") ||
-    readReportValue(written) === null
-  ) {
-    return null;
-  }
-  const resolutionUnit =
-    typeof specifications.resolutionUnit === "string"
-      ? specifications.resolutionUnit
-      : job.assetSnapshot?.baseMeasurementUnit;
-  if (!unit || !resolutionUnit || resolutionUnit === unit) return written;
-  return convertDecimal(written, resolutionUnit, unit, "delta");
 }
 
 function resolvePointLabels(
@@ -162,8 +140,7 @@ function resolvePointLabels(
   grids: ReadonlyArray<ReportGrid | null>,
   m: CertificateMessages,
 ): string[] {
-  const table = job.data?.[tableKey];
-  const rows = Array.isArray(table) ? table : [];
+  const rows = tableRowsOf(job, tableKey);
   const field = tableFieldOf(job, tableKey);
   const fallbackResolution = assetResolutionIn(job, pointColumnUnitOf(field));
   return grids.map(
@@ -211,20 +188,25 @@ function tableCoverage(
   const coverages = Array.from({ length: rowCount }, (_, index) =>
     rowCoverageOf(job, set, index),
   );
-  if (coverages.some((coverage) => coverage?.kind !== "probability")) {
-    return { kind: "factor" };
-  }
+  const kinds = new Set(
+    coverages.map((coverage) =>
+      coverage?.kind === "dominant_distribution"
+        ? "probability"
+        : (coverage?.kind ?? null),
+    ),
+  );
   const probabilities = new Set(
     coverages.map((coverage) =>
-      coverage?.kind === "probability"
-        ? (canonicalTextOf(coverage.probability) ?? "")
-        : "",
+      coverage ? (canonicalTextOf(coverage.probability) ?? "") : "",
     ),
   );
   const [first] = coverages;
-  return probabilities.size === 1 && first?.kind === "probability"
-    ? { kind: "probability", probability: first.probability }
-    : { kind: "per_point" };
+  if (first == null || kinds.size !== 1 || probabilities.size !== 1) {
+    return { kind: "per_point" };
+  }
+  return first.kind === "factor"
+    ? { kind: "factor", probability: first.probability }
+    : { kind: "probability", probability: first.probability };
 }
 
 function buildResultTable(
@@ -235,6 +217,7 @@ function buildResultTable(
   outsideRows: ReadonlySet<string>,
 ): ResultTableBuild {
   const tableKey = set.tableKey ?? "";
+  const ofTable = { tableKey, tableLabel: tableLabelOf(job, tableKey) };
   if (set.ambiguous.length > 0) {
     return { built: null, ambiguous: set.ambiguous, gaps: [] };
   }
@@ -243,7 +226,9 @@ function buildResultTable(
     return {
       built: null,
       ambiguous: [],
-      gaps: [{ gap: "result_role_undeclared", role: "result_value", tableKey }],
+      gaps: [
+        { gap: "result_role_undeclared", role: "result_value", ...ofTable },
+      ],
     };
   }
   const outputs = set.outputs;
@@ -287,20 +272,19 @@ function buildResultTable(
       anchorValues[index],
       uncertaintyValues[index],
     );
+    const at = {
+      ...ofTable,
+      row: index,
+      point: pointOfRow(job, tableKey, index, grid),
+    };
     if (rounded === null) {
-      gaps.push({
-        gap: "result_role_uncomputed",
-        role: "result_value",
-        tableKey,
-        row: index,
-      });
+      gaps.push({ gap: "result_role_uncomputed", role: "result_value", ...at });
     }
     if (!rounded?.uncertainty) {
       gaps.push({
         gap: "result_role_uncomputed",
         role: "expanded_uncertainty",
-        tableKey,
-        row: index,
+        ...at,
       });
     }
     const statedRow = stated.rows[index];
@@ -311,7 +295,16 @@ function buildResultTable(
       statedRow?.effectiveDegreesOfFreedom != null
         ? formatStatedDegreesOfFreedom(statedRow.effectiveDegreesOfFreedom)
         : null;
-    coverageRows.push({ coverageFactor, effectiveDegreesOfFreedom });
+    coverageRows.push({
+      coverageFactor,
+      effectiveDegreesOfFreedom,
+      ...(statedRow?.dominantDistribution
+        ? { dominantDistribution: statedRow.dominantDistribution }
+        : {}),
+      ...(statedRow?.dominantKeptStudent
+        ? { dominantKeptStudent: statedRow.dominantKeptStudent }
+        : {}),
+    });
 
     rows.push({
       point: points[index] ?? numbered(m.pointFallback, index),
@@ -371,12 +364,14 @@ function coverageStatements(
   built: readonly BuiltResultTable[],
   m: CertificateMessages,
   titles: readonly string[],
+  statesEvaluationGuide: boolean,
 ): string[] {
   const sentences = built.map((entry) =>
     buildCoverageStatement({
       rows: entry.coverageRows,
       coverage: entry.coverage,
       messages: m,
+      statesEvaluationGuide,
     }),
   );
   if (new Set(sentences).size <= 1) return sentences.slice(0, 1);
@@ -418,6 +413,21 @@ export function certificateResultGaps(
         gaps.push({ gap: "ambiguous_formulas", columns: built.ambiguous });
       }
       gaps.push(...built.gaps);
+      if (
+        coverage.ok &&
+        built.built.length === 0 &&
+        built.ambiguous.length === 0 &&
+        built.gaps.length === 0
+      ) {
+        const [first] = certificateResultSets(job);
+        const tableKey = first?.tableKey ?? "";
+        gaps.push({
+          gap: "no_result_points",
+          tableKey,
+          tableLabel: tableLabelOf(job, tableKey),
+        });
+      }
+      gaps.push(...inputBlockGaps(job));
       return gaps.filter((gap) => !APPROVAL_GAPS.has(gap.gap));
     },
   );
@@ -650,6 +660,20 @@ export function frozenLayoutOptions(
   };
 }
 
+function conformityIn(
+  job: CertificateJobData,
+  m: CertificateMessages,
+): CertificateConformity | null {
+  const sets = certificateResultSets(job);
+  const named = new Set(sets.map((set) => set.tableKey)).size > 1;
+  return buildConformityStatement(
+    job,
+    sets,
+    (set) => resultsTableTitle(job, set, named, m),
+    m,
+  );
+}
+
 export function buildCertificateLayoutData(
   job: CertificateJobData,
   options: BuildLayoutDataOptions = {},
@@ -668,7 +692,6 @@ function buildLayoutDataIn(
   const textRevision = options.textRevision ?? "current";
   const m = certificateMessages(language, textRevision);
   const reasons: CertificateLayoutGap[] = [];
-  const formulas = job.methodSnapshot?.formulas ?? [];
 
   const hasResultSets = certificateResultSets(job).length > 0;
   if (!hasResultSets) {
@@ -698,7 +721,12 @@ function buildLayoutDataIn(
     built.gaps.length === 0
   ) {
     const [first] = certificateResultSets(job);
-    reasons.push({ gap: "no_result_points", tableKey: first?.tableKey ?? "" });
+    const tableKey = first?.tableKey ?? "";
+    reasons.push({
+      gap: "no_result_points",
+      tableKey,
+      tableLabel: tableLabelOf(job, tableKey),
+    });
   }
 
   if (!job.approvedAt) {
@@ -708,12 +736,33 @@ function buildLayoutDataIn(
     reasons.push({ gap: "missing_approver" });
   }
 
+  const m2 = secondaryCertificateMessages(language, textRevision);
+  const indicatorSvg = renderEccentricityIndicatorSvgMarkup(
+    certificateImageContextFromJob(job),
+    job.data ?? {},
+    {
+      label: m.eccentricityDiagramLabel,
+      ...(m2 ? { secondaryLabel: m2.eccentricityDiagramLabel } : {}),
+    },
+  );
+  const eccentricity = buildEccentricity(job, indicatorSvg, m);
+  const repeatability = buildRepeatability(job, m);
+  const curveFits = buildCurveFits(job, m, m2);
+  reasons.push(...eccentricity.gaps, ...repeatability.gaps);
+
   if (reasons.length > 0 || !coverage.ok) return { ok: false, reasons };
 
+  const accredited = options.accredited ?? false;
+
+  const statesEvaluationGuide =
+    accredited &&
+    accreditationBodyRules(job.lab.accreditationBodyCode)
+      .statesUncertaintyEvaluationGuide;
   const statements = coverageStatements(
     built.built,
     m,
     tables.map((table) => table.title),
+    statesEvaluationGuide,
   );
 
   const performedAtText =
@@ -733,15 +782,6 @@ function buildLayoutDataIn(
     };
   }
 
-  const accredited =
-    options.accredited ??
-    isAccreditationSealEligible({
-      lab: job.lab,
-      methodAccreditedScope: job.methodSnapshot?.accreditedScope,
-      scopeOverrideJustification: job.scopeOverrideJustification,
-      atDate: new Date(),
-    });
-
   const current = options.contentRules === "current";
   const verified =
     current ||
@@ -751,16 +791,6 @@ function buildLayoutDataIn(
   const brazilianLab = calibratingBody
     ? printsAsBrazil(bodyCountry(calibratingBody, job))
     : printsAsBrazil(job.lab.country);
-
-  const m2 = secondaryCertificateMessages(language, textRevision);
-  const indicatorSvg = renderEccentricityIndicatorSvgMarkup(
-    certificateImageContextFromJob(job),
-    job.data ?? {},
-    {
-      label: m.eccentricityDiagramLabel,
-      ...(m2 ? { secondaryLabel: m2.eccentricityDiagramLabel } : {}),
-    },
-  );
 
   const marks = bodyMarksLayout(job, options, language, m);
   const earlierText: Pick<CalibrationCertificateData, "textRevision"> =
@@ -897,7 +927,7 @@ function buildLayoutDataIn(
       : buildTraceabilityStatement(job),
 
     methodDeviations: job.methodDeviations?.trim() || null,
-    conformity: null,
+    conformity: conformityIn(job, m),
 
     supersedesText: job.originalJobId
       ? job.amendmentReason
@@ -919,10 +949,9 @@ function buildLayoutDataIn(
     provenance: buildProvenance(job),
   };
 
-  const eccentricity = buildEccentricity(job, formulas, indicatorSvg, m);
-  if (eccentricity) data.eccentricity = eccentricity;
-  const repeatability = buildRepeatability(job, formulas, m);
-  if (repeatability) data.repeatability = repeatability;
+  if (eccentricity.block) data.eccentricity = eccentricity.block;
+  if (curveFits.length > 0) data.curveFits = curveFits;
+  if (repeatability.block) data.repeatability = repeatability.block;
 
   const secondLanguage = certificateLanguageParts(language).secondary;
   if (m2 && secondLanguage) {
@@ -932,7 +961,12 @@ function buildLayoutDataIn(
       withFormatLocale(CERTIFICATE_FORMAT_LOCALES[secondLanguage], render);
     const secondTables = buildResultTables(job, m2).built;
     const secondTitles = secondTables.map((entry) => entry.table.title);
-    const secondStatements = coverageStatements(secondTables, m2, secondTitles);
+    const secondStatements = coverageStatements(
+      secondTables,
+      m2,
+      secondTitles,
+      statesEvaluationGuide,
+    );
     data.secondary = {
       resultTableTitles: secondTitles,
       uncertaintyStatement: secondStatements.join(" "),
@@ -953,6 +987,7 @@ function buildLayoutDataIn(
       placeAndDateText: inSecond(() =>
         buildPlaceAndDate(job, m2, secondLanguage),
       ),
+      conformity: inSecond(() => conformityIn(job, m2)),
     };
   }
 
@@ -1148,104 +1183,175 @@ function buildPlaceAndDate(
   return place ? fillMessage(m.placeAndDate, { place, date }) : date;
 }
 
+type InputBlock<T> = { block: T | null; gaps: CertificateLayoutGap[] };
+
+function declaredBlockTable(
+  job: CertificateResultsSource,
+  role: "eccentricity" | "repeatability",
+) {
+  const field = declaredTable(job.methodSnapshot?.dataFields ?? [], role);
+  if (!field) return null;
+  return {
+    field,
+    table: { tableKey: field.key, tableLabel: tableLabelOf(job, field.key) },
+    rows: tableRowsOf(job, field.key),
+  };
+}
+
+function recordOf(row: unknown): object {
+  return row && typeof row === "object" ? row : {};
+}
+
 function buildEccentricity(
-  job: CertificateJobData,
-  formulas: MethodFormula[],
+  job: CertificateResultsSource,
   indicatorSvg: string | null,
   m: CertificateMessages,
-): CalibrationCertificateData["eccentricity"] {
-  const tableKey = resolveBlockTableKey(job, formulas, "posicao");
-  if (!tableKey) return null;
-
-  const table = job.data?.[tableKey];
-  const inputRows = Array.isArray(table) ? table : [];
-  if (inputRows.length === 0) return null;
-
-  const unit = blockUnit(formulas, tableKey);
-  const rows = inputRows.map((row, index) => {
-    const record = row && typeof row === "object" ? row : {};
+): InputBlock<NonNullable<CalibrationCertificateData["eccentricity"]>> {
+  const declared = declaredBlockTable(job, "eccentricity");
+  if (!declared) return { block: null, gaps: [] };
+  const { field, table, rows } = declared;
+  const position = columnWithRole(field, "position");
+  const before = readingColumnInPhase(field, "before");
+  const after = readingColumnInPhase(field, "after");
+  const [only, ...others] = readingColumns(field, null);
+  const single = !before && !after && only !== undefined && others.length === 0;
+  const gaps: CertificateLayoutGap[] = [];
+  if (!position) {
+    gaps.push({ gap: "input_role_undeclared", role: "position", ...table });
+  }
+  if (!before && !after && !single) {
+    gaps.push({ gap: "input_role_undeclared", role: "reading", ...table });
+  }
+  if (!position || gaps.length > 0 || rows.length === 0) {
+    return { block: null, gaps };
+  }
+  const reading = (record: object, column: typeof before) =>
+    column ? formatAsRecorded(readAny(record, column.key)) : null;
+  const positionOf = (record: object, index: number) =>
+    readString(record, position.key) ?? numbered(m.positionFallback, index);
+  if (single && only) {
+    const difference = reportedDispersion(job, field.key);
+    const differences = difference.output
+      ? reportedValues(difference.output, recordedResultSource(job.results))
+      : [];
+    const largest = largestMagnitude(differences);
+    const unit = only.unit ?? difference.output?.unit ?? null;
     return {
-      position:
-        readString(record, "posicao") ?? numbered(m.positionFallback, index),
-      before: formatBlockValue(readAny(record, "antes")),
-      after: formatBlockValue(readAny(record, "apos")),
+      block: {
+        unit,
+        single: true,
+        rows: rows.map((row, index) => {
+          const record = recordOf(row);
+          return {
+            position: positionOf(record, index),
+            reading: reading(record, only),
+            difference: formatAsRecorded(differences[index]),
+          };
+        }),
+        indicatorSvg,
+        maxDeviationText:
+          largest === null
+            ? null
+            : `${formatAsRecorded(largest)}${unit ? ` ${unit}` : ""}`,
+      },
+      gaps,
     };
-  });
+  }
+  return {
+    block: {
+      unit: (before ?? after)?.unit ?? null,
+      rows: rows.map((row, index) => {
+        const record = recordOf(row);
+        return {
+          position: positionOf(record, index),
+          before: reading(record, before),
+          after: reading(record, after),
+        };
+      }),
+      indicatorSvg,
+      maxDeviationText: null,
+    },
+    gaps,
+  };
+}
 
-  return { unit, rows, indicatorSvg, maxDeviationText: null };
+function largestMagnitude(values: ReadonlyArray<string | null>): string | null {
+  let largest: ExactDecimal | null = null;
+  for (const value of values) {
+    const exact = readReportValue(value);
+    if (exact === null) continue;
+    const magnitude = absoluteDecimal(exact);
+    if (largest === null || compareDecimals(magnitude, largest) > 0) {
+      largest = magnitude;
+    }
+  }
+  return largest === null ? null : canonicalDecimalText(largest);
+}
+
+function reportedDispersion(
+  job: CertificateResultsSource,
+  tableKey: string,
+): { output: ReportedOutput | null; phase: ReportedPhase | null } {
+  const set = reportedResultSets({
+    formulas: job.methodSnapshot?.formulas ?? [],
+    measurementModels: job.methodSnapshot?.measurementModels ?? [],
+  }).find((candidate) => {
+    const value =
+      candidate.tableKey === tableKey && resultValueOutput(candidate);
+    return value ? value.includeInCertificate : false;
+  });
+  return set
+    ? { output: resultValueOutput(set), phase: set.phase }
+    : { output: null, phase: null };
 }
 
 function buildRepeatability(
-  job: CertificateJobData,
-  formulas: MethodFormula[],
+  job: CertificateResultsSource,
   m: CertificateMessages,
-): CalibrationCertificateData["repeatability"] {
-  const tableKey = resolveBlockTableKey(job, formulas, "condicao");
-  if (!tableKey) return null;
-
-  const table = job.data?.[tableKey];
-  const inputRows = Array.isArray(table) ? table : [];
-  if (inputRows.length === 0) return null;
-
-  const unit = blockUnit(formulas, tableKey);
-  const dispersion = formulas.find(
-    (formula) =>
-      isReported(formula) &&
-      tableKeyOf(formula) === tableKey &&
-      formula.reporting?.role === "primary_result",
-  );
-  const dispersionValues = dispersion
-    ? valuesAt(job.results ?? {}, dispersion.outputKey)
-    : [];
-
-  const rows = inputRows.map((row, index) => {
-    const record = row && typeof row === "object" ? row : {};
-    const readings: string[] = [];
-    for (let reading = 1; ; reading += 1) {
-      const value = readAny(record, `leitura_${reading}`);
-      if (value === undefined) break;
-      readings.push(formatBlockValue(value) ?? "");
-    }
+): InputBlock<NonNullable<CalibrationCertificateData["repeatability"]>> {
+  const declared = declaredBlockTable(job, "repeatability");
+  if (!declared) return { block: null, gaps: [] };
+  const { field, table, rows } = declared;
+  const dispersion = reportedDispersion(job, field.key);
+  const readings = readingColumns(field, dispersion.phase);
+  if (readings.length === 0) {
     return {
-      phase:
-        readString(record, "condicao") ?? numbered(m.conditionFallback, index),
-      readings,
-      value: formatBlockValue(dispersionValues[index]),
+      block: null,
+      gaps: [{ gap: "input_role_undeclared", role: "reading", ...table }],
     };
-  });
-
-  return { unit, rows, note: null };
+  }
+  if (rows.length === 0) return { block: null, gaps: [] };
+  const condition = columnWithRole(field, "condition");
+  const dispersionValues = dispersion.output
+    ? reportedValues(dispersion.output, recordedResultSource(job.results))
+    : [];
+  return {
+    block: {
+      unit: readings[0]?.unit ?? dispersion.output?.unit ?? null,
+      rows: rows.map((row, index) => {
+        const record = recordOf(row);
+        return {
+          phase:
+            (condition ? readString(record, condition.key) : null) ??
+            numbered(m.conditionFallback, index),
+          readings: readings.map(
+            (column) => formatAsRecorded(readAny(record, column.key)) ?? "",
+          ),
+          value: formatBlockValue(dispersionValues[index]),
+        };
+      }),
+      note: null,
+    },
+    gaps: [],
+  };
 }
 
-function resolveBlockTableKey(
-  job: CertificateJobData,
-  formulas: MethodFormula[],
-  markerColumn: string,
-): string | null {
-  const resultTables = new Set(
-    certificateResultSets(job).map((set) => set.tableKey),
-  );
-  const candidates = new Set(
-    formulas
-      .map(tableKeyOf)
-      .filter((key): key is string => key !== null && !resultTables.has(key)),
-  );
-
-  for (const key of candidates) {
-    const table = job.data?.[key];
-    const first = Array.isArray(table) ? table[0] : null;
-    if (first && typeof first === "object" && markerColumn in first) {
-      return key;
-    }
-  }
-  return null;
-}
-
-function blockUnit(formulas: MethodFormula[], tableKey: string): string | null {
-  for (const formula of formulas) {
-    if (tableKeyOf(formula) === tableKey && formula.unit) return formula.unit;
-  }
-  return null;
+function inputBlockGaps(job: CertificateResultsSource): CertificateLayoutGap[] {
+  const m = certificateMessages(DEFAULT_CERTIFICATE_LANGUAGE);
+  return [
+    ...buildEccentricity(job, null, m).gaps,
+    ...buildRepeatability(job, m).gaps,
+  ];
 }
 
 function readAny(record: object, key: string): unknown {
@@ -1257,11 +1363,21 @@ function readString(record: object, key: string): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
+const DISPERSION_DECIMALS = 4;
+const DISPERSION_SIGNIFICANT_DIGITS = 2;
+
 function formatBlockValue(value: unknown): string | null {
   const exact = readReportValue(value);
   if (exact === null) return null;
+  const written = Math.max(0, -exact.exponent);
+  const significant = isZeroDecimal(exact)
+    ? 0
+    : DISPERSION_SIGNIFICANT_DIGITS - 1 - leadingDigitExponent(exact);
   return formatAtDecimalPlaces(
     value,
-    Math.min(4, Math.max(0, -exact.exponent)),
+    Math.max(
+      Math.min(DISPERSION_DECIMALS, written),
+      Math.min(written, significant),
+    ),
   );
 }

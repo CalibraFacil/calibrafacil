@@ -18,6 +18,7 @@
     "./document-language-resolution": "./src/document-language-resolution.ts",
     "./decision-rule": "./src/decision-rule.ts",
     "./clause-citations": "./src/clause-citations.ts",
+    "./oiml-r111": "./src/oiml-r111.ts",
     "./calendar-date": "./src/calendar-date.ts",
     "./fleet-due": "./src/fleet-due.ts",
     "./legal-metrology": "./src/legal-metrology.ts",
@@ -94,7 +95,7 @@
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",
-    "check-types": "node ../../scripts/typecheck.mjs --noEmit",
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit && node ../../scripts/typecheck.mjs -p tsconfig.spec.json --noEmit",
     "lint": "oxlint"
   },
   "keywords": [],

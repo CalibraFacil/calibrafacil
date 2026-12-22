@@ -1,8 +1,11 @@
 import { ConfigError, readDatabaseConfig } from "@calibra-facil/config";
-import { sql } from "drizzle-orm";
-import type { OrgExecutor } from "./for-org";
+import { sql, type SQL } from "drizzle-orm";
 
 export type RlsMode = "shadow" | "enforced";
+
+export type RlsFactsExecutor = {
+  execute(query: SQL): PromiseLike<unknown>;
+};
 
 export type RlsRoleFacts = {
   role: string;
@@ -62,7 +65,7 @@ export function sessionTimeZoneProblem(timeZone: string): string | null {
 }
 
 export async function readRlsRoleFacts(
-  executor: Pick<OrgExecutor, "execute">,
+  executor: RlsFactsExecutor,
 ): Promise<RlsRoleFacts> {
   const row = rowOf(await executor.execute(FACTS_QUERY));
   const role = field(row, "role");
@@ -116,8 +119,8 @@ const SHADOW_IN_PRODUCTION_WARNING =
 
 export async function assertRlsStartup(
   options: {
-    executor?: Pick<OrgExecutor, "execute">;
-    systemExecutor?: Pick<OrgExecutor, "execute">;
+    executor?: RlsFactsExecutor;
+    systemExecutor?: RlsFactsExecutor;
     mode?: RlsMode;
     ownerUrl?: string | undefined;
     warn?: (message: string) => void;

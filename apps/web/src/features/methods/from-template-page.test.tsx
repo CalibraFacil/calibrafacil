@@ -43,7 +43,6 @@ const ENTRY = {
   language: 'pt-BR' as const,
   discipline: 'mass',
   defaultName: 'Calibração de balança (cg-18)',
-  defaultAccreditedScope: false,
   assetTypeSlug: 'balanca-digital',
   description: 'desc',
   model: 'formulas' as const,

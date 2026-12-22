@@ -64,12 +64,13 @@ function goldenJob(
       methodId: 6,
       methodName: "Massa",
       methodVersion: 1,
-      accreditedScope: true,
       dataFields: [
         {
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -189,29 +190,29 @@ function render(
 
 const GOLDEN = {
   inputSha256Layout110:
-    "edd576ae6de798591f103382f1793e49234133175a30e24d5566f6626b540988",
+    "fe8091d1b7736226023a6c0bf4547fb28818229e148f5642b54b5c892f2fc959",
   inputSha256Layout120:
-    "e520bcc1158234fbcf0f8817a2080af788b6b7525609dbd647c7ec3981061d98",
+    "751c4a4c64e3b0d7fa2e5ec144a2fb16f861ffccd242d64c551ea39798a813bd",
   inputSha256Layout130:
-    "71d6dac720b867a26b7b60a02a8421244300b8946ed2aa3621ec1170a8aad704",
+    "6b73c8ad089731ddc3fa026a1b64f2790892aca830b9b656eb0f66ddb0d5a999",
   inputSha256Layout140:
-    "89791ceebc293a528abfc47cac6f506148a7345e841d528f0ad92d4898b8cfaa",
+    "710989544405a17fe251b424f3c735e46958d61a702ec45c1e2a6ca3238c3f8b",
   inputSha256Layout150:
-    "2b11c50ef40d26f146e9c98ea12b35e52d1b1eb5e456fb7dd971b0d8d3819d83",
+    "682378b58357033f4b94b80fba2e6c348a7df47a9cd2e80fa14a41328479e287",
   inputSha256Layout160:
-    "e5ddd83b86b18ed16835af2ac4b12c0a4ea675be5ff92e1b6986ae59ff22e4be",
+    "c23c771177223ae75f95ceecda1b1852dd0efba7ff3107c53710f55945500c2a",
   inputSha256:
-    "619be698d2767d417c009848c3c4518a529944e0a5c8955c3781a293b074773b",
+    "33d922e94c8398b42b97d5956dce53803612633000c82a6c137a12f99846f43d",
   accreditedHtml:
-    "8ecbca298d3dd4e2234495cdfbebdd22d98e7c13e717a53b672fa44d3a6bc4f9",
+    "6002194cc61b6f253d2c2048415e3ad022ad76af4722e3ca57e98431b45dc4aa",
   accreditedHeader:
     "5016cff2cb584a49431f57f02d511b0d638fb24d834b34904c408eb23af0e4e5",
   reRenderHtml:
-    "8ecbca298d3dd4e2234495cdfbebdd22d98e7c13e717a53b672fa44d3a6bc4f9",
+    "6002194cc61b6f253d2c2048415e3ad022ad76af4722e3ca57e98431b45dc4aa",
   withheldHtmlLayout120:
-    "f2c5df649a6d685e8a0977645b53c1c7e1e0e7c2dde3eb26f9fc37b530ecbfc3",
+    "2e3059973cf6bed7ec555c958b1abfa40459e0002f91fddc27cdba07fddd845c",
   withheldHtml:
-    "0477d13e9127efea09e57672c04a51d77bfbe787cfbbcc0a10bb08d607537b81",
+    "cc6e6b626880525f96dfc085d1ca92bfb8955baacb589fcf66b833e1889b5eb1",
   withheldHeader:
     "f6a99c2fa24a69d9c5497a538c04aa1915cc65a03d9e3fee2aec211eb99b3efe",
 };
@@ -391,10 +392,10 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
 
   it("is the stored input, unchanged", () => {
     expect(sha256(bytes)).toBe(
-      "f437101a14322564e71ee90dc2caaf679b86c1de46db1afbcf219ca912bf2f9a",
+      "209dc80abf21b3bb622ce8130f00c1d3baa742f616a844cc6c74814e70c5389e",
     );
     expect(certificateInputSha256(stored)).toBe(
-      "997e48ce528d8cc96b9645ebaefb6f857b57aacdab620e2afe7a6d30aa76439a",
+      "b7a2be0adfd948ceebbc455bd94de2450233fcf9fd8567d718100d16b9d2da0d",
     );
     expect(stored.job.signatory?.title).toBe("Signatária Autorizada — Massa");
   });
@@ -402,12 +403,12 @@ describe("an input frozen before the signatory's expiry became a calendar day", 
   it("renders the same bytes, sealed and re-rendered", () => {
     const sealed = render(stored, { firstIssuance: true });
     expect(sha256(sealed.html)).toBe(
-      "feaa5708d070ac888878e21cea9fe8b4f8705fa00c19c5e8127bd787b17ca327",
+      "4f0d4966a967becc9d742515e79abdf00b36c245ecb40e34a0194daedf06be9a",
     );
     expect(sha256(sealed.header)).toBe(GOLDEN.accreditedHeader);
     const again = render(stored, { firstIssuance: false });
     expect(sha256(again.html)).toBe(
-      "feaa5708d070ac888878e21cea9fe8b4f8705fa00c19c5e8127bd787b17ca327",
+      "4f0d4966a967becc9d742515e79abdf00b36c245ecb40e34a0194daedf06be9a",
     );
   });
 

@@ -12,13 +12,13 @@ que o resultado precisa cumprir, as **fontes de incerteza** que formam o orçame
 Os critérios ficam na seção **Validações** do editor (**Adicionar validação**). Cada um compara
 duas expressões:
 
-| Campo          | O que é                                                                                  |
-| :------------- | :--------------------------------------------------------------------------------------- |
-| **Esquerda**   | Uma expressão, na mesma linguagem das [fórmulas](./formulas.mdx)                         |
-| **Operador**   | `<`, `<=`, `>`, `>=`, `==` ou `!=`                                                       |
-| **Direita**    | Outra expressão                                                                          |
-| **Severidade** | `error` (bloqueia) ou `warning` (só avisa)                                               |
-| **Mensagem**   | O texto mostrado quando o critério falha                                                 |
+| Campo          | O que é                                                          |
+| :------------- | :--------------------------------------------------------------- |
+| **Esquerda**   | Uma expressão, na mesma linguagem das [fórmulas](./formulas.mdx) |
+| **Operador**   | `<`, `<=`, `>`, `>=`, `==` ou `!=`                               |
+| **Direita**    | Outra expressão                                                  |
+| **Severidade** | `error` (bloqueia) ou `warning` (só avisa)                       |
+| **Mensagem**   | O texto mostrado quando o critério falha                         |
 
 Os dois lados podem usar campos, colunas, saídas de fórmulas e as agregações `mean`, `std`,
 `min` e `max` (por exemplo `max(abs_erro)` à esquerda e `tolerancia` à direita). Não há `&&`
@@ -69,75 +69,115 @@ fórmulas.
 
 Os critérios acima dizem se o resultado de um cálculo passa ou falha. A **regra de decisão** é
 outra coisa: é a regra do laboratório para declarar se um instrumento está **conforme** a uma
-tolerância quando a incerteza de medição entra na conta (ISO/IEC 17025 7.8.6 e ILAC-G8; a
-7.1.3 pede que a regra seja combinada com o cliente).
+tolerância quando a incerteza de medição entra na conta. A ISO/IEC 17025 7.8.6.1 pede que ela
+seja documentada "levando em conta o nível de risco (como falsa aceitação e falsa rejeição e
+suposições estatísticas)", e a 7.1.3, que seja combinada com o cliente.
+
+### Limites de tolerância nos resultados
+
+A regra compara o resultado de cada ponto com **limites de tolerância** que o próprio método
+calcula. Declare-os como fórmulas por linha, no mesmo conjunto de resultados do erro (mesma
+tabela e mesma fase), com os papéis **Limite inferior de tolerância** e **Limite superior de
+tolerância**. Uma tolerância de um lado só declara só um dos dois; uma tolerância simétrica
+declara $-T$ e $T$. O limite pertence ao intervalo de tolerância (ILAC-G8:09/2019, 1.2).
+
+Um método com limites de tolerância e sem regra não pode ser enviado para revisão
+(`method_decision_rule_undeclared`); um método com regra e sem limites também não
+(`method_tolerance_limits_undeclared`). Não há regra implícita.
 
 ### Onde declarar
 
-Na seção **Certificado** do editor, o campo **Regra de decisão** tem quatro valores:
+Na seção **Certificado** do editor, o bloco **Regra de decisão** guarda:
 
-| Valor                                                                                                                   | O que significa                                                                                        |
-| :---------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| **Não declarada** (padrão)                                                                                              | O laboratório não declarou regra. A conformidade é julgada por aceitação simples, e o veredito guarda que a regra não foi declarada |
-| **Aceitação simples (ILAC-G8 4.2.1, sem banda de guarda)**                                                              | Conforme quando o resultado está dentro da tolerância, sem considerar a incerteza                      |
-| **Aceitação com banda de guarda w = U (ILAC-G8 4.2.2, binária)**                                                        | Conforme só quando o resultado está dentro da tolerância com folga de pelo menos a incerteza expandida |
-| **Regra não binária com w = U (ILAC-G8 4.2.3: conforme, conforme condicional, não conforme condicional, não conforme)** | Quatro resultados por ponto: a faixa da incerteza em torno do limite fica como condicional             |
+| Campo                          | O que significa                                                                                                                            |
+| :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Regra de decisão**           | Aceitação simples, aceitação com banda de guarda, rejeição com banda de guarda ou a regra não binária                                      |
+| **Origem da banda de guarda**  | Um valor da ILAC-G8 ou um valor acordado com o cliente                                                                                     |
+| **Multiplicador r**            | A banda de guarda é $w = r \cdot U$, com $U$ a incerteza expandida do ponto. Os valores da ILAC-G8 vêm com o risco que a guia lhes atribui |
+| **Especificação**              | De onde vêm os limites: a norma, o regulamento, a especificação do fabricante ou do cliente. O certificado a cita                          |
+| **Declarar no certificado...** | Se o certificado imprime a probabilidade de conformidade de cada ponto                                                                     |
 
-A regra é gravada no método e acompanha a revisão: uma calibração é julgada pela regra da
-revisão congelada nela.
+![O bloco Regra de decisão na seção Certificado: Aceitação com banda de guarda, origem Um valor da ILAC-G8, multiplicador w = 1 × U com risco de falsa aceitação de no máximo 2,5 %, a especificação “Erro máximo admissível ±3 mg, acordado com o cliente” e a caixa que declara no certificado a probabilidade de conformidade de cada ponto](./metodo-regra-decisao.webp)
 
-### O que o sistema compara
-
-Para cada ponto, o veredito **como encontrado** (antes de qualquer ajuste) lê duas saídas das
-fórmulas do método, pelas chaves:
-
-- `margem_conformidade_antes`: a margem de conformidade como encontrada, a tolerância menos o
-  erro absoluto ($m = T - \lvert E \rvert$). Margem zero ou positiva está dentro da tolerância;
-- `incerteza_expandida_antes`: a incerteza expandida como encontrada ($U$), usada como banda de
-  guarda ($w = U$) nas regras que têm banda.
-
-A banda de guarda é, portanto, a incerteza expandida de cada ponto, calculada pelo próprio
-método: não é um percentual nem um valor digitado na regra. Se o método não produz a margem
-como encontrada, o veredito fica **indeterminado** e a calibração não entra na análise de
-confiabilidade.
+| Regra (ILAC-G8 4.2, JCGM 106 8.3) | Valores de $r$ da ILAC-G8 (Tabela 1) | Limite de risco da Tabela 1       |
+| :-------------------------------- | :----------------------------------- | :-------------------------------- |
+| Aceitação simples                 | $r = 0$                              | falsa aceitação < 50 %            |
+| Aceitação com banda de guarda     | 3; 1,5; 1; 0,83                      | < 1 ppm; < 0,16 %; < 2,5 %; < 5 % |
+| Regra não binária                 | 3; 1,5; 1; 0,83                      | os mesmos, na faixa conforme      |
+| Rejeição com banda de guarda      | 1 (a banda fica fora da tolerância)  | falsa rejeição < 2,5 %            |
 
 ### Resultado de cada ponto
 
-| Margem $m$     | Aceitação simples | Banda de guarda (binária) | Não binária                  |
-| :------------- | :---------------- | :------------------------ | :--------------------------- |
-| $m \ge U$      | Conforme          | Conforme                  | Conforme                     |
-| $0 \le m < U$  | Conforme          | **Não conforme**          | **Conforme condicional**     |
-| $-U \le m < 0$ | Não conforme      | Não conforme              | **Não conforme condicional** |
-| $m < -U$       | Não conforme      | Não conforme              | Não conforme                 |
+Com $T_L$ e $T_U$ os limites e $w = r \cdot U$:
 
-Na aceitação simples a incerteza não entra. Nas duas regras com banda, um ponto sem incerteza
-expandida fica indeterminado: a incerteza só vale quando o método produz um valor para cada
-margem, na mesma ordem.
+- **Aceitação simples**: conforme quando $T_L \le y \le T_U$.
+- **Aceitação com banda de guarda**: conforme quando $T_L + w \le y \le T_U - w$ (JCGM 106 8.3.2).
+- **Rejeição com banda de guarda**: não conforme só quando $y$ passa de um limite por mais de $w$
+  (JCGM 106 8.3.3).
+- **Não binária**: conforme dentro de $[T_L + w, T_U - w]$; conforme condicional dentro da
+  tolerância mas a menos de $w$ de um limite; não conforme condicional fora da tolerância por até
+  $w$; não conforme além disso (ILAC-G8 4.2.3).
 
-### Resultado da calibração
+Nas regras com banda, um ponto sem $U$, ou com os limites por calcular, fica indeterminado.
 
-1. Se algum ponto é **Não conforme** ou **Não conforme condicional**, a calibração como
-   encontrada é **Não conforme**.
-2. Senão, se algum ponto ficou indeterminado, ou se não há nenhuma margem, o resultado é
-   **Indeterminado**.
-3. Senão, é **Conforme**. Um ponto **Conforme condicional** não reprova a calibração.
+### Probabilidade de conformidade
 
-### O que muda para o cliente
+Para cada ponto, o motor calcula a probabilidade de que o valor do mensurando esteja no intervalo
+de tolerância, $p_c = G(T_U) - G(T_L)$ (JCGM 106:2012, 7.1, expressão 4), com $G$ a função de
+distribuição do resultado:
 
-- **Não conforme como encontrado**: ao aprovar a calibração, o sistema registra o evento de
-  fora de tolerância do instrumento, com a regra usada, e avisa o cliente. No
-  [portal do cliente](../portal-do-cliente/visao-geral.mdx), o cliente confirma o aviso e
-  avalia o impacto nas medições feitas com o instrumento.
-- **Confiabilidade**: o veredito como encontrado alimenta a análise dos intervalos de
-  calibração. Calibrações indeterminadas ficam de fora.
-- **Selo no portal**: o **Conforme** ou **Não conforme** do certificado no portal é outro
-  cálculo: usa a margem **após o ajuste** (`margem_conformidade_apos`) ponto a ponto, sem banda
-  de guarda, e não muda com a regra de decisão.
+- a **distribuição t** de Student, com o desvio-padrão $u_c$ do ponto, nos graus de liberdade em
+  que o fator de abrangência foi tomado (a JCGM 106 7.2.3 estende o cálculo normal à t de uma
+  série pequena de indicações; nos graus de liberdade infinitos é a normal da 7.4, expressão 11).
+  Assim, um ponto cujo intervalo $y \pm U$ toca o limite tem $p_c = (1 + p)/2$, como a 7.5.4
+  pede;
+- a distribuição da **contribuição dominante** (retangular, triangular ou em U, com o mesmo
+  $u_c$) quando o motor encontrou uma: a EA-4/02 M:2022 S9.14 diz que a distribuição do
+  mensurando é então "essencialmente idêntica" à dessa contribuição.
+
+A função de distribuição t e as dessas três distribuições são do motor (`statistics.studentTCdf`
+e `formula.evaluate`), não de ponto flutuante do JavaScript; o quociente $(T - y)/u_c$ entra
+arredondado a 34 algarismos, como qualquer valor do motor.
+
+O mesmo cálculo dá o **risco da decisão** de cada ponto. Num ponto aceito, é a probabilidade de
+que o item seja não conforme mesmo assim, $1 - p_c$, contando cada limite de tolerância (JCGM 106
+7.1.3); na rejeição com banda, num ponto rejeitado, é a probabilidade de que o item seja conforme,
+$p_c$. O limite de risco da Tabela 1 da ILAC-G8 vale "para uma especificação de um lado e uma
+distribuição normal dos resultados" e $U$ a cerca de 95 %. Contra um só limite, o risco no limite
+de aceitação é $1 - G(r \cdot U / u_c)$; quando o outro limite está a poucos $u_c$, a
+probabilidade além dele soma-se ao risco: com tolerância de ±1,1, $U = 1$ a $k = 2$ e um valor de
+0,1 no limite de aceitação, ele é 3,09 %, acima dos 2,5 % de $w = U$. O sistema confere o risco em
+cada ponto aceito (em cada ponto rejeitado, na rejeição com banda), na distribuição de cada
+resultado:
+
+- quando ele não passa do limite da Tabela 1 em nenhum desses pontos e todos os pontos foram
+  decididos, o certificado declara o limite;
+- quando passa em algum ponto (uma tolerância estreita de dois lados; uma t com poucos graus de
+  liberdade e $r = 1{,}5$; uma contribuição retangular dominante e $r = 0{,}83$) ou um ponto não
+  pôde ser decidido, o certificado não declara o limite, diz por quê e imprime a probabilidade de
+  conformidade de cada ponto;
+- um multiplicador acordado com o cliente não tem limite na Tabela 1, e o certificado não lhe
+  atribui nenhum.
+
+### Onde aparece
+
+- **Revisão**: o veredito de cada ponto vem com a probabilidade de conformidade, e a regra vem
+  com o risco que ela garante, ou com o aviso de que o limite da ILAC-G8 não vale para estes
+  resultados.
+- **Bancada**: o ponto mostra a decisão da regra enquanto as leituras entram; a probabilidade de
+  conformidade é calculada no envio, pelo servidor, e aparece na revisão.
+- **Certificado**: a declaração de conformidade diz a que resultados se aplica, qual a
+  especificação e qual a regra (ISO/IEC 17025 7.8.6.2), em todos os idiomas de certificado.
+- **Como encontrado**: o veredito antes do ajuste vem das decisões registradas na fase
+  **antes**; um ponto não conforme registra o evento de fora de tolerância do instrumento, com a
+  regra usada, e avisa o cliente pelo [portal do cliente](../portal-do-cliente/visao-geral.mdx).
+  Calibrações indeterminadas ficam fora da análise de confiabilidade.
+- **Selo no portal**: o **Conforme** ou **Não conforme** do certificado no portal lê as decisões
+  registradas **após o ajuste** (ou da única fase), pela mesma regra.
 
 <Aside type="caution">
-  Declare a regra antes de depender do aviso de fora de tolerância: sem ela, a conformidade
-  como encontrada é julgada por aceitação simples. Escolher a regra é uma decisão metrológica
-  do laboratório, e o sistema não escolhe por você.
+  Escolher a regra e o multiplicador é uma decisão metrológica do laboratório,
+  combinada com o cliente; o sistema não escolhe por você e não supõe nenhuma.
 </Aside>
 
 ## O que chega ao certificado
@@ -151,7 +191,9 @@ margem, na mesma ordem.
   registrou: a probabilidade declarada no método ou no modelo, ou só o $k$ quando ele é fixo. Um
   cálculo que não registrou nenhuma das duas não emite certificado (veja
   [Layout e numeração](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)).
-- O certificado em PDF não imprime declaração de conformidade nem a regra de decisão, mesmo
-  quando o método declara uma.
+- Quando o método declara regra e limites, o certificado traz a **Declaração de conformidade**:
+  resultado (conforme em todos os pontos, ou cada resultado com os seus pontos), a que
+  resultados se aplica, a especificação, a regra com o seu risco e, quando a regra pede ou o
+  limite da ILAC-G8 não vale, a probabilidade de conformidade de cada ponto.
 
 O documento em si está em [Layout e numeração](../certificados/layout-e-numeracao.mdx).

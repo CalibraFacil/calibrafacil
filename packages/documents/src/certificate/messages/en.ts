@@ -85,6 +85,21 @@ export const en: CertificateMessages = {
   columnBeforeAdjustment: "Before adjustment",
   columnAfterAdjustment: "After adjustment",
   maxEccentricityPrefix: "Largest eccentricity deviation: ",
+  columnEccentricityDifference: "Difference from the centre (ΔI_ecc)",
+  columnFitParameter: "Parameter",
+  columnFitValue: "Value",
+  columnFitStandardUncertainty: "Standard uncertainty",
+  columnFitApproximated: "Approximated value",
+  curveFitStated:
+    "The approximation {equation}, fitted by least squares to the {count} calibration points, each weighted by the inverse square of its standard uncertainty, holds for {x} from {low} to {high}.",
+  curveFitResiduals:
+    "The approximation {equation}, fitted by least squares to the {count} calibration points, with the uncertainty estimated from the scatter of the points about the curve ({dof} degrees of freedom), holds for {x} from {low} to {high}.",
+  curveFitCoverage:
+    "The expanded uncertainty of the approximated value at each point is U = k·u, with k = {k}, for a coverage probability of approximately {percent} %; it does not include the uncertainty of the reading at which the approximation is used.",
+  curveFitShared:
+    "The calibration points share {quantities}, which account for up to {share} % of a point's variance; the fit weights the points as independent, and the uncertainties of the approximation add that shared part back as fully correlated between the points, without the reduction the fit gives it, so they are not understated.",
+  curveFitScatter:
+    "The points scatter about the approximation more than their standard uncertainties explain; the standard deviation of that scatter, s = {s}, was therefore combined in quadrature with the standard uncertainty of each point, and the approximation was fitted again with the resulting uncertainties.",
   eccentricityDiagramLabel: "Indicator position",
   positionFallback: "Position {n}",
 
@@ -94,21 +109,32 @@ export const en: CertificateMessages = {
   coverageProbabilityPerPoint:
     "a coverage probability recorded for each point in the calculation",
   coveragePerPointStudent:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table, which for a t-distribution with the effective degrees of freedom ν(eff) stated in the results table corresponds to {probability}.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k, stated for each point in the results table, which for a t-distribution with the effective degrees of freedom ν(eff) stated in the results table corresponds to {probability}.",
   coveragePerPointNormal:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table, which corresponds to {probability}.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k, stated for each point in the results table, which for a normal distribution corresponds to {probability}.",
   coverageInfiniteDof:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, with ν(eff) = ∞ effective degrees of freedom, which for a normal distribution corresponds to {probability}.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k}, which for a normal distribution, with ν(eff) = ∞ effective degrees of freedom, corresponds to {probability}.",
   coverageStudentDof:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with ν(eff) = {dof} effective degrees of freedom corresponds to {probability}.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k}, which for a t-distribution with ν(eff) = {dof} effective degrees of freedom corresponds to {probability}.",
   coverageStudentDofAbove:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with more than {cap} effective degrees of freedom (ν(eff) > {cap}) corresponds to {probability}.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k}, which for a t-distribution with more than {cap} effective degrees of freedom (ν(eff) > {cap}) corresponds to {probability}.",
   coverageStudentPerPointDof:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}, which for a t-distribution with the effective degrees of freedom ν(eff) stated for each point in the results table corresponds to {probability}.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k}, which for a t-distribution with the effective degrees of freedom ν(eff) stated for each point in the results table corresponds to {probability}.",
   coverageFactorStated:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k = {k}.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k} such that the coverage probability corresponds to approximately {percent} %.",
   coverageFactorPerPoint:
-    "The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the combined standard uncertainty by the coverage factor k, stated for each point in the results table.",
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k, stated for each point in the results table, such that the coverage probability corresponds to approximately {percent} %.",
+  coverageDominantDistribution:
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = {k}, which has been derived from the {distribution} distribution of the contribution that dominates the combined uncertainty, for {probability}.",
+  coverageDominantPerPoint:
+    "The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k, stated for each point in the results table, which, at the points where a rectangular, triangular or U-shaped contribution dominates the combined uncertainty, has been derived from that contribution's distribution and, at the others, from a t-distribution with the effective degrees of freedom ν(eff) stated in the results table, for {probability}.",
+  coverageDominantKeptStudent:
+    "Where a contribution with a {distribution} distribution dominates the combined uncertainty, the t-distribution factor is larger than that distribution's, and the coverage probability of the interval is higher than approximately {percent} %.",
+  distributionRectangular: "rectangular",
+  distributionTriangular: "triangular",
+  distributionUShaped: "U-shaped",
+  coverageEvaluationGuide:
+    "The standard measurement uncertainty was determined in accordance with publication EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Deviations from the method",
@@ -117,6 +143,35 @@ export const en: CertificateMessages = {
   fieldConformityAppliesTo: "Applies to",
   fieldConformitySpecification: "Specification",
   fieldConformityDecisionRule: "Decision rule",
+  fieldConformanceProbability: "Conformance probability",
+  conformityVerdictAll: "Conforming at every point",
+  conformityOutcomePass: "Conforming",
+  conformityOutcomeConditionalPass: "Conditionally conforming",
+  conformityOutcomeConditionalFail: "Conditionally non-conforming",
+  conformityOutcomeFail: "Non-conforming",
+  conformityOutcomeUndetermined: "Not determined",
+  conformityOutcomeAt: "{outcome} at {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), at the points {points}",
+  conformityRuleSimple:
+    "Simple acceptance (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): a result conforms when the measured value lies in the tolerance interval, its limits included.",
+  conformityRuleGuardedAcceptance:
+    "Guarded acceptance with a guard band w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): a result conforms when the measured value lies in the tolerance interval and at least w from each limit.",
+  conformityRuleGuardedRejection:
+    "Guarded rejection with a guard band w = {multiplier} × U (JCGM 106:2012, 8.3.3): a result does not conform when the measured value lies outside the tolerance interval by more than w.",
+  conformityRuleNonBinary:
+    "Non-binary rule with a guard band w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): conforming when the measured value lies in the tolerance interval and at least w from each limit; conditionally conforming when it lies in the interval within w of a limit; conditionally non-conforming when it lies outside the interval by at most w; non-conforming when it lies outside by more than w.",
+  conformityRuleCustomerAgreed:
+    "The guard band multiplier was agreed with the customer.",
+  conformityRiskFalseAccept:
+    "At no point does the probability that an accepted item is non-conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the probability was calculated at each accepted point under the distribution of its result, counting every tolerance limit.",
+  conformityRiskFalseReject:
+    "At no point does the probability that a rejected item is conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the probability was calculated at each rejected point under the distribution of its result, counting every tolerance limit.",
+  conformityRiskNotClaimed:
+    "The risk bound ILAC-G8:09/2019 (Table 1) attaches to this guard band assumes a single tolerance limit and a normal distribution of the measurement results; the risk calculated at each point under the distribution of its result, counting every tolerance limit, does not keep that bound at every point of this certificate, so the conformance probability of each point is stated.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "It is the probability that the value of the measurand lies in the tolerance interval (JCGM 106:2012, 7.1), calculated under the distribution of each result: the t-distribution at the degrees of freedom the coverage factor was taken at, or the distribution of the contribution that dominates the combined uncertainty (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Remarks",
 
   supersedes: "This certificate replaces certificate {original}.",

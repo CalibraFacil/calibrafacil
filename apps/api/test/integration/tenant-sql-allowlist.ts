@@ -9,6 +9,7 @@ export type AllowCategory =
   | "unit-scoped"
   | "global-catalog"
   | "provisioning"
+  | "ownership-checked-in-code"
   | "other";
 
 export type AllowEntry = {

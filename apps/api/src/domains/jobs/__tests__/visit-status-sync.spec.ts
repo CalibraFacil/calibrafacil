@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import type { VisitStatus } from "@calibra-facil/db/schema";
 
 interface DbState {
   queue: Array<unknown>;
-  setSpy: ReturnType<typeof vi.fn>;
-  rescheduleSpy: ReturnType<typeof vi.fn>;
+  setSpy: Mock<(args: unknown) => void>;
+  rescheduleSpy: Mock<(args: unknown) => void>;
 }
 
 const dbState = vi.hoisted(

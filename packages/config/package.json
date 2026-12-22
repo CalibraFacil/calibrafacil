@@ -8,6 +8,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./content-security-policy": "./src/content-security-policy.ts",
     "./local-server-defaults": "./src/local-server-defaults.ts",
     "./origin-defaults": "./src/origin-defaults.ts"
   },

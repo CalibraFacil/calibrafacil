@@ -8,6 +8,8 @@
     "modelo-de-medicao",
     "diagnosticos",
     "criterios-de-aceitacao",
-    "ciclo-de-vida"
+    "ciclo-de-vida",
+    "registro-de-validacao",
+    "validacao-do-calculo"
   ]
 }

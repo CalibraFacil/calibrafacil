@@ -11,12 +11,13 @@ function run(actions: JobDialogAction[]): JobDialogState {
 }
 
 describe('jobDialogReducer', () => {
-  it('an outside-scope confirmation does not survive closing the approve dialog', () => {
+  it('an outside-scope or doubt confirmation does not survive closing the approve dialog', () => {
     const state = run([
       { type: 'open', dialog: 'approve' },
       { type: 'set_text', field: 'envJustification', value: 'umidade alta' },
       { type: 'scope_blocked', blocked: true },
       { type: 'scope_confirmed', confirmed: true },
+      { type: 'doubts_confirmed', confirmed: true },
       { type: 'close' },
       { type: 'open', dialog: 'approve' },
     ])
@@ -25,6 +26,7 @@ describe('jobDialogReducer', () => {
       envJustification: '',
       scopeViolationBlocked: false,
       outsideScopeConfirmed: false,
+      doubtsConfirmed: false,
     })
   })
 

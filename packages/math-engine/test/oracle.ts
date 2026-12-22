@@ -52,6 +52,8 @@ export function callTyped(engine: MathEngine, request: MathEngineRequest): unkno
       return engine.evaluateSteps(request.input, request.options);
     case "model.evaluate":
       return engine.evaluateModel(request.input, request.options);
+    case "model.evaluateJoint":
+      return engine.evaluateJoint(request.input, request.options);
     case "uncertainty.typeA":
       return engine.typeA(request.input);
     case "uncertainty.typeB":
@@ -98,7 +100,7 @@ function caseFiles(): { name: string; cases: string; expected: string; stability
       const path = relative === "" ? entry.name : `${relative}/${entry.name}`;
       if (entry.isDirectory()) visit(path);
       else if (entry.name.endsWith(".jsonl") && existsSync(join(oracleDir, "expected", path))) {
-        const side = { "generated.jsonl": "second-order-stability.jsonl", "published.jsonl": "published-second-order-stability.jsonl" }[path];
+        const side = { "generated.jsonl": "second-order-stability.jsonl", "published.jsonl": "published-second-order-stability.jsonl", "sources.jsonl": "sources-second-order-stability.jsonl" }[path];
         files.push({ name: path, cases: join(oracleDir, "cases", path), expected: join(oracleDir, "expected", path), ...(side === undefined ? {} : { stability: join(oracleDir, "expected", side) }) });
       }
     }

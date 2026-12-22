@@ -46,7 +46,6 @@ import {
   asset,
   authorizedSignatory,
   calibrationJob,
-  calibrationMethod,
   certificateInput,
   customer,
   laboratoryAccreditation,
@@ -491,17 +490,6 @@ async function loadCertificateJobSource(
       }
     : null;
 
-  const [method] = await tx
-    .select({ accreditedScope: calibrationMethod.accreditedScope })
-    .from(calibrationMethod)
-    .where(
-      and(
-        eq(calibrationMethod.id, job.methodSnapshot.methodId),
-        eq(calibrationMethod.organizationId, organizationId),
-      ),
-    )
-    .limit(1);
-
   const identifiers = await readPartyIdentifiers(tx, {
     organizationId,
     unitId: unitRow?.id ?? null,
@@ -539,7 +527,6 @@ async function loadCertificateJobSource(
     performedAt: job.performedAt,
     approvedAt: job.approvedAt,
     methodSnapshot: certificateView(job.methodSnapshot),
-    methodAccreditedScopeCurrent: method?.accreditedScope ?? null,
     assetSnapshot: job.assetSnapshot
       ? certificateView(job.assetSnapshot)
       : null,

@@ -32,11 +32,11 @@ status + seal emission. Used on issued certificates → assert exact strings VER
   `"incomplete"`.
 - REQ-ACCR-009: The `isAccreditationActive` predicate SHALL return `true` only when
   `getAccreditationStatus` is `"active"` (false for `"incomplete"`/`"inactive"`).
-- REQ-ACCR-010: WHEN `shouldRenderAccreditationSeal` receives an active lab AND
-  `methodAccreditedScope === true`, the function SHALL return `true`. [REVIEW: emits
-  the accreditation seal on a certificate]
-- REQ-ACCR-011: IF the lab is active but `methodAccreditedScope` is `false`/`null`/
-  `undefined`, THEN `shouldRenderAccreditationSeal` SHALL return `false`. [REVIEW]
+- REQ-ACCR-010: WHEN `decideAccreditationSeal` receives an active lab AND a scope
+  evaluation whose verdict is inside, the function SHALL return `accredited: true`.
+  [REVIEW: emits the accreditation seal on a certificate]
+- REQ-ACCR-011: IF a certificate has no seal decision frozen at issuance, THEN
+  `resolveIssuedAccreditationSeal` SHALL return `accredited: false`. [REVIEW]
 - REQ-ACCR-012: The exported seal constants SHALL equal the regulated strings
   verbatim: `ACCREDITATION_SEAL_SCHEME === "ABNT NBR ISO/IEC 17025"`,
   `ACCREDITATION_SEAL_SCHEME_LINE1 === "ABNT NBR"`,

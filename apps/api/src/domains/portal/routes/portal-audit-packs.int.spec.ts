@@ -54,7 +54,6 @@ function minimalMethodSnapshot(): MethodSnapshot {
     methodId: 0,
     methodName: "Método de Teste",
     methodVersion: 1,
-    accreditedScope: false,
     dataFields: [],
     variableBindings: [],
     formulas: [],
@@ -135,8 +134,8 @@ async function seedApprovedCertificate(params: {
       tx.insert(certificateRelease).values({
         organizationId: params.labOrgId,
         calibrationJobId: jobRow.id,
-        status: params.releaseStatus,
-      }),
+        status: params.releaseStatus ?? "RELEASED",
+      } satisfies typeof certificateRelease.$inferInsert),
     );
   }
   return jobRow.id;

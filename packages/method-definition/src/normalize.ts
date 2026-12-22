@@ -5,10 +5,12 @@ import { assertSafeUnknown, normalizeSafeMetadata } from "./safety";
 import type {
   MethodCoverage,
   MethodAcceptanceCriterion,
+  MethodCurveFit,
   MethodDraft,
   MethodFormula,
   MethodInput,
   MethodMeasurementModel,
+  MethodPooledRepeatability,
   MethodPreviewScenario,
   MethodQuantity,
   MethodQuantityRelationship,
@@ -35,11 +37,53 @@ function normalizeMethodDraft(draft: MethodDraft): MethodDraft {
     formulas: draft.formulas.map(normalizeFormula),
     ...(draft.coverage ? { coverage: normalizeCoverage(draft.coverage) } : {}),
     measurementModels: draft.measurementModels.map(normalizeMeasurementModel),
+    ...(draft.pooledRepeatabilities && draft.pooledRepeatabilities.length > 0
+      ? {
+          pooledRepeatabilities: draft.pooledRepeatabilities.map(
+            normalizePooledRepeatability,
+          ),
+        }
+      : {}),
+    ...(draft.curveFits && draft.curveFits.length > 0
+      ? { curveFits: draft.curveFits.map(normalizeCurveFit) }
+      : {}),
     acceptanceCriteria: draft.acceptanceCriteria.map(
       normalizeAcceptanceCriterion,
     ),
     previewScenarios: draft.previewScenarios.map(normalizePreviewScenario),
     metadata: normalizeSafeMetadata(draft.metadata) ?? {},
+  };
+}
+
+function normalizeCurveFit({
+  sharedQuantities,
+  ...fit
+}: MethodCurveFit): MethodCurveFit {
+  return {
+    ...fit,
+    key: fit.key.trim(),
+    label: fit.label.trim(),
+    tableKey: fit.tableKey.trim(),
+    ...(fit.center !== undefined
+      ? { center: canonicalTextOf(fit.center) ?? fit.center }
+      : {}),
+    ...(fit.evaluateAt
+      ? {
+          evaluateAt: fit.evaluateAt.map(
+            (value) => canonicalTextOf(value) ?? value,
+          ),
+        }
+      : {}),
+    coverageProbability:
+      canonicalTextOf(fit.coverageProbability) ?? fit.coverageProbability,
+    ...(sharedQuantities && sharedQuantities.length > 0
+      ? { sharedQuantities: [...sharedQuantities] }
+      : {}),
+    ...(fit.xUnit ? { xUnit: fit.xUnit.trim() } : {}),
+    ...(fit.outputUnit ? { outputUnit: fit.outputUnit.trim() } : {}),
+    ...(fit.metadata
+      ? { metadata: normalizeSafeMetadata(fit.metadata) ?? {} }
+      : {}),
   };
 }
 
@@ -49,10 +93,15 @@ function normalizeCoverage(coverage: MethodCoverage): MethodCoverage {
         kind: "probability",
         probability:
           canonicalTextOf(coverage.probability) ?? coverage.probability,
+        ...(coverage.degreesOfFreedomRule
+          ? { degreesOfFreedomRule: coverage.degreesOfFreedomRule }
+          : {}),
       }
     : {
         kind: "factor",
         factor: canonicalTextOf(coverage.factor) ?? coverage.factor,
+        probability:
+          canonicalTextOf(coverage.probability) ?? coverage.probability,
       };
 }
 
@@ -199,8 +248,20 @@ function normalizeMeasurementModel(
     ? {
         ...common,
         coverageProbability: normalizeMethodValue(model.coverageProbability),
+        ...(model.degreesOfFreedomRule
+          ? { degreesOfFreedomRule: model.degreesOfFreedomRule }
+          : {}),
+        ...(model.dominantContributionCoverage
+          ? { dominantContributionCoverage: model.dominantContributionCoverage }
+          : {}),
       }
-    : { ...common, coverageFactor: normalizeMethodValue(model.coverageFactor) };
+    : {
+        ...common,
+        coverageFactor: normalizeMethodValue(model.coverageFactor),
+        coverageFactorProbability: normalizeMethodValue(
+          model.coverageFactorProbability,
+        ),
+      };
 }
 
 function normalizeRelationship(
@@ -220,6 +281,7 @@ function normalizeRelationship(
 function normalizeQuantity(quantity: MethodQuantity): MethodQuantity {
   return {
     symbol: quantity.symbol.trim(),
+    ...(quantity.label?.trim() ? { label: quantity.label.trim() } : {}),
     ...(quantity.source
       ? { source: normalizeQuantitySource(quantity.source) }
       : {}),
@@ -231,6 +293,7 @@ function normalizeQuantity(quantity: MethodQuantity): MethodQuantity {
     ...(quantity.sensitivity !== undefined
       ? { sensitivity: normalizeMethodValue(quantity.sensitivity) }
       : {}),
+    ...(quantity.shared !== undefined ? { shared: quantity.shared } : {}),
     ...(quantity.metadata
       ? { metadata: normalizeSafeMetadata(quantity.metadata) }
       : {}),
@@ -242,13 +305,43 @@ function normalizeUncertainty(
 ): MethodUncertainty {
   switch (uncertainty.kind) {
     case "standard":
-      return {
-        kind: "standard",
-        standardUncertainty: normalizeMethodValue(
-          uncertainty.standardUncertainty,
-        ),
-      };
+      return uncertainty.variance !== undefined
+        ? {
+            kind: "standard",
+            variance: normalizeMethodValue(uncertainty.variance),
+          }
+        : {
+            kind: "standard",
+            standardUncertainty: normalizeMethodValue(
+              uncertainty.standardUncertainty,
+            ),
+          };
     case "typeA":
+      if (uncertainty.observations === undefined) {
+        const averagedReadings = normalizeMethodValue(
+          uncertainty.averagedReadings,
+        );
+        if (uncertainty.pooled !== undefined) {
+          return {
+            kind: "typeA",
+            pooled: uncertainty.pooled.trim(),
+            averagedReadings,
+          };
+        }
+        return uncertainty.variance !== undefined
+          ? {
+              kind: "typeA",
+              variance: normalizeMethodValue(uncertainty.variance),
+              averagedReadings,
+            }
+          : {
+              kind: "typeA",
+              standardDeviation: normalizeMethodValue(
+                uncertainty.standardDeviation,
+              ),
+              averagedReadings,
+            };
+      }
       return {
         kind: "typeA",
         observations:
@@ -284,6 +377,36 @@ function normalizeUncertainty(
             divisor: normalizeMethodValue(uncertainty.divisor),
             halfWidth: normalizeMethodValue(uncertainty.halfWidth),
           };
+    case "measurementModel":
+      return { kind: "measurementModel", key: uncertainty.key.trim() };
+    case "trapezoidal": {
+      const beta = normalizeMethodValue(uncertainty.beta);
+      return uncertainty.limits
+        ? {
+            kind: "trapezoidal",
+            beta,
+            limits: normalizeLimits(uncertainty.limits),
+          }
+        : {
+            kind: "trapezoidal",
+            beta,
+            halfWidth: normalizeMethodValue(uncertainty.halfWidth),
+          };
+    }
+    case "curvilinearTrapezoid": {
+      const limitHalfWidth = normalizeMethodValue(uncertainty.limitHalfWidth);
+      return uncertainty.limits
+        ? {
+            kind: "curvilinearTrapezoid",
+            limitHalfWidth,
+            limits: normalizeLimits(uncertainty.limits),
+          }
+        : {
+            kind: "curvilinearTrapezoid",
+            limitHalfWidth,
+            halfWidth: normalizeMethodValue(uncertainty.halfWidth),
+          };
+    }
     default:
       return uncertainty.limits
         ? {
@@ -295,6 +418,19 @@ function normalizeUncertainty(
             halfWidth: normalizeMethodValue(uncertainty.halfWidth),
           };
   }
+}
+
+function normalizePooledRepeatability(
+  pooled: MethodPooledRepeatability,
+): MethodPooledRepeatability {
+  return {
+    key: pooled.key.trim(),
+    label: pooled.label.trim(),
+    ...(pooled.unit ? { unit: pooled.unit.trim() } : {}),
+    standardDeviation: normalizeMethodValue(pooled.standardDeviation),
+    degreesOfFreedom: normalizeMethodValue(pooled.degreesOfFreedom),
+    basis: pooled.basis.trim(),
+  };
 }
 
 function normalizeLimits(limits: { lower: MethodValue; upper: MethodValue }): {

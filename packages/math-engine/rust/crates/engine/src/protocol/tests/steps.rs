@@ -411,11 +411,11 @@ fn the_pinned_worksheet_of_the_document() {
     let text = steps_input_canonical_json(steps_of(&request), &pinned_forms()).unwrap();
     assert_eq!(
         text,
-        r#"{"contract":"1.0","input":{"steps":[{"formula":"m*g","name":"w"},{"formula":"w/2","name":"half"},{"name":"bad","text":"w +"},{"formula":"bad*2","name":"after"}],"values":{"g":"9.81","m":"2.5"}},"op":"formula.evaluateSteps"}"#
+        r#"{"contract":"1.1","input":{"steps":[{"formula":"m*g","name":"w"},{"formula":"w/2","name":"half"},{"name":"bad","text":"w +"},{"formula":"bad*2","name":"after"}],"values":{"g":"9.81","m":"2.5"}},"op":"formula.evaluateSteps"}"#
     );
     let input = steps_input_fingerprint(steps_of(&request), &pinned_forms()).unwrap();
     assert_eq!(
-        input, "0771f9228bc30284a0db5495787c8567a923a6d2b4edef0911e3a8796928905c",
+        input, "0631c760587aa24e3b874478f4f9a89219da7f9dbd51376e8a0553be098c50fa",
         "computed independently with Python's hashlib"
     );
     let evaluated = pinned_evaluated();
@@ -423,11 +423,11 @@ fn the_pinned_worksheet_of_the_document() {
     assert_eq!(sealed.input, input);
     assert_eq!(
         result_canonical_json(&input, &evaluated).unwrap(),
-        r#"{"diagnostics":[],"inputFingerprint":"0771f9228bc30284a0db5495787c8567a923a6d2b4edef0911e3a8796928905c","result":{"steps":[{"name":"w","value":"24.525"},{"name":"half","value":"12.2625"},{"error":{"code":"ERR_FORMULA_SYNTAX","params":{"found":"","position":"3"}},"name":"bad"},{"error":{"code":"ERR_DEPENDENCY_FAILED","params":{"step":"bad"}},"name":"after"}]}}"#
+        r#"{"diagnostics":[],"inputFingerprint":"0631c760587aa24e3b874478f4f9a89219da7f9dbd51376e8a0553be098c50fa","result":{"steps":[{"name":"w","value":"24.525"},{"name":"half","value":"12.2625"},{"error":{"code":"ERR_FORMULA_SYNTAX","params":{"found":"","position":"3"}},"name":"bad"},{"error":{"code":"ERR_DEPENDENCY_FAILED","params":{"step":"bad"}},"name":"after"}]}}"#
     );
     assert_eq!(
         sealed.result,
-        "9afb4a70ab98cb0c19015d586108acfdd8e712f0994193cff19bba477dcb0e45"
+        "6e3104ed14eddbf43ea3b58a288b204d2ba5b83abe68e355335fe070543dc43c"
     );
 }
 
@@ -724,7 +724,7 @@ fn the_worksheet_response() {
     );
     assert_eq!(
         result.get("inputFingerprint").and_then(J::str),
-        Some("0771f9228bc30284a0db5495787c8567a923a6d2b4edef0911e3a8796928905c")
+        Some("0631c760587aa24e3b874478f4f9a89219da7f9dbd51376e8a0553be098c50fa")
     );
     assert!(result.get("value").is_none() && result.get("normalForm").is_none());
 

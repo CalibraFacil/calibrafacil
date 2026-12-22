@@ -6,7 +6,6 @@ import { requirePortalLabScope } from "../portal-lab-scope";
 import {
   organization,
   calibrationJob,
-  calibrationMethod,
   asset,
   service,
   referenceStandardCertificateDocument,
@@ -456,7 +455,6 @@ mount(
         labEmail: organization.email,
         labPhone: organization.phone,
         scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
-        serviceMethodAccreditedScope: calibrationMethod.accreditedScope,
       })
       .from(calibrationJob)
       .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
@@ -465,7 +463,6 @@ mount(
         organization,
         eq(calibrationJob.organizationId, organization.id),
       )
-      .leftJoin(calibrationMethod, eq(service.methodId, calibrationMethod.id))
       .where(
         and(
           matchPortalCertificateParam(certificateParam),
@@ -507,20 +504,13 @@ mount(
       frozenSeal: frozen.frozenSeal,
       frozenAccreditationNumber: frozen.frozenAccreditationNumber,
       frozenAccreditationBody: frozen.frozenAccreditationBody,
-      legacy: {
-        lab: {
-          accreditationActive: labAccreditation.accreditationActive,
-          accreditationNumber: labAccreditation.accreditationNumber,
-          accreditationValidFrom: labAccreditation.accreditationValidFrom,
-          accreditationValidUntil: labAccreditation.accreditationValidUntil,
-        },
-        methodAccreditedScope:
-          certificate.methodSnapshot?.accreditedScope ??
-          certificate.serviceMethodAccreditedScope ??
-          false,
-        scopeOverrideJustification: certificate.scopeOverrideJustification,
-        ...(certificate.approvedAt ? { atDate: certificate.approvedAt } : {}),
+      lab: {
+        accreditationActive: labAccreditation.accreditationActive,
+        accreditationNumber: labAccreditation.accreditationNumber,
+        accreditationValidFrom: labAccreditation.accreditationValidFrom,
+        accreditationValidUntil: labAccreditation.accreditationValidUntil,
       },
+      ...(certificate.approvedAt ? { atDate: certificate.approvedAt } : {}),
     });
 
     const certificateLanguage = await loadIssuedCertificateLanguage(o, {
@@ -577,7 +567,6 @@ mount(
       referenceStandards,
       accreditation: publicAccreditationOf(seal),
       certificateLanguage,
-      serviceMethodAccreditedScope: undefined,
       labAccreditationActive: undefined,
       labAccreditationNumber: undefined,
       labAccreditationValidFrom: undefined,

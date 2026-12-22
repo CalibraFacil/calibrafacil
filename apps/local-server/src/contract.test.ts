@@ -31,7 +31,11 @@ import { compileMethodDraft } from "@calibra-facil/method-definition";
 import { applySyncBootstrap, openLocalDatabase } from "@calibra-facil/local-db";
 import { createLocalServer } from "./server";
 
-import { asBootstrapPage } from "./test-support";
+import {
+  asBootstrapPage,
+  publishedMassErrorMethodDraft,
+  certificatePoints,
+} from "./test-support";
 import type { LocalServerConfig } from "./bootstrap";
 import { testMethodEngine } from "./test-engine";
 
@@ -78,48 +82,10 @@ const JOB_DETAIL_GAPS = [
 ];
 
 function compiledMassErrorMethod() {
-  const result = compileMethodDraft(
-    {
-      id: "mass_error",
-      version: 1,
-      status: "published",
-      name: "Mass error",
-      inputs: [
-        {
-          kind: "scalar",
-          key: "indication",
-          label: "Indication",
-          required: true,
-        },
-        {
-          kind: "scalar",
-          key: "reference",
-          label: "Reference",
-          required: true,
-        },
-      ],
-      formulas: [
-        {
-          key: "error",
-          label: "Error",
-          expression: "indication - reference",
-          outputKind: "error",
-          required: true,
-        },
-      ],
-      measurementModels: [],
-      acceptanceCriteria: [],
-      previewScenarios: [
-        {
-          key: "nominal",
-          label: "Nominal",
-          inputs: { indication: "10.03", reference: "10" },
-          expected: { formulas: { error: "0.03" } },
-        },
-      ],
-    },
-    { engine: testMethodEngine, requirePublishable: true },
-  );
+  const result = compileMethodDraft(publishedMassErrorMethodDraft(), {
+    engine: testMethodEngine,
+    requirePublishable: true,
+  });
   if (!result.ok) {
     throw new Error(result.diagnostics[0]?.message ?? "method did not compile");
   }
@@ -434,7 +400,11 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
   it("REQ-TC-4: execution save and submit answer with the cloud's { message, data } job row", async () => {
     const { app, database } = bootLocalServer();
     const worksheet = {
-      data: { indication: "10.03", reference: "10" },
+      data: {
+        indication: "10.03",
+        reference: "10",
+        ...certificatePoints(),
+      },
       selectedStandardIds: [111],
       environment: { temperature: "21", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
@@ -737,7 +707,11 @@ describe("local-server answers with the cloud's contract schemas (P2-15 REQ-TC-4
     });
 
     await post(app, "/api/jobs/12345/execute", {
-      data: { indication: "10.03", reference: "10" },
+      data: {
+        indication: "10.03",
+        reference: "10",
+        ...certificatePoints(),
+      },
       selectedStandardIds: [111],
       environment: { temperature: "21", humidity: "50", pressure: "1013" },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },

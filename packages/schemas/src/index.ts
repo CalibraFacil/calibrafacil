@@ -8,6 +8,10 @@ import {
   isValidWindowSet,
   parseMonthDay,
 } from "@calibra-facil/shared/legal-due-date";
+import {
+  GUARD_BAND_BASES,
+  decisionRuleProblem,
+} from "@calibra-facil/shared/decision-rule";
 import { CountryCodeSchema, PartyIdentifiersInputSchema } from "./parties";
 import {
   CERTIFICATE_SECTION_DISPLAYS,
@@ -17,17 +21,22 @@ import {
   FORMULA_REPORTING_ROLES,
   MEASUREMENT_MODEL_REPORTING_ROLES,
   REPORTING_PHASES,
+  DEGREES_OF_FREEDOM_RULES,
+  DOMINANT_CONTRIBUTION_COVERAGES,
   isDecimalStrictlyBetweenZeroAndOne,
   isPositiveDecimal,
   isStrictDecimalText,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
   METHOD_INPUT_FIELD_SOURCES,
   METHOD_INPUT_FIELD_TYPES,
   METHOD_TABLE_COLUMN_ROLES,
+  METHOD_TABLE_ROLES,
+  METHOD_QUANTITY_KINDS,
   METHOD_TABLE_COLUMN_TYPES,
   METHOD_VALIDATION_OPERATORS,
   METHOD_VALIDATION_SEVERITIES,
@@ -369,11 +378,13 @@ export const CreateAssetSchema = z.object({
 
 export type CreateAssetInput = z.infer<typeof CreateAssetSchema>;
 
-export const UpdateAssetSchema = CreateAssetSchema.partial().omit({
-  customerId: true,
-  assetTypeId: true,
-  baseMeasurementUnit: true,
-});
+export const UpdateAssetSchema = CreateAssetSchema.partial()
+  .omit({
+    customerId: true,
+    assetTypeId: true,
+    baseMeasurementUnit: true,
+  })
+  .extend({ status: AssetStatusSchema.optional() });
 
 export type UpdateAssetInput = z.infer<typeof UpdateAssetSchema>;
 
@@ -616,7 +627,7 @@ const MassCompositionConfigSchema = z.object({
       certifiedValue: z.string().optional(),
       compositionLabel: z.string().optional(),
       expandedUncertainty: z.string().optional(),
-      expandedUncertaintySquares: z.string().optional(),
+      standardUncertainty: z.string().optional(),
       maxError: z.string().optional(),
       drift: z.string().optional(),
       buoyancy: z.string().optional(),
@@ -624,6 +635,7 @@ const MassCompositionConfigSchema = z.object({
     .optional(),
   uncertaintyMode: z.enum(MASS_COMPOSITION_UNCERTAINTY_MODES).optional(),
   quantityMode: z.enum(MASS_COMPOSITION_QUANTITY_MODES).optional(),
+  referenceBasis: z.enum(MASS_COMPOSITION_REFERENCE_BASES).optional(),
 });
 
 const StandardValueConfigSchema = z.object({
@@ -652,7 +664,7 @@ const MethodTableColumnSchema = z.object({
   type: z.enum(METHOD_TABLE_COLUMN_TYPES),
   unit: z.string().optional(),
   role: MethodTableColumnRoleSchema.optional(),
-  quantityKind: z.string().optional(),
+  quantityKind: z.enum(METHOD_QUANTITY_KINDS).optional(),
   phase: z.enum(METHOD_COLUMN_PHASES).optional(),
   massComposition: MassCompositionConfigSchema.optional(),
   standardValue: StandardValueConfigSchema.optional(),
@@ -673,7 +685,6 @@ const EccentricityIndicatorConfigSchema = z.object({
 export const WeighingRangeResolverConfigSchema = z.object({
   enabled: z.boolean().optional().default(true),
   assetSpecKey: z.string().min(1).optional(),
-  pointColumn: z.string().min(1).optional(),
   pointUnit: MeasurementUnitSchema.optional(),
   targetColumns: z
     .object({
@@ -701,7 +712,7 @@ export const MethodInputFieldSchema = z
     label: z.string().min(1, uiText("Rótulo é obrigatório")),
     type: z.enum(METHOD_INPUT_FIELD_TYPES),
     unit: z.string().optional(),
-    quantityKind: z.string().optional(),
+    quantityKind: z.enum(METHOD_QUANTITY_KINDS).optional(),
     required: z.boolean().optional().default(false),
     options: z.array(z.string()).optional(),
     defaultValue: z.union([z.string(), z.number()]).optional(),
@@ -711,7 +722,10 @@ export const MethodInputFieldSchema = z
     allowOverride: z.boolean().optional().default(false),
     phaseBlockKey: z.string().optional(),
     phaseBlockLabel: z.string().optional(),
+    tableRole: z.enum(METHOD_TABLE_ROLES).optional(),
     pointColumn: z.string().min(1).optional(),
+    minRows: z.number().int().min(0).optional(),
+    maxRows: z.number().int().min(1).optional(),
     eccentricityIndicator: EccentricityIndicatorConfigSchema.optional(),
     weighingRangeResolver: WeighingRangeResolverConfigSchema.optional(),
   })
@@ -770,6 +784,10 @@ export const MethodInputFieldSchema = z
       path: ["pointColumn"],
     },
   )
+  .refine((data) => data.tableRole === undefined || data.type === "table", {
+    message: uiText("Só uma tabela declara o que ela registra"),
+    path: ["tableRole"],
+  })
   .refine((data) => data.source !== "asset_spec" || !data.columns, {
     message: uiText(
       "Campos de especificação do instrumento não aceitam colunas",
@@ -855,7 +873,19 @@ export const MethodMeasurementModelSchema = z
         ),
       })
       .optional(),
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES).optional(),
+    dominantContributionCoverage: z
+      .enum(DOMINANT_CONTRIBUTION_COVERAGES)
+      .optional(),
     coverageFactor: z.union([z.string().min(1), z.number()]).optional(),
+    coverageFactorProbability: z
+      .union([z.string(), z.number()])
+      .refine(isDecimalStrictlyBetweenZeroAndOne, {
+        message: uiText(
+          "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+        ),
+      })
+      .optional(),
     outputUnit: z.string().optional(),
     reporting: MethodMeasurementModelReportingSchema.optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
@@ -870,6 +900,29 @@ export const MethodMeasurementModelSchema = z
         "Informe a probabilidade de abrangência ou o fator de abrangência, um dos dois",
       ),
       path: ["coverageProbability"],
+    },
+  )
+  .refine(
+    (model) =>
+      (model.coverageFactor === undefined) ===
+      (model.coverageFactorProbability === undefined),
+    {
+      message: uiText(
+        "Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá",
+      ),
+      path: ["coverageFactorProbability"],
+    },
+  )
+  .refine(
+    (model) =>
+      model.coverageFactor === undefined ||
+      (model.degreesOfFreedomRule === undefined &&
+        model.dominantContributionCoverage === undefined),
+    {
+      message: uiText(
+        "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência",
+      ),
+      path: ["degreesOfFreedomRule"],
     },
   );
 
@@ -1085,16 +1138,38 @@ const MethodCertificateContentSectionSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
+const decisionRuleBase = {
+  specification: z.string().trim().min(1).max(2000),
+  conformanceProbabilityOnCertificate: z.boolean(),
+};
+
+const MethodGuardBandSchema = z.object({
+  basis: z.enum(GUARD_BAND_BASES),
+  multiplier: z.string().refine(isPositiveDecimal),
+});
+
+export const MethodDecisionRuleSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("simple_acceptance"), ...decisionRuleBase }),
+    z.object({
+      kind: z.enum(["guarded_acceptance", "guarded_rejection", "non_binary"]),
+      guardBand: MethodGuardBandSchema,
+      ...decisionRuleBase,
+    }),
+  ])
+  .refine((rule) => decisionRuleProblem(rule) === null, {
+    message: uiText(
+      "O multiplicador da banda de guarda não está entre os valores da ILAC-G8 para esta regra",
+    ),
+  });
+
 export const MethodCertificateContentSchema = z.object({
   procedureCode: z.string().trim().optional(),
   referenceStandards: z.array(z.string().trim()).default([]),
   certifiedValuesDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   massCompositionDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   uncertaintyBudgetDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
-  decisionRuleStatement: z.string().max(2000).optional(),
-  decisionRuleKind: z
-    .enum(["simple_acceptance", "guarded_acceptance", "non_binary"])
-    .optional(),
+  decisionRule: MethodDecisionRuleSchema.optional(),
   sections: z.array(MethodCertificateContentSectionSchema).default([]),
 });
 
@@ -1110,14 +1185,114 @@ export const MethodCoverageSchema = z.discriminatedUnion("kind", [
         "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
       ),
     }),
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES).optional(),
   }),
   z.object({
     kind: z.literal("factor"),
     factor: z.string().refine(isPositiveDecimal),
+    probability: z.string().refine(isDecimalStrictlyBetweenZeroAndOne, {
+      message: uiText(
+        "Probabilidade de abrangência deve ser um decimal entre 0 e 1",
+      ),
+    }),
   }),
 ]);
 
 export type MethodCoverage = z.infer<typeof MethodCoverageSchema>;
+
+export const MethodPooledRepeatabilitySchema = z
+  .object({
+    key: z
+      .string()
+      .min(1, uiText("Chave é obrigatória"))
+      .regex(
+        /^[a-zA-Z][a-zA-Z0-9_]*$/,
+        uiText(
+          "Chave deve começar com letra e conter apenas letras, números e underscore",
+        ),
+      ),
+    label: z.string().min(1, uiText("Rótulo é obrigatório")),
+    unit: z.string().optional(),
+    standardDeviation: z.union([z.string().min(1), z.number()]),
+    degreesOfFreedom: z.union([z.string().min(1), z.number()]),
+    basis: z
+      .string()
+      .min(
+        1,
+        uiText(
+          "Diga de onde vem a repetibilidade combinada: as séries, quantas leituras cada uma e quando",
+        ),
+      ),
+  })
+  .strict();
+
+export type MethodPooledRepeatability = z.infer<
+  typeof MethodPooledRepeatabilitySchema
+>;
+
+const CurveFitKeySchema = z
+  .string()
+  .min(1, uiText("Chave é obrigatória"))
+  .regex(
+    /^[a-zA-Z][a-zA-Z0-9_]*$/,
+    uiText(
+      "Chave deve começar com letra e conter apenas letras, números e underscore",
+    ),
+  );
+
+function curveFitSourceSchema(message: string) {
+  return z.discriminatedUnion(
+    "kind",
+    [
+      z
+        .object({ kind: z.literal("column"), columnKey: CurveFitKeySchema })
+        .strict(),
+      z.object({ kind: z.literal("formula"), key: CurveFitKeySchema }).strict(),
+      z.object({ kind: z.literal("model"), key: CurveFitKeySchema }).strict(),
+    ],
+    { error: message },
+  );
+}
+
+export const MethodCurveFitSchema = z
+  .object({
+    key: CurveFitKeySchema,
+    label: z.string().min(1, uiText("Rótulo é obrigatório")),
+    tableKey: CurveFitKeySchema,
+    x: curveFitSourceSchema(uiText("Escolha de onde vem o x da curva")),
+    y: curveFitSourceSchema(uiText("Escolha de onde vem o y da curva")),
+    uncertainty: z.enum(["stated", "residuals"], {
+      error: uiText("Escolha como a incerteza de y entra no ajuste"),
+    }),
+    degree: z
+      .number({ error: uiText("Informe o grau do polinômio, de 0 a 10") })
+      .int()
+      .min(0, uiText("O grau vai de 0 a 10"))
+      .max(10, uiText("O grau vai de 0 a 10")),
+    intercept: z.boolean({
+      error: uiText("Diga se a curva tem termo constante ou passa pela origem"),
+    }),
+    center: z.union([z.string().min(1), z.number()]).optional(),
+    evaluateAt: z.array(z.union([z.string().min(1), z.number()])).optional(),
+    coverageProbability: z.union([z.string().min(1), z.number()]),
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES),
+    sharedQuantities: z.array(CurveFitKeySchema).optional(),
+    xUnit: z.string().optional(),
+    outputUnit: z.string().optional(),
+    reporting: z
+      .object({ includeInCertificate: z.boolean() })
+      .strict()
+      .optional(),
+    metadata: z
+      .record(
+        z.string(),
+        z.union([z.string(), z.number(), z.boolean(), z.null()]),
+      )
+      .optional(),
+  })
+  .strict();
+
+export type MethodCurveFit = z.infer<typeof MethodCurveFitSchema>;
 
 export const CreateMethodSchema = z.object({
   assetTypeId: z.coerce.number().nullable().optional(),
@@ -1130,12 +1305,22 @@ export const CreateMethodSchema = z.object({
   formulas: z.array(MethodFormulaSchema).default([]),
   measurementModels: z.array(MethodMeasurementModelSchema).default([]),
   coverage: MethodCoverageSchema.nullable().optional(),
+  pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).default([]),
+  curveFits: z.array(MethodCurveFitSchema).default([]),
   validations: z.array(MethodValidationSchema).default([]),
   uncertaintyParams: z.array(MethodTypeBComponentSchema).default([]),
   certificateContent: MethodCertificateContentSchema.nullable().optional(),
 });
 
-export const UpdateMethodSchema = CreateMethodSchema.partial();
+export const UpdateMethodSchema = CreateMethodSchema.partial().extend({
+  variableBindings: z.array(MethodVariableBindingSchema).optional(),
+  formulas: z.array(MethodFormulaSchema).optional(),
+  measurementModels: z.array(MethodMeasurementModelSchema).optional(),
+  pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).optional(),
+  curveFits: z.array(MethodCurveFitSchema).optional(),
+  validations: z.array(MethodValidationSchema).optional(),
+  uncertaintyParams: z.array(MethodTypeBComponentSchema).optional(),
+});
 
 export const METHOD_TEMPLATE_LANGUAGES = [
   "pt-BR",
@@ -1195,6 +1380,79 @@ export const ReturnMethodToDraftSchema = z.object({
   reason: z.string().trim().min(3, uiText("Motivo é obrigatório")),
 });
 
+const LaboratoryValidationDecimalSchema = z
+  .string()
+  .trim()
+  .refine(isStrictDecimalText, {
+    message: uiText("Escreva o valor como um número decimal, com ponto"),
+  });
+
+export const LaboratoryMethodValidationComparisonSchema = z.object({
+  scenarioKey: z.string().trim().min(1, uiText("Escolha o cenário comparado")),
+  resultKey: z.string().trim().min(1, uiText("Escolha o resultado comparado")),
+  row: z
+    .number()
+    .int()
+    .min(
+      0,
+      uiText(
+        "A linha do resultado comparado é contada a partir de 0: a primeira linha da tabela do cenário é 0",
+      ),
+    )
+    .nullable(),
+  referenceValue: LaboratoryValidationDecimalSchema,
+  referenceExpandedUncertainty: LaboratoryValidationDecimalSchema.nullable(),
+});
+
+export const LaboratoryMethodValidationSchema = z.object({
+  intendedUse: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Descreva o uso pretendido: o que o método mede, em que faixa e para quê",
+      ),
+    ),
+  requirements: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Descreva os requisitos que o método precisa cumprir, como a incerteza alvo",
+      ),
+    ),
+  reference: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Diga com que resultado de referência o laboratório comparou o método e de onde ele vem",
+      ),
+    ),
+  comparisons: z
+    .array(LaboratoryMethodValidationComparisonSchema)
+    .min(
+      1,
+      uiText("Registre ao menos uma comparação com o resultado de referência"),
+    ),
+  statement: z
+    .string()
+    .trim()
+    .min(
+      1,
+      uiText(
+        "Declare se o método é adequado ao uso pretendido, e com que limites",
+      ),
+    ),
+});
+
+export type LaboratoryMethodValidation = z.infer<
+  typeof LaboratoryMethodValidationSchema
+>;
+
 export const CurrencyCodeSchema = z
   .string()
   .trim()
@@ -1226,7 +1484,9 @@ export const CreateServiceSchema = z.object({
 
 export type CreateServiceInput = z.infer<typeof CreateServiceSchema>;
 
-export const UpdateServiceSchema = CreateServiceSchema.partial();
+export const UpdateServiceSchema = CreateServiceSchema.partial().extend({
+  isActive: z.boolean().optional(),
+});
 
 export type UpdateServiceInput = z.infer<typeof UpdateServiceSchema>;
 
@@ -1268,7 +1528,11 @@ export const CreateMaterialSchema = z.object({
 
 export type CreateMaterialInput = z.infer<typeof CreateMaterialSchema>;
 
-export const UpdateMaterialSchema = CreateMaterialSchema.partial();
+export const UpdateMaterialSchema = CreateMaterialSchema.partial().extend({
+  unit: z.string().trim().min(1).max(32).optional(),
+  controlsStock: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+});
 
 export type UpdateMaterialInput = z.infer<typeof UpdateMaterialSchema>;
 
@@ -1388,7 +1652,9 @@ export const MassCompositionProfileCreateSchema = z.object({
 });
 
 export const MassCompositionProfileUpdateSchema =
-  MassCompositionProfileCreateSchema.partial();
+  MassCompositionProfileCreateSchema.partial().extend({
+    unit: z.string().trim().min(1, uiText("Unidade é obrigatória")).optional(),
+  });
 
 const ReferenceStandardMetrologyDataSchema = z
   .object({
@@ -1715,6 +1981,7 @@ export const ApproveJobSchema = z.object({
   environmentalJustification: z.string().optional(),
   scopeOverrideJustification: z.string().max(1000).optional(),
   outsideScopeConfirmed: z.boolean().optional(),
+  unexaminedDoubtsConfirmed: z.boolean().optional(),
 });
 
 export const RejectJobSchema = z.object({

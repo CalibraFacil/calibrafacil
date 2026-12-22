@@ -125,12 +125,18 @@ function visitCertificateContent(
   content: JsonRecord,
   visit: TextVisitor,
 ): JsonRecord {
-  const next = withText(
-    content,
-    "decisionRuleStatement",
-    "certificate.decisionRuleStatement",
-    visit,
-  );
+  const rule = content.decisionRule;
+  const next = isJsonRecord(rule)
+    ? {
+        ...content,
+        decisionRule: withText(
+          rule,
+          "specification",
+          "certificate.decisionRule.specification",
+          visit,
+        ),
+      }
+    : content;
   const sections = next.sections;
   if (!Array.isArray(sections)) return next;
   return {
@@ -260,6 +266,30 @@ function visitTemplateSource(
           measurementModels: visitMeasurementModels(
             source.measurementModels,
             visit,
+          ),
+        }
+      : {}),
+    ...(source.curveFits
+      ? {
+          curveFits: source.curveFits.map((fit, index) =>
+            withText(
+              fit,
+              "label",
+              `curveFit.${idOf(fit, "key", index)}.label`,
+              visit,
+            ),
+          ),
+        }
+      : {}),
+    ...(source.validations
+      ? {
+          validations: source.validations.map((validation, index) =>
+            withText(
+              validation,
+              "message",
+              `validation.${idOf(validation, "key", index)}.message`,
+              visit,
+            ),
           ),
         }
       : {}),

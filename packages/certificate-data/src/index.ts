@@ -13,6 +13,7 @@ export {
   recordedCoverage,
   recordedDeclaredCoverage,
   recordedDeclaredCoverageFactor,
+  recordedModelFactorProbability,
   recordedExecutionEngine,
   recordedResultFingerprint,
   type RecordedCoverage,

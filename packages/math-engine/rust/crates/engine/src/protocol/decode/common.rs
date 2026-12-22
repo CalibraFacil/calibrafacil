@@ -8,7 +8,7 @@ use crate::protocol::error::{ErrorCode, Outcome, Params};
 use crate::protocol::limits::{MAX_IDENTIFIER_BYTES, MAX_TOTAL_OBSERVATIONS};
 use crate::protocol::path::{field_path, index_path};
 use crate::protocol::reader::Reader;
-use crate::protocol::request::{Dof, Relationship, RelationshipKind, ordered};
+use crate::protocol::request::{Dof, DofRule, Relationship, RelationshipKind, ordered};
 
 /// The number of observations read so far in one request.
 #[derive(Debug, Default)]
@@ -48,6 +48,21 @@ pub(super) fn dof(reader: &mut Reader<'_>) -> Outcome<Dof> {
         None => Ok(Dof::Infinite),
         Some(value) if value.is_positive() => Ok(Dof::Finite(value)),
         Some(_) => Err(reader.error(ErrorCode::NotPositive, Params::new())),
+    }
+}
+
+/// The rule for the degrees of freedom of a coverage factor: one of
+/// [`DofRule::NAMES`], else `ERR_UNKNOWN_VARIANT` at the member.
+pub(super) fn dof_rule(reader: &mut Reader<'_>) -> Outcome<DofRule> {
+    let text = reader.string(crate::protocol::limits::MAX_TAG_BYTES)?;
+    match DofRule::from_name(&text) {
+        Some(rule) => Ok(rule),
+        None => Err(reader.error(
+            ErrorCode::UnknownVariant,
+            Params::new()
+                .text("value", text)
+                .list("allowed", DofRule::NAMES.iter().copied()),
+        )),
     }
 }
 

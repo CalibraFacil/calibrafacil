@@ -81,11 +81,15 @@ async function seedLab(tag: "a" | "b", assetTypeId: number) {
           dateFrom: "2026-01-01",
           dateTo: "2026-12-31",
           unitId: null,
-          include: { certificates: true },
+          include: {
+            certificates: true,
+            fleetReport: false,
+            verificationIndex: false,
+          },
           customerIds: [ctx.customerId],
         },
         status: "COMPLETED",
-      })
+      } satisfies typeof portalExportJob.$inferInsert)
       .returning({ id: portalExportJob.id }),
   );
   if (!pack) throw new Error("pack not seeded");

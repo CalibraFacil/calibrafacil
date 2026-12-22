@@ -9,7 +9,10 @@ describe("application session timeouts (roadmap 2 D4)", () => {
         current_setting('statement_timeout') as statement_timeout,
         current_setting('idle_in_transaction_session_timeout') as idle_timeout
     `);
-    const rows = Array.isArray(result) ? result : result.rows;
+    const rows: unknown = Array.isArray(result)
+      ? result
+      : Reflect.get(Object(result), "rows");
+    if (!Array.isArray(rows)) throw new Error("expected rows");
     expect(rows[0]).toEqual({
       statement_timeout: "1min",
       idle_timeout: "1min",

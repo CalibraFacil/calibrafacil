@@ -22,7 +22,7 @@ fn request(options: &str, formula: &str, quantities: &[String], rest: &str) -> S
 }
 
 const K: &str = r#","coverageFactor":2"#;
-const P: &str = r#","coverageProbability":0.95"#;
+const P: &str = r#","coverageProbability":0.95,"degreesOfFreedomRule":"fractional""#;
 
 /// A request and a diagnostic its response must hold, as written.
 fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
@@ -131,7 +131,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 ),
             ),
             DiagnosticCode::SecondOrderCorrelatedInputs,
-            r#"{"count":"1"}"#,
+            r#"{"count":"1","quantities":[]}"#,
         ),
         (
             request(
@@ -147,6 +147,19 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
             ),
             DiagnosticCode::TypeAEstimateGiven,
             r#"{"quantity":"a"}"#,
+        ),
+        (
+            request(
+                r#""secondOrder":false"#,
+                "a+b",
+                &[
+                    quantity("a", "0", r#"{"kind":"rectangular","halfWidth":1}"#, ""),
+                    quantity("b", "0", &standard("0.1"), ""),
+                ],
+                P,
+            ),
+            DiagnosticCode::DominantNonNormalContribution,
+            r#"{"quantity":"a","distribution":"rectangular","share":"0.9708737864077669902912621359223301","ratio":"0.1732050807568877293527446341505872","coverageFactor":"1.645448267190433428851074024430579"}"#,
         ),
         (
             request(
@@ -211,7 +224,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"gum","dLow":"2.92275","dHigh":"3.83083","delta":"0.05"}"#,
+            r#"{"against":"gum","dLow":"2.92275","dHigh":"3.83083","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
         ),
         (
             request(
@@ -221,7 +234,20 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"secondOrder","dLow":"2.80374","dHigh":"1.94984","delta":"0.05"}"#,
+            r#"{"against":"secondOrder","dLow":"2.80374","dHigh":"1.94984","delta":"0.05","deltaBasis":"secondOrder","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
+        ),
+        (
+            // 10^4 trials of a normal output: d_low = 0.044 is below δ =
+            // 0.05, which 8.1.3 to the letter calls validated, but within
+            // two standard errors (0.024) of it.
+            request(
+                r#""monteCarlo":{"kind":"fixed","trials":10000,"seed":7}"#,
+                "a",
+                std::slice::from_ref(&a1),
+                P,
+            ),
+            DiagnosticCode::MonteCarloValidationInconclusive,
+            r#"{"against":"gum","dLow":"0.0438557","dHigh":"0.00177807","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.0240996","standardErrorHigh":"0.0236698","sideLow":"outside","sideHigh":"inside","stateLow":"undecided","stateHigh":"within"}"#,
         ),
         (
             request(
@@ -232,6 +258,34 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
             ),
             DiagnosticCode::MonteCarloNotStabilized,
             r#"{"trials":"100000","reason":"trialCap"}"#,
+        ),
+        (
+            request(
+                r#""secondOrder":false,"monteCarlo":{"kind":"fixed","trials":1000,"seed":7}"#,
+                "a+b",
+                &[
+                    quantity("a", "0", r#"{"kind":"rectangular","halfWidth":1}"#, ""),
+                    quantity("b", "0", &standard("1"), ""),
+                ],
+                &format!(
+                    r#","relationships":[{{"kind":"correlation","between":["a","b"],"value":0.5}}]{P}"#
+                ),
+            ),
+            DiagnosticCode::MonteCarloNormalMarginals,
+            r#"{"quantities":["a"]}"#,
+        ),
+        (
+            r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":"2.1"},{"x":2,"y":"3.9"},{"x":3,"y":"6.2"}]}}"#.to_owned(),
+            DiagnosticCode::FitSharedDegreesOfFreedom,
+            r#"{"degreesOfFreedom":"1","observations":"3"}"#,
+        ),
+        (
+            {
+                let points: Vec<String> = (0..256).map(|i| format!(r#"{{"x":{i},"y":{}}}"#, i * 2 + i % 3)).collect();
+                format!(r#"{{"op":"curve.fit","input":{{"model":{{"kind":"polynomial","degree":1}},"points":[{}]}}}}"#, points.join(","))
+            },
+            DiagnosticCode::FitQuantitiesOmitted,
+            r#"{"points":"256","maximum":"254"}"#,
         ),
         (
             // A literal binary64 rounds to zero: the run would report a
@@ -300,7 +354,7 @@ fn the_table_drives_every_diagnostic_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(DiagnosticCode::ALL.len(), 21);
+    assert_eq!(DiagnosticCode::ALL.len(), 26);
 }
 
 #[test]

@@ -185,7 +185,7 @@ describe('job execution feature model', () => {
       eccentricityIndicator: { enabled: true },
       columns: [
         { key: 'carga', label: 'Carga', type: 'number' },
-        { key: 'ponto', label: 'Posição', type: 'text' },
+        { key: 'ponto', label: 'Posição', type: 'text', role: 'position' },
       ],
     })
 

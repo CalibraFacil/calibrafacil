@@ -88,9 +88,11 @@ $$
 = \frac{(3.14333\ldots \times 10^{-8})^2}{(5 \times 10^{-9})^2 / 4} = 158.0887\ldots
 $$
 
-**6. The coverage factor and the expanded uncertainty.** $k$ is the Student's t quantile at
-$\nu = 158.0887$ (not truncated) for 95.45 %: $k = 2.015940$. Then
-$U = k \cdot u_c = 3.574150 \times 10^{-4}$ g.
+**6. The coverage factor and the expanded uncertainty.** The method declares the truncated
+rule, EA's and Cgcre's: $k$ is the Student's t quantile at $\nu = 158$, the integer below
+$\nu_{\text{eff}}$, for 95.45 %: $k = 2.015949$. Then
+$U = k \cdot u_c = 3.574166 \times 10^{-4}$ g. Under the fractional rule, $k$ would be the
+quantile at $\nu = 158.0887$, $2.015940$.
 
 The engine returns exactly these numbers, to 34 significant digits:
 
@@ -100,8 +102,8 @@ The engine returns exactly these numbers, to 34 significant digits:
 | $u_c^2$            | 3.143333333333333333333333333333333E-8   |
 | $u_c$              | 0.0001772944819596293395405942275953199  |
 | $\nu_{\text{eff}}$ | 158.0887111111111111111111111111111      |
-| $k$                | 2.015939666335376468988005250836318      |
-| $U$                | 0.0003574149788047985935679442062247531  |
+| $k$                | 2.015948684150197886352873451415348      |
+| $U$                | 0.0003574165776136057646270140776073457  |
 
 and the budget, quantity by quantity, with each one's share of $u_c^2$ (the covariance split
 equally between $m_A$ and $m_B$): $I$ 15.9 %, $m_A$ 40.7 %, $m_B$ 40.7 %, $\delta I$ 2.7 %.
@@ -215,7 +217,8 @@ saying so. The generalization assumes that the uncertainties of correlated quant
 estimated independently; an uncertainty that is one estimate used twice should be one quantity in
 the model.
 
-$\nu_{\text{eff}}$ is computed exactly and used without truncation.
+$\nu_{\text{eff}}$ is computed exactly and reported without truncation; the method's rule
+decides at which degrees of freedom $k$ is taken.
 
 ### Coverage factor and expanded uncertainty
 
@@ -224,10 +227,28 @@ U = k \cdot u_c
 $$
 
 The factor $k$ is not fixed at 2. In a measurement model, $k$ is the quantile of Student's t
-distribution with $\nu_{\text{eff}}$ degrees of freedom, **real, not truncated**, for the declared
-coverage probability $p$, so that $P(\lvert t \rvert \le k) = p$; with $\nu_{\text{eff}} = \infty$
-it is the quantile of the normal distribution. The method declares $p$, or fixes $k$: one of the
-two, always. There is no default probability the engine assumes.
+distribution for the declared coverage probability $p$, so that $P(\lvert t \rvert \le k) = p$,
+at the degrees of freedom the **rule the method declares** gives: **truncated**, $\nu_{\text{eff}}$
+truncated to the next lower integer, as EA-4/02 and NIT-DICLA-021 read their table of factors
+(the rule of the models that come with the application); or **fractional**, $\nu_{\text{eff}}$
+itself, which the GUM also allows. Under the truncated rule a $\nu_{\text{eff}}$ below 1 is
+refused: no table has an integer below 1, and the message asks for more readings. With
+$\nu_{\text{eff}} = \infty$, $k$ is the quantile of the normal distribution. The method declares
+$p$ and the rule, or fixes $k$: one of the two, always. There is no default probability or rule
+the engine assumes. The result states the degrees of freedom $k$ was taken at, and the
+certificate prints those.
+
+When one rectangular, triangular or U-shaped contribution dominates (the others add up to at most
+0.3 of it), the output has that contribution's distribution, and the t-distribution $k$
+overstates $U$ by up to about 21 %. The engine identifies the case, and the method declares what
+to do: the **dominant distribution's factor** (1.65 for a rectangular one at 95 %), as EA-4/02 and
+EURAMET cg-18 do, or the **t-distribution factor**, which is larger and covers more than the
+declared probability. With the distribution's factor, the application asks the engine for the same
+model with that $k$ fixed, and the certificate says which distribution it comes from; it does so
+only where that factor covers the declared probability to within 0.5 percentage points with the
+other contributions beside it (a rectangular contribution at 95.45 % whose others add up to at most
+0.114 of it), and keeps the t factor elsewhere; see
+[Diagnostics](../metodos/diagnosticos.mdx).
 
 $k$ computed by the engine (rounded to two places):
 
@@ -252,7 +273,8 @@ $\nu = \infty$ the engine gives $k = 2.0000024$, which the certificate writes 2.
 In a budget written as formulas, `student_t_inverse_2t(1 - coverage_probability, veff)` drops the
 fractional part of $\nu$ before computing the quantile, as a spreadsheet's `TINV` does, so that
 the budget reproduces the laboratory's spreadsheet. The $k$ of that path is the t table's at the
-integer $\nu$.
+integer $\nu$, and a method in formulas declares the truncated rule only (see
+[Formulas](../metodos/formulas.mdx)).
 
 A zero combined uncertainty is not refused: the result has $\nu_{\text{eff}} = \infty$, $U = 0$
 and the note "The combined uncertainty is zero: no quantity contributes any uncertainty." Nor is a $\nu_{\text{eff}}$ below 1, with its
@@ -312,7 +334,10 @@ calibration result carries Monte Carlo today.
 
 The calibration record and the certificate write numbers with the same formatter, from the same
 exact decimal text, so the two never disagree by a digit. The values the engine stored do not
-change. Rounding is to nearest, with halves away from zero.
+change. Rounding is one rule, in one place: to nearest, and an exact tie (the digit to drop is 5
+followed only by zeros) goes to the even digit (1.25 becomes 1.2; 1.35 becomes 1.4), the rule of
+ABNT NBR 5891 and the one ISO 80000-1, cited by ILAC-P14 and NIT-DICLA-021, prefers. Each number is
+rounded once, from the exact value, after all the calculations.
 
 1. **Expanded uncertainty $U$**: two significant digits, keeping the trailing zero
    ($U$ = 0.000899841 becomes 0.00090, never 0.0009), as NIT-DICLA-021 and ILAC-P14 require.
@@ -328,13 +353,13 @@ change. Rounding is to nearest, with halves away from zero.
    sentence is true, that is, so that the coverage factor of the stated probability at the
    printed $\nu$, rounded to two decimals, is the printed $k$. From $10^6$ it is written ∞, and
    $k$ must be the normal factor; above 100, >100, and $k$ must lie between the normal factor
-   and the t factor at 100 degrees; below that, the **truncated** integer (35.86 becomes 35),
-   which is the $\nu$ of a formula that calls `student_t_inverse_2t`, since that function
-   truncates. A measurement model computes $k$ at the real, non-integer $\nu$: where the integer
-   does not reproduce $k$ (at small $\nu$, near 2, $k$ moves a lot from one integer to the
-   next), the $\nu$ is printed truncated to the fewest decimals, one to four, that reproduce it
-   (2.1247 becomes 2.124). If none does, the certificate is not issued (see
-   [Layout and numbering](../certificados/layout-e-numeracao.mdx)).
+   and the t factor at 100 degrees; below that, the degrees of freedom the engine
+   took $k$ at: under the truncated rule, the integer (35.86 becomes 35), which the engine states and
+   which is also the $\nu$ of a formula that calls `student_t_inverse_2t`; under the fractional rule,
+   $\nu$ truncated to the fewest decimals, one to four, that reproduce $k$ (2.1247 becomes 2.124).
+   If none does, the certificate is not issued (see
+   [Layout and numbering](../certificados/layout-e-numeracao.mdx)). Where $k$ comes from a dominant
+   contribution's distribution, no $\nu$ is printed.
 6. **Coverage factor $k$**: two decimal places (2.02).
 
 Numbers are written without a thousands separator, and a value that rounds to zero is written
@@ -386,8 +411,10 @@ exact, in decimal, and environment readings are kept as the decimal typed.
 1. **First-order propagation.** The result is the first-order one. The second-order assessment is
    reported beside it and does not change $u_c$, $k$ or $U$.
 2. **Non-Gaussian outputs.** The engine derives $k$ from the t distribution, or uses a fixed $k$.
-   It does not convolve a dominant distribution (a rectangular or trapezoidal result); in that case
-   the laboratory fixes $k$, as the catalog's multimeter template does.
+   It does not convolve a dominant distribution (a rectangular or trapezoidal result): the t
+   distribution's $k$ is then above the 95 % factor of that distribution (1.65 for the
+   rectangular), which is conservative. A smaller $k$ would need Monte Carlo, which the
+   application does not request yet.
 3. **Non-smooth functions** only enter propagation with stated sensitivity coefficients.
 4. **The second-order assessment** is only made for independent quantities, and not when double
    precision cannot hold the model.

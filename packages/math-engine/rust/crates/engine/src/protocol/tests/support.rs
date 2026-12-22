@@ -377,10 +377,71 @@ impl Calculator for Mock {
                         effective_degrees_of_freedom: s("Infinity"),
                         coverage_factor: s("2"),
                         coverage_probability: Some(s("0.9545")),
+                        coverage_degrees_of_freedom: Some(s("Infinity")),
                         expanded_uncertainty: s("0.4"),
                         budget,
                         second_order: None,
                         monte_carlo: None,
+                    })),
+                )
+            }
+            Request::CurveFit(fit) => {
+                let p = fit.parameter_names.len();
+                (
+                    None,
+                    ResultBody::Fit(Box::new(crate::protocol::FitResult {
+                        parameters: fit
+                            .parameter_names
+                            .iter()
+                            .map(|name| crate::protocol::FitParameter {
+                                name: name.clone(),
+                                value: s("1"),
+                                standard_uncertainty: s("0.1"),
+                            })
+                            .collect(),
+                        covariance: vec![vec![s("0.01"); p]; p],
+                        correlation: vec![vec![Some(s("1")); p]; p],
+                        degrees_of_freedom: s("Infinity"),
+                        residual_degrees_of_freedom: 1,
+                        residual_sum_of_squares: s("0.5"),
+                        residual_standard_deviation: None,
+                        r_squared: Some(s("0.99")),
+                        predictions: Vec::new(),
+                        observations: None,
+                        stated: None,
+                    })),
+                )
+            }
+            Request::ModelEvaluateJoint(joint) => {
+                let n = joint.measurands.len();
+                let measurands = joint
+                    .measurands
+                    .iter()
+                    .map(|measurand| crate::protocol::MeasurandResult {
+                        name: measurand.name.clone(),
+                        normal_form: measurand.formula.clone(),
+                        result: ModelResult {
+                            value: s("3"),
+                            combined_variance: s("0.04"),
+                            combined_standard_uncertainty: s("0.2"),
+                            effective_degrees_of_freedom: s("Infinity"),
+                            coverage_factor: s("2"),
+                            coverage_probability: Some(s("0.9545")),
+                            coverage_degrees_of_freedom: Some(s("Infinity")),
+                            expanded_uncertainty: s("0.4"),
+                            budget: Vec::new(),
+                            second_order: None,
+                            monte_carlo: None,
+                        },
+                        diagnostics: Vec::new(),
+                    })
+                    .collect();
+                (
+                    None,
+                    ResultBody::Joint(Box::new(crate::protocol::JointResult {
+                        measurands,
+                        covariance: vec![vec![s("0.04"); n]; n],
+                        correlation: vec![vec![Some(s("1")); n]; n],
                     })),
                 )
             }
@@ -408,6 +469,7 @@ impl Calculator for Mock {
                 None,
                 ResultBody::CoverageFactor(CoverageFactorResult {
                     coverage_factor: s("2"),
+                    coverage_degrees_of_freedom: s("Infinity"),
                 }),
             ),
             Request::StatisticsStudentTQuantile(_) | Request::StatisticsNormalQuantile(_) => (
@@ -543,6 +605,10 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         ("formula.evaluateSteps", STEPS.into()),
         ("model.evaluate", MODEL.into()),
         (
+            "model.evaluateJoint",
+            r#"{"op":"model.evaluateJoint","options":{"secondOrder":false},"input":{"quantities":{"a":{"estimate":"1","uncertainty":{"kind":"trapezoidal","halfWidth":"0.2","beta":"0.5"}},"b":{"estimate":"2","uncertainty":{"kind":"typeA","standardDeviation":"0.1","averagedReadings":4},"degreesOfFreedom":9}},"measurands":[{"name":"s","formula":"a+b"},{"name":"d","formula":"s-2*a"}],"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#.into(),
+        ),
+        (
             "uncertainty.typeA",
             r#"{"op":"uncertainty.typeA","input":{"observations":["10.1","10.3",10.2,"10.25"]}}"#.into(),
         ),
@@ -552,7 +618,7 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         ),
         (
             "statistics.coverageFactor",
-            r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.9545","degreesOfFreedom":"8"}}"#.into(),
+            r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.9545","degreesOfFreedomRule":"fractional","degreesOfFreedom":"8"}}"#.into(),
         ),
         (
             "statistics.studentTQuantile",
@@ -569,6 +635,10 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         (
             "statistics.welchSatterthwaite",
             r#"{"op":"statistics.welchSatterthwaite","input":{"terms":{"x":{"scaledUncertainty":"0.3","degreesOfFreedom":"9"},"y":{"scaledUncertainty":"-0.2"}},"correlations":[{"between":["x","y"],"value":"0.4"}]}}"#.into(),
+        ),
+        (
+            "curve.fit",
+            r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":"2.1"},{"x":2,"y":"3.9"},{"x":3,"y":"6.2"}],"evaluateAt":["2.5"]}}"#.into(),
         ),
     ]
 }
@@ -596,7 +666,7 @@ pub const MODEL: &str = r#"{
       { "kind": "correlation", "between": ["r", "t"], "value": "0.25" },
       { "kind": "covariance", "between": ["alpha", "t"], "value": "1e-9" }
     ],
-    "coverageProbability": "0.9545"
+    "coverageProbability": "0.9545","degreesOfFreedomRule":"fractional"
   }
 }"#;
 

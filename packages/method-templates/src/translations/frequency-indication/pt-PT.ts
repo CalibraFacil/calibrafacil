@@ -12,25 +12,21 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Fator k do certificado do padrão",
   "field.pontos_rotacao.column.resolucao.label": "Resolução do instrumento",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Incerteza da deriva/envelhecimento do padrão",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Limite de deriva/envelhecimento do padrão (± variação máxima)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Incerteza da resolução de leitura do padrão",
   "field.pontos_rotacao.column.leitura_1.label": "Leitura 1",
   "field.pontos_rotacao.column.leitura_2.label": "Leitura 2",
   "field.pontos_rotacao.column.leitura_3.label": "Leitura 3",
-  "formula.media.label": "Indicação média",
-  "formula.erro.label": "Erro de indicação (E)",
-  "formula.desvio_padrao.label": "Desvio-padrão experimental",
-  "formula.var_repetibilidade.label": "Variância de repetibilidade (Tipo A)",
-  "formula.u_repetibilidade.label": "Incerteza de repetibilidade (Tipo A)",
-  "formula.u_resolucao.label": "Incerteza da resolução",
-  "formula.u_referencia.label": "Incerteza do padrão de referência",
-  "formula.var_combinada.label": "Variância combinada",
-  "formula.u_combinada.label": "Incerteza-padrão combinada",
-  "formula.veff.label": "Graus de liberdade efetivos (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Fator de expansão (k)",
-  "formula.u_expandida.label": "Incerteza expandida (U)",
+  "model.erro_rotacao.label": "Erro de indicação (E)",
+  "model.erro_rotacao.quantity.n_i.label": "Indicação média do tacómetro",
+  "model.erro_rotacao.quantity.n_ref.label": "Rotação de referência",
+  "model.erro_rotacao.quantity.dn_res.label": "Resolução do tacómetro",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Deriva e envelhecimento do padrão de referência",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Resolução de leitura do padrão de referência",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
     "A calibração é realizada por comparação direta entre a velocidade de rotação de referência e a indicação do tacómetro. O erro de indicação é E = indicação média − valor de referência.",
@@ -51,7 +47,7 @@ export const ptPT: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "A incerteza-padrão combinada foi determinada segundo a EA-4/02 (§4.1), combinando por soma quadrática as contribuições da repetibilidade (Tipo A), da resolução do instrumento, do padrão de referência, da deriva/envelhecimento do padrão e da resolução de leitura do padrão.",
   "certificate.section.2.paragraph.1":
-    "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (EA-4/02 Anexo E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende para 2 quando os termos de Tipo B predominam e aumenta quando a repetibilidade predomina.",
+    "A incerteza expandida é U = k·u_c, sendo o fator de expansão k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t de Student para uma probabilidade de expansão de aproximadamente 95,45 % (EA-4/02 Anexo E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende para 2 quando os termos de Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as restantes somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14). O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as restantes somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado indica que o intervalo cobre mais do que a probabilidade declarada.",
   "certificate.section.2.paragraph.2":
     "Rastreabilidade: a velocidade de rotação de referência é rastreável ao SI (segundo / hertz) através da cadeia de calibração do padrão de referência declarada no respetivo certificado; este método não acrescenta um padrão de tempo/frequência próprio. Não existe guia específico da área para rotação/frequência — aplica-se a EA-4/02 genérica, que pode necessitar de complemento específico do domínio (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -85,12 +81,20 @@ export const ptPT: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (rastreabilidade)",
   "governance.conformance.4.note":
     "A velocidade de rotação de referência é rastreável ao SI (segundo / hertz) através da cadeia de calibração do padrão, declarada no certificado do padrão; este método não acrescenta um padrão de tempo/frequência próprio. Não existe guia específico da área para rotação/frequência: aplica-se a EA-4/02 genérica, que pode necessitar de complemento específico do domínio.",
+  "governance.conformance.5.ref":
+    "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
+  "governance.conformance.5.note":
+    "Regra declarada para os graus de liberdade do fator de expansão: truncada. O k da distribuição t é tomado nos graus de liberdade efetivos truncados para o inteiro imediatamente inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem para a leitura da sua tabela de fatores de expansão e como o GUM admite; o certificado imprime esse inteiro. Este método foi escrito para laboratórios acreditados segundo as regras da EA ou da Cgcre; fora delas, o GUM também admite a regra fracionária, que o laboratório pode declarar no método.",
+  "governance.conformance.6.ref":
+    "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
+  "governance.conformance.6.note":
+    "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as restantes somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado indica de que distribuição ele provém. O motor identifica a contribuição dominante; o ecrã de revisão mostra-a. O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as restantes somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado indica que o intervalo cobre mais do que a probabilidade declarada.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (padrão de referência)",
   "governance.verificar.0.item":
     "O valor convencional, a incerteza expandida U e o fator k do padrão de referência são preenchidos automaticamente a partir do padrão de referência selecionado (editáveis); verifique-os face ao certificado do padrão antes de emitir.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (deriva do padrão)",
   "governance.verificar.1.item":
-    "A incerteza-padrão da deriva/envelhecimento do padrão de referência (u_deriva_padrao), retangular ± a variação máxima dividida por √3, é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara a deriva (editável); 0 na falta de histórico — verifique-a face ao certificado.",
+    "O limite de deriva/envelhecimento do padrão de referência (deriva_padrao), a maior variação ± esperada entre calibrações, entra como retangular, u = limite/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); 0 na falta de histórico — verifique-o face ao certificado.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (resolução de leitura do padrão)",
   "governance.verificar.2.item":

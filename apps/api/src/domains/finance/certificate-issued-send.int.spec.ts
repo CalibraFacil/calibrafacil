@@ -49,7 +49,9 @@ import {
 } from "../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => ({
-  enqueue: vi.fn(async () => ({ messageId: "test-job" })),
+  enqueue: vi.fn(async (_message: unknown, _options?: unknown) => ({
+    messageId: "test-job",
+  })),
   failRecord: 0,
   failFingerprintOf: new Set<number>(),
   withOrgFailures: new Array<Error>(),

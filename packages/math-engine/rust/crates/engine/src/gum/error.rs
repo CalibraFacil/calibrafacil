@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use crate::real::RealError;
+use crate::real::{Exact, RealError};
 
 /// The field of a source or of the model an error is about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,6 +27,12 @@ pub enum Field {
     DegreesOfFreedom,
     /// `coverageFactor` of the model.
     CoverageFactor,
+    /// `variance` of a `standard` or `typeA` source.
+    Variance,
+    /// `limitHalfWidth` of a curvilinear trapezoid.
+    LimitHalfWidth,
+    /// `averagedReadings` of a `typeA` source.
+    AveragedReadings,
 }
 
 impl Field {
@@ -40,6 +46,9 @@ impl Field {
             Field::HalfWidth => "halfWidth",
             Field::Divisor => "divisor",
             Field::DegreesOfFreedom => "degreesOfFreedom",
+            Field::Variance => "variance",
+            Field::LimitHalfWidth => "limitHalfWidth",
+            Field::AveragedReadings => "averagedReadings",
         }
     }
 }
@@ -71,8 +80,6 @@ pub enum GumError {
     /// `ERR_NOT_POSITIVE`: degrees of freedom, a coverage factor or a
     /// divisor that is not above zero.
     NotPositive { site: Site, field: Field },
-    /// `ERR_INVALID_LIMITS`: `limits.upper` below `limits.lower`.
-    InvalidLimits { site: Site },
     /// `ERR_TOO_FEW_ITEMS`: a Type A series of fewer than two observations.
     TooFewObservations { site: Site, found: usize },
     /// `ERR_MISSING_FIELD`: a quantity whose source is not Type A and that
@@ -110,6 +117,10 @@ pub enum GumError {
     /// order, whose addition makes the leading block of the matrix not
     /// positive semidefinite (`psd.rs`).
     CovarianceNotPsd { quantity: usize },
+    /// The truncated rule (SPEC 4.3) at degrees of freedom below 1: no
+    /// integer of a t table is at most them. `degrees_of_freedom` is the
+    /// value that was to be truncated (the reported ν_eff).
+    DegreesOfFreedomBelowOne { degrees_of_freedom: Exact },
     /// `ERR_COVARIANCE_NOT_PSD` as well: the matrix of correlations passed,
     /// but the covariances (whose scales are rounded roots) give a negative
     /// u_c². `quantity` is the first quantity whose contribution is negative.
@@ -132,7 +143,6 @@ impl GumError {
         match self {
             GumError::NegativeValue { .. } => "ERR_NEGATIVE_VALUE",
             GumError::NotPositive { .. } => "ERR_NOT_POSITIVE",
-            GumError::InvalidLimits { .. } => "ERR_INVALID_LIMITS",
             GumError::TooFewObservations { .. } => "ERR_TOO_FEW_ITEMS",
             GumError::MissingEstimate { .. } => "ERR_MISSING_FIELD",
             GumError::InvalidProbability => "ERR_INVALID_PROBABILITY",
@@ -144,6 +154,7 @@ impl GumError {
             GumError::CovarianceNotPsd { .. } | GumError::NegativeCombinedVariance { .. } => {
                 "ERR_COVARIANCE_NOT_PSD"
             }
+            GumError::DegreesOfFreedomBelowOne { .. } => "ERR_DEGREES_OF_FREEDOM_BELOW_ONE",
             GumError::LengthMismatch { .. } | GumError::Internal { .. } => "ERR_INTERNAL",
             GumError::Real { error, .. } => error.code(),
         }

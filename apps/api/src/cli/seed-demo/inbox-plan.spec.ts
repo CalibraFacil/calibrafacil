@@ -53,6 +53,8 @@ describe("inboxEvent", () => {
         notificationJob("NC_CREATED", {
           ncId: 1,
           ncNumber: "NC-2026-0001",
+          ncType: "work",
+          description: "Desvio no procedimento",
           organizationId: "demo-lab",
           createdByUserId: "demo-technician",
         }),
@@ -73,6 +75,8 @@ describe("inboxEvent", () => {
         notificationJob("NC_CREATED", {
           ncId: 9,
           ncNumber: "NC-2026-0001",
+          ncType: "work",
+          description: "Desvio no procedimento",
           organizationId: "demo-lab-de",
           createdByUserId: "demo-de-technician",
         }),

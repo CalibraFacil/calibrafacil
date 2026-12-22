@@ -188,7 +188,10 @@ function roleUnitDiagnostics(
   return diagnostics;
 }
 
-export function validateReportingRoles(draft: MethodDraft): MethodDiagnostic[] {
+export function validateReportingRoles(
+  draft: MethodDraft,
+  options: { publishing: boolean },
+): MethodDiagnostic[] {
   const diagnostics: MethodDiagnostic[] = [];
   duplicatedRoles(draft, diagnostics);
 
@@ -318,6 +321,16 @@ export function validateReportingRoles(draft: MethodDraft): MethodDiagnostic[] {
         ),
       );
     }
+    if (draft.coverage?.kind === "factor" && !degrees) {
+      diagnostics.push(
+        errorDiagnostic(
+          "REPORTING_FIXED_FACTOR_DEGREES_OF_FREEDOM_MISSING",
+          `The fixed coverage factor gives the stated probability only where the effective degrees of freedom are large enough; declare the formula that computes them as effective_degrees_of_freedom`,
+          pathOf(draft, expanded.key),
+          rowDetails(set),
+        ),
+      );
+    }
     const kFormula = coverageFactor
       ? formulaByKey.get(coverageFactor.key)
       : undefined;
@@ -357,8 +370,9 @@ export function validateReportingRoles(draft: MethodDraft): MethodDiagnostic[] {
       set.outputs.expanded_uncertainty?.includeInCertificate === true,
   );
   if (!certificateTable) {
+    const declare = options.publishing ? errorDiagnostic : warningDiagnostic;
     diagnostics.push(
-      warningDiagnostic(
+      declare(
         "METHOD_CERTIFICATE_TABLE_MISSING",
         "Every approved calibration issues a certificate, whose results table needs a table of points with a result value and its expanded uncertainty; declare them on a table's formulas or measurement model",
         "formulas",

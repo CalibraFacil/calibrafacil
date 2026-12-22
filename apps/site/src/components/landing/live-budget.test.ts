@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { loadMathEngine } from "@calibra-facil/math-engine";
 
-import { BUDGET, BUDGET_POINT, POINTS } from "./calibration-example";
+import {
+  BUDGET,
+  BUDGET_POINT,
+  EXAMPLE_INPUTS,
+  POINTS,
+} from "./calibration-example";
 import {
   MAX_DIVISIONS,
   readingText,
@@ -20,21 +25,19 @@ function relative(actual: number, expected: number): number {
 
 describe("the live budget", () => {
   it("reads the certificate's five readings back from their divisions", () => {
-    for (const point of POINTS) {
-      const divisions = recordedDivisions(point);
-      expect(
-        divisions.map((count) => Number(readingText(point, count))),
-      ).toEqual([...point.repeatability]);
-      for (const count of divisions) {
-        expect(Math.abs(count)).toBeLessThanOrEqual(MAX_DIVISIONS);
-      }
+    const divisions = recordedDivisions();
+    expect(divisions.map((count) => Number(readingText(count)))).toEqual([
+      ...EXAMPLE_INPUTS.repeatability,
+    ]);
+    for (const count of divisions) {
+      expect(Math.abs(count)).toBeLessThanOrEqual(MAX_DIVISIONS);
     }
   });
 
   it("gets the certificate's own numbers from the certificate's readings, at every point", () => {
     for (const point of POINTS) {
       const recorded = recordedResult(point);
-      const live = recompute(engine, point, recordedDivisions(point));
+      const live = recompute(engine, point, recordedDivisions());
       for (const { key } of BUDGET) {
         expect(
           relative(
@@ -63,7 +66,7 @@ describe("the live budget", () => {
 
   it("falls back to the normal quantile when the five readings agree", () => {
     const live = recompute(engine, BUDGET_POINT, [0, 0, 0, 0, 0]);
-    expect(live.components.u_repetibilidade).toBe(0);
+    expect(live.components.dI_rep).toBe(0);
     expect(live.veff).toBe(Number.POSITIVE_INFINITY);
     expect(live.k).toBeCloseTo(2, 4);
   });

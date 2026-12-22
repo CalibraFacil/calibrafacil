@@ -7,6 +7,7 @@
 import { loadMathEngine } from "../src/index.ts";
 import type {
   ClientErrorCode,
+  JointInput,
   Diagnostic,
   DiagnosticCode,
   ErrorCode,
@@ -20,6 +21,8 @@ import type {
   ModelInput,
   ModelOptions,
   MonteCarloOption,
+  MonteCarloSide,
+  MonteCarloVerdict,
   Outcome,
   Quantity,
   SyntaxNode,
@@ -31,6 +34,41 @@ export function sourcesThatMustNotCompile(module: WebAssembly.Module): void {
   // @ts-expect-error a compiled module has no bytes to verify: its digest must be stated
   void loadMathEngine({ module });
   void loadMathEngine({ module, sha256: "0".repeat(64) });
+}
+
+export function contract12ShapesThatMustNotCompile(): void {
+  // @ts-expect-error a standard uncertainty and its variance at once
+  const both: UncertaintySource = { kind: "standard", standardUncertainty: 1, variance: 1 };
+  void both;
+  // @ts-expect-error a stated Type A source without the readings it averages
+  const noReadings: UncertaintySource = { kind: "typeA", standardDeviation: "0.1" };
+  void noReadings;
+  // @ts-expect-error a stated Type A quantity without its degrees of freedom
+  const noDof: Quantity = { estimate: 1, uncertainty: { kind: "typeA", standardDeviation: "0.1", averagedReadings: 3 } };
+  void noDof;
+  // @ts-expect-error a series and a stated standard deviation at once
+  const seriesAndS: UncertaintySource = { kind: "typeA", observations: [1, 2], standardDeviation: 1, averagedReadings: 2 };
+  void seriesAndS;
+  // @ts-expect-error a trapezoid without its beta
+  const noBeta: TypeBSource = { kind: "trapezoidal", halfWidth: 1 };
+  void noBeta;
+  // @ts-expect-error a stated result with degrees of freedom of its own
+  const statedDof: Quantity = { estimate: 1, degreesOfFreedom: 3, uncertainty: { kind: "influences", sensitivities: { x: 1 } } };
+  void statedDof;
+  // @ts-expect-error a stated result is not a Type B source
+  const statedTypeB: TypeBSource = { kind: "influences", sensitivities: { x: 1 } };
+  void statedTypeB;
+  const joint: JointInput = {
+    quantities: { x: { estimate: 1, uncertainty: { kind: "standard", variance: "0.02" } } },
+    measurands: [{ name: "a", formula: "2*x" }],
+    coverageFactor: 2,
+  };
+  void joint;
+  // @ts-expect-error a quantity of a joint evaluation with an explicit sensitivity
+  const jointSensitivity: JointInput = { quantities: { x: { estimate: 1, sensitivity: 2, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, measurands: [{ name: "a", formula: "x" }], coverageFactor: 2 };
+  void jointSensitivity;
+  const fine: Quantity = { estimate: 1, degreesOfFreedom: 9, uncertainty: { kind: "typeA", variance: "9e-8", averagedReadings: 3 } };
+  void fine;
 }
 
 export function requestsThatMustNotCompile(engine: MathEngine): void {
@@ -57,6 +95,36 @@ export function requestsThatMustNotCompile(engine: MathEngine): void {
 
   // @ts-expect-error neither coverage member
   const noCoverage: ModelInput = { formula: "x", quantities: {} };
+
+  // @ts-expect-error a coverage probability without the rule for the degrees of freedom: there is no default
+  const noRule: ModelInput = { formula: "x", quantities: {}, coverageProbability: "0.95" };
+
+  // @ts-expect-error the rule beside a fixed coverage factor
+  const ruleWithFactor: ModelInput = { formula: "x", quantities: {}, coverageFactor: 2, degreesOfFreedomRule: "truncated" };
+
+  // @ts-expect-error a rule that does not exist
+  const unknownRule: ModelInput = { formula: "x", quantities: {}, coverageProbability: "0.95", degreesOfFreedomRule: "interpolated" };
+
+  // @ts-expect-error statistics.coverageFactor states the rule too
+  engine.coverageFactor({ coverageProbability: "0.95", degreesOfFreedom: 7.5 });
+
+  // @ts-expect-error a Monte Carlo verdict is one of three texts, not a boolean
+  const verdictFlag: MonteCarloVerdict = true;
+
+  // @ts-expect-error an endpoint's side is one of three texts, not a sign
+  const sideSign: MonteCarloSide = -1;
+
+  // @ts-expect-error a point of a fit with a standard uncertainty and a weight at once
+  engine.fitCurve({ model: { kind: "polynomial", degree: 1 }, points: [{ x: 1, y: 1, weight: 1, standardUncertainty: "0.1" }] });
+
+  // @ts-expect-error a point of a fit with both x and regressors
+  engine.fitCurve({ model: { kind: "polynomial", degree: 1 }, points: [{ x: 1, regressors: [1], y: 1 }] });
+
+  // @ts-expect-error a fit's coverage probability without its rule
+  engine.fitCurve({ model: { kind: "polynomial", degree: 1 }, points: [{ x: 1, y: 1 }], coverageProbability: "0.95" });
+
+  // @ts-expect-error a fit takes no options
+  engine.fitCurve({ model: { kind: "linear", regressors: 2 }, points: [{ regressors: [1, 2], y: 1 }] }, {});
 
   // @ts-expect-error a Monte Carlo run's coverage probability is a decimal, not a boolean
   const runProbability: MonteCarloOption = { kind: "fixed", trials: 10_000, coverageProbability: true };
@@ -89,7 +157,7 @@ export function requestsThatMustNotCompile(engine: MathEngine): void {
   engine.evaluateFormula({ formula: "x", values: { x: true } });
 
   // @ts-expect-error `value` is not a member of a quantity: its estimate is `estimate`
-  engine.evaluateModel({ formula: "x", quantities: { x: { value: 1, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95" });
+  engine.evaluateModel({ formula: "x", quantities: { x: { value: 1, uncertainty: { kind: "standard", standardUncertainty: 1 } } }, coverageProbability: "0.95", degreesOfFreedomRule: "truncated" });
 
   // @ts-expect-error a result's number is text, not a number
   const value: number = engine.evaluateFormula({ formula: "1", values: {} }).value;
@@ -120,6 +188,11 @@ export function requestsThatCompile(engine: MathEngine): void {
   const limits: TypeBSource = { kind: "custom", divisor: 2, limits: { lower: "-0.5", upper: 0.5 } };
   const run: MonteCarloOption = { kind: "adaptive", significantDigits: 2, maxTrials: 1_000_000, seed: 2n ** 64n - 1n };
   const model: ModelInput = { formula: "a + b", quantities: { a: typeA, b: { estimate: 0, uncertainty: limits, degreesOfFreedom: "Infinity" } }, coverageFactor: 2 };
+  const truncated: ModelInput = { formula: "a", quantities: { a: typeA }, coverageProbability: "0.95", degreesOfFreedomRule: "truncated" };
+  const atDegrees: string | undefined = engine.evaluateModel(truncated).coverageDegreesOfFreedom;
+  const factorAt: string = engine.coverageFactor({ coverageProbability: 0.9545, degreesOfFreedom: "7.5", degreesOfFreedomRule: "fractional" }).coverageDegreesOfFreedom;
+  const verdict: MonteCarloVerdict | undefined = engine.evaluateModel(truncated, { monteCarlo: { kind: "fixed", trials: 10_000 } }).monteCarlo?.againstGum?.verdict;
+  void [atDegrees, factorAt, verdict];
   const result = engine.evaluateModel(model, { monteCarlo: { ...run, coverageProbability: "0.95" }, secondOrder: false });
   const fixedRun: MonteCarloOption = { kind: "fixed", trials: 20_000, seed: "18446744073709551615", coverageProbability: 0.99 };
   const cap: string | undefined = engine.evaluateModel(model, { monteCarlo: fixedRun }).monteCarlo?.trialCap;
@@ -202,6 +275,7 @@ export function describeDiagnostic(diagnostic: Diagnostic): string {
     case "DIAG_DEGREES_OF_FREEDOM_CORRELATED":
     case "DIAG_COVERAGE_FACTOR_FIXED":
     case "DIAG_TYPE_A_ESTIMATE_GIVEN":
+    case "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION":
     case "DIAG_SECOND_ORDER_SIGNIFICANT":
     case "DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE":
     case "DIAG_SECOND_ORDER_CORRELATED_INPUTS":
@@ -211,9 +285,16 @@ export function describeDiagnostic(diagnostic: Diagnostic): string {
     case "DIAG_SECOND_ORDER_VARIANCE_NEGATIVE":
     case "DIAG_SECOND_ORDER_RATIO_UNDEFINED":
     case "DIAG_MONTE_CARLO_NOT_VALIDATED":
+    case "DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE":
     case "DIAG_MONTE_CARLO_MOMENTS_UNDEFINED":
     case "DIAG_MONTE_CARLO_UNDEFINED_DRAWS":
       return diagnostic.code;
+    case "DIAG_MONTE_CARLO_NORMAL_MARGINALS":
+      return diagnostic.params.quantities.join();
+    case "DIAG_FIT_SHARED_DEGREES_OF_FREEDOM":
+      return `${diagnostic.params.degreesOfFreedom} ${diagnostic.params.observations}`;
+    case "DIAG_FIT_QUANTITIES_OMITTED":
+      return `${diagnostic.params.points} ${diagnostic.params.maximum}`;
     default: {
       const unhandled: never = diagnostic;
       return unhandled;
@@ -273,9 +354,12 @@ export function describeRefusal(error: MathEngineError): string {
       return "";
     case "ERR_UNKNOWN_SYMBOL":
     case "ERR_SELF_RELATIONSHIP":
+    case "ERR_DERIVED_QUANTITY":
     case "ERR_UNUSED_QUANTITY":
     case "ERR_COVARIANCE_NOT_PSD":
       return detail.params.symbol;
+    case "ERR_DEGREES_OF_FREEDOM_BELOW_ONE":
+      return detail.params.degreesOfFreedom;
     case "ERR_DUPLICATE_RELATIONSHIP":
     case "ERR_INVALID_COVARIANCE":
       return `${detail.params.first} ${detail.params.second}`;
@@ -301,6 +385,8 @@ export function describeRefusal(error: MathEngineError): string {
       return detail.params.step;
     case "ERR_INTERNAL":
       return detail.params.site;
+    case "ERR_SINGULAR_DESIGN":
+      return detail.params.parameters;
     case "CLIENT_NOT_FINITE":
       return detail.params.value;
     case "CLIENT_LONE_SURROGATE":

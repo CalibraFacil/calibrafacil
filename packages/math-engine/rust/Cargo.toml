@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/engine", "crates/module"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.3.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -30,6 +30,9 @@ libm = { version = "=0.2.16", default-features = false }
 # checks both).
 [workspace.lints.rust]
 unsafe_code = "forbid"
+# `--cfg engine_dead_code` makes the tools' modules private, for the dead-code
+# check of the weekly workflow (crates/engine/src/lib.rs).
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(engine_dead_code)", 'cfg(calibra_limb, values("8", "16"))'] }
 missing_debug_implementations = "warn"
 unused_qualifications = "warn"
 
@@ -67,6 +70,14 @@ strip = true
 debug = false
 overflow-checks = true
 incremental = false
+
+# Mutation testing (the weekly workflow): the release build without
+# link-time optimisation, which rebuilds a mutant in about a third of the time.
+[profile.mutants]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
 
 [profile.dev]
 overflow-checks = true

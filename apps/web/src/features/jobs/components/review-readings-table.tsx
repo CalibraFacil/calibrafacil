@@ -16,7 +16,12 @@ import {
   TooltipTrigger,
 } from '@calibra-facil/ui/tooltip'
 
-import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+
+import {
+  isMassCompositionValue,
+  weightFitnessWarnings,
+} from '@/features/methods/runtime/mass-composition-utils'
 import {
   formatCapturedReviewValue,
   reviewColumnDisplayLabel,
@@ -30,13 +35,15 @@ function isEmptyReading(value: unknown): boolean {
 
 function ReadingsColumnLabel({
   column,
+  tableRole,
   unit,
 }: {
   column: ReviewMethodColumn
+  tableRole: string | null
   unit: string | undefined
 }) {
-  const full = reviewColumnDisplayLabel(column)
-  const short = reviewColumnShortLabel(column)
+  const full = reviewColumnDisplayLabel(column, tableRole)
+  const short = reviewColumnShortLabel(column, tableRole)
   return (
     <>
       <Tooltip>
@@ -67,11 +74,13 @@ function ReadingsColumnLabel({
 
 export function ReviewReadingsTable({
   label,
+  tableRole = null,
   columns,
   value,
   displayUnit,
 }: {
   label: string
+  tableRole?: string | null
   columns: readonly ReviewMethodColumn[]
   value: unknown
   displayUnit: (unit?: string | null) => string | undefined
@@ -88,7 +97,11 @@ export function ReviewReadingsTable({
                 numeric={column.type === 'number'}
                 className="h-auto min-w-20 whitespace-normal py-2 align-bottom"
               >
-                <ReadingsColumnLabel column={column} unit={unit} />
+                <ReadingsColumnLabel
+                  column={column}
+                  tableRole={tableRole}
+                  unit={unit}
+                />
               </TableHead>
             )
           })}
@@ -111,6 +124,7 @@ export function ReviewReadingsTable({
                 )
               }
               if (isMassCompositionValue(cellValue)) {
+                const unfit = weightFitnessWarnings(cellValue.items)
                 return (
                   <TableCell
                     key={column.key}
@@ -118,6 +132,17 @@ export function ReviewReadingsTable({
                     className="min-w-44 max-w-72"
                   >
                     {formatCapturedReviewValue(cellValue)}
+                    {unfit.map((warning) => (
+                      <span
+                        key={warning}
+                        className={cn(
+                          'mt-1 block text-xs',
+                          STATUS_TONE.warning.text,
+                        )}
+                      >
+                        {warning}
+                      </span>
+                    ))}
                   </TableCell>
                 )
               }

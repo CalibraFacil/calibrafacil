@@ -28,9 +28,17 @@ dentro do escopo quando uma linha vigente cobre, ao mesmo tempo:
 
 1. a **grandeza** e a **faixa** do ponto;
 2. o **tipo de instrumento** da calibração (ou a linha vale para qualquer tipo);
-3. o **método** da calibração, em qualquer versão (ou a linha vale para qualquer método);
+3. o **método** da calibração, em qualquer versão (ou a linha vale para qualquer método), desde que
+   a versão usada tenha a [validação do laboratório](../metodos/registro-de-validacao.mdx)
+   registrada: sem ela, a calibração fica fora do escopo;
 4. a **incerteza** reportada: ela não pode ser menor que a **CMC** da linha (a menor incerteza que o
-   laboratório pode declarar).
+   laboratório pode declarar). Compara-se o $U$ como o certificado o imprime (dois algarismos
+   significativos, o único arredondamento) com a CMC como o escopo a declara, exatamente, sem
+   reescalar nenhum dos dois por um fator de abrangência: a CMC é uma incerteza expandida de
+   aproximadamente 95 % (ILAC-P14 4.3, NIT-DICLA-021 A.8.4), e o $U$ também, quando o método declara
+   essa probabilidade. Um ponto declarado a outra probabilidade (99 %, por exemplo) não é comparado
+   e fica **não verificado**, com o motivo: converter o $U$ para 95 % exigiria supor a distribuição da
+   saída, o que só uma avaliação do laboratório pode justificar.
 
 Uma incerteza **menor que a CMC** coloca o ponto **fora do escopo**: a Cgcre trata a declaração de
 incerteza menor que a CMC como um serviço fora do escopo da acreditação, e os demais organismos
@@ -44,7 +52,7 @@ O resultado da calibração é um destes:
 | **Dentro do escopo da acreditação** | Todos os pontos estão dentro do escopo.                                                                                    | Sai com o símbolo de acreditação.             |
 | **Parte dos pontos fora do escopo** | Alguns pontos estão dentro e outros fora.                                                                                  | Segue a regra do organismo (abaixo).          |
 | **Fora do escopo da acreditação**   | Nenhum ponto está dentro, ou a unidade não tem linhas.                                                                     | Sai sem o símbolo e sem menção à acreditação. |
-| **Escopo não verificado**           | Algum ponto não pôde ser comparado (sem incerteza, ou unidade incompatível com a CMC).                                     | Sai sem o símbolo.                            |
+| **Escopo não verificado**           | Algum ponto não pôde ser comparado (sem incerteza, unidade incompatível com a CMC, ou outra probabilidade de abrangência). | Sai sem o símbolo.                            |
 | **Sem acreditação**                 | A acreditação não está ativa em **Configurações → Geral**, falta o organismo ou o número, ou a data está fora da vigência. | Sai sem o símbolo e sem menção à acreditação. |
 
 ### Parte dos pontos fora do escopo
@@ -83,7 +91,9 @@ O escopo é de cada **unidade**: escolha uma unidade no seletor de unidades. O A
 Proprietário e o Administrador da unidade cadastram as linhas.
 
 Copie cada linha do escopo publicado pelo seu organismo de acreditação (a Cgcre, no Brasil): uma
-linha por grandeza, faixa, tipo de instrumento e método, com a CMC declarada em k=2. Faixas com CMC
+linha por grandeza, faixa, tipo de instrumento e método, com a CMC como o escopo a declara (uma
+incerteza expandida de aproximadamente 95 %; o fator de abrangência da linha é só informativo e não
+entra na comparação). Faixas com CMC
 em degraus entram como linhas separadas.
 
 ![Janela Nova linha de escopo: grandeza Massa, tipo de instrumento Balança, Só os métodos escolhidos com um método marcado, faixa de 0 a 200 kg e CMC](./scope-line-dialog.webp)
@@ -96,7 +106,8 @@ em degraus entram como linhas separadas.
    **Resistência elétrica** ou **Frequência**.
 3. Escolha o **Tipo de instrumento** da linha, ou deixe **Qualquer tipo de instrumento**.
 4. Em **Métodos**, deixe **Qualquer método** ou escolha **Só os métodos escolhidos** e marque os
-   métodos que o escopo cita. A linha vale para todas as versões de cada método marcado.
+   métodos que o escopo cita. A linha vale para todas as versões de cada método marcado. Um método
+   só pode ser marcado quando a versão publicada dele tem a validação do laboratório registrada.
 5. Informe a **Faixa**: **De**, **Até** e a **Unidade**.
 6. Informe a **Menor incerteza declarada (CMC)**: o tipo (**Valor fixo** ou **Fórmula
    (a + b·x)**), o **Termo fixo (a)**, o **Coeficiente por unidade de leitura (b)** (só na

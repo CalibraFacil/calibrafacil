@@ -1,7 +1,10 @@
 import {
   FORMULA_REPORTING_GROUPS,
   FORMULA_REPORTING_ROLES,
+  METHOD_TABLE_COLUMN_ROLES,
+  METHOD_TABLE_ROLES,
 } from "@calibra-facil/shared";
+import { acceptanceCriterionKey } from "@calibra-facil/shared/measurement-report";
 import { isRecord, toRecord } from "@calibra-facil/shared/record";
 import { parseMethodDraft } from "./normalize";
 import type { MethodDraft } from "./types";
@@ -84,6 +87,13 @@ export function productFormatToMethodDraft(
     formulas: rawFormulas.map(methodFormulaToDefinitionFormula),
     ...(isRecord(candidate.coverage) ? { coverage: candidate.coverage } : {}),
     measurementModels: rawMeasurementModels,
+    ...(Array.isArray(candidate.pooledRepeatabilities) &&
+    candidate.pooledRepeatabilities.length > 0
+      ? { pooledRepeatabilities: candidate.pooledRepeatabilities }
+      : {}),
+    ...(Array.isArray(candidate.curveFits) && candidate.curveFits.length > 0
+      ? { curveFits: candidate.curveFits }
+      : {}),
     acceptanceCriteria: rawValidations
       .map(methodValidationToAcceptanceCriterion)
       .filter((item): item is NonNullable<typeof item> => item !== null),
@@ -141,10 +151,25 @@ export function methodInputToDefinitionInput(
 
   if (record.type === "table") {
     const metadata = methodInputExecutionMetadata(record);
+    const tableRole = METHOD_TABLE_ROLES.find(
+      (role) => role === record.tableRole,
+    );
     return {
       kind: "table",
       key,
       label,
+      ...(tableRole ? { role: tableRole } : {}),
+      ...(typeof record.pointColumn === "string" && record.pointColumn
+        ? { pointColumn: record.pointColumn }
+        : {}),
+      ...(typeof record.minRows === "number" &&
+      Number.isSafeInteger(record.minRows)
+        ? { minRows: record.minRows }
+        : {}),
+      ...(typeof record.maxRows === "number" &&
+      Number.isSafeInteger(record.maxRows)
+        ? { maxRows: record.maxRows }
+        : {}),
       required,
       ...(metadata ? { metadata } : {}),
       columns: Array.isArray(record.columns)
@@ -222,9 +247,6 @@ function methodInputExecutionMetadata(
     metadata.weighingRangeAssetSpecKey = safeMetadataString(
       weighingRangeResolver.assetSpecKey,
     );
-    metadata.weighingRangePointColumn = safeMetadataString(
-      weighingRangeResolver.pointColumn,
-    );
     metadata.weighingRangePointUnit = safeMetadataString(
       weighingRangeResolver.pointUnit,
     );
@@ -253,18 +275,6 @@ function methodInputExecutionMetadata(
     metadata.eccentricityIndicatorVariant = safeMetadataString(
       eccentricityIndicator.variant,
     );
-    metadata.eccentricityIndicatorPointColumn = safeMetadataString(
-      eccentricityIndicator.pointColumn,
-    );
-    metadata.eccentricityIndicatorLoadPoints = Array.isArray(
-      eccentricityIndicator.loadPoints,
-    )
-      ? eccentricityIndicator.loadPoints
-          .filter((item): item is string => typeof item === "string")
-          .map((item) => item.trim())
-          .filter(Boolean)
-          .join(",")
-      : null;
   }
 
   return Object.keys(metadata).length > 0 ? metadata : undefined;
@@ -279,9 +289,7 @@ function objectRecord(value: unknown): Record<string, unknown> | null {
 function methodTableColumnRoleToDefinitionRole(
   role: unknown,
 ): DefinitionTableColumn["role"] {
-  return role === "standard_value" || role === "mass_standard_composition"
-    ? role
-    : undefined;
+  return METHOD_TABLE_COLUMN_ROLES.find((known) => known === role);
 }
 
 function methodTableColumnPhaseToDefinitionPhase(
@@ -313,12 +321,14 @@ function methodTableColumnMassCompositionToDefinition(
       ? { optionSource: record.optionSource }
       : {}),
     ...(targetColumns ? { targetColumns } : {}),
-    ...(record.uncertaintyMode === "expanded_rss" ||
-    record.uncertaintyMode === "expanded_arithmetic"
+    ...(isMassCompositionUncertaintyMode(record.uncertaintyMode)
       ? { uncertaintyMode: record.uncertaintyMode }
       : {}),
     ...(isMassCompositionQuantityMode(record.quantityMode)
       ? { quantityMode: record.quantityMode }
+      : {}),
+    ...(isMassCompositionReferenceBasis(record.referenceBasis)
+      ? { referenceBasis: record.referenceBasis }
       : {}),
   };
   return Object.keys(normalized).length > 0 ? normalized : undefined;
@@ -338,8 +348,8 @@ function methodMassCompositionTargetColumnsToDefinition(
     ...(typeof record.expandedUncertainty === "string"
       ? { expandedUncertainty: record.expandedUncertainty }
       : {}),
-    ...(typeof record.expandedUncertaintySquares === "string"
-      ? { expandedUncertaintySquares: record.expandedUncertaintySquares }
+    ...(typeof record.standardUncertainty === "string"
+      ? { standardUncertainty: record.standardUncertainty }
       : {}),
     ...(typeof record.maxError === "string"
       ? { maxError: record.maxError }
@@ -360,6 +370,18 @@ function isMassCompositionOptionSource(
   value: unknown,
 ): value is "certified_values" | "composition_profiles" {
   return value === "certified_values" || value === "composition_profiles";
+}
+
+function isMassCompositionUncertaintyMode(
+  value: unknown,
+): value is "expanded_arithmetic" | "standard_arithmetic" {
+  return value === "expanded_arithmetic" || value === "standard_arithmetic";
+}
+
+function isMassCompositionReferenceBasis(
+  value: unknown,
+): value is "certificate" | "nominal_tolerance" {
+  return value === "certificate" || value === "nominal_tolerance";
 }
 
 function isMassCompositionQuantityMode(
@@ -651,7 +673,7 @@ export function methodValidationToAcceptanceCriterion(
   if (!expression) return null;
 
   return {
-    key: `criterion_${index + 1}`,
+    key: acceptanceCriterionKey(index),
     label:
       typeof record.message === "string"
         ? record.message

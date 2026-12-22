@@ -8,7 +8,10 @@ import { createApiKeySecret } from "../../../lib/api-keys";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import {
   auditActions,
   changeJobBeforeNextTransaction,
@@ -41,7 +44,11 @@ type Site = {
   from: JobStatus;
   rival: JobStatus;
   to: JobStatus;
-  send: (rawKey: string, jobId: number, key: string) => Promise<Response>;
+  send: (
+    rawKey: string,
+    jobId: number,
+    key: string,
+  ) => Response | Promise<Response>;
 };
 
 function post(path: string, body: unknown) {
@@ -78,7 +85,12 @@ const SITES: Site[] = [
     rival: "CANCELED",
     to: "IN_PROGRESS",
     send: post("/results", {
-      data: { indication: "10", reference: "9", marcador: "cas-results" },
+      data: {
+        indication: "10",
+        reference: "9",
+        ...executablePoints(),
+        marcador: "cas-results",
+      },
     }),
   },
   {
@@ -88,7 +100,12 @@ const SITES: Site[] = [
     rival: "GENERATING_PDF",
     to: "REVIEW",
     send: post("/submit", {
-      data: { indication: "10", reference: "9", marcador: "cas-submit" },
+      data: {
+        indication: "10",
+        reference: "9",
+        ...executablePoints(),
+        marcador: "cas-submit",
+      },
       calibrationLocation: { type: "lab", addressText: "Laboratório" },
     }),
   },

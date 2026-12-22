@@ -13,16 +13,29 @@ import { testMethodEngine } from "../../../test/method-engine";
 import { executeOfficialCompiledSnapshot } from "./commands/official-execution";
 
 function counting() {
-  const counter = { calls: 0, requests: 0 };
+  const counter: { calls: number; requests: number; ops: string[][] } = {
+    calls: 0,
+    requests: 0,
+    ops: [],
+  };
   const engine: MethodEngine = {
     identity: testMethodEngine.identity,
     batch: (requests) => {
       counter.calls += 1;
       counter.requests += requests.length;
+      counter.ops.push(requests.map((request) => request.op));
       return testMethodEngine.batch(requests);
     },
   };
   return { counter, engine };
+}
+
+function tally(ops: readonly string[][]): string[] {
+  return ops.map((call) => {
+    const counts = new Map<string, number>();
+    for (const op of call) counts.set(op, (counts.get(op) ?? 0) + 1);
+    return [...counts].map(([op, n]) => `${op}×${n}`).join(" + ");
+  });
 }
 
 const NOMINALS = ["1", "2", "5", "10", "20", "50", "100", "200"];
@@ -34,8 +47,7 @@ function massBalanceData() {
       valor_padrao: nominal,
       composicao: `peso ${nominal} g`,
       divisao: "0.001",
-      erro_maximo_pesos: "0.0003",
-      incerteza_pesos_quadrados: "0.00000004",
+      incerteza_padrao_pesos: "0.0001",
       efeito_empuxo: "0.00001",
       deriva_pesos: "0.00005",
       antes_leitura_1: `${nominal}.00${index % 3}`,
@@ -63,6 +75,8 @@ function massBalanceData() {
       antes: `100.00${index}`,
       apos: `100.00${index % 2}`,
     })),
+    divisao_zero: "0.001",
+    carga_excentricidade: "100",
   };
 }
 
@@ -117,8 +131,8 @@ function saveExecution(method: CompiledMethod, data: Record<string, unknown>) {
   return { counter, outcome };
 }
 
-describe("engine calls per request: a fresh instance per call costs ~0.4 ms on Bun", () => {
-  it("mass-balance: publishing compiles in three calls (the normal coverage factor, checks, preview) and checks dimensions in at most one more", () => {
+describe("the engine calls of a request, and the requests and their kinds in each call", () => {
+  it("mass-balance: publishing compiles in three calls, 46 formula checks, the preview's worksheet and 16 model evaluations (eight points, two phase models), and checks dimensions in at most one more", () => {
     const draft = massBalance.buildDraft({
       methodId: 6,
       version: 1,
@@ -135,13 +149,19 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
     });
     expect(compiled.ok).toBe(true);
     expect(compile.counter.calls).toBe(3);
+    expect(tally(compile.counter.ops)).toEqual([
+      "formula.check×46",
+      "formula.evaluateSteps×1",
+      "model.evaluate×16",
+    ]);
+    expect(compile.counter.requests).toBe(63);
 
     const dimensions = counting();
     expect(checkMethodDraftDimensions(draft, dimensions.engine)).toEqual([]);
     expect(dimensions.counter.calls).toBeLessThanOrEqual(1);
   });
 
-  it("mass-balance: saving an execution of eight points is one engine call", () => {
+  it("mass-balance: saving an execution of eight points is two engine calls, one worksheet and 16 model evaluations", () => {
     const compiled = compileMethodDraft(
       massBalance.buildDraft({ methodId: 6, version: 1 }),
       { engine: testMethodEngine },
@@ -152,10 +172,14 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       massBalanceData(),
     );
     expect(outcome.ok).toBe(true);
-    expect(counter.calls).toBe(1);
+    expect(counter.calls).toBe(2);
+    expect(tally(counter.ops)).toEqual([
+      "formula.evaluateSteps×1",
+      "model.evaluate×16",
+    ]);
   });
 
-  it("weighing instrument (the demo's mass method, with a GUM model): publishing is four calls, saving is one", () => {
+  it("weighing instrument (the demo's mass method, a GUM model): compiling over its two preview scenarios is seven calls, 18 checks, each scenario's worksheet and models (one point, then four), the four-load fit and the steps that add back the variance its points share; dimensions one call of 8 checks; saving one worksheet and one model", () => {
     const template = listTemplates().find(
       (entry) => entry.key === "weighing-instrument",
     );
@@ -164,7 +188,6 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       id: 1,
       version: 1,
       status: "PUBLISHED",
-      name: template.defaultName,
       ...template.productDefinition,
     };
     const draft = productFormatToMethodDraft(record);
@@ -176,11 +199,20 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       includePreviewScenariosInFingerprint: false,
     });
     if (!compiled.ok) throw new Error(JSON.stringify(compiled.diagnostics));
-    expect(compile.counter.calls).toBe(3);
+    expect(compile.counter.calls).toBe(7);
+    expect(tally(compile.counter.ops)).toEqual([
+      "formula.check×18",
+      "formula.evaluateSteps×1",
+      "model.evaluate×1",
+      "formula.evaluateSteps×1",
+      "model.evaluate×4",
+      "curve.fit×1",
+      "formula.evaluateSteps×1",
+    ]);
 
     const dimensions = counting();
     checkMethodRecordDimensions(record, dimensions.engine);
-    expect(dimensions.counter.calls).toBe(1);
+    expect(tally(dimensions.counter.ops)).toEqual(["formula.check×8"]);
 
     const [scenario] = template.previewScenarios;
     if (!scenario) throw new Error("weighing-instrument preview scenario");
@@ -189,6 +221,9 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       scenario.inputs,
     );
     expect(outcome.ok).toBe(true);
-    expect(counter.calls).toBe(1);
+    expect(tally(counter.ops)).toEqual([
+      "formula.evaluateSteps×1",
+      "model.evaluate×1",
+    ]);
   });
 });

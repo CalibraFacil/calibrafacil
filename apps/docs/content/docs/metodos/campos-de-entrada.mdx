@@ -9,14 +9,14 @@ seção **Campos** do editor de métodos (o bloco **Entradas**, com **Adicionar 
 
 ## Propriedades de um campo
 
-| Propriedade     | O que é                                                                                                           |
-| :-------------- | :---------------------------------------------------------------------------------------------------------------- |
+| Propriedade     | O que é                                                                                                              |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------- |
 | **Chave**       | O nome do campo nas fórmulas. Letras, algarismos e `_`, começando por letra ou `_` (veja [Fórmulas](./formulas.mdx)) |
-| **Rótulo**      | O texto que o técnico vê na execução                                                                              |
-| **Tipo**        | `number`, `text`, `select` ou `table` (o editor mostra os valores assim)                                          |
-| **Unidade**     | A unidade da grandeza, em texto (por exemplo `g`, `°C`, `N·m`, `mV/V`)                                            |
-| **Obrigatório** | Se o campo precisa de valor                                                                                       |
-| **Origem**      | `manual` (o técnico informa) ou `asset_spec` (lido da especificação do instrumento)                               |
+| **Rótulo**      | O texto que o técnico vê na execução                                                                                 |
+| **Tipo**        | `number`, `text`, `select` ou `table` (o editor mostra os valores assim)                                             |
+| **Unidade**     | A unidade da grandeza, em texto (por exemplo `g`, `°C`, `N·m`, `mV/V`)                                               |
+| **Obrigatório** | Se o campo precisa de valor                                                                                          |
+| **Origem**      | `manual` (o técnico informa) ou `asset_spec` (lido da especificação do instrumento)                                  |
 
 As chaves são únicas no método: duas entradas, ou uma entrada e uma fórmula, com a mesma chave
 são recusadas na compilação (`DUPLICATE_METHOD_KEY`).
@@ -42,27 +42,75 @@ texto e, como no campo de texto, não entra em fórmulas.
 ### Tabela (`table`)
 
 Uma grade em que cada linha é um ponto de calibração e cada coluna uma grandeza do ponto: o
-valor nominal, a leitura, a incerteza do padrão, a resolução. Em **Colunas**, cada coluna tem:
+valor nominal, a leitura, a incerteza do padrão, a resolução. A tabela declara
+**O que a tabela registra**: **Pontos de calibração**, **Ensaio de repetibilidade**,
+**Ensaio de excentricidade** ou **Outros dados**. O certificado, a revisão, o registro aprovado
+e a bancada leem essa declaração, nunca o nome da tabela ou das colunas: a tabela de pontos que
+traz as linhas de resultado do certificado precisa declarar-se **Pontos de calibração** e
+declarar a **Coluna que identifica o ponto**, que rotula o ponto no certificado e é comparada
+com o escopo acreditado (sem elas, o rascunho compila com um aviso e a publicação é recusada).
+Em **Colunas**, cada coluna tem:
 
 - **Chave**, **Rótulo**, tipo (`number` ou `text`) e **Unidade**;
 - um papel opcional (**sem papel** por padrão):
-  - `standard_value`: a coluna recebe o valor certificado de um padrão de referência,
+  - **Valor do padrão**: a coluna recebe o valor certificado de um padrão de referência,
     escolhido pelo valor nominal do ponto, e preenche outras colunas da linha (incerteza
     expandida, $k$, deriva). As colunas continuam editáveis;
-  - `mass_standard_composition`: a coluna monta a massa de referência do ponto a partir dos
+  - **Composição dos pesos padrão**: a coluna monta a massa de referência do ponto a partir dos
     pesos padrão, pelos valores certificados ou pelos
-    [perfis de composição](../conceitos/rastreabilidade.mdx#perfis-de-composição);
+    [perfis de composição](../conceitos/rastreabilidade.mdx#perfis-de-composição). O método
+    declara a base da massa de referência, uma ou outra, como a EURAMET cg-18 (7.1.2.1) as dá:
+    **Valor do certificado de cada peso, com U/k** (a soma dos valores convencionais e a soma
+    aritmética das incertezas-padrão; o erro máximo não entra) ou **Valor nominal de cada peso,
+    com o erro máximo como limite retangular** (a soma dos nominais e a soma dos erros máximos;
+    a incerteza do certificado não entra). Os dois nunca somam juntos. Um peso cuja incerteza
+    expandida, para $k = 2$, passa de um terço do erro máximo da sua classe (OIML R 111-1, 5.2) é
+    apontado na composição; com a base **Valor nominal**, em que o erro máximo não vale como
+    limite para ele, o servidor recusa o envio da calibração para revisão e a sua aprovação, pelo
+    aplicativo, pela API pública e pela sincronização do aplicativo de mesa, com a frase que diz o
+    peso, a incerteza e o limite. Com a base **Valor do certificado** o aviso fica só como aviso;
+  - **Leitura**: uma leitura do instrumento; as leituras de uma tabela são numeradas na ordem
+    das colunas;
+  - **Posição da carga**: a posição de cada linha do ensaio de excentricidade (só nessa tabela);
+  - **Condição do ensaio**: a condição de cada linha do ensaio de repetibilidade (só nessa
+    tabela);
+- a **Fase do ajuste**: **Antes do ajuste**, **Após o ajuste**, **Antes e após o ajuste** ou
+  **Sem fase**. No ensaio de excentricidade, cada posição tem uma leitura antes e uma após o
+  ajuste;
 - **Incluir no certificado (desmarque colunas de cálculo interno)**;
 - o **Papel da grandeza**, nas colunas numéricas.
 
 Uma tabela pode ainda ligar **Resolver faixas por especificação**, que lê as faixas de pesagem
-da especificação do instrumento e preenche a resolução de cada ponto, e o
+da especificação do instrumento e preenche a resolução de cada ponto pelo valor da **Coluna que
+identifica o ponto** (sem ela, nada é preenchido), e o
 **Indicador de excentricidade**, que desenha as posições de carga do ensaio de excentricidade
 (plataforma circular ou balança rodoviária).
 
 Nas fórmulas, uma coluna numérica é usada de dois jeitos: dentro de uma fórmula com escopo de
 linha da tabela, pela chave da coluna (um valor por ponto); fora dela, só dentro de uma
 agregação como `mean(...)` (veja [Fórmulas](./formulas.mdx#tabelas-e-pontos)).
+
+### Blocos de fases
+
+Numa calibração com ajuste, o técnico registra o mesmo ensaio antes do ajuste, após o ajuste
+ou nos dois momentos, e escolhe isso na execução, bloco a bloco. Um **Bloco de fases** junta as
+tabelas que se registram juntas (os pontos de indicação, por exemplo) e lhes dá o nome que o
+técnico lê na execução. Na tabela, escolha um bloco existente, **Nenhum: registrada uma vez**
+ou **Novo bloco**, e informe a **Chave do bloco** (começa com uma letra; só letras, números e
+sublinhado) e o **Nome do bloco na execução**; **Aplicar bloco** recusa uma chave que outra
+tabela já usa (para juntar as duas, escolha o bloco na lista). Cada coluna diz a sua **Fase do
+ajuste**.
+
+![O bloco de fases de uma tabela de pontos](./metodo-bloco-fases.webp)
+
+Uma fórmula ou um modelo de medição com escopo de linha escolhe o **Bloco de fases** e a
+**Fase**: só é calculado quando o técnico realiza essa fase, e o certificado o imprime nela. O
+compilador recusa, com uma frase, um item cuja fase não tem bloco, um bloco que nenhuma tabela
+declara, um item impresso numa fase e calculado na outra e um item de uma fase que lê uma
+coluna ou uma fórmula da outra (quando só uma fase é realizada, faltaria o valor); veja
+[Diagnósticos](./diagnosticos.mdx). O modelo de balança por equilíbrio de massa declara três
+blocos (indicação, repetibilidade, excentricidade), e o construtor refaz exatamente o mesmo
+método.
 
 ## Campos lidos do instrumento
 
@@ -104,13 +152,13 @@ instrumento.
 
 ## Como os campos aparecem na execução
 
-| Campo                         | Na página de execução                                                                                          |
-| :---------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| Número, texto, seleção        | Um campo de formulário com o rótulo e a unidade                                                                |
-| Lido do instrumento           | O valor da especificação do instrumento, só para leitura                                                       |
-| Tabela                        | A grade de pontos, com **Adicionar ponto**, colagem de planilha (Ctrl+V) e as visões **Grade** e **Cartões**   |
-| Coluna `standard_value`       | **Preencher a partir do padrão** no ponto, com o valor certificado do padrão escolhido                          |
-| Coluna `mass_standard_composition` | **Compor pesos**: o técnico escolhe os pesos do ponto ou pede **Sugerir composição** para um alvo          |
+| Campo                                  | Na página de execução                                                                                        |
+| :------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| Número, texto, seleção                 | Um campo de formulário com o rótulo e a unidade                                                              |
+| Lido do instrumento                    | O valor da especificação do instrumento, só para leitura                                                     |
+| Tabela                                 | A grade de pontos, com **Adicionar ponto**, colagem de planilha (Ctrl+V) e as visões **Grade** e **Cartões** |
+| Coluna **Valor do padrão**             | **Preencher a partir do padrão** no ponto, com o valor certificado do padrão escolhido                       |
+| Coluna **Composição dos pesos padrão** | **Compor pesos**: o técnico escolhe os pesos do ponto ou pede **Sugerir composição** para um alvo            |
 
 Colunas preenchidas pelo sistema não aceitam colagem. A execução em si está em
 [Execução na bancada](../calibracoes/execucao.mdx).

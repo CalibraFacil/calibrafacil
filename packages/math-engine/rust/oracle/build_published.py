@@ -92,6 +92,17 @@ def example(eid, title, source, case, checks, note=None):
     case = dict({"id": eid}, **case)
     if "coverageProbability" not in case and "coverageFactor" not in case:
         case["coverageProbability"] = "0.95"
+    # Contract 1.1: the rule the publications follow. EA-4/02 E2 c)
+    # truncates ν_eff, and so do the GUM's (H.1.6) and JCGM 101's (Table 11)
+    # worked examples, as GUM G.6.4 allows.
+    # An example whose ν_eff is below 1 (GUM H.2, which states u_c and no
+    # coverage factor) has no table value to truncate to: it takes the
+    # fractional rule, and its note says so.
+    if "coverageProbability" in case and "degreesOfFreedomRule" not in case:
+        case["degreesOfFreedomRule"] = "truncated"
+        if not model.run_case(case)["ok"] and model.run_case(case)["error"]["code"] == "ERR_DEGREES_OF_FREEDOM_BELOW_ONE":
+            case["degreesOfFreedomRule"] = "fractional"
+            note = ((note + "; ") if note else "") + "nu_eff is below 1, where no table has a value: the fractional rule"
     EXAMPLES.append({"id": eid, "title": title, "source": source, "case": case, "checks": checks, "note": note})
     out = model.run_case(case)
     if not out["ok"]:
@@ -198,7 +209,7 @@ def build_gum_h1():
             chk("u_c^2 (nm^2)", "combinedVariance", "1002", note="the GUM adds rounded contributions (1 002); exact 1 002,2", tolerance="2"),
             chk("u_c (nm)", "standardUncertainty", "32"),
             chk("nu_eff", "effectiveDegreesOfFreedom", "16.7", note="the GUM then truncates to 16 for the table lookup", tolerance="0.2"),
-            chk("U99 (nm), k from the t quantile at the real nu_eff", "expandedUncertainty", "93", "the GUM multiplies the rounded u_c = 32 nm by t99(16) = 2,92 after truncating nu_eff = 16,7 to 16; the oracle multiplies u_c = 31,66 nm by the quantile at the real nu_eff = 16,74 (k = 2,90): 91,9 nm"),
+            chk("U99 (nm)", "expandedUncertainty", "93", "the GUM multiplies the rounded u_c = 32 nm by t99(16) = 2,92 after truncating nu_eff = 16,7 to 16; the oracle takes the same k = t99(16) (truncated rule) but multiplies the unrounded u_c = 31,66 nm by it: 92,5 nm"),
             chk("second-order u_c (nm)", "secondOrder.standardUncertainty", "34", note="the inputs are not all normal, so SPEC 6 marks the assessment not applicable; the number is the GUM's own second-order evaluation"),
             chk("second-order estimate shift (nm)", "secondOrder.estimateShift", "0", note="the first expression of Note 1 to 4.1.4 is zero: l is unaffected (Amd. 1 H.1.7)"),
         ],
@@ -226,8 +237,8 @@ def build_gum_h1():
         [
             chk("delta L (nm)", "estimate", "838"),
             chk("u(delta L) (nm)", "standardUncertainty", "32"),
-            chk("99 % interval low (nm)", lo, "745", "JCGM 101 rounds nu_eff towards zero (k = 2,92) and uses the rounded u = 32 nm: 838 -/+ 93; the oracle uses the real nu_eff = 16,74 (k = 2,90) and u = 31,66 nm: 838 -/+ 92,1"),
-            chk("99 % interval high (nm)", hi, "931", "same: 838 +/- 93 in the standard (rounded u and nu_eff truncated), 838 +/- 92,1 here"),
+            chk("99 % interval low (nm)", lo, "745", note="JCGM 101 rounds nu_eff towards zero (k = 2,92), as the truncated rule does; it then uses the rounded u = 32 nm (838 -/+ 93), the oracle u = 31,66 nm (838 -/+ 92,8), and both round to the published integers"),
+            chk("99 % interval high (nm)", hi, "931", note="as the low end"),
         ],
     )
 
@@ -956,7 +967,7 @@ def build_ea():
             chk("u(drep)", B("drep", "standardUncertainty"), "0.60e-3"),
             chk("u(e_Xav)", "standardUncertainty", "0.91e-3"),
             chk("nu_eff (the document truncates to 10)", "effectiveDegreesOfFreedom", "10", note="the document truncates nu_eff = 10,36 to 10 (E2 c); the oracle keeps the real value", tolerance="0.5"),
-            chk("k", "coverage.factor", "2.28", "EA-4/02 E2(c) truncates nu_eff (10,36) to 10 before entering Table E.1; the oracle takes the quantile at the real nu_eff, k = 2,273"),
+            chk("k", "coverage.factor", "2.28", note="EA-4/02 E2(c) truncates nu_eff (10,36) to 10 before entering Table E.1, and so does the truncated rule: k = t(10) = 2,284 (the quantile at the real nu_eff would be 2,273)"),
             chk("U", "expandedUncertainty", "2e-3"),
         ],
     )
@@ -1134,7 +1145,7 @@ def write_all():
                 }
             )
     tcases, tchecks = table_cases()
-    treqs = [{"op": "statistics.coverageFactor", "input": dict({"coverageProbability": c["args"][0]}, **({"degreesOfFreedom": c["args"][1]} if len(c["args"]) > 1 else {}))} for c in tcases]
+    treqs = [{"op": "statistics.coverageFactor", "input": dict({"coverageProbability": c["args"][0]}, **({"degreesOfFreedom": c["args"][1]} if len(c["args"]) > 1 else {}), degreesOfFreedomRule="truncated")} for c in tcases]
     tlines = [wire.dumps_request(r) for r in treqs]
     touts = [wire.handle_text(l) for l in tlines]
     for c, o, tc in zip(tcases, touts, tchecks):

@@ -21,6 +21,9 @@ compared with the expected line as follows:
   refusal (`DIAG_SECOND_ORDER_UNAVAILABLE` with `precision` or `overflow`, no
   `secondOrder`) where the oracle makes the assessment is counted as a
   refusal; the oracle's `binary64Stable` is shown beside it, for information;
+- the engine's `DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION` with the oracle's
+  `dominantNonNormalContribution` (an oracle-only member of the expected
+  result): both absent, or the same parameters, digit for digit;
 - an error with an error: the code, the path when the oracle gives one, and
   the parameters, every one;
 - anything else is a mismatch.
@@ -93,11 +96,31 @@ def compare_second_order(engine, oracle, out, where, context):
         out.append((f"{where}.{key}", "secondOrder-digits", a, f"{expected} (exact {truth}, quantum 1e{quantum})"))
 
 
+def is_result_level(where):
+    """A result, or one measurand's of a joint evaluation (which carries its
+    own diagnostics)."""
+    import re
+
+    return where == "result" or re.fullmatch(r"result\.measurands\[\d+\]", where) is not None
+
+
+def dominant_of(engine_result, expected_result, where, found):
+    """The engine's DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION against the oracle's
+    `dominantNonNormalContribution`, popped from the expected result."""
+    dominant = expected_result.pop("dominantNonNormalContribution", None)
+    engine_dominant = next(
+        (d.get("params") for d in engine_result.get("diagnostics", []) if d.get("code") == "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION"),
+        None,
+    )
+    if dominant != engine_dominant:
+        found.append((f"{where}.diagnostics.DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION", "differs", json.dumps(engine_dominant), json.dumps(dominant)))
+
+
 def compare(engine, oracle, out, where, context):
     if isinstance(oracle, dict) and isinstance(engine, dict):
         keys = list(oracle.keys())
         for key in engine:
-            if key not in oracle and not (where == "result" and key in ENGINE_ONLY):
+            if key not in oracle and not (is_result_level(where) and key in ENGINE_ONLY):
                 keys.append(key)
         for key in keys:
             path = f"{where}.{key}"
@@ -156,7 +179,7 @@ def main():
     import os
 
     name = os.path.basename(expected_path)
-    side = os.path.join(os.path.dirname(expected_path), {"generated.jsonl": "second-order-stability.jsonl", "published.jsonl": "published-second-order-stability.jsonl"}.get(name, "-"))
+    side = os.path.join(os.path.dirname(expected_path), {"generated.jsonl": "second-order-stability.jsonl", "published.jsonl": "published-second-order-stability.jsonl", "sources.jsonl": "sources-second-order-stability.jsonl"}.get(name, "-"))
     stability = {}
     if os.path.exists(side):
         for line in open(side):
@@ -184,7 +207,13 @@ def main():
             strip_step_messages(result)
             side_row = stability.get(case_id) or {}
             context = {"exact": side_row.get("exact30"), "quanta": quanta_rows.get(case_id)}
-            compare(result, oracle["result"], found, "result", context)
+            expected_result = dict(oracle["result"])
+            dominant_of(result, expected_result, "result", found)
+            if isinstance(expected_result.get("measurands"), list) and isinstance(result.get("measurands"), list):
+                expected_result["measurands"] = [dict(m) for m in expected_result["measurands"]]
+                for index, (engine_m, expected_m) in enumerate(zip(result["measurands"], expected_result["measurands"])):
+                    dominant_of(engine_m, expected_m, f"result.measurands[{index}]", found)
+            compare(result, expected_result, found, "result", context)
         elif not oracle.get("ok") and not engine.get("ok"):
             compare_error(engine["error"], oracle["error"], found, "error")
         elif oracle.get("ok"):

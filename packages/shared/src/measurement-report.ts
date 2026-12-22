@@ -1,8 +1,16 @@
 import {
-  formatNominalPoint,
+  isProbabilityText,
+  localizeDecimalText,
+  nominalPointDecimalText,
   readReportValue,
   type ReportGrid,
 } from "./decimal/report";
+import {
+  DOMINANT_DISTRIBUTIONS,
+  type DominantDistribution,
+  type MethodTableColumnRole,
+  type MethodTableRole,
+} from "./method-model";
 import { isRecord } from "./record";
 
 export type ReportedPhase = "before" | "after";
@@ -50,8 +58,8 @@ export const RESULT_ROW_ROLES = [
   "combined_standard_uncertainty",
   "coverage_factor",
   "effective_degrees_of_freedom",
-  "conformity_margin",
-  "conformity_verdict",
+  "tolerance_lower_limit",
+  "tolerance_upper_limit",
 ] as const;
 
 export type ResultRowRole = (typeof RESULT_ROW_ROLES)[number];
@@ -142,7 +150,7 @@ export function reportedResultSets(
   const claim = (set: ReportedResultSet, output: ReportedOutput) => {
     const existing = set.outputs[output.role];
     if (existing) {
-      set.ambiguous.push(`${existing.key} + ${output.key}`);
+      set.ambiguous.push(`${existing.label} + ${output.label}`);
       return;
     }
     set.outputs[output.role] = output;
@@ -223,6 +231,9 @@ export function preferredResultSet(
 export type ModelResultLike = {
   key: string;
   result: unknown;
+  coverageFactorProbability?: unknown;
+  degreesOfFreedomRule?: unknown;
+  dominantDistribution?: unknown;
 };
 
 export type ReportedResultSource = {
@@ -236,7 +247,15 @@ function modelEntries(value: unknown): ModelResultLike[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) =>
     isRecord(entry) && typeof entry.key === "string"
-      ? [{ key: entry.key, result: entry.result }]
+      ? [
+          {
+            key: entry.key,
+            result: entry.result,
+            coverageFactorProbability: entry.coverageFactorProbability,
+            degreesOfFreedomRule: entry.degreesOfFreedomRule,
+            dominantDistribution: entry.dominantDistribution,
+          },
+        ]
       : [],
   );
 }
@@ -253,10 +272,63 @@ export function recordedResultSource(
   };
 }
 
+function probabilityTextOf(value: unknown): string | null {
+  return isProbabilityText(value) ? value : null;
+}
+
+export function recordedRowProbability(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+  output: ReportedOutput,
+  index: number,
+): string | null {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  if (output.source.kind === "formula") {
+    const coverage = isRecord(envelope) ? envelope.coverage : undefined;
+    return isRecord(coverage) ? probabilityTextOf(coverage.probability) : null;
+  }
+  const model = recordedResultSource(results).models.find(
+    (entry) => entry.key === output.key,
+  );
+  if (!model) return null;
+  const rows = Array.isArray(model.result) ? model.result : [model.result];
+  const row = rows[index];
+  const stated = isRecord(row) ? row.coverageProbability : undefined;
+  if (stated !== undefined) return probabilityTextOf(stated);
+  const dominant = recordedDominantDistribution(model, index);
+  return dominant
+    ? dominant.probability
+    : probabilityTextOf(model.coverageFactorProbability);
+}
+
 function textOf(value: unknown): string | null {
   if (typeof value === "string") return value.trim() === "" ? null : value;
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return null;
+}
+
+export function acceptanceCriterionKey(index: number): string {
+  return `criterion_${index + 1}`;
+}
+
+export function recordedCriterionOutcomes(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+): ReadonlyMap<string, boolean> {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  const entries = isRecord(envelope)
+    ? envelope.acceptanceCriteriaResults
+    : undefined;
+  const outcomes = new Map<string, boolean>();
+  if (!Array.isArray(entries)) return outcomes;
+  for (const entry of entries) {
+    if (
+      isRecord(entry) &&
+      typeof entry.key === "string" &&
+      typeof entry.passed === "boolean"
+    ) {
+      outcomes.set(entry.key, entry.passed);
+    }
+  }
+  return outcomes;
 }
 
 export function reportedValues(
@@ -286,6 +358,101 @@ export function reportedValueKinds(
   return kinds;
 }
 
+export type DeclaredColumnLike = {
+  key: string;
+  label?: string | null;
+  type?: string | null;
+  unit?: string | null;
+  role?: string | null;
+  phase?: string | null;
+  quantityKind?: string | null;
+};
+
+export type DeclaredTableLike = {
+  key: string;
+  label?: string | null;
+  type?: string | null;
+  tableRole?: string | null;
+  columns?: ReadonlyArray<DeclaredColumnLike> | null;
+};
+
+const TABLE_ROLE_ORDER: readonly MethodTableRole[] = [
+  "calibration_points",
+  "eccentricity",
+  "repeatability",
+];
+
+export function tableRoleOf(
+  field: DeclaredTableLike | null | undefined,
+): MethodTableRole | null {
+  const role = field?.tableRole;
+  return TABLE_ROLE_ORDER.find((candidate) => candidate === role) ?? null;
+}
+
+export function declaredTables<T extends DeclaredTableLike>(
+  fields: ReadonlyArray<T> | null | undefined,
+): T[] {
+  return [...(fields ?? [])]
+    .filter((field) => tableRoleOf(field) !== null)
+    .sort(
+      (left, right) =>
+        TABLE_ROLE_ORDER.indexOf(tableRoleOf(left) ?? "calibration_points") -
+        TABLE_ROLE_ORDER.indexOf(tableRoleOf(right) ?? "calibration_points"),
+    );
+}
+
+export function declaredTable<T extends DeclaredTableLike>(
+  fields: ReadonlyArray<T> | null | undefined,
+  role: MethodTableRole,
+): T | null {
+  return (fields ?? []).find((field) => tableRoleOf(field) === role) ?? null;
+}
+
+type ColumnOf<T extends DeclaredTableLike> = NonNullable<T["columns"]>[number];
+
+export function columnsWithRole<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  role: MethodTableColumnRole,
+): Array<ColumnOf<T>> {
+  return (field?.columns ?? []).filter((column) => column.role === role);
+}
+
+export function columnWithRole<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  role: MethodTableColumnRole,
+): ColumnOf<T> | null {
+  return columnsWithRole(field, role)[0] ?? null;
+}
+
+function phaseOfColumn(column: DeclaredColumnLike): ReportedPhase | null {
+  return column.phase === "before" || column.phase === "after"
+    ? column.phase
+    : null;
+}
+
+export function readingColumns<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  phase: ReportedPhase | null,
+): Array<ColumnOf<T>> {
+  const readings = columnsWithRole(field, "reading");
+  if (phase === null) return readings;
+  return readings.filter((column) => {
+    const own = phaseOfColumn(column);
+    return own === null || own === phase;
+  });
+}
+
+export function readingColumnInPhase<T extends DeclaredTableLike>(
+  field: T | null | undefined,
+  phase: ReportedPhase,
+): ColumnOf<T> | null {
+  return (
+    columnsWithRole(field, "reading").find(
+      (column) => phaseOfColumn(column) === phase,
+    ) ?? null
+  );
+}
+
 export type PointColumnFieldLike = {
   pointColumn?: string | null;
   columns?: ReadonlyArray<{
@@ -293,22 +460,16 @@ export type PointColumnFieldLike = {
     quantityKind?: string | null;
     unit?: string | null;
   }> | null;
-  weighingRangeResolver?: { pointColumn?: string | null } | null;
 };
 
 export function pointColumnKeyOf(
   field: PointColumnFieldLike | null | undefined,
 ): string | null {
-  if (!field) return null;
-  const columns = field.columns ?? [];
-  const declared = [
-    field.pointColumn ?? null,
-    field.weighingRangeResolver?.pointColumn ?? null,
-  ].find((key) => key !== null && columns.some((column) => column.key === key));
-  if (declared) return declared;
-  return (
-    columns.find((column) => column.quantityKind === "reference")?.key ?? null
-  );
+  const declared = field?.pointColumn ?? null;
+  if (declared === null) return null;
+  return (field?.columns ?? []).some((column) => column.key === declared)
+    ? declared
+    : null;
 }
 
 export type PointLabelOptions = {
@@ -321,11 +482,13 @@ function ownValue(row: object, key: string): unknown {
   return Object.getOwnPropertyDescriptor(row, key)?.value;
 }
 
-export function reportedPointLabel(
+export type ReportedPoint = { value: string; unit: string | null };
+
+export function reportedPoint(
   field: PointColumnFieldLike | null | undefined,
   row: unknown,
-  options: PointLabelOptions = {},
-): string | null {
+  options: Omit<PointLabelOptions, "unitText"> = {},
+): ReportedPoint | null {
   if (!field || !isRecord(row)) return null;
   const columns = field.columns ?? [];
   const pointKey = pointColumnKeyOf(field);
@@ -341,14 +504,29 @@ export function reportedPointLabel(
     readReportValue(rowResolution) !== null
       ? rowResolution
       : options.fallbackResolution;
-  const formatted = formatNominalPoint(ownValue(row, column.key), {
+  const value = nominalPointDecimalText(ownValue(row, column.key), {
     resolution,
     grid: options.grid ?? null,
   });
-  if (formatted === null) return null;
-  const ownUnit = column.unit ?? null;
-  const unit = options.unitText ? options.unitText(ownUnit) : ownUnit;
+  return value === null ? null : { value, unit: column.unit ?? null };
+}
+
+export function reportedPointText(
+  point: ReportedPoint,
+  unitText?: (unit: string | null) => string | null,
+): string {
+  const formatted = localizeDecimalText(point.value);
+  const unit = unitText ? unitText(point.unit) : point.unit;
   return unit ? `${formatted} ${unit}` : formatted;
+}
+
+export function reportedPointLabel(
+  field: PointColumnFieldLike | null | undefined,
+  row: unknown,
+  options: PointLabelOptions = {},
+): string | null {
+  const point = reportedPoint(field, row, options);
+  return point === null ? null : reportedPointText(point, options.unitText);
 }
 
 export function pointColumnUnitOf(
@@ -396,4 +574,320 @@ export function reportedModelsOf(value: unknown): ReportedModelLike[] {
       },
     ];
   });
+}
+
+export type RecordedDominantDistribution = {
+  probability: string;
+  quantity: string;
+  distribution: DominantDistribution;
+  share: string;
+  ratio: string;
+  studentT: {
+    coverageFactor: string;
+    coverageDegreesOfFreedom: string;
+    expandedUncertainty: string;
+  };
+};
+
+function dominantDistributionOf(value: unknown): DominantDistribution | null {
+  return DOMINANT_DISTRIBUTIONS.find((item) => item === value) ?? null;
+}
+
+function readDominantDistribution(
+  value: unknown,
+): RecordedDominantDistribution | null {
+  if (!isRecord(value) || !isRecord(value.studentT)) return null;
+  const distribution = dominantDistributionOf(value.distribution);
+  const probability = probabilityTextOf(value.probability);
+  const quantity = textOf(value.quantity);
+  const share = textOf(value.share);
+  const ratio = textOf(value.ratio);
+  const coverageFactor = textOf(value.studentT.coverageFactor);
+  const coverageDegreesOfFreedom = textOf(
+    value.studentT.coverageDegreesOfFreedom,
+  );
+  const expandedUncertainty = textOf(value.studentT.expandedUncertainty);
+  if (
+    distribution === null ||
+    probability === null ||
+    quantity === null ||
+    share === null ||
+    ratio === null ||
+    coverageFactor === null ||
+    coverageDegreesOfFreedom === null ||
+    expandedUncertainty === null
+  ) {
+    return null;
+  }
+  return {
+    probability,
+    quantity,
+    distribution,
+    share,
+    ratio,
+    studentT: { coverageFactor, coverageDegreesOfFreedom, expandedUncertainty },
+  };
+}
+
+export function recordedDominantDistribution(
+  model: Pick<ModelResultLike, "result" | "dominantDistribution">,
+  index: number,
+): RecordedDominantDistribution | null {
+  const annotation = model.dominantDistribution;
+  if (Array.isArray(model.result)) {
+    return Array.isArray(annotation)
+      ? readDominantDistribution(annotation[index])
+      : null;
+  }
+  return index === 0 && !Array.isArray(annotation)
+    ? readDominantDistribution(annotation)
+    : null;
+}
+
+export type ModelBudgetLine = {
+  symbol: string;
+  label: string | null;
+  kind: string | null;
+  standardUncertainty: string;
+  sensitivity: string;
+  share: string | null;
+};
+
+export function modelBudgetLines(row: unknown): ModelBudgetLine[] {
+  if (!isRecord(row) || !Array.isArray(row.budget)) return [];
+  return row.budget.flatMap((entry: unknown) => {
+    if (!isRecord(entry)) return [];
+    const symbol = textOf(entry.symbol);
+    const standardUncertainty = textOf(entry.standardUncertainty);
+    const sensitivity = textOf(entry.sensitivity);
+    if (
+      symbol === null ||
+      standardUncertainty === null ||
+      sensitivity === null
+    ) {
+      return [];
+    }
+    const label = isRecord(entry.metadata)
+      ? textOf(entry.metadata.label)
+      : null;
+    return [
+      {
+        symbol,
+        label,
+        kind: textOf(entry.kind),
+        standardUncertainty,
+        sensitivity,
+        share: textOf(entry.share),
+      },
+    ];
+  });
+}
+
+export type RecordedJointResult = {
+  group: string;
+  row: number | null;
+  models: string[];
+  covariance: string[][];
+  correlation: (string | null)[][];
+};
+
+function textMatrix(value: unknown): (string | null)[][] | null {
+  if (!Array.isArray(value)) return null;
+  const rows: (string | null)[][] = [];
+  for (const row of value) {
+    if (!Array.isArray(row)) return null;
+    rows.push(
+      row.map((cell: unknown) => (typeof cell === "string" ? cell : null)),
+    );
+  }
+  return rows;
+}
+
+export function recordedJointResults(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+): RecordedJointResult[] {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  const entries = isRecord(envelope) ? envelope.jointResults : undefined;
+  if (!Array.isArray(entries)) return [];
+  return entries.flatMap((entry: unknown) => {
+    if (!isRecord(entry) || typeof entry.group !== "string") return [];
+    const models = Array.isArray(entry.models)
+      ? entry.models.filter(
+          (model: unknown): model is string => typeof model === "string",
+        )
+      : [];
+    const covariance = textMatrix(entry.covariance);
+    const correlation = textMatrix(entry.correlation);
+    if (covariance === null || correlation === null) return [];
+    return [
+      {
+        group: entry.group,
+        row: typeof entry.row === "number" ? entry.row : null,
+        models,
+        covariance: covariance.map((row) => row.map((cell) => cell ?? "")),
+        correlation,
+      },
+    ];
+  });
+}
+
+export type RecordedFitPoint = {
+  row: number;
+  x: string;
+  y: string;
+  standardUncertainty: string | null;
+  sharedVariance: string | null;
+};
+
+export type RecordedFitPrediction = {
+  x: string;
+  value: string;
+  standardUncertainty: string;
+  coverageFactor: string | null;
+  expandedUncertainty: string | null;
+  atPoint: boolean;
+};
+
+export type RecordedFitResult = {
+  key: string;
+  inputFingerprint: string | null;
+  resultFingerprint: string | null;
+  points: RecordedFitPoint[];
+  parameters: { power: number; value: string; standardUncertainty: string }[];
+  correlation: (string | null)[][];
+  degreesOfFreedom: string | null;
+  residualDegreesOfFreedom: string | null;
+  residualSumOfSquares: string | null;
+  residualStandardDeviation: string | null;
+  consistent: boolean | null;
+  refit: RecordedFitRefit | null;
+  predictions: RecordedFitPrediction[];
+  range: { low: string; high: string } | null;
+};
+
+export type RecordedFitRefit = {
+  standardDeviation: string;
+  firstChiSquared: string;
+  chiSquared: string;
+};
+
+function recordedFitRefit(entry: unknown): RecordedFitRefit | null {
+  if (!isRecord(entry)) return null;
+  const standardDeviation = textOf(entry.standardDeviation);
+  const firstChiSquared = textOf(entry.firstChiSquared);
+  const chiSquared = textOf(entry.chiSquared);
+  return standardDeviation === null ||
+    firstChiSquared === null ||
+    chiSquared === null
+    ? null
+    : { standardDeviation, firstChiSquared, chiSquared };
+}
+
+function recordedFitPoint(entry: unknown): RecordedFitPoint[] {
+  if (!isRecord(entry) || typeof entry.row !== "number") return [];
+  const x = textOf(entry.x);
+  const y = textOf(entry.y);
+  if (x === null || y === null) return [];
+  return [
+    {
+      row: entry.row,
+      x,
+      y,
+      standardUncertainty: textOf(entry.standardUncertainty),
+      sharedVariance: textOf(entry.sharedVariance),
+    },
+  ];
+}
+
+function recordedFitPrediction(entry: unknown): RecordedFitPrediction[] {
+  if (!isRecord(entry)) return [];
+  const x = textOf(entry.x);
+  const value = textOf(entry.value);
+  const standardUncertainty = textOf(entry.standardUncertainty);
+  if (x === null || value === null || standardUncertainty === null) return [];
+  return [
+    {
+      x,
+      value,
+      standardUncertainty,
+      coverageFactor: textOf(entry.coverageFactor),
+      expandedUncertainty: textOf(entry.expandedUncertainty),
+      atPoint: entry.atPoint === true,
+    },
+  ];
+}
+
+export function recordedFitResults(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+): RecordedFitResult[] {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  const entries = isRecord(envelope) ? envelope.fitResults : undefined;
+  if (!Array.isArray(entries)) return [];
+  return entries.flatMap((entry: unknown) => {
+    if (!isRecord(entry) || typeof entry.key !== "string") return [];
+    const range = isRecord(entry.range) ? entry.range : null;
+    const low = range ? textOf(range.low) : null;
+    const high = range ? textOf(range.high) : null;
+    return [
+      {
+        key: entry.key,
+        inputFingerprint: textOf(entry.inputFingerprint),
+        resultFingerprint: textOf(entry.resultFingerprint),
+        points: Array.isArray(entry.points)
+          ? entry.points.flatMap(recordedFitPoint)
+          : [],
+        parameters: Array.isArray(entry.parameters)
+          ? entry.parameters.flatMap((parameter: unknown) => {
+              if (!isRecord(parameter)) return [];
+              const value = textOf(parameter.value);
+              const standardUncertainty = textOf(parameter.standardUncertainty);
+              return typeof parameter.power === "number" &&
+                value !== null &&
+                standardUncertainty !== null
+                ? [{ power: parameter.power, value, standardUncertainty }]
+                : [];
+            })
+          : [],
+        correlation: textMatrix(entry.correlation) ?? [],
+        degreesOfFreedom: textOf(entry.degreesOfFreedom),
+        residualDegreesOfFreedom: textOf(entry.residualDegreesOfFreedom),
+        residualSumOfSquares: textOf(entry.residualSumOfSquares),
+        residualStandardDeviation: textOf(entry.residualStandardDeviation),
+        consistent:
+          typeof entry.consistent === "boolean" ? entry.consistent : null,
+        refit: recordedFitRefit(entry.refit),
+        predictions: Array.isArray(entry.predictions)
+          ? entry.predictions.flatMap(recordedFitPrediction)
+          : [],
+        range: low !== null && high !== null ? { low, high } : null,
+      },
+    ];
+  });
+}
+
+const SUBSCRIPTS = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
+const SUPERSCRIPTS = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"];
+
+function digits(value: number, glyphs: readonly string[]): string {
+  return [...String(value)]
+    .map((digit) => glyphs[Number(digit)] ?? digit)
+    .join("");
+}
+
+export function curveFitParameterSymbol(power: number): string {
+  return `a${digits(power, SUBSCRIPTS)}`;
+}
+
+export function curveFitEquation(
+  powers: readonly number[],
+  center: string | null,
+): string {
+  const variable = center === null ? "x" : `(x − ${center})`;
+  const terms = powers.map((power) => {
+    const symbol = curveFitParameterSymbol(power);
+    if (power === 0) return symbol;
+    if (power === 1) return `${symbol}·${variable}`;
+    return `${symbol}·${variable}${digits(power, SUPERSCRIPTS)}`;
+  });
+  return `f(x) = ${terms.join(" + ")}`;
 }

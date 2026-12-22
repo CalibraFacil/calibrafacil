@@ -23,6 +23,31 @@ import { recordedExecution } from "./recorded-execution-fixture";
 
 const QR = "data:image/png;base64,R09MREVO";
 
+const ECCENTRICITY_COLUMNS = [
+  {
+    key: "posicao",
+    label: "Posição",
+    type: "text" as const,
+    role: "position" as const,
+  },
+  {
+    key: "antes",
+    label: "Antes",
+    type: "number" as const,
+    unit: "g",
+    role: "reading" as const,
+    phase: "before" as const,
+  },
+  {
+    key: "apos",
+    label: "Após",
+    type: "number" as const,
+    unit: "g",
+    role: "reading" as const,
+    phase: "after" as const,
+  },
+];
+
 function goldenJob(
   overrides: Partial<CertificateJobData> = {},
 ): CertificateJobData {
@@ -139,7 +164,6 @@ function goldenJob(
       methodId: 6,
       methodName: "Massa — balança",
       methodVersion: 3,
-      accreditedScope: true,
       engineVersion: "2.4.0",
       methodFingerprint: "mfp-1234",
       certificateContent: {
@@ -151,6 +175,8 @@ function goldenJob(
           key: "pontos",
           label: "Pontos",
           type: "table",
+          tableRole: "calibration_points",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -160,6 +186,34 @@ function goldenJob(
               quantityKind: "reference",
             },
           ],
+        },
+        {
+          key: "repeticoes",
+          label: "Repetibilidade",
+          type: "table",
+          tableRole: "repeatability",
+          columns: [
+            {
+              key: "condicao",
+              label: "Condição",
+              type: "text",
+              role: "condition",
+            },
+            ...["leitura_1", "leitura_2", "leitura_3"].map((key) => ({
+              key,
+              label: key,
+              type: "number" as const,
+              unit: "g",
+              role: "reading" as const,
+            })),
+          ],
+        },
+        {
+          key: "excentric",
+          label: "Excentricidade",
+          type: "table",
+          tableRole: "eccentricity",
+          columns: ECCENTRICITY_COLUMNS,
         },
       ],
       formulas: [
@@ -385,23 +439,17 @@ function diagramJob(): CertificateJobData {
     ...base,
     methodSnapshot: {
       ...base.methodSnapshot,
-      dataFields: [
-        ...(base.methodSnapshot.dataFields ?? []),
-        {
-          key: "excentric",
-          label: "Excentricidade",
-          type: "table",
-          eccentricityIndicator: {
-            enabled: true,
-            variant: "circular_platform",
-          },
-          columns: [
-            { key: "posicao", label: "Posição", type: "text" },
-            { key: "antes", label: "Antes", type: "number", unit: "g" },
-            { key: "apos", label: "Após", type: "number", unit: "g" },
-          ],
-        },
-      ],
+      dataFields: (base.methodSnapshot.dataFields ?? []).map((field) =>
+        field.key === "excentric"
+          ? {
+              ...field,
+              eccentricityIndicator: {
+                enabled: true,
+                variant: "circular_platform",
+              },
+            }
+          : field,
+      ),
     },
   };
 }
@@ -561,8 +609,8 @@ describe("es-MX is es with Mexico's numbers", () => {
       expect(mx).toContain("2.00");
       expect(es).toContain("2,00");
       if (scenario.job.environmentalSnapshot) {
-        expect(mx).toContain("1,013.3 hPa");
-        expect(es).toContain("1.013,3 hPa");
+        expect(mx).toContain("1,013.2 hPa");
+        expect(es).toContain("1.013,2 hPa");
       }
     });
   }
@@ -640,11 +688,11 @@ describe("the bilingual certificate (fr-CA+en)", () => {
   });
 
   it("writes every number as fr-CA does, in the English sentences too", () => {
-    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("1\u00a0013,2 hPa");
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
     expect(html).toMatch(
-      /lang="en">Results before adjustment: The reported measurement uncertainty is the expanded uncertainty[^<]*approximately 95,45 %\./,
+      /lang="en">Results before adjustment: The reported expanded measurement uncertainty is stated as the standard measurement uncertainty[^<]*approximately 95 %\./,
     );
   });
 
@@ -932,12 +980,12 @@ describe("layout 1.5.0: the German certificate", () => {
     expect(html).toContain("erweiterte Messunsicherheit");
     expect(html).toContain("Erweiterungsfaktor k ergibt");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("Überdeckungswahrscheinlichkeit von etwa 95,45 %");
+    expect(html).toContain("Überdeckungswahrscheinlichkeit von etwa 95 %");
     expect(html).not.toMatch(/Eichschein|geeicht/);
   });
 
   it("writes numbers and dates as Germany does", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain("26.06.2026");
     expect(html).toContain("Canoas/RS, 26. Juni 2026");
     expect(html).toContain(
@@ -973,7 +1021,7 @@ describe("layout 1.5.0: the bilingual German/English certificate", () => {
   });
 
   it("writes every number as German does, in the English sentences too", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).not.toMatch(/<td class="num">\d+\.\d+<\/td>/);
     expect(html).toContain(
@@ -998,10 +1046,10 @@ describe("layout 1.5.0: the French-of-France certificate", () => {
 
   it("writes France's numbers, dates and typography", () => {
     expect(html).toContain('<html lang="fr-FR" data-pdf-layout="certificate"');
-    expect(html).toContain("1\u202f013,3 hPa");
+    expect(html).toContain("1\u202f013,2 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, le 26 juin 2026");
-    expect(html).toContain("environ 95,45\u00a0%");
+    expect(html).toContain("environ 95\u00a0%");
     expect(html).toContain("Certificat d’étalonnage");
     expect(html).toContain(
       'Page <span class="pageNumber"></span> sur <span class="totalPages"></span>',
@@ -1098,14 +1146,14 @@ describe("layout 1.6.0: the Italian certificate", () => {
       "fattore di copertura k, indicato per ciascun punto",
     );
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("probabilità di copertura di circa il 95,45 %");
+    expect(html).toContain("probabilità di copertura di circa il 95 %");
     expect(html).not.toMatch(/calibrazion|tracciabilit/);
     expect(html.match(/verificazion/g)).toEqual(["verificazion"]);
     expect(html).toContain("non sostituisce la verificazione periodica");
   });
 
   it("writes numbers and dates as Italy does", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, 26 giugno 2026");
     expect(html).toContain(
@@ -1134,13 +1182,13 @@ describe("layout 1.6.0: the Dutch certificate", () => {
     expect(html).toContain("uitgebreide meetonzekerheid");
     expect(html).toContain("dekkingsfactor k die voor elk meetpunt");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95,45 %");
+    expect(html).toContain("dekkingswaarschijnlijkheid van ongeveer 95 %");
     expect(html).not.toMatch(/\b(?:ge)?ijk/);
     expect(html.match(/keuring/g)).toEqual(["keuring"]);
   });
 
   it("writes numbers and dates as the Netherlands does", () => {
-    expect(html).toContain("1.013,3 hPa");
+    expect(html).toContain("1.013,2 hPa");
     expect(html).toContain("26-06-2026");
     expect(html).toContain("Canoas/RS, 26 juni 2026");
     expect(html).toContain(
@@ -1169,7 +1217,7 @@ describe("layout 1.6.0: the Polish certificate", () => {
     );
     expect(html).toContain('<td class="num">2,20</td>');
     expect(html).toContain(
-      "prawdopodobieństwu rozszerzenia wynoszącemu około 95,45 %",
+      "prawdopodobieństwu rozszerzenia wynoszącemu około 95 %",
     );
     expect(html).not.toMatch(/sprawdzeni|kalibrac/);
     expect(html.match(/legalizac/g)).toEqual(["legalizac"]);
@@ -1177,7 +1225,7 @@ describe("layout 1.6.0: the Polish certificate", () => {
   });
 
   it("writes numbers and dates as Poland does", () => {
-    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("1\u00a0013,2 hPa");
     expect(html).toContain("26.06.2026");
     expect(html).toContain("Canoas/RS, 26 czerwca 2026");
     expect(html).toContain(
@@ -1202,15 +1250,13 @@ describe("layout 1.6.0: the European Portuguese certificate", () => {
     expect(html).toContain("incerteza expandida");
     expect(html).toContain("fator de expansão k, indicado para cada ponto");
     expect(html).toContain('<td class="num">2,20</td>');
-    expect(html).toContain(
-      "probabilidade de expansão de aproximadamente 95,45 %",
-    );
+    expect(html).toContain("probabilidade de expansão de aproximadamente 95 %");
     expect(html).toContain("Humidade relativa");
     expect(html).not.toContain("abrangência");
   });
 
   it("writes numbers and dates as Portugal does", () => {
-    expect(html).toContain("1\u00a0013,3 hPa");
+    expect(html).toContain("1\u00a0013,2 hPa");
     expect(html).toContain("26/06/2026");
     expect(html).toContain("Canoas/RS, 26 de junho de 2026");
   });

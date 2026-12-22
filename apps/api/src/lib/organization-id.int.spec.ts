@@ -181,13 +181,13 @@ describe("organization_id on every tenant table (migration 0118)", () => {
         jobId: a.jobId,
         standardId: a.standardId,
       });
-      const [{ count }] = executeRows(
+      const [countRow] = executeRows(
         await db.execute(
           sql`select count(*)::text as count from job_standard where organization_id = ${a.orgId}`,
         ),
         z.object({ count: z.string() }),
       );
-      expect(count).toBe("1");
+      expect(countRow?.count).toBe("1");
     });
 
     it("REQ-ORG-3: an installment, an invoice line and a receipt of org B cannot hang off org A's document / installment", async () => {
@@ -331,13 +331,13 @@ describe("organization_id on every tenant table (migration 0118)", () => {
             eq(billingDocument.organizationId, a.orgId),
           ),
         );
-      const [{ count }] = executeRows(
+      const [countRow] = executeRows(
         await db.execute(
           sql`select (select count(*) from billing_document_item) + (select count(*) from receivable_installment) as count`,
         ),
         z.object({ count: z.string() }),
       ).map((row) => ({ count: String(row.count) }));
-      expect(count).toBe("0");
+      expect(countRow?.count).toBe("0");
     });
   });
 });

@@ -248,52 +248,47 @@ export async function recordServiceOrderEvent(
     userAgent: event.userAgent ?? null,
   });
 
-  const newStatus =
-    event.newValue !== undefined &&
-    event.newValue !== null &&
-    typeof event.newValue === "object" &&
-    "status" in event.newValue &&
-    typeof event.newValue.status === "string"
-      ? event.newValue.status
-      : null;
-
-  const oldStatus =
-    event.oldValue !== undefined &&
-    event.oldValue !== null &&
-    typeof event.oldValue === "object" &&
-    "status" in event.oldValue &&
-    typeof event.oldValue.status === "string"
-      ? event.oldValue.status
-      : null;
-
-  if (newStatus === null || newStatus === oldStatus) {
-    return { statusEmailEventKey: null };
-  }
-  const descriptor = getStatusEmailDescriptor(newStatus);
-  if (descriptor === undefined) return { statusEmailEventKey: null };
+  const row = statusEmailOutboxRow(event);
+  if (row === null) return { statusEmailEventKey: null };
 
   await executor
     .insert(serviceOrderEmailOutbox)
-    .values({
-      organizationId: event.organizationId,
-      unitId: event.unitId ?? null,
-      serviceOrderId: event.serviceOrderId,
-      eventKey: descriptor.eventKey,
-      targetStatus: newStatus,
-      payload: {
-        status: newStatus,
-        serviceOrderId: event.serviceOrderId,
-        organizationId: event.organizationId,
-      } satisfies Record<string, unknown>,
-      attempts: 0,
-    })
+    .values(row)
     .onConflictDoNothing({
       target: [
         serviceOrderEmailOutbox.serviceOrderId,
         serviceOrderEmailOutbox.eventKey,
       ],
     });
-  return { statusEmailEventKey: descriptor.eventKey };
+  return { statusEmailEventKey: row.eventKey };
+}
+
+function statusOf(value: Record<string, unknown> | undefined): string | null {
+  const status = value?.status;
+  return typeof status === "string" ? status : null;
+}
+
+export function statusEmailOutboxRow(
+  event: ServiceOrderEventInput,
+): typeof serviceOrderEmailOutbox.$inferInsert | null {
+  const newStatus = statusOf(event.newValue);
+  const oldStatus = statusOf(event.oldValue);
+  if (newStatus === null || newStatus === oldStatus) return null;
+  const descriptor = getStatusEmailDescriptor(newStatus);
+  if (descriptor === undefined) return null;
+  return {
+    organizationId: event.organizationId,
+    unitId: event.unitId ?? null,
+    serviceOrderId: event.serviceOrderId,
+    eventKey: descriptor.eventKey,
+    targetStatus: newStatus,
+    payload: {
+      status: newStatus,
+      serviceOrderId: event.serviceOrderId,
+      organizationId: event.organizationId,
+    },
+    attempts: 0,
+  };
 }
 
 export async function getOrCreateServiceOrderSettings(

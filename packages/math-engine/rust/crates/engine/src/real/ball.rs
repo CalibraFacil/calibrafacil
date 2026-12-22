@@ -171,17 +171,6 @@ impl Ball {
         Ball::ratio(x.numerator(), x.denominator(), prec, work)
     }
 
-    /// `sqrt(n)` of a non-negative integer: `m = ⌊sqrt(n·2^2p)⌋ = ⌊sqrt(n)·2^p⌋`,
-    /// within one ulp: `r = 1`.
-    pub fn sqrt_integer(n: &BigInt, prec: usize, work: &mut Work) -> Result<Ball, RealError> {
-        let scaled = int::shl(n, prec.saturating_mul(2), work)?;
-        Ok(Ball {
-            mid: int::sqrt_floor(&scaled, work)?,
-            rad: BigInt::one(),
-            prec,
-        })
-    }
-
     /// Widens the ball by `extra` ulps: for a bound the caller proved (a
     /// series' tail).
     pub fn widen(&self, extra: &BigInt, work: &mut Work) -> Result<Ball, RealError> {

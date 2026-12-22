@@ -627,7 +627,7 @@ describe("financial ERP integration config", () => {
 
     expect(generic.baseUrl).toBe("https://erp.example.com");
     expect("provider" in contaAzul && contaAzul.provider).toBe("conta_azul");
-    if (!("provider" in contaAzul)) {
+    if (!("provider" in contaAzul) || contaAzul.provider !== "conta_azul") {
       throw new Error("expected Conta Azul config");
     }
     expect(contaAzul.provider).toBe("conta_azul");

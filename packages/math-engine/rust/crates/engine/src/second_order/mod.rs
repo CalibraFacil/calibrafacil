@@ -1,5 +1,7 @@
 //! The second-order assessment of GUM Amendment 1:2026 (SPEC.md, section 6),
-//! in binary64, by Taylor-mode automatic differentiation.
+//! in binary64, by Taylor-mode automatic differentiation; correlated inputs
+//! as jointly normal, whitened by the Cholesky factor of their covariance
+//! matrix (`whiten.rs`).
 //!
 //! ```text
 //! jet           truncated bivariate Taylor polynomials of degree 3 and their arithmetic
@@ -9,6 +11,8 @@
 //! passes        the model on jets, one pass per pair of active inputs
 //! summation     compensated summation
 //! text          a double as decimal text to a stated number of significant digits
+//! certify       the proved error of each call of an elementary function
+//! whiten        correlated inputs as independent directions
 //! error         the error and reason types
 //! ```
 //!
@@ -134,8 +138,11 @@
 //! values (half a unit in the last place each), the literals of the formula
 //! likewise unless they are exact, the kurtoses likewise, `u_c^2` from
 //! [`Options::first_order_variance`] likewise (the nearest double of the
-//! exact first-order variance), and each elementary function as accurate to
-//! four units in its last place. The figures leave with their bounds
+//! exact first-order variance), and each call of an elementary function
+//! within the distance to its exact value that the exact layer proves for
+//! that call (`certify.rs`: no accuracy is assumed of any function). The
+//! figures are therefore enclosures: each exact figure lies within its bound
+//! of the computed one. The figures leave with their bounds
 //! ([`Bounds`]); [`bounded_text`] writes a figure no finer than its bound
 //! allows. When the bound on the relative increase exceeds
 //! [`RATIO_BOUND_LIMIT`] (times the ratio when the ratio is above one), or the bound on the shift exceeds
@@ -210,6 +217,7 @@
 //! checks the bits natively against `wasm32-wasip1`.
 
 mod bounded;
+mod certify;
 mod coefficients;
 mod error;
 mod jet;
@@ -218,24 +226,24 @@ mod program;
 mod scalar;
 mod summation;
 mod text;
+mod whiten;
 
 use crate::binary64;
 use crate::tree::FormulaTree;
 
-use passes::{Coefficients, Passes, build_tables};
+use passes::{Coefficients, Direction, Passes, build_tables};
 use program::Program;
 use summation::Sum;
 
 pub use bounded::Bounded;
-pub use error::{Reason, SecondOrderError};
+pub use certify::{Certified, Certify, ExactCertificates, Uncertified};
+pub use error::{Fail, Reason, SecondOrderError};
 pub use jet::Jet;
 pub use program::MAX_NODES;
 pub use text::{
     PLAIN_INTEGER_DIGITS, SIGNIFICANT_DIGITS, bounded_text, quantum_at_or_above, resolution_text,
     significant_text, six_significant_digits,
 };
-
-use error::Fail;
 
 /// The kurtosis of a normal input: its fourth central moment over `u^4`.
 pub const NORMAL_KURTOSIS: f64 = 3.0;
@@ -335,8 +343,21 @@ impl Input {
     }
 }
 
+/// Inputs joined by relationships: their positions in the input list (in
+/// increasing order) and their covariance matrix row by row, each entry the
+/// double nearest to the exact covariance (the variance on the diagonal)
+/// with a bound on its distance to it. The assessment takes them as jointly
+/// normal (`whiten.rs`); a member that is not active (left out, of zero
+/// uncertainty, or not read by the formula) is dropped with its row and
+/// column.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Group {
+    pub members: Vec<usize>,
+    pub covariance: Vec<Bounded>,
+}
+
 /// How an assessment is made.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Options {
     /// The most work an assessment may need (see the module documentation).
     pub work_limit: u64,
@@ -355,6 +376,8 @@ pub struct Options {
     /// leaves rounding noise in its `c10` that reaches the fourth digit of
     /// `u_c^2`, and a zero `u_c^2` becomes a tiny positive one.
     pub first_order_variance: Option<f64>,
+    /// The groups of correlated inputs (none: every input independent).
+    pub groups: Vec<Group>,
 }
 
 impl Default for Options {
@@ -363,6 +386,7 @@ impl Default for Options {
             work_limit: DEFAULT_WORK_LIMIT,
             left_out_variance: 0.0,
             first_order_variance: None,
+            groups: Vec::new(),
         }
     }
 }
@@ -593,6 +617,7 @@ fn near_domain_edge(
                     break;
                 }
                 Err(Fail::Internal(what)) => return Err(SecondOrderError::Internal { what }),
+                Err(Fail::WorkSpent) => return Err(SecondOrderError::BudgetSpent),
             }
         }
         if let Some(slot) = point.get_mut(position) {
@@ -618,16 +643,16 @@ fn checked(value: Bounded) -> Result<Bounded, Fail> {
 
 fn combine(
     coefficients: &Coefficients,
-    inputs: &[Input],
+    directions: &[Direction],
     options: &Options,
 ) -> Result<SecondOrder, Fail> {
-    let missing = Fail::Internal("an active input is missing");
+    let missing = Fail::Internal("a direction is missing");
     let one = Bounded::exact(1.0);
     let mut first = Sum::default();
     let mut shift = Sum::default();
     let mut increment = Sum::default();
-    for (position, &input) in coefficients.active.iter().enumerate() {
-        let kurtosis = Bounded::rounded(inputs.get(input).ok_or(missing)?.kurtosis);
+    for (position, direction) in directions.iter().enumerate() {
+        let kurtosis = Bounded::rounded(direction.kurtosis);
         let c10 = *coefficients.c10.get(position).ok_or(missing)?;
         let c20 = *coefficients.c20.get(position).ok_or(missing)?;
         let c30 = *coefficients.c30.get(position).ok_or(missing)?;
@@ -724,14 +749,139 @@ pub fn imprecision(numbers: &SecondOrder) -> Option<&'static str> {
     None
 }
 
+/// The directions of the assessment (`passes.rs`): one per active input
+/// that is in no group, in input order, and those of each group's factor
+/// (`whiten.rs`) where its first active member stands; and, for the check
+/// of SPEC 6, the inputs of the groups whose own first-order terms need a
+/// pass of their own.
+fn directions(
+    program: &Program,
+    inputs: &[Input],
+    active: &[usize],
+    scales: &[Bounded],
+    options: &Options,
+) -> Result<(Vec<Direction>, Vec<usize>), Fail> {
+    let mut group_of = vec![None; inputs.len()];
+    for (index, group) in options.groups.iter().enumerate() {
+        for &member in &group.members {
+            if let Some(slot) = group_of.get_mut(member) {
+                *slot = Some(index);
+            }
+        }
+    }
+    let is_active = |position: usize| active.binary_search(&position).is_ok();
+    let mut found = Vec::new();
+    let mut grouped = Vec::new();
+    let mut done = vec![false; options.groups.len()];
+    for &position in active {
+        let input = inputs
+            .get(position)
+            .ok_or(Fail::Internal("an active input is missing"))?;
+        let scale = *scales
+            .get(position)
+            .ok_or(Fail::Internal("an active input is missing"))?;
+        match group_of.get(position).copied().flatten() {
+            None => found.push(Direction::single(program, position, scale, input.kurtosis)),
+            Some(index) => {
+                grouped.push(position);
+                if done.get(index).copied().unwrap_or(true) {
+                    continue;
+                }
+                if let Some(slot) = done.get_mut(index) {
+                    *slot = true;
+                }
+                let group = options
+                    .groups
+                    .get(index)
+                    .ok_or(Fail::Internal("a group is missing"))?;
+                let count = group.members.len();
+                let kept: Vec<usize> = (0..count)
+                    .filter(|&row| group.members.get(row).is_some_and(|&m| is_active(m)))
+                    .collect();
+                let mut covariance = Vec::with_capacity(kept.len().saturating_mul(kept.len()));
+                for &row in &kept {
+                    for &column in &kept {
+                        covariance.push(
+                            *group
+                                .covariance
+                                .get(row.saturating_mul(count).saturating_add(column))
+                                .ok_or(Fail::Internal("a covariance is missing"))?,
+                        );
+                    }
+                }
+                let positions: Vec<usize> = kept
+                    .iter()
+                    .filter_map(|&row| group.members.get(row).copied())
+                    .collect();
+                found.extend(whiten::directions(program, &positions, &covariance)?);
+            }
+        }
+    }
+    Ok((found, grouped))
+}
+
+/// The members of the groups that are active, and the work of factoring
+/// their groups.
+fn group_work(options: &Options, active: &[usize]) -> (usize, u64) {
+    let mut members = 0_usize;
+    let mut work = 0_u64;
+    for group in &options.groups {
+        let kept = group
+            .members
+            .iter()
+            .filter(|member| active.binary_search(member).is_ok())
+            .count();
+        members = members.saturating_add(kept);
+        work = work.saturating_add(whiten::work(kept));
+    }
+    (members, work)
+}
+
+fn validate_groups(inputs: &[Input], options: &Options) -> Result<(), SecondOrderError> {
+    let mut seen = vec![false; inputs.len()];
+    for group in &options.groups {
+        let count = group.members.len();
+        if group.covariance.len() != count.saturating_mul(count)
+            || group
+                .members
+                .windows(2)
+                .any(|pair| pair.first() >= pair.last())
+        {
+            return Err(SecondOrderError::InvalidOptions {
+                reason: "a group's members are not increasing or its matrix is not square",
+            });
+        }
+        for &member in &group.members {
+            match seen.get_mut(member) {
+                Some(slot) if !*slot => *slot = true,
+                _ => {
+                    return Err(SecondOrderError::InvalidOptions {
+                        reason: "a group names an input twice or one that does not exist",
+                    });
+                }
+            }
+        }
+        if group.covariance.iter().any(|entry| {
+            !(entry.value.is_finite() && entry.bound.is_finite() && entry.bound >= 0.0)
+        }) {
+            return Err(SecondOrderError::InvalidOptions {
+                reason: "a covariance is not a finite number with a finite bound",
+            });
+        }
+    }
+    Ok(())
+}
+
 /// The assessment and, when the passes ran, the scaled coefficients they
 /// produced (for the tests).
 fn run<T: FormulaTree + ?Sized>(
     tree: &T,
     inputs: &[Input],
     options: &Options,
+    certify: &mut dyn Certify,
 ) -> Result<(Assessment, Option<Coefficients>), SecondOrderError> {
     validate(inputs, options)?;
+    validate_groups(inputs, options)?;
     let symbols: Vec<&str> = inputs.iter().map(|input| input.symbol.as_str()).collect();
     let candidate: Vec<bool> = inputs
         .iter()
@@ -745,7 +895,23 @@ fn run<T: FormulaTree + ?Sized>(
         .filter(|(_, (candidate, referenced))| **candidate && **referenced)
         .map(|(position, _)| position)
         .collect();
-    let needed = work_needed(program.ops.len(), active.len())?;
+    // A group of m inputs gives at most m directions, so the dense count of
+    // the passes over the active inputs bounds that over the directions; the
+    // group members' own first-order passes (the check of SPEC 6) and the
+    // factors are charged beside it.
+    let (grouped, factoring) = group_work(options, &active);
+    let overflow = SecondOrderError::Internal {
+        what: "the work does not fit in 64 bits",
+    };
+    let needed = work_needed(program.ops.len(), active.len())?
+        .checked_add(
+            units(program.ops.len())?
+                .checked_mul(JET_PASS_UNITS)
+                .and_then(|pass| pass.checked_mul(units(grouped).ok()?))
+                .ok_or(overflow.clone())?,
+        )
+        .and_then(|total| total.checked_add(factoring))
+        .ok_or(overflow)?;
     if needed > options.work_limit {
         return Err(SecondOrderError::WorkExceeded {
             needed,
@@ -770,6 +936,13 @@ fn run<T: FormulaTree + ?Sized>(
         first_order_terms,
         computed,
     };
+    let fatal = |error: Fail| match error {
+        Fail::WorkSpent => SecondOrderError::BudgetSpent,
+        Fail::Internal(what) => SecondOrderError::Internal { what },
+        Fail::Unavailable(_) => SecondOrderError::Internal {
+            what: "an unavailable outcome taken as fatal",
+        },
+    };
     let estimates: Vec<f64> = inputs.iter().map(|input| input.estimate).collect();
     let estimate_bounds: Vec<f64> = inputs
         .iter()
@@ -781,7 +954,13 @@ fn run<T: FormulaTree + ?Sized>(
         .collect();
     let mut values = Vec::new();
     let mut bounds = Vec::new();
-    let value = match program.run_bounded(&estimates, &estimate_bounds, &mut values, &mut bounds) {
+    let value = match program.run_bounded(
+        &estimates,
+        &estimate_bounds,
+        &mut values,
+        &mut bounds,
+        certify,
+    ) {
         Ok(value) => value,
         Err(Fail::Unavailable(reason)) => {
             return Ok((
@@ -795,9 +974,9 @@ fn run<T: FormulaTree + ?Sized>(
                 None,
             ));
         }
-        Err(Fail::Internal(what)) => return Err(SecondOrderError::Internal { what }),
+        Err(error) => return Err(fatal(error)),
     };
-    let tables = match build_tables(&program, &values, &bounds) {
+    let tables = match build_tables(&program, &values, &bounds, certify) {
         Ok(tables) => tables,
         Err(Fail::Unavailable(reason)) => {
             let mut scratch = Vec::new();
@@ -813,7 +992,7 @@ fn run<T: FormulaTree + ?Sized>(
                 None,
             ));
         }
-        Err(Fail::Internal(what)) => return Err(SecondOrderError::Internal { what }),
+        Err(error) => return Err(fatal(error)),
     };
     let scales: Vec<Bounded> = inputs
         .iter()
@@ -835,25 +1014,68 @@ fn run<T: FormulaTree + ?Sized>(
         bounds: &bounds,
         tables: &tables,
         estimates: &bounded_estimates,
-        scales: &scales,
     };
-    let computed = passes.coefficients(&active).and_then(|coefficients| {
-        combine(&coefficients, inputs, options).map(|numbers| (coefficients, numbers))
+    let (directions, grouped) = match directions(&program, inputs, &active, &scales, options) {
+        Ok(found) => found,
+        Err(error) => return Err(fatal(error)),
+    };
+    let computed = passes.coefficients(&directions).and_then(|coefficients| {
+        combine(&coefficients, &directions, options).map(|numbers| (coefficients, numbers))
+    });
+    // The first-order terms of the check of SPEC 6, input by input: a
+    // direction of one input gives its own; a group's members have a pass of
+    // their own.
+    let terms = computed.as_ref().ok().map(|(coefficients, _)| {
+        let mut terms: Vec<(usize, f64)> = directions
+            .iter()
+            .zip(&coefficients.c10)
+            .filter(|(direction, _)| {
+                direction
+                    .entries
+                    .first()
+                    .is_some_and(|(position, _)| grouped.binary_search(position).is_err())
+            })
+            .filter_map(|(direction, c10)| {
+                direction
+                    .entries
+                    .first()
+                    .map(|(position, _)| (*position, c10.value))
+            })
+            .collect();
+        let singles: Vec<Direction> = grouped
+            .iter()
+            .filter_map(|&position| {
+                let input = inputs.get(position)?;
+                Some(Direction::single(
+                    &program,
+                    position,
+                    *scales.get(position)?,
+                    input.kurtosis,
+                ))
+            })
+            .collect();
+        passes.first_order(&singles).map(|own| {
+            terms.extend(
+                grouped
+                    .iter()
+                    .copied()
+                    .zip(own.iter().map(|term| term.value)),
+            );
+            terms.sort_by_key(|(position, _)| *position);
+            terms
+                .into_iter()
+                .filter_map(|(position, term)| {
+                    inputs
+                        .get(position)
+                        .map(|input| (input.symbol.clone(), term))
+                })
+                .collect::<Vec<(String, f64)>>()
+        })
     });
     let mut scratch = Vec::new();
     let near = near_domain_edge(&program, inputs, &active, &mut scratch)?;
-    match computed {
-        Ok((coefficients, numbers)) => {
-            let terms = coefficients
-                .active
-                .iter()
-                .zip(&coefficients.c10)
-                .filter_map(|(&position, &c10)| {
-                    inputs
-                        .get(position)
-                        .map(|input| (input.symbol.clone(), c10.value))
-                })
-                .collect();
+    match (computed, terms) {
+        (Ok((coefficients, numbers)), Some(Ok(terms))) => {
             let outcome = if imprecision(&numbers).is_none() {
                 Outcome::Available(numbers)
             } else {
@@ -864,17 +1086,22 @@ fn run<T: FormulaTree + ?Sized>(
                 Some(coefficients),
             ))
         }
-        Err(Fail::Unavailable(reason)) => Ok((
-            finish(
-                near,
-                Outcome::Unavailable(reason),
-                Some(value),
-                Vec::new(),
+        (Err(Fail::Unavailable(reason)), _) | (Ok(_), Some(Err(Fail::Unavailable(reason)))) => {
+            Ok((
+                finish(
+                    near,
+                    Outcome::Unavailable(reason),
+                    Some(value),
+                    Vec::new(),
+                    None,
+                ),
                 None,
-            ),
-            None,
-        )),
-        Err(Fail::Internal(what)) => Err(SecondOrderError::Internal { what }),
+            ))
+        }
+        (Err(error), _) | (Ok(_), Some(Err(error))) => Err(fatal(error)),
+        (Ok(_), None) => Err(SecondOrderError::Internal {
+            what: "the terms of a computed assessment are missing",
+        }),
     }
 }
 
@@ -964,10 +1191,18 @@ pub fn first_order<T: FormulaTree + ?Sized>(
         terms: Err(reason),
         work,
     };
-    let value = match program.run_bounded(&estimates, &estimate_bounds, &mut values, &mut bounds) {
+    let mut certify = Uncertified;
+    let value = match program.run_bounded(
+        &estimates,
+        &estimate_bounds,
+        &mut values,
+        &mut bounds,
+        &mut certify,
+    ) {
         Ok(value) => value,
         Err(Fail::Unavailable(reason)) => return Ok(unavailable(reason)),
         Err(Fail::Internal(what)) => return Err(SecondOrderError::Internal { what }),
+        Err(Fail::WorkSpent) => return Err(SecondOrderError::BudgetSpent),
     };
     let fail = |error: Fail| match error {
         Fail::Unavailable(reason) => Ok(FirstOrder {
@@ -976,8 +1211,9 @@ pub fn first_order<T: FormulaTree + ?Sized>(
             work,
         }),
         Fail::Internal(what) => Err(SecondOrderError::Internal { what }),
+        Fail::WorkSpent => Err(SecondOrderError::BudgetSpent),
     };
-    let tables = match build_tables(&program, &values, &bounds) {
+    let tables = match build_tables(&program, &values, &bounds, &mut certify) {
         Ok(tables) => tables,
         Err(error) => return fail(error),
     };
@@ -1001,9 +1237,19 @@ pub fn first_order<T: FormulaTree + ?Sized>(
         bounds: &bounds,
         tables: &tables,
         estimates: &bounded_estimates,
-        scales: &scales,
     };
-    let terms = match passes.first_order(&active) {
+    let singles: Vec<Direction> = active
+        .iter()
+        .filter_map(|&position| {
+            Some(Direction::single(
+                &program,
+                position,
+                *scales.get(position)?,
+                NORMAL_KURTOSIS,
+            ))
+        })
+        .collect();
+    let terms = match passes.first_order(&singles) {
         Ok(terms) => terms,
         Err(error) => return fail(error),
     };
@@ -1031,12 +1277,18 @@ pub fn first_order<T: FormulaTree + ?Sized>(
 /// quantity among its arguments, a formula it cannot compile, a work limit
 /// exceeded. A model that cannot be assessed at these estimates is not an
 /// error; see [`Outcome::Unavailable`].
+///
+/// The error of every elementary function the bounds read is taken from
+/// `certify` (`certify.rs`): [`ExactCertificates`] proves each, charged to
+/// the request's work budget ([`SecondOrderError::BudgetSpent`] when it is
+/// spent).
 pub fn assess<T: FormulaTree + ?Sized>(
     tree: &T,
     inputs: &[Input],
     options: &Options,
+    certify: &mut dyn Certify,
 ) -> Result<Assessment, SecondOrderError> {
-    run(tree, inputs, options).map(|(assessment, _)| assessment)
+    run(tree, inputs, options, certify).map(|(assessment, _)| assessment)
 }
 
 #[cfg(test)]

@@ -150,7 +150,26 @@ pub struct McCheck {
     pub d_low: String,
     pub d_high: String,
     pub delta: String,
-    pub validated: bool,
+    /// What δ was formed from: `gum` (u_c), `secondOrder` (u₂) or
+    /// `monteCarlo` (the run's u(y), where the result compared has a
+    /// standard uncertainty of zero).
+    pub delta_basis: &'static str,
+    /// The standard errors of the run's two endpoints, which are those of
+    /// `d_low` and `d_high`.
+    pub standard_error_low: String,
+    pub standard_error_high: String,
+    /// Where each endpoint of the interval compared lies against the run's:
+    /// `inside` (that end of the compared interval is inside the run's: it
+    /// is shorter there), `outside` (longer there) or `equal`, decided
+    /// exactly.
+    pub side_low: &'static str,
+    pub side_high: &'static str,
+    /// Each endpoint's state: `within` (d + 2s ≤ δ), `undecided` or `beyond`
+    /// (d − 2s > δ).
+    pub state_low: &'static str,
+    pub state_high: &'static str,
+    /// `validated`, `notValidated` or `inconclusive` (SPEC 7).
+    pub verdict: &'static str,
 }
 
 /// What a Monte Carlo run reports (SPEC.md, section 7), to 6 significant digits.
@@ -163,6 +182,11 @@ pub struct MonteCarloResult {
     /// request stated, or the model's own (PROTOCOL.md 4.4). `None` for a
     /// fixed number of trials.
     pub trial_cap: Option<u64>,
+    /// For the adaptive procedure: the tolerance its stopping test aimed at
+    /// (δ/5, δ from the GUM u_c) and the one it reached. `None` for a fixed
+    /// number of trials, and `tolerance` also where δ does not exist.
+    pub tolerance: Option<String>,
+    pub achieved_tolerance: Option<String>,
     /// The seed used, as decimal text.
     pub seed: String,
     /// `None` where the mean does not exist (a t input with two degrees of freedom or fewer).
@@ -193,6 +217,9 @@ pub struct ModelResult {
     pub coverage_factor: String,
     /// `None` where the model fixes the coverage factor.
     pub coverage_probability: Option<String>,
+    /// The degrees of freedom the coverage factor was taken at (`Infinity`
+    /// when infinite); `None` where the model fixes the coverage factor.
+    pub coverage_degrees_of_freedom: Option<String>,
     pub expanded_uncertainty: String,
     /// One entry per quantity, in the UTF-16 order of the symbols.
     pub budget: Vec<BudgetEntry>,
@@ -225,6 +252,8 @@ pub struct TypeBResult {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CoverageFactorResult {
     pub coverage_factor: String,
+    /// The degrees of freedom the factor was taken at, after the rule.
+    pub coverage_degrees_of_freedom: String,
 }
 
 /// `statistics.studentTQuantile` and `statistics.normalQuantile`.
@@ -247,6 +276,106 @@ pub struct WelchSatterthwaiteResult {
     pub effective_degrees_of_freedom: String,
 }
 
+/// One measurand of `model.evaluateJoint`: its result as `model.evaluate`
+/// gives it (without Monte Carlo), and its own diagnostics.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MeasurandResult {
+    pub name: String,
+    /// The normal form of the measurand's formula as written, for the input
+    /// fingerprint; not written in the response.
+    pub normal_form: String,
+    pub result: ModelResult,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// `model.evaluateJoint`: each measurand's result, and the covariance and
+/// correlation matrices of the results, rows and columns in the order of
+/// the measurands. A correlation that does not exist (a variance of zero) is
+/// `None`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JointResult {
+    pub measurands: Vec<MeasurandResult>,
+    pub covariance: Vec<Vec<String>>,
+    pub correlation: Vec<Vec<Option<String>>>,
+}
+
+/// One parameter of a fit.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitParameter {
+    pub name: String,
+    pub value: String,
+    pub standard_uncertainty: String,
+}
+
+/// Where a prediction of a fit is made, as the request gave it (canonical
+/// text): `x` of a polynomial, or the regressors of a linear model.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FitAt {
+    Scalar(String),
+    Vector(Vec<String>),
+}
+
+/// The fitted value at a stated point and its standard uncertainty, and,
+/// when the request states a coverage, the coverage factor, the degrees of
+/// freedom it was taken at and the expanded uncertainty.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitPrediction {
+    pub at: FitAt,
+    pub value: String,
+    pub standard_uncertainty: String,
+    pub coverage_factor: Option<String>,
+    pub coverage_degrees_of_freedom: Option<String>,
+    pub expanded_uncertainty: Option<String>,
+}
+
+/// One observation as a quantity of a later request: its estimate, its
+/// standard uncertainty (stated) or variance (from the residuals), and its
+/// degrees of freedom.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitObservation {
+    pub name: String,
+    pub estimate: String,
+    /// `Ok(u)` for a `standardUncertainty`, `Err(v)` for a `variance`.
+    pub uncertainty: Result<String, String>,
+    pub degrees_of_freedom: String,
+}
+
+/// One parameter as a quantity stated by its influences: its estimate and
+/// its sensitivity to each observation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitStated {
+    pub name: String,
+    pub estimate: String,
+    pub sensitivities: Vec<(String, String)>,
+}
+
+/// `curve.fit` (SPEC.md 4.5).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitResult {
+    pub parameters: Vec<FitParameter>,
+    /// The covariance matrix of the parameters, rows in their order.
+    pub covariance: Vec<Vec<String>>,
+    /// Their correlation coefficients; `None` beside a variance of zero.
+    pub correlation: Vec<Vec<Option<String>>>,
+    /// The degrees of freedom of the parameters' uncertainties: `n − p` when
+    /// they are estimated from the residuals, `Infinity` when stated.
+    pub degrees_of_freedom: String,
+    /// `n − p`.
+    pub residual_degrees_of_freedom: u64,
+    /// `Σ w_i r_i²`: with stated uncertainties, the observed chi-squared.
+    pub residual_sum_of_squares: String,
+    /// `√(Σ w_i r_i² / (n − p))`, for uncertainties estimated from the
+    /// residuals; `None` with stated ones.
+    pub residual_standard_deviation: Option<String>,
+    /// `1 − RSS/TSS`; `None` when the total sum of squares is zero.
+    pub r_squared: Option<String>,
+    pub predictions: Vec<FitPrediction>,
+    /// The fit as quantities of a later request (`None` when the
+    /// observations and parameters together exceed 256 quantities).
+    pub observations: Option<Vec<FitObservation>>,
+    pub stated: Option<Vec<FitStated>>,
+}
+
 /// The result of one operation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResultBody {
@@ -260,6 +389,8 @@ pub enum ResultBody {
     Quantile(QuantileResult),
     Cdf(CdfResult),
     WelchSatterthwaite(WelchSatterthwaiteResult),
+    Joint(Box<JointResult>),
+    Fit(Box<FitResult>),
 }
 
 /// What the calculation layer hands back for a request that has a result.

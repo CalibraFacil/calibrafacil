@@ -73,6 +73,14 @@ export function approvalRefusalError(
           },
         },
       );
+    case "weight_unfit":
+      return result.error;
+    case "unexamined_doubts":
+      return unprocessable(
+        "unexamined_first_order_doubt",
+        "O resultado desta calibração tem uma dúvida sobre o intervalo de primeira ordem que a validação por Monte Carlo do método não examinou (uma contribuição não normal dominante, termos de segunda ordem significativos ou incerteza combinada nula). Confirme que a revisou para aprovar, e acrescente um cenário assim à validação do método.",
+        { details: { doubts: result.doubts } },
+      );
     case "scope_violation":
       return unprocessable(
         "scope_violation",

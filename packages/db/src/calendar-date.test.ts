@@ -67,8 +67,10 @@ describe("calendarDate column type (REQ-CAL-001)", () => {
     expect(getTableConfig(table).columns.map((c) => c.name)).toContain(
       "due_day",
     );
-    const value: Date = column.mapFromDriverValue("2026-10-15");
-    expect(value.toISOString()).toBe("2026-10-15T00:00:00.000Z");
+    const selected: (typeof table.$inferSelect)["due"] = new Date(0);
+    expect(selected).toBeInstanceOf(Date);
+    const value = column.mapFromDriverValue("2026-10-15");
+    expect(value).toEqual(new Date("2026-10-15T00:00:00.000Z"));
     expect(column.mapToDriverValue(new Date("2026-10-15T15:00:00.000Z"))).toBe(
       "2026-10-15",
     );

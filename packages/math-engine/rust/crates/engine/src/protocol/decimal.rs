@@ -15,6 +15,7 @@
 use std::cmp::Ordering;
 
 use super::limits::{MAX_DECIMAL_EXPONENT, MAX_NUMBER_TOKEN_BYTES, MIN_LAST_DIGIT_EXPONENT};
+use crate::bigint::BigInt;
 
 /// How a number was written in the request.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -398,6 +399,52 @@ impl Decimal {
             digits.insert(0, carry);
         }
         Decimal::from_digit_values(negative, &digits, exponent, upper.spelling)
+    }
+
+    /// The square root of the value when it is a rational number, which for a
+    /// decimal is again a decimal; `None` for a negative value or one whose
+    /// root is irrational.
+    ///
+    /// A decimal `c × 10^e` has a rational root exactly when it is `m² ×
+    /// 10^(2f)` for an integer `m`: with `e` even, when `c` is a perfect square
+    /// (`m = √c`, `f = e/2`); with `e` odd, when `10·c` is (`f = (e − 1)/2`).
+    /// The root of a rational `p/q` in lowest terms is rational only when `p`
+    /// and `q` are squares, and `q = 2^a·5^b` makes `√q` a power of 2 and 5
+    /// again, so no other decimal has a rational root. Cost: one integer
+    /// square root of at most 513 digits (a number token has at most 512).
+    #[must_use]
+    pub fn exact_root(&self) -> Option<Decimal> {
+        if self.negative {
+            return None;
+        }
+        if self.is_zero() {
+            return Some(Decimal::zero(self.spelling));
+        }
+        let exponent = i64::from(self.exponent);
+        let (text, half) = if exponent.rem_euclid(2) == 0 {
+            (self.digits().to_owned(), exponent / 2)
+        } else {
+            (
+                format!("{}0", self.digits()),
+                (exponent.checked_sub(1)?) / 2,
+            )
+        };
+        let square = BigInt::parse_decimal(&text)?;
+        let root = square.sqrt_floor()?;
+        if root.mul(&root).compare(&square) != Ordering::Equal {
+            return None;
+        }
+        let values: Vec<u8> = root
+            .to_decimal_string()
+            .bytes()
+            .map(|byte| byte.saturating_sub(b'0'))
+            .collect();
+        Some(Decimal::from_digit_values(
+            false,
+            &values,
+            half,
+            self.spelling,
+        ))
     }
 
     /// `±digits × 10^exponent` from digit values (0 to 9, most significant

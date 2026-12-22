@@ -3,7 +3,6 @@ import {
   evaluateScopeCompliance,
   evaluateScopeComplianceWithLines,
   extractScopeEvaluationPoints,
-  roundToSignificantDigits,
   type AccreditedScopeLineLike,
   type ScopeEvaluationPoint,
 } from "./scope-compliance";
@@ -29,7 +28,7 @@ function point(overrides: Partial<ScopeEvaluationPoint>): ScopeEvaluationPoint {
     unit: "g",
     expandedUncertainty: 0.02,
     uncertaintyUnit: "g",
-    coverageFactor: 2,
+    coverageProbability: "0.9545",
     ...overrides,
   };
 }
@@ -65,7 +64,7 @@ describe("evaluateScopeCompliance", () => {
     expect(result.findings).toHaveLength(1);
     expect(result.findings[0]).toMatchObject({
       kind: "u_below_cmc",
-      cmcValue: 0.01,
+      cmcValue: "0.01",
       cmcUnit: "g",
       scopeLineId: 1,
     });
@@ -100,29 +99,56 @@ describe("evaluateScopeCompliance", () => {
     expect(result.status).toBe("PASS");
   });
 
-  it("normalizes the reported U from its coverage factor to k=2", () => {
-    const pass = evaluateScopeCompliance({
-      scopeLines: [massLine],
-      points: [point({ expandedUncertainty: 0.013, coverageFactor: 2.6 })],
-      atDate: AT_DATE,
+  it("compares the stated U with the CMC as stated, whatever k produced it (ILAC-P14 5.5)", () => {
+    const cmcOne: AccreditedScopeLineLike = { ...massLine, cmcA: 1 };
+    const at = (expandedUncertainty: number) =>
+      evaluateScopeCompliance({
+        scopeLines: [cmcOne],
+        points: [point({ expandedUncertainty })],
+        atDate: AT_DATE,
+      });
+    expect(at(0.9).status).toBe("U_BELOW_CMC");
+    expect(at(1).status).toBe("PASS");
+    expect(at(1.6).status).toBe("PASS");
+    expect(at(2.2).status).toBe("PASS");
+    expect(at(0.9).findings[0]).toMatchObject({
+      reportedU: "0.9",
+      cmcValue: "1",
     });
-    expect(pass.status).toBe("PASS");
-
-    const fail = evaluateScopeCompliance({
-      scopeLines: [massLine],
-      points: [point({ expandedUncertainty: 0.013, coverageFactor: 3 })],
-      atDate: AT_DATE,
-    });
-    expect(fail.status).toBe("U_BELOW_CMC");
   });
 
-  it("defaults the coverage factor to 2 when absent", () => {
-    const result = evaluateScopeCompliance({
-      scopeLines: [massLine],
-      points: [point({ expandedUncertainty: 0.01, coverageFactor: null })],
-      atDate: AT_DATE,
-    });
-    expect(result.status).toBe("PASS");
+  it("rounds U once, as the certificate prints it, and compares that exactly", () => {
+    const at = (expandedUncertainty: string) =>
+      evaluateScopeCompliance({
+        scopeLines: [massLine],
+        points: [point({ expandedUncertainty })],
+        atDate: AT_DATE,
+      }).status;
+    expect(at("0.009949")).toBe("U_BELOW_CMC");
+    expect(at("0.00995")).toBe("PASS");
+    expect(at("0.01049")).toBe("PASS");
+  });
+
+  it("does not compare a U stated at another coverage probability, and says so", () => {
+    for (const coverageProbability of ["0.99", "0.6827", null]) {
+      const result = evaluateScopeCompliance({
+        scopeLines: [massLine],
+        points: [point({ expandedUncertainty: 0.001, coverageProbability })],
+        atDate: AT_DATE,
+      });
+      expect(result.status).toBe("NOT_EVALUATED");
+      expect(result.findings[0]).toMatchObject({
+        kind: "not_evaluated",
+        reason: "coverage_probability",
+      });
+    }
+    expect(
+      evaluateScopeCompliance({
+        scopeLines: [massLine],
+        points: [point({ coverageProbability: "0.95" })],
+        atDate: AT_DATE,
+      }).status,
+    ).toBe("PASS");
   });
 
   it("evaluates a linear CMC (a + b·x) across the range", () => {
@@ -279,7 +305,7 @@ describe("evaluateScopeCompliance", () => {
           unit: "°C",
           expandedUncertainty: 0.1,
           uncertaintyUnit: "K",
-          coverageFactor: 2,
+          coverageProbability: "0.9545",
         },
       ],
       atDate: AT_DATE,
@@ -305,15 +331,6 @@ describe("evaluateScopeCompliance", () => {
     });
     expect(result.status).toBe("OUT_OF_SCOPE");
     expect(result.findings).toHaveLength(2);
-  });
-});
-
-describe("roundToSignificantDigits", () => {
-  it("rounds to 2 significant digits half-up", () => {
-    expect(roundToSignificantDigits(0.014449, 2)).toBeCloseTo(0.014, 12);
-    expect(roundToSignificantDigits(0.0145, 2)).toBeCloseTo(0.015, 12);
-    expect(roundToSignificantDigits(123.4, 2)).toBe(120);
-    expect(roundToSignificantDigits(0, 2)).toBe(0);
   });
 });
 
@@ -373,7 +390,7 @@ describe("extractScopeEvaluationPoints", () => {
     {
       key: "pontos_indicacao",
       type: "table",
-      weighingRangeResolver: { pointColumn: "carga_nominal", pointUnit: "g" },
+      pointColumn: "carga_nominal",
       columns: [
         {
           key: "carga_nominal",
@@ -402,6 +419,9 @@ describe("extractScopeEvaluationPoints", () => {
         u_combinada_apos: [0.01, 0.015],
         fator_k_antes: [2.1, 2.2],
         fator_k_apos: [2.0, 2.65],
+        __compiledExecution: {
+          coverage: { kind: "probability", probability: "0.9545" },
+        },
       },
       method: { formulas },
       dataFields,
@@ -412,7 +432,7 @@ describe("extractScopeEvaluationPoints", () => {
         unit: "g",
         expandedUncertainty: "0.02",
         uncertaintyUnit: "g",
-        coverageFactor: "2",
+        coverageProbability: "0.9545",
         tableKey: "pontos_indicacao",
         rowIndex: 0,
       },
@@ -421,7 +441,7 @@ describe("extractScopeEvaluationPoints", () => {
         unit: "g",
         expandedUncertainty: "0.03",
         uncertaintyUnit: "g",
-        coverageFactor: "2.65",
+        coverageProbability: "0.9545",
         tableKey: "pontos_indicacao",
         rowIndex: 1,
       },
@@ -439,7 +459,7 @@ describe("extractScopeEvaluationPoints", () => {
       dataFields,
     });
     expect(points.map((p) => p.expandedUncertainty)).toEqual(["0.05", "0.06"]);
-    expect(points.map((p) => p.coverageFactor)).toEqual(["2.1", "2.2"]);
+    expect(points.map((p) => p.coverageProbability)).toEqual([null, null]);
   });
 
   it("finds no point when no output declares the expanded uncertainty, whatever its key", () => {
@@ -473,7 +493,7 @@ describe("extractScopeEvaluationPoints", () => {
         unit: "g",
         expandedUncertainty: "0.02",
         uncertaintyUnit: "g",
-        coverageFactor: null,
+        coverageProbability: null,
         tableKey: "pontos_indicacao",
         rowIndex: 0,
       },
@@ -513,7 +533,7 @@ describe("extractScopeEvaluationPoints", () => {
 });
 
 describe("evaluateScopeCompliance — CMC coverage-factor normalization", () => {
-  it("scales a CMC stated at k≠2 before comparing", () => {
+  it("takes the CMC as stated, at approximately 95 %, whatever k the scope line records", () => {
     const k3Line: AccreditedScopeLineLike = {
       ...massLine,
       cmcA: 0.3,
@@ -524,20 +544,8 @@ describe("evaluateScopeCompliance — CMC coverage-factor normalization", () => 
       points: [point({ expandedUncertainty: 0.25 })],
       atDate: AT_DATE,
     });
-    expect(result.status).toBe("PASS");
-
-    const k1Line: AccreditedScopeLineLike = {
-      ...massLine,
-      cmcA: 0.01,
-      coverageFactor: 1,
-    };
-    const below = evaluateScopeCompliance({
-      scopeLines: [k1Line],
-      points: [point({ expandedUncertainty: 0.015 })],
-      atDate: AT_DATE,
-    });
-    expect(below.status).toBe("U_BELOW_CMC");
-    expect(below.findings[0]?.cmcValue).toBeCloseTo(0.02, 12);
+    expect(result.status).toBe("U_BELOW_CMC");
+    expect(result.findings[0]?.cmcValue).toBe("0.3");
   });
 });
 
@@ -557,6 +565,7 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
     {
       key: "pontos_indicacao",
       type: "table",
+      pointColumn: "carga_nominal",
       columns: [
         {
           key: "carga_nominal",
@@ -571,7 +580,12 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
   it("labels values with the canonical unit when the declared unit shares the asset base kind", () => {
     const points = extractScopeEvaluationPoints({
       data: { pontos_indicacao: [{ carga_nominal: 200000 }] },
-      results: { incerteza_expandida_apos: [2] },
+      results: {
+        incerteza_expandida_apos: [2],
+        __compiledExecution: {
+          coverage: { kind: "probability", probability: "0.9545" },
+        },
+      },
       method: { formulas: kgFormulas },
       dataFields: kgDataFields,
       fallbackUnit: "kg",
@@ -582,7 +596,7 @@ describe("extractScopeEvaluationPoints — stored-canonical unit labeling", () =
         unit: "g",
         expandedUncertainty: "2",
         uncertaintyUnit: "g",
-        coverageFactor: null,
+        coverageProbability: "0.9545",
         tableKey: "pontos_indicacao",
         rowIndex: 0,
       },
@@ -645,6 +659,7 @@ describe("extractScopeEvaluationPoints — sparse result series stay row-aligned
         {
           key: "pontos_indicacao",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -688,6 +703,7 @@ describe("Q52 — a point without an uncertainty is not evaluated, never dropped
     {
       key: "pontos_indicacao",
       type: "table",
+      pointColumn: "carga_nominal",
       columns: [
         {
           key: "carga_nominal",
@@ -813,6 +829,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         {
           key: "pontos_indicacao",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -825,6 +842,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         {
           key: "pontos_faixa_2",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -876,6 +894,7 @@ describe("extractScopeEvaluationPoints — every uncertainty-bearing table is ev
         {
           key: "pontos_indicacao",
           type: "table",
+          pointColumn: "carga_nominal",
           columns: [
             {
               key: "carga_nominal",
@@ -902,7 +921,7 @@ describe("evaluateScopeCompliance — unresolvable points surface as not_evaluat
           unit: "g",
           expandedUncertainty: 0.02,
           uncertaintyUnit: "unidade-desconhecida",
-          coverageFactor: 2,
+          coverageProbability: "0.9545",
         },
       ],
       atDate: AT_DATE,
@@ -923,7 +942,7 @@ describe("evaluateScopeCompliance — unresolvable points surface as not_evaluat
           unit: "g",
           expandedUncertainty: 0.02,
           uncertaintyUnit: "unidade-desconhecida",
-          coverageFactor: 2,
+          coverageProbability: "0.9545",
         },
       ],
       atDate: AT_DATE,
@@ -942,7 +961,7 @@ describe("evaluateScopeCompliance — Q42 verdict precedence", () => {
     unit: "g",
     expandedUncertainty: 0.02,
     uncertaintyUnit: "unidade-desconhecida",
-    coverageFactor: 2,
+    coverageProbability: "0.9545",
   };
 
   it("an adverse point wins over an unevaluated one", () => {
@@ -981,6 +1000,7 @@ describe("evaluateScopeCompliance — instrument type and method of a scope line
     unit: "g",
     expandedUncertainty: 0.02,
     uncertaintyUnit: "g",
+    coverageProbability: "0.9545",
     tableKey: "pontos",
     rowIndex: 2,
   };
@@ -1099,7 +1119,7 @@ describe("scope compliance compares exact decimals", () => {
           unit: "g",
           expandedUncertainty: "0.00012",
           uncertaintyUnit: "g",
-          coverageFactor: "2",
+          coverageProbability: "0.9545",
           ...overrides,
         },
       ],
@@ -1115,21 +1135,129 @@ describe("scope compliance compares exact decimals", () => {
     expect(statusAt({ expandedUncertainty: "0.00013" })).toBe("PASS");
   });
 
-  it("compares U at the reported two digits after bringing k to 2 exactly", () => {
-    expect(
-      statusAt({
-        expandedUncertainty: "0.000124",
-        coverageFactor: "2.0000000000000000000000000000000001",
-      }),
-    ).toBe("PASS");
-    expect(
-      statusAt({ expandedUncertainty: "0.000113", coverageFactor: "2" }),
-    ).toBe("U_BELOW_CMC");
+  it("compares U at the two digits the certificate prints", () => {
+    expect(statusAt({ expandedUncertainty: "0.000115" })).toBe("PASS");
+    expect(statusAt({ expandedUncertainty: "0.0001149" })).toBe("U_BELOW_CMC");
   });
 
   it("takes the range bounds exactly: 200 g is in, 200.000000000000000001 g is out", () => {
     expect(statusAt({ value: "200" })).toBe("PASS");
     expect(statusAt({ value: "200.000000000000000001" })).toBe("OUT_OF_SCOPE");
     expect(statusAt({ value: "200000", unit: "mg" })).toBe("PASS");
+  });
+});
+
+describe("evaluateScopeCompliance — the edges mutation testing left unpinned", () => {
+  const voltageLine: AccreditedScopeLineLike = {
+    id: 20,
+    quantityKind: "voltage",
+    rangeMin: -1000,
+    rangeMax: 1000,
+    rangeUnit: "V",
+    cmcType: "linear",
+    cmcA: 0.001,
+    cmcB: 0.0001,
+    cmcUnit: "V",
+  };
+
+  it("takes |x| in a linear CMC, so a negative point is held to a + b·|x|", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [voltageLine],
+      points: [
+        point({
+          value: -100,
+          unit: "V",
+          expandedUncertainty: 0.01,
+          uncertaintyUnit: "V",
+        }),
+      ],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("U_BELOW_CMC");
+    expect(result.findings[0]).toMatchObject({
+      reportedU: "0.01",
+      cmcValue: "0.011",
+    });
+  });
+
+  it("ignores b on a fixed CMC", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [{ ...massLine, cmcB: 1 }],
+      points: [point({ expandedUncertainty: 0.02 })],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("PASS");
+  });
+
+  it("puts a point below the range out of scope", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [{ ...massLine, rangeMin: 10 }],
+      points: [point({ value: 5 })],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("OUT_OF_SCOPE");
+  });
+
+  it("names the line with the smallest CMC when every matching line is above U, in either order", () => {
+    const lower = { ...massLine, id: 8, cmcA: 0.015 };
+    const higher = { ...massLine, id: 7, cmcA: 0.02 };
+    for (const scopeLines of [
+      [lower, higher],
+      [higher, lower],
+    ]) {
+      const result = evaluateScopeCompliance({
+        scopeLines,
+        points: [point({ expandedUncertainty: 0.01 })],
+        atDate: AT_DATE,
+      });
+      expect(result.findings[0]).toMatchObject({
+        kind: "u_below_cmc",
+        scopeLineId: 8,
+        cmcValue: "0.015",
+      });
+    }
+  });
+
+  it("lists the lines that covered the points once each, in order", () => {
+    const { matchedScopeLineIds } = evaluateScopeComplianceWithLines({
+      scopeLines: [
+        { ...massLine, id: 9, rangeMin: 200, rangeMax: 500 },
+        { ...massLine, id: 3, rangeMin: 0, rangeMax: 199 },
+      ],
+      points: [point({ value: 300 }), point({ value: 100 })],
+      atDate: AT_DATE,
+    });
+    expect(matchedScopeLineIds).toEqual([3, 9]);
+  });
+
+  it("applies a line limited to an instrument type when no service is given", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [{ ...massLine, assetTypeId: 5 }],
+      points: [point({})],
+      atDate: AT_DATE,
+    });
+    expect(result.status).toBe("PASS");
+  });
+
+  it("gives the reason a point could not be compared", () => {
+    const result = evaluateScopeCompliance({
+      scopeLines: [massLine],
+      points: [
+        point({ expandedUncertainty: null }),
+        point({ coverageProbability: "0.99" }),
+        point({ uncertaintyUnit: "kPa" }),
+      ],
+      atDate: AT_DATE,
+    });
+    expect(
+      result.findings.map(({ reason, coveragePercent }) => ({
+        reason,
+        coveragePercent,
+      })),
+    ).toEqual([
+      { reason: "no_uncertainty", coveragePercent: undefined },
+      { reason: "coverage_probability", coveragePercent: "99" },
+      { reason: "incompatible_unit", coveragePercent: undefined },
+    ]);
   });
 });

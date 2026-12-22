@@ -21,6 +21,7 @@ import type {
   IntegrationContractPayload,
   IntegrationCustomerPayload,
   IntegrationPayablePayload,
+  IntegrationPaymentTermsPayload,
   IntegrationSalePayload,
   IntegrationSupplierPayload,
   IntegrationTransporterPayload,
@@ -130,6 +131,14 @@ const salePayload: IntegrationSalePayload = {
     installments: [],
   },
 };
+
+function terms(
+  patch: Partial<IntegrationPaymentTermsPayload>,
+): IntegrationPaymentTermsPayload {
+  const base = salePayload.paymentTerms;
+  if (!base) throw new Error("the sale fixture has payment terms");
+  return { ...base, ...patch };
+}
 
 const contractPayload: IntegrationContractPayload = {
   externalId: "contract:1",
@@ -547,7 +556,7 @@ describe("Conta Azul mappers", () => {
     const pix = mapSaleToContaAzulSale(
       {
         ...salePayload,
-        paymentTerms: { ...salePayload.paymentTerms, paymentMethodId: "PIX" },
+        paymentTerms: terms({ paymentMethodId: "PIX" }),
       },
       config,
       "remote-customer-1",
@@ -558,10 +567,9 @@ describe("Conta Azul mappers", () => {
     const link = mapSaleToContaAzulSale(
       {
         ...salePayload,
-        paymentTerms: {
-          ...salePayload.paymentTerms,
+        paymentTerms: terms({
           paymentMethodId: "CARTAO_CREDITO_VIA_LINK",
-        },
+        }),
       },
       config,
       "remote-customer-1",
@@ -628,10 +636,9 @@ describe("Conta Azul mappers", () => {
     const pix = mapContractToContaAzulContract(
       {
         ...contractPayload,
-        paymentTerms: {
-          ...contractPayload.paymentTerms,
+        paymentTerms: terms({
           paymentMethodId: "PIX",
-        },
+        }),
       },
       config,
       "remote-customer-1",
@@ -642,10 +649,9 @@ describe("Conta Azul mappers", () => {
     const link = mapContractToContaAzulContract(
       {
         ...contractPayload,
-        paymentTerms: {
-          ...contractPayload.paymentTerms,
+        paymentTerms: terms({
           paymentMethodId: "CARTAO_CREDITO_VIA_LINK",
-        },
+        }),
       },
       config,
       "remote-customer-1",
@@ -663,10 +669,9 @@ describe("Conta Azul mappers", () => {
       mapContractToContaAzulContract(
         {
           ...contractPayload,
-          paymentTerms: {
-            ...contractPayload.paymentTerms,
+          paymentTerms: terms({
             paymentMethodId: null,
-          },
+          }),
         },
         config,
         "remote-customer-1",
@@ -698,12 +703,11 @@ describe("Conta Azul mappers", () => {
     const result = mapContractToContaAzulContract(
       {
         ...contractPayload,
-        paymentTerms: {
-          ...contractPayload.paymentTerms,
+        paymentTerms: terms({
           firstDueDate: "2024-01-10",
           dueDate: "2024-01-10",
           installments: [],
-        },
+        }),
       },
       config,
       "remote-customer-1",

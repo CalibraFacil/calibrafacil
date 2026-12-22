@@ -14,6 +14,8 @@ import type { MethodDraft } from './types'
 
 function makeDraft(patch: Partial<MethodDraft> = {}): MethodDraft {
   return {
+    pooledRepeatabilities: [],
+    curveFits: [],
     name: 'Method',
     version: 1,
     status: 'DRAFT',

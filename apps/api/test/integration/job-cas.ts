@@ -32,25 +32,57 @@ async function applyChange(
 const JOB_LOCKING_STATEMENT =
   /^\s*(update\s+"calibration_job"\s|select\b[\s\S]*\bfrom\s+"calibration_job"\b[\s\S]*\bfor\s+update\b)/i;
 
-function armTransaction<T extends Pick<typeof db, "session" | "transaction">>(
+type PreparedQuery = {
+  execute: (...args: unknown[]) => Promise<unknown>;
+};
+
+type QuerySession = {
+  prepareQuery: (query: { sql: string }, ...rest: unknown[]) => PreparedQuery;
+};
+
+type Transactional = {
+  transaction: (
+    callback: (tx: Transactional) => Promise<unknown>,
+    config?: unknown,
+  ) => Promise<unknown>;
+};
+
+function isQuerySession(value: unknown): value is QuerySession {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof Reflect.get(value, "prepareQuery") === "function"
+  );
+}
+
+function sessionOf(tx: object): QuerySession {
+  const session: unknown = Reflect.get(tx, "session");
+  if (!isQuerySession(session)) {
+    throw new Error("job-cas: the transaction has no query session");
+  }
+  return session;
+}
+
+function armTransaction<T extends Transactional>(
   tx: T,
   before: () => Promise<void>,
 ): T {
-  const session = tx.session;
+  const session = sessionOf(tx);
   const prepareQuery = session.prepareQuery.bind(session);
   vi.spyOn(session, "prepareQuery").mockImplementation((query, ...rest) => {
     const prepared = prepareQuery(query, ...rest);
     if (!JOB_LOCKING_STATEMENT.test(query.sql)) return prepared;
     const execute = prepared.execute.bind(prepared);
     return Object.assign(prepared, {
-      execute: async (...args: Parameters<typeof execute>) => {
+      execute: async (...args: unknown[]) => {
         await before();
         return execute(...args);
       },
     });
   });
-  const savepoint = tx.transaction.bind(tx);
-  vi.spyOn(tx, "transaction").mockImplementation((callback, config) =>
+  const target: Transactional = tx;
+  const savepoint = target.transaction.bind(target);
+  vi.spyOn(target, "transaction").mockImplementation((callback, config) =>
     savepoint((inner) => callback(armTransaction(inner, before)), config),
   );
   return tx;
@@ -127,7 +159,7 @@ export async function failJobAuditInserts(): Promise<() => Promise<void>> {
 export async function raceWithRowLock(params: {
   jobId: number;
   change: JobChange;
-  request: () => Promise<Response>;
+  request: () => Response | Promise<Response>;
 }): Promise<Response> {
   let release: () => void = () => {};
   const gate = new Promise<void>((resolve) => {

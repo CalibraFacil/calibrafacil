@@ -32,8 +32,7 @@ function indicationRows(count: number) {
     valor_padrao: nominal,
     composicao: `peso ${nominal} g`,
     divisao: "0.001",
-    erro_maximo_pesos: "0.0003",
-    incerteza_pesos_quadrados: "0.00000004",
+    incerteza_padrao_pesos: "0.0001",
     efeito_empuxo: "0.00001",
     deriva_pesos: "0.00005",
     antes_leitura_1: `${nominal}.00${index % 3}`,
@@ -81,6 +80,8 @@ function inputs(points: number) {
       antes: `100.00${index}`,
       apos: `100.00${index % 2}`,
     })),
+    divisao_zero: "0.001",
+    carga_excentricidade: "100",
   };
 }
 
@@ -103,16 +104,16 @@ describe("mass-balance template on the 1.0 engine", () => {
     engine: loaded,
   });
 
-  it("compiles with one engine call for the normal coverage factor and one for every formula check", () => {
+  it("compiles with one engine call that checks every formula and both models", () => {
     const { counter, engine } = counting(loaded);
     const result = compileMethodDraft(buildDraft({ methodId: 6, version: 1 }), {
       engine,
     });
     expect(result.ok).toBe(true);
-    expect(counter.calls).toBe(2);
+    expect(counter.calls).toBe(1);
   });
 
-  it("evaluates every formula of eight points in one worksheet", () => {
+  it("evaluates every formula of eight points in one worksheet, and both phase models in one call", () => {
     expect(compiled.ok).toBe(true);
     if (!compiled.ok) return;
     const { counter, engine } = counting(loaded);
@@ -123,12 +124,12 @@ describe("mass-balance template on the 1.0 engine", () => {
     );
     expect(execution.diagnostics).toEqual([]);
     expect(execution.ok).toBe(true);
-    expect(counter.calls).toBe(1);
-    expect(execution.calls).toHaveLength(1);
-    expect(execution.outputs.maior_desvio_excentricidade_antes).toBe("0.002");
-    expect(execution.outputs.u_excentricidade_antes).toBe(
-      "0.00230940107675850305803659512200783",
-    );
+    expect(counter.calls).toBe(2);
+    expect(execution.outputs.maior_desvio_excentricidade_antes).toBe("0.004");
+    const eccentricity = execution.outputs.limite_excentricidade_antes;
+    expect(
+      Array.isArray(eccentricity) ? eccentricity.slice(0, 2) : null,
+    ).toEqual(["0.00002002", "0.00004002666666666666666666666666666667"]);
     const errors = execution.outputs.erro_indicacao_antes;
     expect(Array.isArray(errors) ? errors.length : 0).toBe(8);
   });
@@ -144,7 +145,7 @@ describe("mass-balance template on the 1.0 engine", () => {
         { engine },
       );
       expect(execution.ok, `${points} points`).toBe(true);
-      expect(counter.calls, `${points} points`).toBe(1);
+      expect(counter.calls, `${points} points`).toBe(2);
     }
   });
 
@@ -159,14 +160,15 @@ describe("mass-balance template on the 1.0 engine", () => {
     );
     expect(execution.diagnostics).toEqual([]);
     expect(execution.ok).toBe(true);
-    expect(counter.calls).toBe(2);
+    expect(counter.calls).toBe(3);
     const reference = executeCompiledMethod(
       compiled.method,
       { inputs: { ...inputs(200), pontos_indicacao: indicationRows(8) } },
       { engine: loaded },
     );
-    expect(execution.outputs.u_excentricidade_antes).toBe(
-      reference.outputs.u_excentricidade_antes,
+    const split = execution.outputs.limite_excentricidade_antes;
+    expect(Array.isArray(split) ? split.slice(0, 8) : null).toEqual(
+      reference.outputs.limite_excentricidade_antes,
     );
   }, 60_000);
 

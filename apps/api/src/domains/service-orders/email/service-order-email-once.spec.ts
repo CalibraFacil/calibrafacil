@@ -80,6 +80,7 @@ describe("REQ-SOEMAIL-007: record each sent email keyed by (serviceOrderId, even
     const dispatch = vi.fn().mockResolvedValue({ sent: true });
 
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 42,
       eventKey: "nova_os",
       dispatch,
@@ -108,6 +109,7 @@ describe("REQ-SOEMAIL-008: already recorded → skip dispatch", () => {
     const dispatch = vi.fn();
 
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 7,
       eventKey: "orcamento_sent:99",
       dispatch,
@@ -121,6 +123,7 @@ describe("REQ-SOEMAIL-008: already recorded → skip dispatch", () => {
 
     const dispatch = vi.fn();
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 7,
       eventKey: "orcamento_sent:99",
       dispatch,
@@ -144,6 +147,7 @@ describe("REQ-SOEMAIL-009: dispatch fails after claim → release key (DELETE)",
       .mockResolvedValue({ sent: false, error: "Transport failure" });
 
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 10,
       eventKey: "nova_os",
       dispatch,
@@ -165,6 +169,7 @@ describe("REQ-SOEMAIL-009: dispatch fails after claim → release key (DELETE)",
     });
 
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 11,
       eventKey: "nova_os",
       dispatch,
@@ -182,6 +187,7 @@ describe("REQ-SOEMAIL-009: dispatch fails after claim → release key (DELETE)",
     const dispatch = vi.fn().mockRejectedValue(new Error("Network error"));
 
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 12,
       eventKey: "nova_os",
       dispatch,
@@ -206,6 +212,7 @@ describe("(d) claimed + dispatch sent → no release DELETE", () => {
       .mockResolvedValue({ sent: true, emailId: "email-abc" });
 
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 20,
       eventKey: "nova_os",
       dispatch,
@@ -226,6 +233,7 @@ describe("recipient stamp (#343 communications log)", () => {
     const updateChain = makeUpdateChain();
 
     const outcome = await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 21,
       eventKey: "nova_os",
       dispatch: async () => ({
@@ -248,6 +256,7 @@ describe("recipient stamp (#343 communications log)", () => {
     makeUpdateChain();
 
     await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 22,
       eventKey: "nova_os",
       dispatch: async () => ({ sent: true }),
@@ -263,6 +272,7 @@ describe("recipient stamp (#343 communications log)", () => {
     });
 
     const outcome = await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 23,
       eventKey: "nova_os",
       dispatch: async () => ({
@@ -290,6 +300,7 @@ describe("helper never throws (best-effort)", () => {
 
     await expect(
       sendServiceOrderEmailOnce({
+        organizationId: "org-1",
         serviceOrderId: 1,
         eventKey: "nova_os",
         dispatch,
@@ -312,6 +323,7 @@ describe("helper never throws (best-effort)", () => {
 
     await expect(
       sendServiceOrderEmailOnce({
+        organizationId: "org-1",
         serviceOrderId: 2,
         eventKey: "nova_os",
         dispatch,
@@ -329,6 +341,7 @@ describe("outcome contract (sent | deduped | failed)", () => {
     makeInsertChain([{ id: 1 }]);
 
     const outcome = await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 1,
       eventKey: "status_email:repair_in_progress",
       dispatch: async () => ({ sent: true, emailId: "e-1" }),
@@ -342,6 +355,7 @@ describe("outcome contract (sent | deduped | failed)", () => {
     const dispatch = vi.fn();
 
     const outcome = await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 1,
       eventKey: "status_email:repair_in_progress",
       dispatch,
@@ -356,6 +370,7 @@ describe("outcome contract (sent | deduped | failed)", () => {
     makeDeleteChain();
 
     const outcome = await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 1,
       eventKey: "status_email:repair_in_progress",
       dispatch: async () => ({ sent: false, error: "SMTP down" }),
@@ -369,6 +384,7 @@ describe("outcome contract (sent | deduped | failed)", () => {
     makeDeleteChain();
 
     const outcome = await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 1,
       eventKey: "status_email:repair_in_progress",
       dispatch: async () => {
@@ -386,6 +402,7 @@ describe("outcome contract (sent | deduped | failed)", () => {
     const dispatch = vi.fn();
 
     const outcome = await sendServiceOrderEmailOnce({
+      organizationId: "org-1",
       serviceOrderId: 1,
       eventKey: "status_email:repair_in_progress",
       dispatch,

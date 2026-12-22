@@ -16,7 +16,11 @@ import {
 import { createRng } from "./prng";
 import type { SeededAsset } from "./assets";
 import type { SeedContext } from "./context";
-import { buildExecutionData } from "./job-data";
+import {
+  buildExecutionData,
+  executionAttempts,
+  slotEnvironment,
+} from "./job-data";
 import {
   buildJobPlan,
   DEMO_PLAN,
@@ -36,23 +40,6 @@ function standardKeysFor(
   specs: SeededAsset["specifications"],
 ) {
   return buildExecutionData(templateKey, specs, createRng(0)).standardKeys;
-}
-
-function limitRows(
-  data: Record<string, unknown>,
-  planned: PlannedJob,
-): Record<string, unknown> {
-  const key = Object.keys(data)[0];
-  const rows = key ? data[key] : undefined;
-  if (
-    planned.final === "IN_PROGRESS" &&
-    planned.filledPoints &&
-    key &&
-    Array.isArray(rows)
-  ) {
-    return { [key]: rows.slice(0, planned.filledPoints) };
-  }
-  return data;
 }
 
 function calculationErrors(body: unknown): unknown[] {
@@ -209,11 +196,7 @@ export async function seedJobs(
     );
     if (!customerEntry)
       throw new Error(`Unknown customer ${asset.customerCode}`);
-    const environment = {
-      temperature: slotRng.normal(22.3, 0.5).toFixed(1),
-      humidity: slotRng.normal(48, 3.5).toFixed(0),
-      pressure: slotRng.normal(1013, 4).toFixed(0),
-    };
+    const environment = slotEnvironment(slotRng);
     const calibrationLocation =
       planned.location === "customer_site"
         ? { type: "customer_site", addressText: customerAddress(customerEntry) }
@@ -221,27 +204,28 @@ export async function seedJobs(
 
     if (status === "DRAFT" && planned.final !== "DRAFT") {
       let saved = false;
-      for (let attempt = 0; attempt < 12 && !saved; attempt += 1) {
-        const execution = buildExecutionData(
-          planned.templateKey,
-          asset.specifications,
-          slotRng,
-        );
+      for (const data of executionAttempts(
+        planned,
+        asset.specifications,
+        slotRng,
+      )) {
         // eslint-disable-next-line no-await-in-loop
         const result = await ctx.api.request(
           planned.technician,
           "POST",
           `/api/jobs/${jobId}/execute`,
           {
-            data: limitRows(execution.data, planned),
+            data,
             selectedStandardIds,
             environment,
             calibrationLocation,
           },
         );
-        if (result.ok && calculationErrors(result.body).length === 0)
+        if (result.ok && calculationErrors(result.body).length === 0) {
           saved = true;
-        else if (!result.ok && result.status !== 422) {
+          break;
+        }
+        if (!result.ok && result.status !== 422) {
           throw new Error(
             `execute job ${jobId} -> ${result.status} ${JSON.stringify(result.body).slice(0, 400)}`,
           );

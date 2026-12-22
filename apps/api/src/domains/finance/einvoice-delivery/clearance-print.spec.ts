@@ -8,6 +8,12 @@ function row(overrides: Partial<Row>): Row {
   return {
     id: 1,
     publicId: "p",
+    legalNumber: null,
+    legalStatus: null,
+    legalStatusCode: null,
+    legalStatusAt: null,
+    providerTaxCents: null,
+    legalDetail: null,
     organizationId: "org",
     unitId: 1,
     connectionId: "c",

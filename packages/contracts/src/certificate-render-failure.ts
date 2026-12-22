@@ -11,10 +11,28 @@ export const CERTIFICATE_REQUIRED_ROLES = [
 export type CertificateRequiredRole =
   (typeof CERTIFICATE_REQUIRED_ROLES)[number];
 
-const resultRowOf = {
+export const CERTIFICATE_INPUT_ROLES = ["reading", "position"] as const;
+export type CertificateInputRole = (typeof CERTIFICATE_INPUT_ROLES)[number];
+
+const reportedPointSchema = z.object({
+  value: z.string(),
+  unit: z.string().nullable(),
+});
+
+const tableOf = {
   tableKey: z.string(),
-  phase: z.enum(["before", "after"]).nullable(),
+  tableLabel: z.string(),
+};
+
+const pointOf = {
+  ...tableOf,
   row: z.number().int(),
+  point: reportedPointSchema.nullable(),
+};
+
+const resultRowOf = {
+  ...pointOf,
+  phase: z.enum(["before", "after"]).nullable(),
 };
 
 export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
@@ -23,7 +41,7 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
     gap: z.literal("ambiguous_formulas"),
     columns: z.array(z.string()),
   }),
-  z.object({ gap: z.literal("no_result_points"), tableKey: z.string() }),
+  z.object({ gap: z.literal("no_result_points"), ...tableOf }),
   z.object({ gap: z.literal("missing_approval_date") }),
   z.object({ gap: z.literal("missing_approver") }),
   z.object({ gap: z.literal("invalid_dates") }),
@@ -31,13 +49,17 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
   z.object({
     gap: z.literal("result_role_undeclared"),
     role: z.enum(CERTIFICATE_REQUIRED_ROLES),
-    tableKey: z.string(),
+    ...tableOf,
   }),
   z.object({
     gap: z.literal("result_role_uncomputed"),
     role: z.enum(CERTIFICATE_REQUIRED_ROLES),
-    tableKey: z.string(),
-    row: z.number().int(),
+    ...pointOf,
+  }),
+  z.object({
+    gap: z.literal("input_role_undeclared"),
+    role: z.enum(CERTIFICATE_INPUT_ROLES),
+    ...tableOf,
   }),
   z.object({ gap: z.literal("coverage_unchecked") }),
   z.object({
@@ -60,8 +82,30 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
     probability: z.string(),
     effectiveDegreesOfFreedom: z.string(),
   }),
+  z.object({
+    gap: z.literal("fixed_coverage_factor_too_small"),
+    ...resultRowOf,
+    coverageFactor: z.string(),
+    requiredCoverageFactor: z.string(),
+    probability: z.string(),
+    effectiveDegreesOfFreedom: z.string(),
+  }),
+  z.object({
+    gap: z.literal("fixed_coverage_factor_not_normal"),
+    ...resultRowOf,
+    coverageFactor: z.string(),
+    probability: z.string(),
+    quantity: z.string(),
+    distribution: z.enum(["rectangular", "triangular", "uShaped"]),
+  }),
+  z.object({
+    gap: z.literal("degrees_of_freedom_below_one"),
+    ...resultRowOf,
+    effectiveDegreesOfFreedom: z.string(),
+  }),
 ]);
 export type CertificateLayoutGap = z.infer<typeof certificateLayoutGapSchema>;
+export type CertificateReportedPoint = z.infer<typeof reportedPointSchema>;
 
 export const SIGNING_FAILURE_CAUSES = [
   "timestamp",

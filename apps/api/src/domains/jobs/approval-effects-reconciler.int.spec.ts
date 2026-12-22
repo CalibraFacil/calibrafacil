@@ -51,7 +51,7 @@ import { seedAssetOotEvent } from "../../../test/integration/oot-fixtures";
 import { reconcileApprovalEffects } from "./approval-effects-reconciler";
 import { withStatusRepair } from "../../../test/integration/state-fixtures";
 
-async function asApp<T>(run: () => Promise<T>): Promise<T> {
+async function asApp<T>(run: () => T | Promise<T>): Promise<T> {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   assertHarnessWorkerDb(url);

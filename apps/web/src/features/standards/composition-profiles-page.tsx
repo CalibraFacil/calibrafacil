@@ -295,7 +295,9 @@ function ProfileTable({
             </TableHead>
           ) : null}
           <TableHead numeric>{headingWithUnit(t`Erro máx.`, unit)}</TableHead>
-          <TableHead numeric>{headingWithUnit(t`Deriva`, unit)}</TableHead>
+          <TableHead numeric>
+            {headingWithUnit(t`Limite de deriva`, unit)}
+          </TableHead>
           <TableHead numeric>{headingWithUnit(t`Empuxo`, unit)}</TableHead>
           {kLabel === undefined ? <TableHead numeric>k</TableHead> : null}
           <TableHead numeric>{t`Qtd.`}</TableHead>
@@ -560,7 +562,7 @@ function ProfileFormDialog({
                 onChange={set('maxError')}
               />
             </Field>
-            <Field label={t`Deriva (g)`}>
+            <Field label={t`Limite de deriva (g)`}>
               <Input
                 type="number"
                 step="any"

@@ -1,4 +1,3 @@
-import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { t } from '@lingui/core/macro'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 
@@ -16,12 +15,7 @@ import { Separator } from '@calibra-facil/ui/separator'
 import { Textarea } from '@calibra-facil/ui/textarea'
 import { Field } from '@calibra-facil/ui/field'
 
-import {
-  DECISION_RULE_KINDS,
-  DECISION_RULE_LABELS,
-  type DecisionRuleKind,
-  isDecisionRuleKind,
-} from '@calibra-facil/shared/decision-rule'
+import { DecisionRuleEditor } from './decision-rule-editor'
 import type { MethodDraftCertificateContent } from './types'
 import { enumLabel } from './enum-labels'
 
@@ -33,12 +27,14 @@ const certificateDisplayOptions = ['full', 'hidden'] as const
 
 export function CertificateContentSection({
   certificate,
+  hasToleranceLimits,
   onCertificateChange,
   onAddSection,
   onSectionChange,
   onSectionRemove,
 }: {
   certificate: MethodDraftCertificateContent | null
+  hasToleranceLimits: boolean
   onCertificateChange: (patch: Partial<MethodDraftCertificateContent>) => void
   onAddSection: () => void
   onSectionChange: (index: number, section: CertificateSection) => void
@@ -68,11 +64,10 @@ export function CertificateContentSection({
             }
           />
         </div>
-        <DecisionRuleSelect
-          value={certificate?.decisionRuleKind}
-          onChange={(decisionRuleKind) =>
-            onCertificateChange({ decisionRuleKind })
-          }
+        <DecisionRuleEditor
+          value={certificate?.decisionRule}
+          hasToleranceLimits={hasToleranceLimits}
+          onChange={(decisionRule) => onCertificateChange({ decisionRule })}
         />
         <Field label={t`Padrões de referência`}>
           <Textarea
@@ -113,52 +108,6 @@ export function CertificateContentSection({
         </div>
       </div>
     </Panel>
-  )
-}
-
-const UNDECLARED = 'undeclared'
-
-function DecisionRuleSelect({
-  value,
-  onChange,
-}: {
-  value: DecisionRuleKind | undefined
-  onChange: (value: DecisionRuleKind | undefined) => void
-}) {
-  const current = value ?? UNDECLARED
-  return (
-    <Field
-      label={t`Regra de decisão`}
-      description={
-        value
-          ? t`Usada no veredito como encontrado e no alerta de fora de tolerância ao cliente.`
-          : t`Não declarada: a conformidade é julgada por aceitação simples. Declare a regra de decisão do laboratório.`
-      }
-    >
-      <Select
-        value={current}
-        onValueChange={(nextValue) => {
-          if (nextValue === UNDECLARED) onChange(undefined)
-          else if (isDecisionRuleKind(nextValue)) onChange(nextValue)
-        }}
-      >
-        <SelectTrigger>
-          <span>
-            {value
-              ? translateUiText(DECISION_RULE_LABELS[value])
-              : t`Não declarada`}
-          </span>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={UNDECLARED}>{t`Não declarada`}</SelectItem>
-          {DECISION_RULE_KINDS.map((kind) => (
-            <SelectItem key={kind} value={kind}>
-              {translateUiText(DECISION_RULE_LABELS[kind])}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </Field>
   )
 }
 

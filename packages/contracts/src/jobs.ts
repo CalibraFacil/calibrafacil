@@ -11,12 +11,14 @@ import {
   REPORTING_PHASES,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
   METHOD_INPUT_FIELD_SOURCES,
   METHOD_INPUT_FIELD_TYPES,
   METHOD_TABLE_COLUMN_ROLES,
+  METHOD_TABLE_ROLES,
   METHOD_TABLE_COLUMN_TYPES,
   METHOD_VALIDATION_OPERATORS,
   METHOD_VALIDATION_SEVERITIES,
@@ -89,7 +91,7 @@ const methodTableColumnSchema = z.object({
           certifiedValue: z.string().optional(),
           compositionLabel: z.string().optional(),
           expandedUncertainty: z.string().optional(),
-          expandedUncertaintySquares: z.string().optional(),
+          standardUncertainty: z.string().optional(),
           maxError: z.string().optional(),
           drift: z.string().optional(),
           buoyancy: z.string().optional(),
@@ -97,6 +99,7 @@ const methodTableColumnSchema = z.object({
         .optional(),
       uncertaintyMode: z.enum(MASS_COMPOSITION_UNCERTAINTY_MODES).optional(),
       quantityMode: z.enum(MASS_COMPOSITION_QUANTITY_MODES).optional(),
+      referenceBasis: z.enum(MASS_COMPOSITION_REFERENCE_BASES).optional(),
     })
     .optional(),
   standardValue: z
@@ -129,6 +132,8 @@ const methodInputFieldSchema = z.object({
   allowOverride: z.boolean().optional(),
   phaseBlockKey: z.string().optional(),
   phaseBlockLabel: z.string().optional(),
+  tableRole: z.enum(METHOD_TABLE_ROLES).optional(),
+  pointColumn: z.string().optional(),
   eccentricityIndicator: z
     .object({
       enabled: z.boolean().optional(),
@@ -139,7 +144,6 @@ const methodInputFieldSchema = z.object({
     .object({
       enabled: z.boolean().optional(),
       assetSpecKey: z.string().optional(),
-      pointColumn: z.string().optional(),
       pointUnit: MeasurementUnitSchema.optional(),
       targetColumns: z
         .object({
@@ -307,7 +311,7 @@ const methodCertificateContentSchema = z.object({
   certifiedValuesDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   massCompositionDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
   uncertaintyBudgetDisplay: z.enum(CERTIFICATE_SECTION_DISPLAYS).optional(),
-  decisionRuleStatement: z.string().optional(),
+  decisionRule: z.unknown().optional(),
   sections: z
     .array(
       z.discriminatedUnion("kind", [
@@ -351,7 +355,6 @@ export const jobMethodSnapshotSchema = z.object({
   validations: z.array(methodValidationSchema),
   uncertaintyParams: z.array(methodTypeBComponentSchema),
   certificateContent: methodCertificateContentSchema.nullable().optional(),
-  accreditedScope: z.boolean().optional(),
 });
 
 export const certifiedValueSchema = z.object({
@@ -485,6 +488,7 @@ const scopeComplianceStatusSchema = z.enum([
   "PARTIALLY_EVALUATED",
   "NOT_EVALUATED",
   "NO_SCOPE_LINES",
+  "METHOD_NOT_VALIDATED",
 ]);
 
 const jobAccreditationSealSchema = z.object({
@@ -506,11 +510,16 @@ export type JobCertificateLanguage = z.infer<
 
 const scopeComplianceFindingSchema = z.object({
   kind: z.enum(["out_of_scope", "u_below_cmc", "not_evaluated"]),
+  reason: z
+    .enum(["no_uncertainty", "incompatible_unit", "coverage_probability"])
+    .nullable()
+    .optional(),
   pointValue: z.number(),
   pointUnit: z.string(),
-  reportedU: nullableNumber,
-  cmcValue: nullableNumber,
+  reportedU: nullableString,
+  cmcValue: nullableString,
   cmcUnit: nullableString,
+  coveragePercent: nullableString.optional(),
   scopeLineId: nullableNumber,
   message: z.string(),
   tableKey: nullableString.optional(),
@@ -653,6 +662,15 @@ export const jobDetailSchema = z.object({
   scopeOverrideJustification: nullableString,
   accreditationSeal: jobAccreditationSealSchema.nullable().optional(),
   scopeAssessment: jobScopeAssessmentSchema.nullable().optional(),
+  unexaminedFirstOrderDoubts: z
+    .array(
+      z.enum([
+        "DIAG_SECOND_ORDER_SIGNIFICANT",
+        "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
+        "DIAG_ZERO_COMBINED_UNCERTAINTY",
+      ]),
+    )
+    .optional(),
   certificateLanguage: jobCertificateLanguageSchema.optional(),
   certificateLifecycle: jobCertificateLifecycleSchema.nullable().optional(),
   amendmentInProgress: jobAmendmentInProgressSchema.nullable().optional(),

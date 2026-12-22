@@ -3,9 +3,10 @@ import {
   exactDecimal,
   normalizedDecimal,
   parseDecimal,
+  roundedQuotient,
   type ExactDecimal,
   type RoundingRule,
-} from "./exact";
+} from "./exact.js";
 
 export type ExactRational = {
   readonly numerator: bigint;
@@ -123,23 +124,6 @@ function terminatingScale(denominator: bigint): number | null {
 
 export function isTerminatingRational(value: ExactRational): boolean {
   return terminatingScale(value.denominator) !== null;
-}
-
-function roundedQuotient(
-  dividend: bigint,
-  divisor: bigint,
-  rule: RoundingRule,
-): bigint {
-  const quotient = dividend / divisor;
-  const remainder = dividend % divisor;
-  if (remainder === 0n || rule === "toward-zero") return quotient;
-  if (rule === "away-from-zero") return quotient + 1n;
-  const twice = remainder * 2n;
-  if (twice > divisor) return quotient + 1n;
-  if (twice < divisor) return quotient;
-  return rule === "half-away-from-zero" || quotient % 2n === 1n
-    ? quotient + 1n
-    : quotient;
 }
 
 export function decimalOfRational(

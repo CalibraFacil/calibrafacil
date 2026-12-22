@@ -477,7 +477,9 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
 
   it("REQ-18H-PAPI-5: a webhook endpoint receives its laboratory's signed events and never another's", async () => {
     const w = await seedWorld();
-    const fetchMock = vi.fn(async () => new Response("ok", { status: 200 }));
+    const fetchMock = vi.fn<typeof fetch>(
+      async () => new Response("ok", { status: 200 }),
+    );
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
     const restoreOutbound = routeOutboundThroughGlobalFetch();
@@ -755,7 +757,9 @@ describe("public API: laboratory scope of the key (P2-18h)", () => {
   it("REQ-A8-WH-3: a delivery can only be replayed to the subscription it belongs to, even within one laboratory", async () => {
     const w = await seedWorld();
     vi.stubEnv("BACKGROUND_JOBS_MODE", "queue");
-    const fetchMock = vi.fn(async () => new Response("ok", { status: 200 }));
+    const fetchMock = vi.fn<typeof fetch>(
+      async () => new Response("ok", { status: 200 }),
+    );
     vi.stubGlobal("fetch", fetchMock);
     const restoreOutbound = routeOutboundThroughGlobalFetch();
     try {

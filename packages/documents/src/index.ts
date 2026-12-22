@@ -49,6 +49,7 @@ export {
 } from "./certificate/messages/index.js";
 export type {
   CalibrationCertificateData,
+  CertificateConformity,
   CertificateResultRow,
   CertificateResultTable,
   CertificateStandard,
@@ -99,3 +100,10 @@ export {
   documentAssetSpecs,
   documentAssetTypeName,
 } from "./asset-types/index.js";
+export { renderMethodValidationRecordHtml } from "./method-validation/MethodValidationRecordHtml.js";
+export type * from "./method-validation/types.js";
+export {
+  RECORD_DIAGNOSTIC_CODES,
+  isRecordDiagnosticCode,
+  type RecordDiagnosticCode,
+} from "./method-validation/record-diagnostic-codes.js";

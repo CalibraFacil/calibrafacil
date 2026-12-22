@@ -94,7 +94,7 @@ async function labOrder(orgId: string, timeZone: string) {
         claimedDefect: "Defeito",
         intakeCondition: "Bom",
         intakeType: "counter",
-        deliveryMethod: "carrier",
+        deliveryMethod: "ship_to_client",
         priority: "normal",
         totalQuotedCents: 0,
         totalApprovedCents: 0,

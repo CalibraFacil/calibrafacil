@@ -9,10 +9,30 @@ export const MASS_UNITS = ["mg", "g", "kg"] as const;
 
 export const METHOD_TABLE_COLUMN_TYPES = ["text", "number"] as const;
 
+export const METHOD_TABLE_ROLES = [
+  "calibration_points",
+  "repeatability",
+  "eccentricity",
+] as const;
+
+export type MethodTableRole = (typeof METHOD_TABLE_ROLES)[number];
+
 export const METHOD_TABLE_COLUMN_ROLES = [
   "standard_value",
   "mass_standard_composition",
+  "reading",
+  "position",
+  "condition",
 ] as const;
+
+export type MethodTableColumnRole = (typeof METHOD_TABLE_COLUMN_ROLES)[number];
+
+export const TABLE_ROLE_OF_COLUMN_ROLE: Readonly<
+  Partial<Record<MethodTableColumnRole, MethodTableRole>>
+> = {
+  position: "eccentricity",
+  condition: "repeatability",
+};
 
 export const METHOD_COLUMN_PHASES = ["before", "after", "always"] as const;
 
@@ -22,8 +42,13 @@ export const MASS_COMPOSITION_OPTION_SOURCES = [
 ] as const;
 
 export const MASS_COMPOSITION_UNCERTAINTY_MODES = [
-  "expanded_rss",
   "expanded_arithmetic",
+  "standard_arithmetic",
+] as const;
+
+export const MASS_COMPOSITION_REFERENCE_BASES = [
+  "certificate",
+  "nominal_tolerance",
 ] as const;
 
 export const MASS_COMPOSITION_QUANTITY_MODES = [
@@ -82,8 +107,8 @@ export const FORMULA_REPORTING_ROLES = [
   "combined_standard_uncertainty",
   "coverage_factor",
   "effective_degrees_of_freedom",
-  "conformity_margin",
-  "conformity_verdict",
+  "tolerance_lower_limit",
+  "tolerance_upper_limit",
   "uncertainty_component",
   "auxiliary",
 ] as const;
@@ -92,6 +117,26 @@ export type FormulaReportingRole = (typeof FORMULA_REPORTING_ROLES)[number];
 
 export type MeasurementModelReportingRole =
   (typeof MEASUREMENT_MODEL_REPORTING_ROLES)[number];
+
+export const DEGREES_OF_FREEDOM_RULES = ["truncated", "fractional"] as const;
+
+export type DegreesOfFreedomRule = (typeof DEGREES_OF_FREEDOM_RULES)[number];
+
+export const DOMINANT_CONTRIBUTION_COVERAGES = [
+  "distribution_factor",
+  "student_t",
+] as const;
+
+export type DominantContributionCoverage =
+  (typeof DOMINANT_CONTRIBUTION_COVERAGES)[number];
+
+export const DOMINANT_DISTRIBUTIONS = [
+  "rectangular",
+  "triangular",
+  "uShaped",
+] as const;
+
+export type DominantDistribution = (typeof DOMINANT_DISTRIBUTIONS)[number];
 
 export const REPORTING_PHASES = ["before", "after"] as const;
 
@@ -143,13 +188,18 @@ export const METHOD_UNCERTAINTY_KINDS = [
   "rectangular",
   "triangular",
   "uShaped",
+  "trapezoidal",
+  "curvilinearTrapezoid",
   "custom",
+  "measurementModel",
 ] as const;
 
 export const METHOD_BOUNDED_UNCERTAINTY_KINDS = [
   "rectangular",
   "triangular",
   "uShaped",
+  "trapezoidal",
+  "curvilinearTrapezoid",
   "custom",
 ] as const;
 

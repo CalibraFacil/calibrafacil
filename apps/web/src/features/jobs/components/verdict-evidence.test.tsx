@@ -104,28 +104,34 @@ describe('verdict row (spec §7.1 #9)', () => {
     expect(container.querySelector('[class*="bg-status-"]')).toBeNull()
   })
 
-  it("names the rule: the method's statement, else the declared kind, else none", () => {
-    const withStatement = buildJobDetail()
-    withStatement.methodSnapshot = {
-      ...withStatement.methodSnapshot,
-      certificateContent: {
-        ...withStatement.methodSnapshot.certificateContent,
-        decisionRuleStatement: '  Aceitação com banda de guarda w = U.  ',
+  it('names the rule with its guard band, and the risk claim the record carries', () => {
+    const rule = {
+      kind: 'guarded_acceptance' as const,
+      guardBand: { basis: 'ilac_g8' as const, multiplier: '1' },
+      specification: 'EMT',
+      conformanceProbabilityOnCertificate: false,
+    }
+    const job = buildJobDetail()
+    expect(decisionRuleText(job, { decisionRule: null })).toBeNull()
+    expect(decisionRuleText(job, { decisionRule: rule })).toContain(
+      'w = 1 × U (valor da ILAC-G8)',
+    )
+    const recorded = {
+      ...job,
+      results: {
+        ...job.results,
+        __conformity: {
+          rule,
+          risk: 'false_accept',
+          ilacBound: '0.025',
+          claimHolds: false,
+          tables: [],
+        },
       },
     }
-    expect(
-      decisionRuleText(withStatement, { decisionRule: 'simple_acceptance' }),
-    ).toBe('Aceitação com banda de guarda w = U.')
-
-    const bare = buildJobDetail()
-    bare.methodSnapshot = {
-      ...bare.methodSnapshot,
-      certificateContent: undefined,
-    }
-    expect(decisionRuleText(bare, { decisionRule: null })).toBeNull()
-    expect(
-      decisionRuleText(bare, { decisionRule: 'simple_acceptance' }),
-    ).not.toBeNull()
+    expect(decisionRuleText(recorded, { decisionRule: rule })).toContain(
+      'supõe um único limite de tolerância',
+    )
   })
 
   it('shows the same verdict in Decisões and on the record', () => {

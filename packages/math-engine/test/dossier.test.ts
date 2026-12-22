@@ -132,7 +132,7 @@ test("every withheld second-order assessment the manifest lists is an assessment
   const ids = withheld.ids;
   assert.ok(Array.isArray(ids));
   const assessed = new Set<string>();
-  for (const name of ["second-order-stability.jsonl", "published-second-order-stability.jsonl"]) {
+  for (const name of ["second-order-stability.jsonl", "published-second-order-stability.jsonl", "sources-second-order-stability.jsonl"]) {
     for (const line of readFileSync(join(oracleDir, "expected", name), "utf8").split("\n")) {
       if (line === "") continue;
       assessed.add(text(record(JSON.parse(line), name).id, `${name} id`));
@@ -142,4 +142,36 @@ test("every withheld second-order assessment the manifest lists is an assessment
   assert.equal(count(withheld.precision, "precision") + count(withheld.overflow, "overflow"), ids.length);
   assert.equal(assessed.size, count(withheld.assessments, "secondOrderWithheld.assessments"));
   for (const id of ids) assert.ok(assessed.has(text(id, "withheld id")), `${String(id)} has a second-order assessment in the oracle`);
+});
+
+test("the ledger of published examples has the counts the manifest states, source by source", () => {
+  const stated = record(record(json(manifestPath).ledger, "manifest.ledger").sources, "manifest.ledger.sources");
+  const ledger = record(json(join(packageDir, "test", "ledger", "ledger.json")), "ledger.json");
+  const examples = ledger.examples;
+  assert.ok(Array.isArray(examples));
+  const found: Record<string, Record<string, number>> = {};
+  const add = (tally: Record<string, number>, key: string): void => {
+    tally[key] = (tally[key] ?? 0) + 1;
+  };
+  for (const example of examples) {
+    const entry = record(example, "ledger example");
+    const source = text(entry.source, "ledger example source");
+    const tally = (found[source] ??= { examples: 0, checks: 0, reproduced: 0, defect: 0, unexplained: 0 });
+    add(tally, "examples");
+    const checks = entry.checks;
+    assert.ok(Array.isArray(checks));
+    for (const check of checks) {
+      add(tally, "checks");
+      add(tally, text(record(check, "ledger check").outcome, "ledger check outcome"));
+    }
+  }
+  assert.deepEqual(
+    found,
+    Object.fromEntries(
+      Object.entries(stated).map(([source, counts]) => [
+        source,
+        Object.fromEntries(Object.entries(record(counts, `ledger.sources.${source}`)).map(([key, value]) => [key, count(value, `${source}.${key}`)])),
+      ]),
+    ),
+  );
 });

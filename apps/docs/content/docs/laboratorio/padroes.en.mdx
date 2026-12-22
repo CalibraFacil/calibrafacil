@@ -90,9 +90,19 @@ The **Quantity** decides which fields appear under **Metrological data**: **Sing
 
 - A **single-value** standard has **Reference value**, **Uncertainty**, the unit of the
   uncertainty, **Coverage factor (k)**, **Distribution** (**Normal** or **Rectangular**) and
-  **Overall drift**.
+  **Drift limit (D)**: the largest departure from the value expected before the next calibration,
+  as a limit, never a standard uncertainty. A method takes it as rectangular, $u = D/\sqrt{3}$, as
+  EURAMET cg-18 does for a weight's drift ($D = k_D U$ with $k_D$ from 1 to 3, or the class's maximum
+  permissible error without a history).
 - **Mass** standards have a table of **Certified mass values**: the nominal, the value, the
-  uncertainty and, when the certificate gives them, maximum error, drift and buoyancy.
+  uncertainty and, when the certificate gives them, maximum error, drift limit and buoyancy. OIML
+  R 111-1 (5.2) requires the expanded uncertainty of a weight's conventional mass, for $k = 2$,
+  to be at most one third of its class's maximum permissible error. The form checks each weight
+  against R 111 Table 1: the class comes from the profile or is the one whose maximum error is
+  the one entered, and the certificate's uncertainty is brought to $k = 2$. A weight above the
+  third appears under **Review before saving**, with its class, its uncertainty and the limit: it
+  cannot be used at its nominal value with the maximum error as the limit, only by its
+  certificate value with its uncertainty.
 - The others use **metrological channels**. Each channel (temperature and humidity, for example)
   has its own **calibrated points**, with reference, indication, mean, bias, uncertainty U, k and
   degrees of freedom.

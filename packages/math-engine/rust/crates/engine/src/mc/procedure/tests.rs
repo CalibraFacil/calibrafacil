@@ -6,7 +6,7 @@ use super::*;
 use crate::mc::distribution::InputSpec;
 use crate::mc::summary::{median, summarize};
 use crate::mc::test_support::{gaussian, model_of, probability, rectangular, student_t};
-use crate::mc::validation::GumInterval;
+use crate::mc::validation::{GumInterval, validate_gum_interval};
 
 fn two_normals() -> McModel {
     model_of(
@@ -566,7 +566,19 @@ fn the_validation_of_clause_8_is_part_of_the_report() {
     assert_eq!(validation.delta, Some(delta));
     assert_eq!(delta, 0.5);
     let direct = validate_gum_interval(gum, &report.symmetric, delta);
-    assert_eq!(validation.gum, Some(direct));
+    let reported = validation.gum.unwrap();
+    assert_eq!(
+        (
+            reported.d_low,
+            reported.d_high,
+            reported.delta,
+            reported.validated
+        ),
+        (direct.d_low, direct.d_high, direct.delta, direct.validated)
+    );
+    // The run's own standard errors are those of its endpoints' order
+    // statistics (validation.rs).
+    assert!(reported.standard_error_low > 0.0 && reported.standard_error_high > 0.0);
     assert!(validation.gum.unwrap().validated);
     assert!(!validation.second_order.unwrap().validated);
     let shortest = McOptions {
@@ -580,13 +592,11 @@ fn the_validation_of_clause_8_is_part_of_the_report() {
     };
     let report = model.run(&shortest).unwrap();
     let validation = report.validation.unwrap();
+    let direct = validate_gum_interval(gum, &report.shortest, validation.delta.unwrap());
+    let reported = validation.gum.unwrap();
     assert_eq!(
-        validation.gum,
-        Some(validate_gum_interval(
-            gum,
-            &report.shortest,
-            validation.delta.unwrap()
-        ))
+        (reported.d_low, reported.d_high, reported.validated),
+        (direct.d_low, direct.d_high, direct.validated)
     );
     assert_eq!(validation.second_order, None);
 }

@@ -1,3 +1,4 @@
+import { minimalMethodSnapshot } from "../../../../test/integration/executable-method";
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@calibra-facil/db";
@@ -58,7 +59,7 @@ async function seedCertificate(options: {
     customerId: ctx.customerId,
     assetId: ast.id,
     serviceId,
-    methodSnapshot: { accreditedScope: true },
+    methodSnapshot: minimalMethodSnapshot(),
     status: "APPROVED",
     createdBy: ctx.portalUserId,
     performedAt: APPROVED_AT,
@@ -176,7 +177,7 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
     });
   });
 
-  it("REQ-SEAL-P04: a certificate approved before the input was frozen keeps the rule it was issued under, with the lab's number", async () => {
+  it("REQ-SEAL-P04 [HIGH RISK]: a certificate with no recorded seal decision shows no seal and no number, whatever the lab's accreditation is today", async () => {
     const { ctx, jobRowId } = await seedCertificate({
       liveEligible: true,
       liveNumber: "9999",
@@ -185,11 +186,11 @@ describe("portalRouter GET /certificates/:id — the seal is the frozen decision
     const accreditation = await accreditationSeenByPortal(ctx, jobRowId);
 
     expect(accreditation).toEqual({
-      accredited: true,
-      number: "9999",
+      accredited: false,
+      number: null,
       bodyCode: "cgcre",
       bodyName: "Cgcre",
-      verdict: "inside",
+      verdict: "unverified",
     });
   });
 

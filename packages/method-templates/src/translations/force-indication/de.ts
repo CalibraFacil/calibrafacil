@@ -1,47 +1,52 @@
 import type { TemplateTranslation } from "../../types";
 
 export const de: TemplateTranslation = {
-  name: "Kalibrierung von Kraftmessgeräten über die Messabweichung der Anzeige",
+  name: "Kalibrierung eines Kraftmessgeräts im industriellen Einsatz durch direkten Vergleich",
   description:
-    "Kalibrierung von Kraftmessgeräten (Dynamometer/Kraftaufnehmer) durch direkten Vergleich mit einer Referenzkraft. Messabweichung der Anzeige E = mittlere Ablesung − Referenzwert; erweiterte Messunsicherheit aus Wiederholpräzision (Typ A), Auflösung (zweifach berücksichtigt → Dreieckverteilung r/√6), dem Beitrag des Normals (W_cal/2 mit dem k aus dem Kalibrierschein), Empfindlichkeitsdrift und Temperatureinfluss, quadratisch addiert (EURAMET cg-04 Gl. 26). Erweiterungsfaktor k über Welch–Satterthwaite + Student-t-Verteilung bei 95,45 % (EA-4/02 Anhang E). Entwurf, metrologische Prüfung ausstehend.",
+    "Kalibrierung eines Kraftmessgeräts im industriellen Einsatz (Dynamometer, Kraftaufnehmer mit Anzeige, Kraftanzeige einer Prüfmaschine) durch direkten Vergleich mit steigenden Kräften gegen eine Referenzkraft (Kraftnormalmesseinrichtung oder kalibriertes Transfernormal) in drei Messreihen, wie EURAMET cg-4 v3.0 die Kalibrierung von Prüfmaschinen nach ISO 7500-1 behandelt (Anhang B). Messabweichung der Anzeige E = Mittelwert der drei Messreihen − Referenzkraft. Messunsicherheit nach Gleichung (30) des cg-4: Wiederholpräzision (Standardabweichung des Mittelwerts der Messreihen), Auflösung bei Nulllast und bei der aufgebrachten Kraft sowie die Beiträge des Normals (Kalibrierung, Temperatur, Drift und Näherung an die Interpolationsgleichung, Gleichung (32)). Es ist nicht die Klassifizierung eines Transfernormals nach ISO 376, die diese Methode nicht vornimmt. Erweiterungsfaktor k nach Welch–Satterthwaite und Student-t bei 95,45 %. Entwurf, metrologische Prüfung ausstehend.",
   "field.pontos_forca.label": "Kalibrierpunkte der Kraft",
-  "field.pontos_forca.column.valor_referencia.label":
-    "Referenzkraft (konventioneller Wert)",
+  "field.pontos_forca.column.valor_referencia.label": "Referenzkraft",
   "field.pontos_forca.column.incerteza_referencia.label":
-    "Erweiterte Messunsicherheit des Normals (U)",
+    "Erweiterte Messunsicherheit der Referenzkraft (U)",
   "field.pontos_forca.column.k_referencia.label":
     "Erweiterungsfaktor k aus dem Kalibrierschein des Normals",
-  "field.pontos_forca.column.resolucao.label": "Auflösung des Messgeräts",
-  "field.pontos_forca.column.u_deriva.label":
-    "Unsicherheit der Empfindlichkeitsdrift (u_drift)",
-  "field.pontos_forca.column.u_temperatura.label":
-    "Unsicherheit durch Temperatureinfluss (u_TCS)",
-  "field.pontos_forca.column.leitura_1.label": "Ablesung 1",
-  "field.pontos_forca.column.leitura_2.label": "Ablesung 2",
-  "field.pontos_forca.column.leitura_3.label": "Ablesung 3",
-  "formula.media.label": "Mittlere Anzeige",
-  "formula.erro.label": "Messabweichung der Anzeige (E)",
-  "formula.desvio_padrao.label": "Empirische Standardabweichung",
-  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
-  "formula.u_repetibilidade.label":
-    "Unsicherheit der Wiederholpräzision (Typ A)",
-  "formula.u_resolucao.label": "Unsicherheit der Auflösung",
-  "formula.u_referencia.label": "Unsicherheit des Bezugsnormals",
-  "formula.var_combinada.label": "Kombinierte Varianz",
-  "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
-  "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Erweiterungsfaktor (k)",
-  "formula.u_expandida.label": "Erweiterte Messunsicherheit (U)",
+  "field.pontos_forca.column.resolucao_zero.label":
+    "Auflösung der Anzeige bei Nulllast",
+  "field.pontos_forca.column.resolucao.label":
+    "Auflösung der Anzeige bei der aufgebrachten Kraft",
+  "field.pontos_forca.column.u_aproximacao.label":
+    "Standardunsicherheit der Näherung an die Interpolationsgleichung des Normals",
+  "field.pontos_forca.column.leitura_1.label": "Anzeige in Messreihe 1",
+  "field.pontos_forca.column.leitura_2.label": "Anzeige in Messreihe 2",
+  "field.pontos_forca.column.leitura_3.label": "Anzeige in Messreihe 3",
+  "field.deriva_padrao.label":
+    "Größte relative Änderung der Empfindlichkeit des Normals zwischen zwei aufeinanderfolgenden Kalibrierungen",
+  "field.coef_temperatura_padrao.label":
+    "Temperaturkoeffizient der Empfindlichkeit des Normals",
+  "field.diferenca_temperatura.label":
+    "Differenz zwischen der Temperatur dieser Kalibrierung und der Temperatur bei der Kalibrierung des Normals",
+  "model.erro_forca.label": "Messabweichung der Anzeige (E)",
+  "model.erro_forca.quantity.F_i.label":
+    "Mittelwert der Anzeigen in den drei Messreihen",
+  "model.erro_forca.quantity.F_ref.label": "Referenzkraft",
+  "model.erro_forca.quantity.dF_res_zero.label":
+    "Auflösung der Anzeige bei Nulllast",
+  "model.erro_forca.quantity.dF_res_carga.label":
+    "Auflösung der Anzeige bei der aufgebrachten Kraft",
+  "model.erro_forca.quantity.dF_temperatura.label": "Temperatur des Normals",
+  "model.erro_forca.quantity.dF_deriva.label":
+    "Drift der Empfindlichkeit des Normals",
+  "model.erro_forca.quantity.dF_aproximacao.label":
+    "Näherung an die Interpolationsgleichung des Normals",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
-    "Die Kalibrierung erfolgt durch direkten Vergleich der aufgebrachten Referenzkraft mit der Anzeige des Messgeräts. Die Messabweichung der Anzeige ist E = mittlere Anzeige − Referenzwert (EURAMET cg-04 §6 / ISO 376).",
+    "Die Kalibrierung erfolgt durch direkten Vergleich zwischen der Referenzkraft und der Anzeige des Messgeräts mit steigenden Kräften in drei Messreihen. Die Messabweichung der Anzeige ist E = Mittelwert der Anzeigen in den drei Messreihen − Referenzkraft, wie EURAMET cg-4 v3.0 die Kalibrierung von Kraftmessgeräten im industriellen Einsatz behandelt (Abschnitt 7.2 und Anhang B). Diese Kalibrierung klassifiziert das Messgerät nicht nach ISO 376.",
   "certificate.section.1.title": "BEZEICHNUNGEN",
-  "certificate.section.1.item.0.term": "KW",
-  "certificate.section.1.item.0.definition":
-    "Konventioneller Wert der Referenzkraft.",
+  "certificate.section.1.item.0.term": "F_ref",
+  "certificate.section.1.item.0.definition": "Referenzkraft.",
   "certificate.section.1.item.1.term": "E",
   "certificate.section.1.item.1.definition":
-    "Messabweichung der Anzeige (Anzeige − KW).",
+    "Messabweichung der Anzeige (Mittelwert der Anzeigen − F_ref).",
   "certificate.section.1.item.2.term": "U",
   "certificate.section.1.item.2.definition":
     "Erweiterte Messunsicherheit (U = k·u_c), mit dem zusammen mit dem Ergebnis angegebenen k.",
@@ -50,101 +55,91 @@ export const de: TemplateTranslation = {
     "Erweiterungsfaktor aus der Student-t-Verteilung bei ≈95,45 % (Welch–Satterthwaite); er ändert sich mit den effektiven Freiheitsgraden.",
   "certificate.section.2.title": "MESSUNSICHERHEIT",
   "certificate.section.2.paragraph.0":
-    "Die kombinierte Standardunsicherheit wurde nach EURAMET cg-04 §7.1 (Gl. 26) und EA-4/02 ermittelt, indem die Beiträge aus Wiederholpräzision (Typ A), Auflösung (bei Nulllast und bei Belastung berücksichtigt), Bezugsnormal, Empfindlichkeitsdrift und Temperatureinfluss quadratisch addiert wurden.",
+    "Die kombinierte Standardunsicherheit wurde nach EURAMET cg-4 v3.0, Gleichungen (30) bis (32), und EA-4/02 bestimmt, indem die Wiederholpräzision (Standardabweichung des Mittelwerts der drei Messreihen), die Auflösung der Anzeige bei Nulllast und bei der aufgebrachten Kraft, die Unsicherheit der Referenzkraft (U/k aus dem Kalibrierschein des Normals), der Temperatureinfluss und die Drift der Empfindlichkeit des Normals sowie die Näherung an seine Interpolationsgleichung quadratisch addiert wurden.",
   "certificate.section.2.paragraph.1":
-    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (EA-4/02 Anhang E). Da die Messung 3 Ablesungen umfasst (weniger als 10 Beobachtungen), ist ein fester Wert k = 2 nicht anwendbar (EA-4/02 §5.3): k geht gegen 2, wenn die Terme nach Typ B überwiegen, und steigt, wenn die Wiederholpräzision überwiegt.",
+    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (EA-4/02 Anhang E). Da die Wiederholpräzision aus drei Messreihen stammt (weniger als zehn Beobachtungen), ist ein fester Wert k = 2 nicht anwendbar (EA-4/02 §5.3): k geht gegen 2, wenn die Typ-B-Beiträge überwiegen, und steigt, wenn die Wiederholpräzision überwiegt. Wenn ein rechteckverteilter Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon), ist k der Faktor der Rechteckverteilung, 1,65 für 95 % (EA-4/02 §S9.14). Die Methode nimmt den Faktor der Verteilung nur, wenn das Intervall, das er ergibt, die angegebene Wahrscheinlichkeit auf höchstens 0,5 Prozentpunkte genau überdeckt (bei einem rechteckigen Beitrag und 95,45 %, wenn die übrigen zusammen höchstens das 0,114-Fache davon ergeben); sonst behält sie den Student-Faktor, und der Kalibrierschein sagt, dass das Intervall mehr als die angegebene Wahrscheinlichkeit überdeckt.",
   "certificate.section.2.paragraph.2":
-    "Situationsabhängige Beiträge nach EURAMET cg-04 §7.1 (Umkehrspanne/Hysterese, Krafteinleitungsbedingungen, parasitäre Komponenten/Vergleichspräzision, Zeit-Belastungs-Profil, Näherungen der Interpolationsgleichung, Ersatz-Anzeigegerät, dynamische Kraft und elektromagnetische Einflüsse) berücksichtigt das Labor, wenn sie zutreffen – siehe die Liste „Nicht berücksichtigte Komponenten“ der Methode, die angibt, wo und wann jeder Beitrag gilt.",
+    "Die Ergebnisse gelten für steigende Kräfte und für die Belastungsart (Zug oder Druck) der Kalibrierung. Die Beiträge aus dem späteren Einsatz des Messgeräts (Umkehrspanne bei fallenden Kräften, Krafteinleitungsbedingungen, parasitäre Komponenten, Zeit-Last-Profil, Ersatzanzeigegerät, dynamische Kraft, elektromagnetische Einflüsse; EURAMET cg-4 Abschnitt 7.1) sind nicht Teil dieser Kalibrierunsicherheit.",
   "certificate.section.3.item.0":
     "Die Ergebnisse beziehen sich ausschließlich auf das kalibrierte Messgerät zum Zeitpunkt der Kalibrierung.",
   "certificate.section.3.item.1":
     "Dieser Kalibrierschein gilt nicht für Zwecke des gesetzlichen Messwesens.",
-  "scenario.ponto_1kN.label":
-    "Punkt 1 kN, U_Normal 0,5 N (k=2), Auflösung 0,1 N",
+  "scenario.ponto_2kN_cg4_anexo_b.label":
+    "Punkt 2 kN aus EURAMET cg-4 Anhang B: die Abweichungen der drei Messreihen des Leitfadens (0,43 %, 0,41 % und 0,49 %), mittlere Abweichung 0,443 % (der Leitfaden gibt 0,44 % an) und Wiederholpräzision 0,024 %",
   "scenario.ponto_1kN_repeti_domina.label":
-    "Punkt 1 kN mit U_Normal 0,01 N – Wiederholpräzision dominiert",
+    "Punkt 1 kN mit U des Normals von 0,01 N und Normal ohne Drift und Temperatureinfluss: die Wiederholpräzision dominiert",
   "governance.summary":
-    "Kalibrierung von Kraftmessgeräten über die Messabweichung der Anzeige (Dynamometer / Kraftaufnehmer) durch direkten Vergleich mit einer Referenzkraft. ENTWURF, metrologische Prüfung ausstehend: modelliert Wiederholpräzision, Auflösung (bei Nulllast und bei Belastung), Bezugsnormal, Drift und Temperatur; weitere Beiträge der cg-04 sind situationsabhängig (siehe Nicht berücksichtigte Komponenten).",
-  "governance.measurand": "E = mittlere Ablesung − Referenzkraft",
-  "governance.source.0.section": "Gl. (26) + Anhang A Gl. (19) + Anhang B",
-  "governance.source.0.title": "EURAMET cg-04",
+    "Kalibrierung eines Kraftmessgeräts im industriellen Einsatz durch direkten Vergleich mit steigenden Kräften in drei Messreihen, wie EURAMET cg-4 v3.0 die Kalibrierung nach ISO 7500-1 behandelt (Gleichungen 30 bis 32, Anhang B). Das Budget reproduziert das aus Anhang B des Leitfadens. Es deckt nicht die Klassifizierung von Transfernormalen nach ISO 376 ab. ENTWURF, metrologische Prüfung ausstehend.",
+  "governance.measurand":
+    "E = Mittelwert der Anzeigen in den drei Messreihen − Referenzkraft (EURAMET cg-4 v3.0)",
+  "governance.source.0.section": "Gleichungen (30) bis (32); Anhang B",
+  "governance.source.0.title": "EURAMET cg-4",
   "governance.source.0.edition": "v3.0 (02/2022)",
   "governance.source.1.section": "Anhang E (Gl. E.1 + Tabelle E.1)",
   "governance.source.1.title": "EA-4/02",
   "governance.source.1.edition": "M:2022",
-  "governance.conformance.0.ref": "cg-04 v3.0 Gl. (26)",
+  "governance.conformance.0.ref":
+    "cg-4 v3.0, Abschnitte 6 und 7 (welche Kalibrierung)",
   "governance.conformance.0.note":
-    "Die Beiträge werden quadratisch addiert (RSS), und die erweiterte Messunsicherheit ist W = k·w_c. Diese Vorlage addiert Wiederholpräzision, Auflösung, Bezugsnormal, Empfindlichkeitsdrift und Temperatur in dieser Form; k wird berechnet, nicht auf 2 festgelegt.",
-  "governance.conformance.1.ref": "cg-04 v3.0 („Calibration uncertainty“)",
+    "Der cg-4 behandelt zwei Fälle der Kalibrierung von Messgeräten. Die Kalibrierung eines Transfernormals nach ISO 376 umfasst sechs Messreihen mit Drehungen um 120°, fallende Messreihen, eine Kriechprüfung, die Nullpunktabweichung und die angepasste Interpolationsgleichung; ihre Messunsicherheit addiert acht Komponenten (Gleichung 15), mit k = 2 gestützt auf mindestens 32 Ausschläge. Die Kalibrierung eines Messgeräts im industriellen Einsatz gegen eine Referenzkraft (ISO 7500-1, Anhang B) umfasst drei steigende Messreihen und die Messunsicherheit nach Gleichung (30). Diese Methode ist der zweite Fall.",
+  "governance.conformance.1.ref": "cg-4 v3.0 Gl. (30) und (31)",
   "governance.conformance.1.note":
-    "Der Beitrag des Bezugsnormals ist W_cal/2 – die Hälfte der erweiterten Messunsicherheit aus Abschnitt 6, also die erweiterte Messunsicherheit aus dem Kalibrierschein geteilt durch den Erweiterungsfaktor k DIESES Kalibrierscheins. Daher u_referencia = incerteza_referencia / k_referencia (k wird angegeben, nicht angenommen).",
-  "governance.conformance.2.ref":
-    "cg-04 v3.0 Anhang A Gl. (19) + Anhang B (w_res)",
+    "W = k·√(w_rep² + w_res² + w_std²). w_rep ist die Standardabweichung des Mittelwerts der Abweichung in den drei Messreihen (Typ A, ν = 2). w_res addiert die Auflösung bei Nulllast und bei der aufgebrachten Kraft, jeweils geteilt durch √12 (Rechteckverteilung mit Halbbreite r/2).",
+  "governance.conformance.2.ref": "cg-4 v3.0 Gl. (32)",
   "governance.conformance.2.note":
-    "Die Auflösung der Anzeige wird ZWEIMAL berücksichtigt (Ablesung bei Nulllast UND bei Belastung), jeder Anteil rechteckverteilt r/(2√3), quadratisch addiert – das entspricht einer Dreieckverteilung r/√6. Daher u_resolucao = resolucao/√6 (nicht resolucao/√12).",
-  "governance.conformance.3.ref": "EA-4/02 M:2022 Anhang E",
+    "w_std = √(w_cal² + w_temp² + w_drift² + w_approx²): die Unsicherheit der Referenzkraft (U/k aus dem Kalibrierschein des Normals), der Temperatureinfluss (Temperaturkoeffizient des Normals mal Differenz zur Temperatur seiner Kalibrierung, rechteckverteilt), die Drift (größte Änderung der Empfindlichkeit des Normals zwischen zwei aufeinanderfolgenden Kalibrierungen, rechteckverteilt) und die Näherung an die Interpolationsgleichung des Normals (null, wenn die Anzeige die Kalibriergleichung des Kalibrierscheins verwendet).",
+  "governance.conformance.3.ref": "cg-4 v3.0, Anhang B",
   "governance.conformance.3.note":
-    "Ein fester Wert k = 2 setzt voraus, dass kein Term nach Typ A auf weniger als zehn Beobachtungen beruht. Da die Messung 3 Ablesungen umfasst (ν = n−1 = 2), wird k über ν_eff nach Welch–Satterthwaite (Gl. E.1) und die Student-t-Verteilung bei 95,45 % (Tabelle E.1) bestimmt; Terme nach Typ B haben ν=∞.",
-  "governance.conformance.4.ref": "cg-04 v3.0 / ISO 376",
+    "Das Beispiel der Methode ist der Punkt 2 kN aus Anhang B des Leitfadens, mit den Anzeigen, die die drei vom Leitfaden angegebenen Abweichungen der Messreihen ergeben (0,43 %, 0,41 % und 0,49 % von 2000 N: 2008,6 N, 2008,2 N und 2009,8 N): die mittlere Abweichung ist 0,443 % (der Leitfaden gibt 0,44 % an) und die Wiederholpräzision 0,024 %, und das Budget reproduziert w_res 0,204 %, w_cal 0,160 %, w_temp 0,003 %, w_drift 0,058 %, w_c 0,267 % und W 0,534 % (11 N) mit k = 2. Die Referenzkräfte jeder Messreihe in Anhang B stammen aus den Kalibrierkoeffizienten des Transfernormals, die der Leitfaden nicht angibt; jede Messreihe nimmt daher die Nennkraft als Referenz. Die neun Punkte des Anhangs werden in einem Test geprüft.",
+  "governance.conformance.4.ref": "cg-4 v3.0 Gl. (30) und EA-4/02",
   "governance.conformance.4.note":
-    "Das Modell der Messabweichung der Anzeige E = mittlere Anzeige − Referenzwert folgt der in Abschnitt 6 beschriebenen Kalibrierung von Kraftmessgeräten (ISO 376).",
-  "governance.verificar.0.ref": "cg-04 v3.0 (w_drift)",
+    "Anhang B verdoppelt w_c (k = 2). Gleichung (30) lässt k offen, und EA-4/02 lässt k = 2 nur zu, wenn kein Typ-A-Beitrag aus weniger als zehn Beobachtungen stammt; bei drei Messreihen ist ν = 2, daher nimmt diese Methode k aus der t-Verteilung bei den effektiven Freiheitsgraden (Welch–Satterthwaite). Im Beispiel aus Anhang B ist die Wiederholpräzision klein und k = 2,00; wenn sie dominiert, erreicht k 4,5.",
+  "governance.conformance.5.ref": "cg-4 v3.0 (gepoolte Wiederholpräzision)",
+  "governance.conformance.5.note":
+    "Die Wiederholpräzision stammt aus den drei Messreihen jedes Punkts, wie in Anhang B; der Leitfaden entnimmt sie nicht der Historie des Messgeräts, und die Methode deklariert keine gepoolte Wiederholpräzision.",
+  "governance.conformance.6.ref":
+    "EA-4/02 und NIT-DICLA-021 (Freiheitsgrade von k)",
+  "governance.conformance.6.note":
+    "Erklärte Regel für die Freiheitsgrade des Erweiterungsfaktors: abgeschnitten. Der Faktor k der t-Verteilung wird bei den effektiven Freiheitsgraden genommen, abgeschnitten auf die nächstkleinere ganze Zahl, wie EA-4/02 und NIT-DICLA-021 es für das Ablesen ihrer Tabelle der Erweiterungsfaktoren vorschreiben und der GUM es zulässt; das Zertifikat druckt diese ganze Zahl. Diese Methode ist für Laboratorien geschrieben, die nach den Regeln der EA oder der Cgcre akkreditiert sind; außerhalb davon lässt der GUM auch die gebrochene Regel zu, die das Laboratorium in der Methode erklären kann.",
+  "governance.conformance.7.ref":
+    "EA-4/02 und EURAMET cg-18 (dominierender Beitrag)",
+  "governance.conformance.7.note":
+    "Erklärte Wahl, wenn ein rechteckiger, dreieckiger oder U-förmiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon): der Faktor dieser Verteilung. Die Ausgangsgröße ist dann im Wesentlichen wie dieser Beitrag verteilt, und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar; k ist der Faktor der Verteilung für die erklärte Wahrscheinlichkeit (1,65 für die Rechteckverteilung bei 95 %), und das Zertifikat nennt die Verteilung, aus der er stammt. Der Rechenkern erkennt den dominierenden Beitrag; die Prüfansicht zeigt ihn. Die Methode nimmt den Faktor der Verteilung nur, wenn das Intervall, das er ergibt, die angegebene Wahrscheinlichkeit auf höchstens 0,5 Prozentpunkte genau überdeckt (bei einem rechteckigen Beitrag und 95,45 %, wenn die übrigen zusammen höchstens das 0,114-Fache davon ergeben); sonst behält sie den Student-Faktor, und der Kalibrierschein sagt, dass das Intervall mehr als die angegebene Wahrscheinlichkeit überdeckt.",
+  "governance.verificar.0.ref": "cg-4 v3.0 Gl. (32) (w_cal)",
   "governance.verificar.0.item":
-    "Einzugebender WERT: Standardunsicherheit der Empfindlichkeitsdrift (u_deriva). Rechteckverteilt, ± die größte Änderung zwischen aufeinanderfolgenden Kalibrierungen geteilt durch √3. Setzen Sie 0 nur, wenn keine Drifthistorie vorliegt; andernfalls geben Sie den Wert Ihres Messgeräts an.",
-  "governance.verificar.1.ref": "cg-04 v3.0 Gl. (29) (w_TCS)",
+    "Die Referenzkraft, die erweiterte Messunsicherheit U und der Erweiterungsfaktor k des Normals werden aus dem ausgewählten Normal übernommen (bearbeitbar). Bei einem Transfernormal ist U die Unsicherheit der mit seiner Interpolationsgleichung berechneten Kraft am Kraftpunkt (die aus seinem Kalibrierschein); prüfen Sie sie vor der Ausstellung anhand des Kalibrierscheins.",
+  "governance.verificar.1.ref": "cg-4 v3.0 (w_drift)",
   "governance.verificar.1.item":
-    "Einzugebender WERT: Standardunsicherheit durch den Temperatureinfluss auf die Empfindlichkeit (u_temperatura), Gl. 29, rechteckverteilt. Setzen Sie 0, wenn das Gerät bei der Kalibriertemperatur verwendet wird; andernfalls geben Sie den Wert aus dem Temperaturkoeffizienten (TCS) Ihres Aufnehmers an.",
-  "governance.verificar.2.ref":
-    "cg-04 v3.0 („Calibration uncertainty“ = W_cal/2)",
+    "Einzugebender WERT: die größte relative Änderung der Empfindlichkeit des Normals zwischen zwei aufeinanderfolgenden Kalibrierungen in %, als Halbbreite einer Rechteckverteilung. Ohne Historie empfiehlt der cg-4, sie aus dem Verhalten ähnlicher Normale abzuschätzen; setzen Sie 0 nur bei einer Totlastmaschine.",
+  "governance.verificar.2.ref": "cg-4 v3.0 Gl. (29) (w_temp)",
   "governance.verificar.2.item":
-    "Der konventionelle Wert, die erweiterte Messunsicherheit U und der Erweiterungsfaktor k des Bezugsnormals werden automatisch aus dem gewählten Bezugsnormal übernommen (bearbeitbar); gleichen Sie sie vor dem Ausstellen mit dem Kalibrierschein des Normals ab.",
-  "governance.verificar.3.ref": "cg-04 v3.0 / ISO 376",
+    "Einzugebender WERT: der Temperaturkoeffizient der Empfindlichkeit des Normals (%/K, aus der Herstellerspezifikation; Gl. 29 gibt ihn je 10 K an) und die Differenz zwischen der Temperatur dieser Kalibrierung und der bei der Kalibrierung des Normals.",
+  "governance.verificar.3.ref": "cg-4 v3.0 (Auflösung)",
   "governance.verificar.3.item":
-    "Die Wiederholpräzision (Typ A) verwendet die Standardunsicherheit des MITTELWERTS = s/√n (n=3). Gilt das Ergebnis für eine Einzelablesung statt für den Mittelwert, wird s direkt verwendet – Entscheidungspunkt für die Prüfung.",
-  "governance.verificar.4.ref": "cg-04 v3.0 (situationsabhängige Beiträge)",
+    "Die Auflösung bei Nulllast und bei der aufgebrachten Kraft ist die der Anzeige; schwankt die Ablesung um mehr als die Auflösung, verwenden Sie die halbe Schwankungsbreite.",
+  "governance.verificar.4.ref": "cg-4 v3.0 (Näherung an die Gleichung)",
   "governance.verificar.4.item":
-    "Die situationsabhängigen Beiträge der cg-04 (Umkehrspanne, Krafteinleitungsbedingungen, parasitäre Komponenten/Vergleichspräzision, Zeit-Belastungs-Profil, Näherungen der Interpolation, Ersatz-Anzeigegerät, dynamische Kraft, elektromagnetische Einflüsse) sind NICHT im Modell enthalten; addieren Sie sie, wenn die Verwendung dem unter Nicht berücksichtigte Komponenten genannten Fall entspricht.",
+    "u_aproximacao ist null, wenn die Anzeige des Normals die Kalibriergleichung seines Kalibrierscheins verwendet; interpoliert sie linear zwischen Punkten, geben Sie die Standardunsicherheit dieser Näherung ein.",
   "governance.omitted.0.appliesWhen":
-    "Verwendung bei abnehmender Kraft, ohne Korrektion anhand der Kalibrierdaten",
-  "governance.omitted.0.ref": "cg-04 v3.0 Gl. (27)",
+    "Kalibrierung eines Transfernormals zur Klassifizierung nach ISO 376",
+  "governance.omitted.0.ref": "cg-4 v3.0 (ISO 376)",
   "governance.omitted.0.component":
-    "Umkehrspanne / Hysterese – w_rev = v/(100%·√3) (rechteckverteilt), v = relative Umkehrspanne (ISO 376)",
+    "Klassifizierung eines Transfernormals nach ISO 376: Vergleichpräzision in um 120° gedrehten Messreihen (w₂), Wiederholpräzision in einer Einbaulage (w₃), Kriechen (w₅), Nullpunktdrift (w₆) und Interpolation (w₈), mit angepasster Interpolationsgleichung und über den Bereich angepasster w_c-Kurve. Die Methode wertet jeden Punkt für sich aus und passt weder eine Interpolationsgleichung noch eine Unsicherheitskurve an: der Rechenkern liefert ein skalares Ergebnis je Punkt.",
   "governance.omitted.1.appliesWhen":
-    "Verwendung unter Druck außerhalb der Bedingungen der Krafteinleitungsprüfung nach ISO 376, oder Verwendung unter Zug",
-  "governance.omitted.1.ref": "cg-04 v3.0 (Krafteinleitungsbedingungen)",
+    "wenn der Kunde fallende Kräfte verlangt; die Methode kalibriert nur steigende Kräfte",
+  "governance.omitted.1.ref": "cg-4 v3.0 Gl. (27)",
   "governance.omitted.1.component":
-    "Krafteinleitungsbedingungen (end-loading) – Prüfung mit Druckstück (bearing pad) nach ISO 376",
+    "Umkehrspanne — w_rev = v/(100 %·√3), aus einer fallenden Messreihe",
   "governance.omitted.2.appliesWhen":
-    "Verwendung unter größeren parasitären Kräften als bei der Kalibrierung; addieren Sie die Komponente, indem Sie das Messgerät zwischen den Messreihen um seine Achse drehen",
-  "governance.omitted.2.ref":
-    "cg-04 v3.0 (parasitäre Komponenten / Vergleichspräzision)",
+    "Normal, dessen Auflösung gegenüber seiner Unsicherheit nicht vernachlässigbar ist; addieren Sie sie in u_aproximacao oder in der Unsicherheit des Normals",
+  "governance.omitted.2.ref": "cg-4 v3.0 (Auflösung des Normals)",
   "governance.omitted.2.component":
-    "Parasitäre Komponenten / Vergleichspräzision (Drehung/Neupositionierung) – die Vergleichspräzision gilt nur für den Mittelwert aus 3 Messreihen in der Kalibriereinrichtung",
+    "Auflösung der Anzeige des Transfernormals, die Anhang B nicht berücksichtigt (vernachlässigbar bei Ablesung auf 10⁻⁵ mV/V)",
   "governance.omitted.3.appliesWhen":
-    "Messgerät empfindlich gegenüber der Belastungsdauer; addieren, wenn Kriechen/Drift den Effekt nicht abdecken",
-  "governance.omitted.3.ref": "cg-04 v3.0 (Zeit-Belastungs-Profil)",
+    "Messunsicherheit im Einsatz, die der Kunde mit den Einsatzbedingungen berechnet; sie ist kein Ergebnis dieser Kalibrierung",
+  "governance.omitted.3.ref": "cg-4 v3.0 (späterer Einsatz)",
   "governance.omitted.3.component":
-    "Zeit-Belastungs-Profil – Unterschied zwischen der Wartezeit von 30 s nach ISO 376 und der anschließenden Verwendung (z. B. ISO 7500-1)",
-  "governance.omitted.4.appliesWhen":
-    "lineare Interpolation zwischen Punkten in der Anzeige statt der Kalibriergleichung aus dem Kalibrierschein",
-  "governance.omitted.4.ref": "cg-04 v3.0 (Näherungen der Gleichung)",
-  "governance.omitted.4.component":
-    "Lineare Näherungen der Interpolationsgleichung / Kalibriergleichung",
-  "governance.omitted.5.appliesWhen":
-    "Aufnehmer wird mit einem anderen Anzeigegerät als bei der Kalibrierung verwendet",
-  "governance.omitted.5.ref": "cg-04 v3.0 (Ersatz-Anzeigegerät)",
-  "governance.omitted.5.component":
-    "Einfluss eines Ersatz-Anzeigegeräts – Abweichung zwischen dem Anzeigegerät der Kalibrierung und dem im Einsatz",
-  "governance.omitted.6.appliesWhen":
-    "Verwendung unter dynamischen Bedingungen (Frequenzgang)",
-  "governance.omitted.6.ref": "cg-04 v3.0 (dynamische Kraft)",
-  "governance.omitted.6.component":
-    "Dynamischer Charakter der gemessenen Kraft – erfordert eine Analyse der dynamischen Messung (in der cg-04 nicht näher beschrieben)",
-  "governance.omitted.7.appliesWhen":
-    "Verwendung in einer Umgebung mit relevanten elektromagnetischen Störungen",
-  "governance.omitted.7.ref": "cg-04 v3.0 (elektromagnetische Einflüsse)",
-  "governance.omitted.7.component":
-    "Elektromagnetische Einflüsse (EMV) – können die Messung erheblich beeinflussen",
+    "Krafteinleitungsbedingungen, parasitäre Komponenten, Zeit-Last-Profil, Ersatzanzeigegerät, dynamische Kraft und elektromagnetische Einflüsse beim späteren Einsatz des Messgeräts",
   "governance.workedExample.source":
-    "Unabhängig nachgerechnet: packages/method-templates/reference/independent-reference.py (exakte Brüche und mpmath, ohne Produktcode) aus den Formeln und Eingaben des Beispiels; der Test prüft jede angegebene Zahl daran",
+    "EURAMET cg-4 v3.0, Anhang B, Nennkraft 2 kN, mit den Abweichungen der drei Messreihen, die der Leitfaden angibt; die Beiträge, w_c und W wie angegeben (mit dem Faktor 2 des Leitfadens) und die übrigen angegebenen Zahlen werden mit der unabhängigen Referenz packages/method-templates/reference/independent-reference.py geprüft",
 };

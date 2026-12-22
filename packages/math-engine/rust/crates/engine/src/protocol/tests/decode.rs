@@ -1,4 +1,6 @@
-use crate::protocol::{Bound, Coverage, Decimal, Dof, MetaValue, MonteCarlo, Request, Uncertainty};
+use crate::protocol::{
+    Bound, Coverage, Decimal, Dof, DofRule, MetaValue, MonteCarlo, Request, Uncertainty,
+};
 
 use super::support::{MODEL, accepted, refusal, valid_requests};
 use crate::tree::Limit;
@@ -15,7 +17,7 @@ fn model(input_members: &str) -> String {
     let coverage = if input_members.contains("coverage") {
         ""
     } else {
-        r#","coverageProbability":"0.95""#
+        r#","coverageProbability":"0.95","degreesOfFreedomRule":"fractional""#
     };
     format!(r#"{{"op":"model.evaluate","input":{{{input_members}{coverage}}}}}"#)
 }
@@ -59,7 +61,7 @@ fn the_model_is_read_into_typed_data() {
         })
     );
     assert!(
-        matches!(model.coverage, Coverage::Probability(ref p) if p.to_canonical_text() == "0.9545")
+        matches!(model.coverage, Coverage::Probability(ref p, _) if p.to_canonical_text() == "0.9545")
     );
     let r = &model.quantities["r"];
     assert_eq!(r.estimate.as_ref().unwrap().to_canonical_text(), "100");
@@ -78,7 +80,7 @@ fn the_model_is_read_into_typed_data() {
     let i = &model.quantities["i"];
     assert!(i.estimate.is_none());
     assert!(
-        matches!(&i.uncertainty, Uncertainty::TypeA { observations } if observations.len() == 4)
+        matches!(&i.uncertainty, Uncertainty::TypeA { observations, .. } if observations.len() == 4)
     );
     let t = &model.quantities["t"];
     assert!(matches!(
@@ -100,7 +102,7 @@ fn defaults_are_resolved_when_the_request_is_read() {
     };
     assert_eq!(
         model.coverage,
-        Coverage::Probability(Decimal::from_text("0.95").unwrap())
+        Coverage::Probability(Decimal::from_text("0.95").unwrap(), DofRule::Fractional)
     );
     assert_eq!(
         model.quantities["a"].degrees_of_freedom,
@@ -200,7 +202,7 @@ fn the_names_of_0_7_0_are_gone() {
     );
     expect(
         &model(
-            r#""formula":"a","coverageProbability":0.95,"correlatedDegreesOfFreedom":"diagonal""#,
+            r#""formula":"a","coverageProbability":0.95,"degreesOfFreedomRule":"fractional","correlatedDegreesOfFreedom":"diagonal""#,
         ),
         "ERR_UNKNOWN_FIELD",
         "input.correlatedDegreesOfFreedom",
@@ -235,7 +237,7 @@ fn the_operation() {
     let error = crate::protocol::decode_request(br#"{"op":"nope"}"#).unwrap_err();
     assert_eq!(error.params.get_text("value"), Some("nope"));
     assert!(
-        matches!(error.params.get("allowed"), Some(crate::protocol::Param::List(items)) if items.len() == 12)
+        matches!(error.params.get("allowed"), Some(crate::protocol::Param::List(items)) if items.len() == 14)
     );
     assert!(
         accepted(r#"{"input":{"observations":[1,2]},"op":"uncertainty.typeA"}"#)
@@ -414,8 +416,8 @@ fn bounds() {
     );
     expect(
         &type_b(r#"{"kind":"standard"}"#),
-        "ERR_MISSING_FIELD",
-        "input.standardUncertainty",
+        "ERR_MISSING_ONE_OF",
+        "input",
     );
     expect(
         &type_b(r#"{"kind":"standard","standardUncertainty":"-0.1"}"#),
@@ -861,18 +863,24 @@ fn coverage() {
         Request::ModelEvaluate(m) if matches!(m.coverage, Coverage::Factor(_))
     ));
     expect(
-        &with(r#""coverageProbability":0.95,"coverageFactor":2"#),
+        &with(
+            r#""coverageProbability":0.95,"degreesOfFreedomRule":"fractional","coverageFactor":2"#,
+        ),
         "ERR_EXCLUSIVE_FIELDS",
         "input.coverageFactor",
     );
     expect(
-        &with(r#""coverageFactor":2,"coverageProbability":0.95"#),
+        &with(
+            r#""coverageFactor":2,"coverageProbability":0.95,"degreesOfFreedomRule":"fractional""#,
+        ),
         "ERR_EXCLUSIVE_FIELDS",
         "input.coverageProbability",
     );
     for bad in ["0", "1", "1.5", "-0.5", "0.0"] {
         expect(
-            &with(&format!(r#""coverageProbability":{bad}"#)),
+            &with(&format!(
+                r#""coverageProbability":{bad},"degreesOfFreedomRule":"fractional""#
+            )),
             "ERR_INVALID_PROBABILITY",
             "input.coverageProbability",
         );
@@ -967,7 +975,7 @@ fn degrees_of_freedom_are_a_positive_number_or_the_text_infinity() {
     for (op, field) in [
         (
             "statistics.coverageFactor",
-            r#""coverageProbability":0.5,"degreesOfFreedom":"Infinity""#,
+            r#""coverageProbability":0.5,"degreesOfFreedomRule":"fractional","degreesOfFreedom":"Infinity""#,
         ),
         (
             "statistics.studentTQuantile",
@@ -1070,7 +1078,7 @@ fn options() {
 fn monte_carlo_options() {
     let with = |monte_carlo: &str| {
         format!(
-            r#"{{"op":"model.evaluate","options":{{"monteCarlo":{monte_carlo}}},"input":{{"formula":"a","coverageProbability":0.95,"quantities":{{"a":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}}}}}}"#
+            r#"{{"op":"model.evaluate","options":{{"monteCarlo":{monte_carlo}}},"input":{{"formula":"a","coverageProbability":0.95,"degreesOfFreedomRule":"fractional","quantities":{{"a":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}}}}}}"#
         )
     };
     let Request::ModelEvaluate(fixed) = accepted(&with(r#"{"kind":"fixed","trials":1000000}"#))
@@ -1268,23 +1276,23 @@ fn statistics_operations() {
         "input.coverageProbability",
     );
     expect(
-        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":1}}"#,
+        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":1,"degreesOfFreedomRule":"fractional"}}"#,
         "ERR_INVALID_PROBABILITY",
         "input.coverageProbability",
     );
     expect(
-        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":0.5,"degreesOfFreedom":0}}"#,
+        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":0.5,"degreesOfFreedomRule":"fractional","degreesOfFreedom":0}}"#,
         "ERR_NOT_POSITIVE",
         "input.degreesOfFreedom",
     );
     expect(
-        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":0.5,"degreesOfFreedom":"inf"}}"#,
+        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":0.5,"degreesOfFreedomRule":"fractional","degreesOfFreedom":"inf"}}"#,
         "ERR_INVALID_NUMBER",
         "input.degreesOfFreedom",
     );
     assert!(
         crate::protocol::decode_request(
-            br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":0.5}}"#
+            br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":0.5,"degreesOfFreedomRule":"fractional"}}"#
         )
         .is_ok()
     );
@@ -1371,7 +1379,7 @@ fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
     };
     let refused = |text: &str| crate::protocol::decode_request(text.as_bytes()).unwrap_err();
     let fixed_k = r#""coverageFactor":2"#;
-    let p95 = r#""coverageProbability":"0.95""#;
+    let p95 = r#""coverageProbability":"0.95","degreesOfFreedomRule":"fractional""#;
     // A model that fixes k needs the run's own probability, and may have it.
     expect(
         &model(fixed_k, r#"{"kind":"fixed","trials":1000}"#, true),
@@ -1423,7 +1431,7 @@ fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
             Some("precision")
         )
     );
-    let long = format!(r#""coverageProbability":"{nineteen}""#);
+    let long = format!(r#""coverageProbability":"{nineteen}","degreesOfFreedomRule":"fractional""#);
     let error = refused(&model(&long, r#"{"kind":"fixed","trials":1000}"#, true));
     assert_eq!(
         (
@@ -1442,13 +1450,13 @@ fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
     );
     accepted(&no_run);
     accepted(&model(
-        r#""coverageProbability":"0.950000000000000001""#,
+        r#""coverageProbability":"0.950000000000000001","degreesOfFreedomRule":"fractional""#,
         r#"{"kind":"fixed","trials":1000}"#,
         true,
     ));
     // The trials a run needs: M > 1/(2(1 − p)), and room for ten batches of
     // max(⌈100/(1 − p)⌉, 10 000).
-    let p9999 = r#""coverageProbability":"0.9999""#;
+    let p9999 = r#""coverageProbability":"0.9999","degreesOfFreedomRule":"fractional""#;
     let error = refused(&model(p9999, r#"{"kind":"fixed","trials":5000}"#, true));
     assert_eq!(
         (
@@ -1481,7 +1489,7 @@ fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
         )
     );
     let error = refused(&model(
-        r#""coverageProbability":"0.99999""#,
+        r#""coverageProbability":"0.99999","degreesOfFreedomRule":"fractional""#,
         r#"{"kind":"adaptive","significantDigits":2}"#,
         true,
     ));
@@ -1495,7 +1503,7 @@ fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
     // At 18 decimal places the minimum is beyond 64 bits: the true integer,
     // not a saturated one (2^64 − 1 would be 18446744073709551615).
     let error = refused(&model(
-        r#""coverageProbability":"0.999999999999999999""#,
+        r#""coverageProbability":"0.999999999999999999","degreesOfFreedomRule":"fractional""#,
         r#"{"kind":"adaptive","significantDigits":2,"maxTrials":10000000}"#,
         true,
     ));
@@ -1504,7 +1512,7 @@ fn the_rules_of_a_monte_carlo_run_are_the_readers_at_the_end_of_the_request() {
         Some("1000000000000000000000")
     );
     let error = refused(&model(
-        r#""coverageProbability":"0.999999999999999999""#,
+        r#""coverageProbability":"0.999999999999999999","degreesOfFreedomRule":"fractional""#,
         r#"{"kind":"fixed","trials":10000000}"#,
         true,
     ));

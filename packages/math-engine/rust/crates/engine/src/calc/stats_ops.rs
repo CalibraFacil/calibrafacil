@@ -3,16 +3,16 @@
 
 use crate::gum::{self, Site, Term, TermCorrelation, TypeBSource};
 use crate::protocol::{
-    CdfResult, CoverageFactorRequest, CoverageFactorResult, Dof, Evaluated, NormalQuantileRequest,
-    Outcome, QuantileResult, ResultBody, StudentTCdfRequest, StudentTQuantileRequest, TypeARequest,
-    TypeAResult, TypeBRequest, TypeBResult, Uncertainty, WelchSatterthwaiteRequest,
-    WelchSatterthwaiteResult, field_path, index_path, internal_error,
+    CdfResult, CoverageFactorRequest, CoverageFactorResult, Deviation, Dof, DofRule, Evaluated,
+    NormalQuantileRequest, Outcome, QuantileResult, ResultBody, StudentTCdfRequest,
+    StudentTQuantileRequest, TypeARequest, TypeAResult, TypeBRequest, TypeBResult, Uncertainty,
+    WelchSatterthwaiteRequest, WelchSatterthwaiteResult, field_path, index_path, internal_error,
 };
 use crate::real::{Exact, Work};
 use crate::stats;
 
 use super::convert;
-use super::errors::{Base, gum_diagnostic, gum_error, real_error};
+use super::errors::{Base, below_one, gum_diagnostic, gum_error, real_error};
 
 fn exact_at(value: &crate::protocol::Decimal, path: &str, work: &mut Work) -> Outcome<Exact> {
     convert::exact(value, work).map_err(|error| real_error(&error, path))
@@ -45,10 +45,11 @@ pub fn type_b_source(
 ) -> Outcome<TypeBSource> {
     let at = |name: &str| field_path(base, name);
     Ok(match uncertainty {
-        Uncertainty::Standard {
-            standard_uncertainty,
-        } => TypeBSource::Standard {
+        Uncertainty::Standard(Deviation::Root(standard_uncertainty)) => TypeBSource::Standard {
             standard_uncertainty: exact_at(standard_uncertainty, &at("standardUncertainty"), work)?,
+        },
+        Uncertainty::Standard(Deviation::Square(variance)) => TypeBSource::StandardVariance {
+            variance: exact_at(variance, &at("variance"), work)?,
         },
         Uncertainty::Normal {
             expanded_uncertainty,
@@ -73,7 +74,20 @@ pub fn type_b_source(
             bound: bound(value, base, work)?,
             divisor: exact_at(divisor, &at("divisor"), work)?,
         },
-        Uncertainty::TypeA { .. } => return Err(internal_error("calc.typeAasTypeB")),
+        Uncertainty::Trapezoidal { bound: value, beta } => TypeBSource::Trapezoidal {
+            bound: bound(value, base, work)?,
+            beta: exact_at(beta, &at("beta"), work)?,
+        },
+        Uncertainty::CurvilinearTrapezoid {
+            bound: value,
+            limit_half_width,
+        } => TypeBSource::CurvilinearTrapezoid {
+            bound: bound(value, base, work)?,
+            limit_half_width: exact_at(limit_half_width, &at("limitHalfWidth"), work)?,
+        },
+        Uncertainty::TypeA { .. }
+        | Uncertainty::TypeASummary { .. }
+        | Uncertainty::Influences { .. } => return Err(internal_error("calc.typeAasTypeB")),
     })
 }
 
@@ -109,13 +123,25 @@ pub fn type_a(request: &TypeARequest, work: &mut Work) -> Outcome<Evaluated> {
         other => gum_error(other, Base::Source),
     })?;
     let count = u64::try_from(summary.count).map_err(|_| internal_error("calc.count"))?;
+    // The mean of `m` readings now, when not the series itself: s²/m and
+    // its root (SPEC 4.1).
+    let (variance_of_mean, standard_uncertainty) = match request.averaged_readings {
+        None => (summary.variance_of_mean, summary.standard_uncertainty),
+        Some(readings) => {
+            let at = |error| real_error(&error, path);
+            let m = Exact::integer(crate::bigint::BigInt::from_u64(readings)).map_err(at)?;
+            let variance = summary.sample_variance.div(&m, work).map_err(at)?;
+            let root = crate::real::sqrt(&variance, work).map_err(at)?.value;
+            (variance, root)
+        }
+    };
     Ok(evaluated(ResultBody::TypeA(TypeAResult {
         count,
         mean: text_at(&summary.mean, path, work)?,
         sample_variance: text_at(&summary.sample_variance, path, work)?,
         sample_standard_deviation: text_at(&summary.sample_standard_deviation, path, work)?,
-        variance_of_mean: text_at(&summary.variance_of_mean, path, work)?,
-        standard_uncertainty: text_at(&summary.standard_uncertainty, path, work)?,
+        variance_of_mean: text_at(&variance_of_mean, path, work)?,
+        standard_uncertainty: text_at(&standard_uncertainty, path, work)?,
         degrees_of_freedom: text_at(&summary.degrees_of_freedom, path, work)?,
     })))
 }
@@ -150,12 +176,30 @@ const NU: &str = "input.degreesOfFreedom";
 pub fn coverage_factor(request: &CoverageFactorRequest, work: &mut Work) -> Outcome<Evaluated> {
     let path = "input.coverageProbability";
     let p = exact_at(&request.coverage_probability, path, work)?;
-    let degrees = nu(&request.degrees_of_freedom, NU, work)?;
-    let k = stats::coverage_factor(&p, degrees.as_ref(), work)
+    let given = match nu(&request.degrees_of_freedom, NU, work)? {
+        Some(value) => gum::Dof::Finite(value),
+        None => gum::Dof::Infinite,
+    };
+    let rule = match request.rule {
+        DofRule::Truncated => gum::DofRule::Truncated,
+        DofRule::Fractional => gum::DofRule::Fractional,
+    };
+    let degrees = match gum::coverage_dof(&given, rule, work) {
+        Ok(degrees) => degrees,
+        Err(gum::GumError::DegreesOfFreedomBelowOne { degrees_of_freedom }) => {
+            return Err(below_one(&degrees_of_freedom, work));
+        }
+        Err(gum::GumError::Real { error, .. }) => return Err(real_error(&error, NU)),
+        Err(_) => return Err(internal_error("calc.coverageDegreesOfFreedom")),
+    };
+    let k = stats::coverage_factor(&p, degrees.finite(), work)
         .map_err(|error| real_error(&error, path))?;
+    let coverage_degrees_of_freedom =
+        convert::dof_text(&degrees, work).map_err(|error| real_error(&error, NU))?;
     Ok(evaluated(ResultBody::CoverageFactor(
         CoverageFactorResult {
             coverage_factor: text_at(&k.value, path, work)?,
+            coverage_degrees_of_freedom,
         },
     )))
 }

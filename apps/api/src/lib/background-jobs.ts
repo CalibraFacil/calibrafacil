@@ -8,6 +8,12 @@ import { getBackgroundJobsMode } from "./background-job-routing";
 import { reportServerError } from "./observability";
 
 async function processInProcess(message: BackgroundJobMessage) {
+  if (message.type === "METHOD_MONTE_CARLO_VALIDATION") {
+    const { processMethodMonteCarloValidation } =
+      await import("@calibra-facil/jobs-core/method-monte-carlo");
+    await processMethodMonteCarloValidation(message);
+    return;
+  }
   const { processBackgroundJob } = await import("@calibra-facil/jobs-core");
   await processBackgroundJob(createWorkerRuntimeEnv(), message);
 }

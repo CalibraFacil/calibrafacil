@@ -13,6 +13,7 @@
         "esModuleInterop": true,
         "skipLibCheck": true,
         "noEmit": true,
+        "allowImportingTsExtensions": true,
         "paths": {
             "@calibra-facil/certificate-data": [
                 "../../packages/certificate-data/src/index.ts"

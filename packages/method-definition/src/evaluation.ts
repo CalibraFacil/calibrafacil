@@ -2,14 +2,20 @@ import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import {
   canonicalDecimalText,
   type DecimalText,
+  type JointInput,
+  type JointQuantity,
+  type JointResult,
+  type MeasurandResult,
   type ModelInput,
   type ModelResult,
   type Quantity,
   type Relationship,
+  type TypeAStatedSource,
   type TypeBSource,
   type UncertaintySource,
 } from "@calibra-facil/math-engine";
 import { errorDiagnostic } from "./diagnostics";
+import { dominantFactorAdmitted } from "./dominant-coverage";
 import {
   engineFailureOf,
   type EngineFailure,
@@ -23,6 +29,7 @@ import {
   sumText,
 } from "./expression";
 import type { EvaluationValues } from "./inputs";
+import { linkTargets } from "./links";
 import { isActive } from "./plan";
 import {
   consequenceOf,
@@ -41,8 +48,11 @@ import type {
   CompiledMethod,
   CompiledQuantity,
   CompiledValue,
+  DominantDistributionCoverage,
   EngineCallRecord,
+  JointModelResult,
   MethodDiagnostic,
+  PlanJointGroup,
   PlanListItem,
   PlanReference,
   PlanSeries,
@@ -53,12 +63,18 @@ const PARTIAL_TERMS = 64;
 const INLINE_MEAN_TERMS = 8;
 
 export type ModelOutcome =
-  | { readonly ok: true; readonly result: ModelResult }
+  | {
+      readonly ok: true;
+      readonly result: ModelResult;
+      readonly request: ModelInput;
+      readonly dominant?: DominantDistributionCoverage;
+    }
   | { readonly ok: false; readonly failure: StepFailure };
 
 export type PlanEvaluation = {
   readonly steps: ReadonlyMap<string, StepOutcome>;
   readonly models: ReadonlyMap<string, readonly ModelOutcome[]>;
+  readonly joint: readonly JointModelResult[];
   readonly criterionSteps: ReadonlyMap<string, StepOutcome>;
   readonly rowCounts: ReadonlyMap<string, number>;
   readonly missingTables: ReadonlySet<string>;
@@ -307,6 +323,8 @@ function aggregateFormula(
   terms: readonly string[],
   collector: StepCollector,
 ): string {
+  if (step.reduce === "first") return terms[0] ?? "";
+  if (step.reduce === "count") return String(terms.length);
   if (step.reduce === "min" || step.reduce === "max") {
     const fn = step.reduce;
     const reduce = (part: readonly string[]) => `${fn}(${part.join(",")})`;
@@ -466,10 +484,14 @@ function typeBSource(
   const uncertainty = quantity.uncertainty;
   switch (uncertainty.kind) {
     case "standard":
-      return {
-        kind: "standard",
-        standardUncertainty: builder.decimal(uncertainty.standardUncertainty),
-      };
+      return "variance" in uncertainty
+        ? { kind: "standard", variance: builder.decimal(uncertainty.variance) }
+        : {
+            kind: "standard",
+            standardUncertainty: builder.decimal(
+              uncertainty.standardUncertainty,
+            ),
+          };
     case "normal":
       return {
         kind: "normal",
@@ -480,6 +502,18 @@ function typeBSource(
       return {
         kind: "custom",
         divisor: builder.decimal(uncertainty.divisor),
+        ...builder.bound(uncertainty.bound),
+      };
+    case "trapezoidal":
+      return {
+        kind: "trapezoidal",
+        beta: builder.decimal(uncertainty.beta),
+        ...builder.bound(uncertainty.bound),
+      };
+    case "curvilinearTrapezoid":
+      return {
+        kind: "curvilinearTrapezoid",
+        limitHalfWidth: builder.decimal(uncertainty.limitHalfWidth),
         ...builder.bound(uncertainty.bound),
       };
     case "rectangular":
@@ -503,11 +537,29 @@ function engineQuantity(
       ? { sensitivity: builder.decimal(quantity.sensitivity) }
       : {}),
     ...(quantity.unit ? { unit: quantity.unit } : {}),
+    ...(quantity.label ? { metadata: { label: quantity.label } } : {}),
   };
   const estimate = quantity.estimate
     ? builder.decimal(quantity.estimate)
     : undefined;
   const uncertainty = quantity.uncertainty;
+  if (uncertainty.kind === "typeA" && "spread" in uncertainty) {
+    const averagedReadings = builder.decimal(uncertainty.averagedReadings);
+    const spread = builder.decimal(uncertainty.spread.value);
+    const degreesOfFreedom = quantity.degreesOfFreedom
+      ? builder.decimal(quantity.degreesOfFreedom)
+      : "Infinity";
+    const source: TypeAStatedSource =
+      uncertainty.spread.kind === "variance"
+        ? { kind: "typeA", variance: spread, averagedReadings }
+        : { kind: "typeA", standardDeviation: spread, averagedReadings };
+    return {
+      ...common,
+      estimate: estimate ?? "0",
+      degreesOfFreedom,
+      uncertainty: source,
+    };
+  }
   if (uncertainty.kind === "typeA") {
     const source: UncertaintySource = {
       kind: "typeA",
@@ -556,7 +608,11 @@ function modelInput(
   };
   const input: ModelInput =
     model.coverage.kind === "probability"
-      ? { ...common, coverageProbability: model.coverage.probability }
+      ? {
+          ...common,
+          coverageProbability: model.coverage.probability,
+          degreesOfFreedomRule: model.coverage.degreesOfFreedomRule,
+        }
       : { ...common, coverageFactor: builder.decimal(model.coverage.factor) };
   if (builder.failure) return { ok: false, failure: builder.failure };
   return { ok: true, input };
@@ -573,8 +629,12 @@ function evaluateModels(
   const results = new Map<string, ModelOutcome[]>();
   const requests: { op: "model.evaluate"; input: ModelInput }[] = [];
   const slots: { key: string; index: number }[] = [];
+  const jointEvaluated = new Set(
+    (method.plan.jointGroups ?? []).flatMap((group) => group.evaluated),
+  );
   for (const planModel of method.plan.models) {
     if (!isActive(planModel.activation, phases)) continue;
+    if (jointEvaluated.has(planModel.key)) continue;
     const model = method.measurementModels.find(
       (item) => item.key === planModel.key,
     );
@@ -600,17 +660,417 @@ function evaluateModels(
   }
   if (requests.length === 0) return results;
   const answered = engine.batch(requests);
+  const retakes: {
+    request: { op: "model.evaluate"; input: ModelInput };
+    slot: { key: string; index: number };
+    dominant: DominantDistributionCoverage;
+  }[] = [];
   answered.forEach((outcome, position) => {
     const slot = slots[position];
-    if (!slot) return;
+    const request = requests[position];
+    if (!slot || !request) return;
     recordCall(calls, "model.evaluate", outcome);
     const target = results.get(slot.key);
     if (!target) return;
-    target[slot.index] = outcome.ok
-      ? { ok: true, result: outcome.result }
+    if (!outcome.ok) {
+      target[slot.index] = {
+        ok: false,
+        failure: ownFailure(engineFailureOf(outcome.error)),
+      };
+      return;
+    }
+    target[slot.index] = {
+      ok: true,
+      result: outcome.result,
+      request: request.input,
+    };
+    const model = method.measurementModels.find(
+      (item) => item.key === slot.key,
+    );
+    const retake =
+      model === undefined
+        ? null
+        : distributionFactorRetake(model, request.input, outcome.result);
+    if (retake) retakes.push({ ...retake, slot });
+  });
+  if (retakes.length === 0) return results;
+  const retaken = engine.batch(retakes.map((retake) => retake.request));
+  retaken.forEach((outcome, position) => {
+    const retake = retakes[position];
+    if (!retake) return;
+    recordCall(calls, "model.evaluate", outcome);
+    const target = results.get(retake.slot.key);
+    if (!target) return;
+    target[retake.slot.index] = outcome.ok
+      ? {
+          ok: true,
+          result: outcome.result,
+          request: retake.request.input,
+          dominant: retake.dominant,
+        }
       : { ok: false, failure: ownFailure(engineFailureOf(outcome.error)) };
   });
   return results;
+}
+
+function distributionFactorRetake(
+  model: CompiledMeasurementModelDefinition,
+  input: ModelInput,
+  result: ModelResult,
+): {
+  request: { op: "model.evaluate"; input: ModelInput };
+  dominant: DominantDistributionCoverage;
+} | null {
+  if (model.coverage.kind !== "probability") return null;
+  if (model.coverage.dominantContributionCoverage !== "distribution_factor") {
+    return null;
+  }
+  const diagnostic = result.diagnostics.find(
+    (item) => item.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
+  );
+  if (diagnostic?.code !== "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION") return null;
+  const factor = diagnostic.params.coverageFactor;
+  if (
+    factor === undefined ||
+    result.coverageProbability === undefined ||
+    result.coverageDegreesOfFreedom === undefined ||
+    !dominantFactorAdmitted(
+      diagnostic.params.distribution,
+      result.coverageProbability,
+      diagnostic.params.ratio,
+    )
+  ) {
+    return null;
+  }
+  const {
+    coverageProbability: _probability,
+    degreesOfFreedomRule: _rule,
+    ...common
+  } = input;
+  return {
+    request: {
+      op: "model.evaluate",
+      input: { ...common, coverageFactor: factor },
+    },
+    dominant: {
+      probability: result.coverageProbability,
+      quantity: diagnostic.params.quantity,
+      distribution: diagnostic.params.distribution,
+      share: diagnostic.params.share,
+      ratio: diagnostic.params.ratio,
+      studentT: {
+        coverageFactor: result.coverageFactor,
+        coverageDegreesOfFreedom: result.coverageDegreesOfFreedom,
+        expandedUncertainty: result.expandedUncertainty,
+      },
+    },
+  };
+}
+
+type JointBuilt =
+  | {
+      readonly ok: true;
+      readonly input: JointInput;
+      readonly composed: ReadonlyMap<string, ModelInput>;
+    }
+  | { readonly ok: false; readonly failure: StepFailure };
+
+function linkOf(
+  model: CompiledMeasurementModelDefinition,
+  symbol: string,
+): string | undefined {
+  const quantity = model.quantities.find((item) => item.symbol === symbol);
+  return quantity?.uncertainty.kind === "measurementModel"
+    ? quantity.uncertainty.model
+    : undefined;
+}
+
+function identifiersOf(formula: string): Set<string> {
+  const found = new Set<string>();
+  renameIdentifiers(formula, (name) => {
+    found.add(name);
+    return name;
+  });
+  return found;
+}
+
+function jointQuantity(quantity: Quantity): JointQuantity {
+  const uncertainty = quantity.uncertainty;
+  const common = {
+    ...(quantity.unit === undefined ? {} : { unit: quantity.unit }),
+    ...(quantity.metadata === undefined ? {} : { metadata: quantity.metadata }),
+  };
+  switch (uncertainty.kind) {
+    case "influences":
+      return { ...common, estimate: quantity.estimate ?? "0", uncertainty };
+    case "typeA":
+      if (uncertainty.observations !== undefined) {
+        return {
+          ...common,
+          ...(quantity.estimate === undefined
+            ? {}
+            : { estimate: quantity.estimate }),
+          ...(quantity.degreesOfFreedom === undefined
+            ? {}
+            : { degreesOfFreedom: quantity.degreesOfFreedom }),
+          uncertainty,
+        };
+      }
+      return {
+        ...common,
+        estimate: quantity.estimate ?? "0",
+        degreesOfFreedom: quantity.degreesOfFreedom ?? "Infinity",
+        uncertainty,
+      };
+    default:
+      return {
+        ...common,
+        estimate: quantity.estimate ?? "0",
+        ...(quantity.degreesOfFreedom === undefined
+          ? {}
+          : { degreesOfFreedom: quantity.degreesOfFreedom }),
+        uncertainty,
+      };
+  }
+}
+
+function buildJointInput(
+  layout: Layout,
+  group: PlanJointGroup,
+  active: readonly CompiledMeasurementModelDefinition[],
+  row: number | undefined,
+  outcomes: ReadonlyMap<string, StepOutcome>,
+): JointBuilt {
+  const builder = new ModelInputBuilder(layout, row, outcomes);
+  const quantities: Record<string, JointQuantity> = {};
+  const relationships = new Map<string, Relationship>();
+  const formulas = new Map<string, string>();
+  for (const model of active) {
+    const own = group.symbols[model.key] ?? {};
+    const joint = (symbol: string) => own[symbol] ?? symbol;
+    for (const quantity of model.quantities) {
+      if (quantity.uncertainty.kind === "measurementModel") continue;
+      const symbol = joint(quantity.symbol);
+      if (quantities[symbol] !== undefined) continue;
+      quantities[symbol] = jointQuantity(
+        engineQuantity(builder, { ...quantity, symbol }),
+      );
+    }
+    for (const relationship of model.relationships) {
+      const between: [string, string] = [
+        joint(relationship.between[0]),
+        joint(relationship.between[1]),
+      ];
+      const pair = [...between]
+        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+        .join("\u0000");
+      if (relationships.has(pair)) continue;
+      relationships.set(pair, {
+        kind: relationship.kind,
+        between,
+        value: builder.decimal(relationship.value),
+      });
+    }
+    formulas.set(
+      model.key,
+      renameIdentifiers(
+        model.normalForm,
+        (name) => linkOf(model, name) ?? joint(name),
+      ),
+    );
+  }
+  const first = active[0];
+  if (first === undefined) throw new Error("a joint group with no measurand");
+  const coverage =
+    first.coverage.kind === "probability"
+      ? {
+          coverageProbability: first.coverage.probability,
+          degreesOfFreedomRule: first.coverage.degreesOfFreedomRule,
+        }
+      : { coverageFactor: builder.decimal(first.coverage.factor) };
+  if (builder.failure) return { ok: false, failure: builder.failure };
+  const composedFormulas = new Map<string, string>();
+  const compose = (key: string): string => {
+    const known = composedFormulas.get(key);
+    if (known !== undefined) return known;
+    const model = active.find((item) => item.key === key);
+    const own = group.symbols[key] ?? {};
+    const written = model
+      ? renameIdentifiers(model.normalForm, (name) => {
+          const target = linkOf(model, name);
+          return target === undefined
+            ? (own[name] ?? name)
+            : `(${compose(target)})`;
+        })
+      : key;
+    composedFormulas.set(key, written);
+    return written;
+  };
+  const composed = new Map<string, ModelInput>();
+  for (const model of active) {
+    const formula = compose(model.key);
+    const used = identifiersOf(formula);
+    const own = Object.fromEntries(
+      Object.entries(quantities).filter(([symbol]) => used.has(symbol)),
+    );
+    const related = [...relationships.values()].filter((relationship) =>
+      relationship.between.every((symbol) => used.has(symbol)),
+    );
+    composed.set(model.key, {
+      formula,
+      quantities: own,
+      ...(related.length > 0 ? { relationships: related } : {}),
+      ...coverage,
+    });
+  }
+  const related = [...relationships.values()];
+  return {
+    ok: true,
+    composed,
+    input: {
+      quantities,
+      ...(related.length > 0 ? { relationships: related } : {}),
+      measurands: active.map((model) => ({
+        name: model.key,
+        formula: formulas.get(model.key) ?? model.normalForm,
+      })),
+      ...coverage,
+    },
+  };
+}
+
+function measurandModelResult(
+  measurand: MeasurandResult,
+  joint: JointResult,
+): ModelResult {
+  const { name: _name, ...result } = measurand;
+  return {
+    ...result,
+    inputFingerprint: joint.inputFingerprint,
+    resultFingerprint: joint.resultFingerprint,
+    build: joint.build,
+  };
+}
+
+function evaluateJointGroups(
+  engine: MethodEngine,
+  method: CompiledMethod,
+  layout: Layout,
+  phases: CalibrationPhaseSnapshot | undefined,
+  outcomes: ReadonlyMap<string, StepOutcome>,
+  calls: EngineCallRecord[],
+  results: Map<string, ModelOutcome[]>,
+): JointModelResult[] {
+  const records: JointModelResult[] = [];
+  for (const group of method.plan.jointGroups ?? []) {
+    const activeKeys = new Set<string>();
+    const active: CompiledMeasurementModelDefinition[] = [];
+    for (const key of group.measurands) {
+      const model = method.measurementModels.find((item) => item.key === key);
+      const planModel = method.plan.models.find((item) => item.key === key);
+      if (!model || !isActive(planModel?.activation, phases)) continue;
+      if (!linkTargets(model).every((target) => activeKeys.has(target))) {
+        continue;
+      }
+      activeKeys.add(key);
+      active.push(model);
+    }
+    const evaluated = active.filter((model) =>
+      group.evaluated.includes(model.key),
+    );
+    if (evaluated.length === 0) continue;
+    const rows =
+      group.scope.kind === "row"
+        ? Array.from(
+            { length: rowsOf(layout, group.scope.table) },
+            (_, row) => row,
+          )
+        : [undefined];
+    for (const model of evaluated) results.set(model.key, []);
+    const requests: { op: "model.evaluateJoint"; input: JointInput }[] = [];
+    const pending: {
+      index: number;
+      row: number | undefined;
+      composed: ReadonlyMap<string, ModelInput>;
+    }[] = [];
+    rows.forEach((row, index) => {
+      const built = buildJointInput(layout, group, active, row, outcomes);
+      if (!built.ok) {
+        for (const model of evaluated) {
+          const target = results.get(model.key);
+          if (target) target[index] = { ok: false, failure: built.failure };
+        }
+        return;
+      }
+      requests.push({ op: "model.evaluateJoint", input: built.input });
+      pending.push({ index, row, composed: built.composed });
+    });
+    if (requests.length === 0) continue;
+    const answered = engine.batch(requests);
+    const retakes: {
+      request: { op: "model.evaluate"; input: ModelInput };
+      key: string;
+      index: number;
+      dominant: DominantDistributionCoverage;
+    }[] = [];
+    answered.forEach((outcome, position) => {
+      const slot = pending[position];
+      if (!slot) return;
+      recordCall(calls, "model.evaluateJoint", outcome);
+      if (!outcome.ok) {
+        for (const model of evaluated) {
+          const target = results.get(model.key);
+          if (target) {
+            target[slot.index] = {
+              ok: false,
+              failure: ownFailure(engineFailureOf(outcome.error)),
+            };
+          }
+        }
+        return;
+      }
+      records.push({
+        group: group.key,
+        row: slot.row ?? null,
+        models: active.map((model) => model.key),
+        inputFingerprint: outcome.result.inputFingerprint,
+        resultFingerprint: outcome.result.resultFingerprint,
+        covariance: outcome.result.covariance.map((line) => [...line]),
+        correlation: outcome.result.correlation.map((line) => [...line]),
+      });
+      for (const model of evaluated) {
+        const measurand = outcome.result.measurands.find(
+          (item) => item.name === model.key,
+        );
+        const request = slot.composed.get(model.key);
+        const target = results.get(model.key);
+        if (!measurand || !request || !target) continue;
+        const result = measurandModelResult(measurand, outcome.result);
+        target[slot.index] = { ok: true, result, request };
+        const retake = distributionFactorRetake(model, request, result);
+        if (retake)
+          retakes.push({ ...retake, key: model.key, index: slot.index });
+      }
+    });
+    if (retakes.length === 0) continue;
+    const retaken = engine.batch(retakes.map((retake) => retake.request));
+    retaken.forEach((outcome, position) => {
+      const retake = retakes[position];
+      if (!retake) return;
+      recordCall(calls, "model.evaluate", outcome);
+      const target = results.get(retake.key);
+      if (!target) return;
+      target[retake.index] = outcome.ok
+        ? {
+            ok: true,
+            result: outcome.result,
+            request: retake.request.input,
+            dominant: retake.dominant,
+          }
+        : { ok: false, failure: ownFailure(engineFailureOf(outcome.error)) };
+    });
+  }
+  return records;
 }
 
 function modelValueOutcomes(
@@ -653,6 +1113,15 @@ export function evaluatePlan(
       ? new Map<string, StepOutcome>()
       : runWorksheet(engine, formulaSteps, new Map(), calls);
   const models = evaluateModels(engine, method, layout, phases, steps, calls);
+  const joint = evaluateJointGroups(
+    engine,
+    method,
+    layout,
+    phases,
+    steps,
+    calls,
+    models,
+  );
   const criterionInstances = instantiate(
     layout,
     method.plan.criterionSteps,
@@ -672,7 +1141,15 @@ export function evaluatePlan(
     rowCounts.set(table, rowsOf(layout, table));
     if (!values.tables.has(table)) missingTables.add(table);
   }
-  return { steps, models, criterionSteps, rowCounts, missingTables, calls };
+  return {
+    steps,
+    models,
+    joint,
+    criterionSteps,
+    rowCounts,
+    missingTables,
+    calls,
+  };
 }
 
 export function tableIndexes(method: CompiledMethod): Map<string, number> {

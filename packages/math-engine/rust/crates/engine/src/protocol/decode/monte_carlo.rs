@@ -114,14 +114,14 @@ pub(super) fn check(model: &ModelRequest) -> Outcome<()> {
                 Params::new().text("field", "coverageProbability"),
             ));
         }
-        (Coverage::Probability(_), Some(_)) => {
+        (Coverage::Probability(..), Some(_)) => {
             return Err(ProtocolError::new(
                 ErrorCode::ExclusiveFields,
                 own,
                 Params::new().list("fields", ["input.coverageProbability", own]),
             ));
         }
-        (Coverage::Probability(p), None) => {
+        (Coverage::Probability(p, _), None) => {
             if !holds(p) {
                 return Err(precision("input.coverageProbability".to_owned()));
             }

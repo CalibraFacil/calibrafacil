@@ -131,8 +131,17 @@ describe("method-templates governance — picker contract", () => {
               (s) => s.key === workedExample.scenarioKey,
             );
             const formulas = scenario?.expected?.formulas ?? {};
+            const models = scenario?.expected?.measurementModels ?? {};
+            const shippedOf = (key: string) => {
+              const [model, field] = key.split(".");
+              if (field === undefined) return formulas[key];
+              const figures = models[model ?? ""];
+              return figures === undefined
+                ? undefined
+                : Object.entries(figures).find(([name]) => name === field)?.[1];
+            };
             for (const [key, value] of Object.entries(workedExample.expected)) {
-              const shipped = formulas[key];
+              const shipped = shippedOf(key);
               const representative = Array.isArray(shipped)
                 ? shipped[0]
                 : shipped;

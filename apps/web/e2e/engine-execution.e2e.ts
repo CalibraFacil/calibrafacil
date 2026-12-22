@@ -21,6 +21,7 @@ import {
   routeJson,
 } from './helpers'
 import { PREVIEW_API_URL } from './preview-api-url'
+import { withApiOrigin } from '@calibra-facil/config/content-security-policy'
 
 const JOB_PUBLIC_ID = fixturePublicId(7)
 const PREVIEW_DIR = new URL('../node_modules/.cache/e2e-dist/', import.meta.url)
@@ -32,15 +33,7 @@ const PRODUCTION_CSP = (
 ).replace(/^\s*Content-Security-Policy:\s*/, '')
 
 function deployedPolicy(appOrigin: string): string {
-  const apiOrigin = new URL(PREVIEW_API_URL || '/', appOrigin).origin
-  if (apiOrigin === appOrigin) return PRODUCTION_CSP
-  return PRODUCTION_CSP.split(';')
-    .map((directive) =>
-      directive.trim().startsWith('connect-src ')
-        ? `${directive} ${apiOrigin}`
-        : directive,
-    )
-    .join(';')
+  return withApiOrigin(PRODUCTION_CSP, PREVIEW_API_URL, appOrigin)
 }
 
 const engine = await loadMathEngine()
@@ -80,6 +73,23 @@ function fieldsOfDraft(draft: MethodDraft): DataField[] {
   })
 }
 
+function storedValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(storedValue)
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, cell]) => [key, storedValue(cell)]),
+    )
+  }
+  return String(value)
+}
+
+function storedInputs(inputs: unknown): Record<string, unknown> {
+  if (typeof inputs !== 'object' || inputs === null) return {}
+  return Object.fromEntries(
+    Object.entries(inputs).map(([key, value]) => [key, storedValue(value)]),
+  )
+}
+
 const NOMINALS = ['1', '2', '5', '10', '20', '50', '100', '200']
 
 function massBalanceData(): Record<string, unknown> {
@@ -89,8 +99,7 @@ function massBalanceData(): Record<string, unknown> {
       valor_padrao: nominal,
       composicao: `peso ${nominal} g`,
       divisao: '0.001',
-      erro_maximo_pesos: '0.0003',
-      incerteza_pesos_quadrados: '0.00000004',
+      incerteza_padrao_pesos: '0.0001',
       efeito_empuxo: '0.00001',
       deriva_pesos: '0.00005',
       antes_leitura_1: `${nominal}.00${index % 3}`,
@@ -120,6 +129,8 @@ function massBalanceData(): Record<string, unknown> {
       antes: `100.00${index}`,
       apos: `100.00${index % 2}`,
     })),
+    divisao_zero: '0.001',
+    carga_excentricidade: '100',
   }
 }
 
@@ -189,8 +200,9 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
         compiledMethod: compiledOf(template.buildDraft()),
         dataFields: template.productDefinition.dataFields,
         formulas: template.productDefinition.formulas,
+        measurementModels: template.productDefinition.measurementModels,
       },
-      data: { pontos_pesagem: [stored] },
+      data: { ...storedInputs(scenario?.inputs), pontos_pesagem: [stored] },
     })
 
     const { documentResponse, violations } = await openExecution(page, job)
@@ -214,9 +226,14 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
     await expect(error).toContainText('0,0007')
     const expanded = page
       .locator('div')
-      .filter({ hasText: /^Incerteza expandida \(U\)/ })
+      .filter({ hasText: /^Erro de indicação \(E\) · incerteza expandida/ })
       .first()
     await expect(expanded).toContainText('0,0018')
+    const factor = page
+      .locator('div')
+      .filter({ hasText: /^Erro de indicação \(E\) · fator de abrangência/ })
+      .first()
+    await expect(factor).toContainText('2,000163')
 
     await indication.click()
     await indication.fill('100.000')
@@ -245,7 +262,7 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
   }) => {
     const template = TEMPLATE_REGISTRY['humidity-magnus']
     const [scenario] = template.previewScenarios
-    const rows = scenario?.inputs.pontos_umidade
+    const { pontos_umidade: rows, ...scalars } = scenario?.inputs ?? {}
     const row = Array.isArray(rows) ? rows[0] : undefined
     if (!row || typeof row !== 'object') throw new Error('no scenario row')
     const stored = Object.fromEntries(
@@ -260,17 +277,23 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
         compiledMethod: compiledOf(template.buildDraft()),
         dataFields: template.productDefinition.dataFields,
         formulas: template.productDefinition.formulas,
+        measurementModels: template.productDefinition.measurementModels,
       },
-      data: { pontos_umidade: [stored] },
+      data: {
+        ...Object.fromEntries(
+          Object.entries(scalars).map(([key, value]) => [key, String(value)]),
+        ),
+        pontos_umidade: [stored],
+      },
     })
 
     const { violations } = await openExecution(page, job)
     const reading = page.getByRole('textbox', {
-      name: /^Umidade relativa indicada/,
+      name: /^Umidade relativa média indicada/,
     })
     await expect(reading).toBeVisible()
     await reading.click()
-    await reading.fill('50,5')
+    await reading.fill('79,9')
     await reading.press('Tab')
 
     await expect(
@@ -283,21 +306,21 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
       .locator('div')
       .filter({ hasText: /^Erro de indicação de UR \(E\)-?\d/ })
       .first()
-    await expect(value).toContainText('0,545639')
+    await expect(value).toContainText('0,616198')
     const expanded = page
       .locator('div')
       .filter({
         hasText: /^Erro de indicação de UR \(E\) · incerteza expandida/,
       })
       .first()
-    await expect(expanded).toContainText('1,54058')
+    await expect(expanded).toContainText('1,67891')
     const factor = page
       .locator('div')
       .filter({
         hasText: /^Erro de indicação de UR \(E\) · fator de abrangência/,
       })
       .first()
-    await expect(factor).toContainText('2')
+    await expect(factor).toContainText('2,00')
     expect(violations).toEqual([])
   })
 
@@ -368,13 +391,13 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
         const load = Reflect.get(Object(module), 'loadMethodEvaluator')
         const evaluator = await load()
         const times: number[] = []
-        let calls = 0
+        let calls: string[] = []
         let ok = false
         for (let index = 0; index < 40; index += 1) {
           const start = performance.now()
           const execution = evaluator.execute(method, input)
           times.push(performance.now() - start)
-          calls = execution.calls.length
+          calls = execution.calls.map((call: { op: string }) => call.op)
           ok = execution.ok
         }
         times.sort((a, b) => a - b)
@@ -405,7 +428,12 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
       JSON.stringify(responsiveness),
     )
     expect(timing.ok).toBe(true)
-    expect(timing.calls).toBe(1)
+    expect(timing.calls.filter((op) => op === 'model.evaluate')).toHaveLength(
+      2 * NOMINALS.length,
+    )
+    expect(timing.calls.filter((op) => op !== 'model.evaluate')).toEqual([
+      'formula.evaluateSteps',
+    ])
     expect(violations).toEqual([])
   })
 })

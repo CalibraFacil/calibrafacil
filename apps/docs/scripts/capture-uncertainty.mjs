@@ -85,6 +85,49 @@ function column(key, label, unit, quantityKind) {
   };
 }
 
+function phaseBlockExample(locale) {
+  const en = locale === "en";
+  const phased = (key, label, phase) => ({
+    ...column(key, label, "g", "indication"),
+    role: "reading",
+    phase,
+  });
+  return {
+    name: en
+      ? "Balance: indication before and after adjustment"
+      : "Balança: indicação antes e após o ajuste",
+    description: "",
+    dataFields: [
+      {
+        key: "pontos",
+        label: en ? "Calibration points" : "Pontos de calibração",
+        type: "table",
+        required: true,
+        tableRole: "calibration_points",
+        pointColumn: "nominal",
+        phaseBlockKey: "indicacao",
+        phaseBlockLabel: en ? "Indication" : "Indicação",
+        columns: [
+          column(
+            "nominal",
+            en ? "Nominal load" : "Carga nominal",
+            "g",
+            "reference",
+          ),
+          phased("antes", en ? "Reading before" : "Leitura antes", "before"),
+          phased("apos", en ? "Reading after" : "Leitura após", "after"),
+        ],
+      },
+    ],
+    variableBindings: [],
+    formulas: [],
+    measurementModels: [],
+    validations: [],
+    uncertaintyParams: [],
+    certificateContent: { referenceStandards: [], sections: [] },
+  };
+}
+
 function balanceExample(locale) {
   const en = locale === "en";
   const reading = (n) =>
@@ -135,6 +178,8 @@ function balanceExample(locale) {
         expression: "I - (m_A + m_B) + dI",
         outputUnit: "g",
         coverageProbability: "0.9545",
+        degreesOfFreedomRule: "truncated",
+        dominantContributionCoverage: "distribution_factor",
         reporting: { includeInCertificate: true, role: "primary_result" },
         quantities: [
           {
@@ -212,43 +257,123 @@ const BALANCE_ROW = {
   meia_d: "0.00005",
 };
 
-function frequencyBefore() {
-  const product = templates.TEMPLATE_REGISTRY["frequency-indication"];
-  const definitionOf = product.productDefinition;
-  const formulas = definitionOf.formulas
-    .filter(
-      (formula) =>
-        formula.outputKey !== "var_repetibilidade" &&
-        formula.outputKey !== "var_combinada",
-    )
-    .map((formula) => {
-      if (formula.outputKey === "u_combinada") {
-        return {
-          ...formula,
-          expression:
-            "sqrt(u_repetibilidade ^ 2 + u_resolucao ^ 2 + u_referencia ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2)",
-        };
-      }
-      if (formula.outputKey === "veff") {
-        return {
-          ...formula,
-          expression:
-            "if_zero(u_repetibilidade, 1000000000, (u_combinada ^ 4) / ((u_repetibilidade ^ 4) / 2))",
-        };
-      }
-      if (formula.outputKey === "fator_k") {
-        return {
-          ...formula,
-          expression:
-            "if_zero(u_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))",
-        };
-      }
-      return formula;
-    });
+const TACHOMETER_FORMULAS = [
+  [
+    "media",
+    "Indicação média",
+    "Mean indication",
+    "(leitura_1 + leitura_2 + leitura_3) / 3",
+    "rpm",
+    { role: "auxiliary", group: "raw_calculation" },
+  ],
+  [
+    "erro",
+    "Erro de indicação (E)",
+    "Indication error (E)",
+    "media - valor_referencia",
+    "rpm",
+    {
+      includeInCertificate: true,
+      role: "primary_result",
+      group: "calibration_result",
+    },
+  ],
+  [
+    "var_repetibilidade",
+    "Variância de repetibilidade (Tipo A)",
+    "Repeatability variance (Type A)",
+    "((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 6",
+    "rpm²",
+    { role: "auxiliary", group: "raw_calculation" },
+  ],
+  [
+    "var_combinada",
+    "Variância combinada",
+    "Combined variance",
+    "var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2",
+    "rpm²",
+    { role: "auxiliary", group: "raw_calculation" },
+  ],
+  [
+    "u_combinada",
+    "Incerteza-padrão combinada",
+    "Combined standard uncertainty",
+    "sqrt(var_combinada)",
+    "rpm",
+    { role: "combined_standard_uncertainty", group: "uncertainty_budget" },
+  ],
+  [
+    "veff",
+    "Graus de liberdade efetivos (Welch–Satterthwaite)",
+    "Effective degrees of freedom (Welch–Satterthwaite)",
+    "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
+    null,
+    { role: "effective_degrees_of_freedom", group: "uncertainty_budget" },
+  ],
+  [
+    "fator_k",
+    "Fator de abrangência (k)",
+    "Coverage factor (k)",
+    "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
+    null,
+    { role: "coverage_factor", group: "calibration_result" },
+  ],
+  [
+    "u_expandida",
+    "Incerteza expandida (U)",
+    "Expanded uncertainty (U)",
+    "fator_k * u_combinada",
+    "rpm",
+    { role: "expanded_uncertainty", group: "calibration_result" },
+  ],
+];
+
+const TACHOMETER_ROW = { kind: "table_row", tableKey: "pontos_rotacao" };
+
+function tachometerWorksheet(locale) {
+  const template =
+    templates.TEMPLATE_REGISTRY["frequency-indication"].inLanguage(locale);
   return {
-    ...definitionOf,
-    name: product.defaultName,
-    formulas,
+    ...template.productDefinition,
+    name:
+      locale === "en" ? "Tachometer: indication error" : template.defaultName,
+    measurementModels: [],
+    formulas: TACHOMETER_FORMULAS.map(
+      ([outputKey, pt, en, expression, unit, reporting]) => ({
+        outputKey,
+        label: locale === "en" ? en : pt,
+        expression,
+        scope: TACHOMETER_ROW,
+        ...(unit ? { unit } : {}),
+        reporting,
+      }),
+    ),
+    coverage: {
+      kind: "probability",
+      probability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+    },
+  };
+}
+
+const BEFORE_ENGINE_1_0 = {
+  u_combinada:
+    "sqrt(var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2)",
+  veff: "if_zero(var_repetibilidade, 1000000000, (u_combinada ^ 4) / ((sqrt(var_repetibilidade) ^ 4) / 2))",
+  fator_k: "if_zero(var_repetibilidade, 2, student_t_inverse_2t(0.0455, veff))",
+};
+
+function frequencyBefore(locale) {
+  const worksheet = tachometerWorksheet(locale);
+  return {
+    ...worksheet,
+    formulas: worksheet.formulas
+      .filter((formula) => formula.outputKey !== "var_combinada")
+      .map((formula) =>
+        formula.outputKey in BEFORE_ENGINE_1_0
+          ? { ...formula, expression: BEFORE_ENGINE_1_0[formula.outputKey] }
+          : formula,
+      ),
     coverage: null,
   };
 }
@@ -269,6 +394,8 @@ function methodRecord(product) {
     publicationEvidence: null,
     description: "",
     variableBindings: [],
+    pooledRepeatabilities: [],
+    curveFits: [],
     validations: [],
     uncertaintyParams: [],
     certificateContent: { referenceStandards: [], sections: [] },
@@ -380,11 +507,13 @@ async function mockApi(context, routes) {
   return unmocked;
 }
 
-function baseRoutes() {
+const MANAGED_LAB = { ...LAB, members: [{ userId: "user-1", role: "admin" }] };
+
+function baseRoutes(lab = LAB) {
   return [
     [/\/api\/auth\/lab\/get-session$/, () => session()],
-    [/\/api\/auth\/lab\/organization\/list$/, () => [LAB]],
-    [/\/api\/auth\/lab\/organization\/get-full-organization$/, () => LAB],
+    [/\/api\/auth\/lab\/organization\/list$/, () => [lab]],
+    [/\/api\/auth\/lab\/organization\/get-full-organization$/, () => lab],
     [/\/api\/notifications\/unread-count$/, () => ({ count: 0 })],
     [/\/api\/notifications$/, () => ({ data: [], total: 0 })],
     [
@@ -398,7 +527,7 @@ function baseRoutes() {
   ];
 }
 
-async function newContext(browser, locale, routes) {
+async function newContext(browser, locale, routes, lab = LAB) {
   const context = await browser.newContext({
     viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: SCALE,
@@ -414,11 +543,11 @@ async function newContext(browser, locale, routes) {
       window.localStorage.setItem("theme", "light");
     } catch {}
   }, locale);
-  const unmocked = await mockApi(context, [...baseRoutes(), ...routes]);
+  const unmocked = await mockApi(context, [...baseRoutes(lab), ...routes]);
   return { context, unmocked };
 }
 
-function jobWith(product, row) {
+function jobWithInputs(product, inputs) {
   return fixtures.buildExecutableJobDetail({
     status: "IN_PROGRESS",
     methodSnapshot: {
@@ -427,20 +556,34 @@ function jobWith(product, row) {
       compiledMethod: compiledOf(product),
       dataFields: product.dataFields,
       formulas: product.formulas,
+      ...(product.certificateContent
+        ? { certificateContent: product.certificateContent }
+        : {}),
     },
-    data: { [product.dataFields[0].key]: [row] },
+    data: inputs,
     standardsSnapshot: [],
     performedAt: "2026-12-17T13:00:00.000Z",
   });
 }
 
-function weighingRow() {
+function jobWith(product, row) {
+  return jobWithInputs(product, { [product.dataFields[0].key]: [row] });
+}
+
+function asText(value) {
+  if (Array.isArray(value)) return value.map(asText);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, asText(item)]),
+    );
+  }
+  return String(value);
+}
+
+function weighingInputs() {
   const template = templates.TEMPLATE_REGISTRY["weighing-instrument"];
   const [scenario] = template.previewScenarios;
-  const [row] = scenario.inputs.pontos_pesagem;
-  return Object.fromEntries(
-    Object.entries(row).map(([key, value]) => [key, String(value)]),
-  );
+  return asText(scenario.inputs);
 }
 
 async function crop(page, locator, pad = 12) {
@@ -473,6 +616,489 @@ async function save(dir, name, locale, png) {
   const file = `${dir}${name}${locale === "en" ? ".en" : ""}.webp`;
   await writeFile(file, await sharp(png).webp({ lossless: true }).toBuffer());
   console.log(`  ${file}`);
+}
+
+function pooledBalance(locale) {
+  const en = locale === "en";
+  const example = balanceExample(locale);
+  return {
+    ...example,
+    pooledRepeatabilities: [
+      {
+        key: "historico_balanca",
+        label: en
+          ? "Repeatability of the balance's history"
+          : "Repetibilidade do histórico da balança",
+        unit: "g",
+        standardDeviation: "0.00012",
+        degreesOfFreedom: "18",
+        basis: en
+          ? "Ten series of three readings at 200 g, January to June 2026, pooled"
+          : "Dez séries de três leituras a 200 g, de janeiro a junho de 2026, combinadas",
+      },
+    ],
+    measurementModels: example.measurementModels.map((model) => ({
+      ...model,
+      expression: "I - (m_A + m_B) + dI + dI_rep",
+      quantities: [
+        ...model.quantities,
+        {
+          symbol: "dI_rep",
+          label: en ? "Repeatability" : "Repetibilidade",
+          unit: "g",
+          source: { kind: "constant", value: "0" },
+          uncertainty: {
+            kind: "typeA",
+            pooled: "historico_balanca",
+            averagedReadings: "3",
+          },
+        },
+      ],
+    })),
+  };
+}
+
+function linkedAdjustment(locale) {
+  const en = locale === "en";
+  const reading = (key, label) => column(key, label, "g", "indication");
+  const error = (key, label, readingKey) => ({
+    key,
+    label,
+    scope: ROW,
+    measurand: "E",
+    expression: "I - m + d",
+    outputUnit: "g",
+    coverageProbability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+    dominantContributionCoverage: "distribution_factor",
+    quantities: [
+      {
+        symbol: "I",
+        label: en ? "Indication" : "Indicação",
+        unit: "g",
+        source: {
+          kind: "table_column",
+          tableKey: "pontos",
+          columnKey: readingKey,
+        },
+        uncertainty: { kind: "standard", standardUncertainty: "0" },
+        shared: false,
+      },
+      {
+        symbol: "m",
+        label: en ? "Mass of the weights" : "Massa dos pesos",
+        unit: "g",
+        source: { kind: "table_column", tableKey: "pontos", columnKey: "m" },
+        uncertainty: { kind: "standard", standardUncertainty: "u_m" },
+        shared: true,
+      },
+      {
+        symbol: "d",
+        label: en ? "Rounding" : "Arredondamento",
+        unit: "g",
+        source: { kind: "constant", value: "0" },
+        uncertainty: { kind: "rectangular", halfWidth: "meia_d" },
+        shared: false,
+      },
+    ],
+  });
+  return {
+    name: en
+      ? "Balance: change by the adjustment"
+      : "Balança: mudança pelo ajuste",
+    description: "",
+    dataFields: [
+      {
+        key: "pontos",
+        label: en ? "Calibration points" : "Pontos de calibração",
+        type: "table",
+        required: true,
+        columns: [
+          reading("antes", en ? "Indication before" : "Indicação antes"),
+          reading("apos", en ? "Indication after" : "Indicação após"),
+          column(
+            "m",
+            en ? "Mass of the weights" : "Massa dos pesos",
+            "g",
+            "reference",
+          ),
+          column(
+            "u_m",
+            en ? "u of the weights" : "u dos pesos",
+            "g",
+            "uncertainty",
+          ),
+          column("meia_d", en ? "Half of d" : "Metade de d", "g", "resolution"),
+        ],
+      },
+    ],
+    variableBindings: [],
+    formulas: [],
+    measurementModels: [
+      error(
+        "erro_antes",
+        en ? "Error before the adjustment" : "Erro antes do ajuste",
+        "antes",
+      ),
+      error(
+        "erro_apos",
+        en ? "Error after the adjustment" : "Erro após o ajuste",
+        "apos",
+      ),
+      {
+        key: "mudanca",
+        label: en ? "Change by the adjustment" : "Mudança pelo ajuste",
+        scope: ROW,
+        measurand: "D",
+        expression: "E_apos - E_antes",
+        outputUnit: "g",
+        coverageProbability: "0.9545",
+        degreesOfFreedomRule: "truncated",
+        dominantContributionCoverage: "distribution_factor",
+        quantities: [
+          {
+            symbol: "E_apos",
+            label: en ? "Error after" : "Erro após",
+            unit: "g",
+            uncertainty: { kind: "measurementModel", key: "erro_apos" },
+          },
+          {
+            symbol: "E_antes",
+            label: en ? "Error before" : "Erro antes",
+            unit: "g",
+            uncertainty: { kind: "measurementModel", key: "erro_antes" },
+          },
+        ],
+      },
+    ],
+    coverage: null,
+    validations: [],
+    uncertaintyParams: [],
+    certificateContent: { referenceStandards: [], sections: [] },
+  };
+}
+
+async function stacked(parts) {
+  const images = await Promise.all(
+    parts.map(async (png) => ({ png, meta: await sharp(png).metadata() })),
+  );
+  const width = Math.max(...images.map((image) => image.meta.width ?? 0));
+  const gap = 24 * SCALE;
+  const height =
+    images.reduce((sum, image) => sum + (image.meta.height ?? 0), 0) +
+    gap * (images.length - 1);
+  let top = 0;
+  const composite = images.map((image) => {
+    const layer = { input: image.png, top, left: 0 };
+    top += (image.meta.height ?? 0) + gap;
+    return layer;
+  });
+  return sharp({
+    create: {
+      width,
+      height,
+      channels: 4,
+      background: { r: 255, g: 255, b: 255, alpha: 1 },
+    },
+  })
+    .composite(composite)
+    .png()
+    .toBuffer();
+}
+
+function dominatedBalance(locale, coverage = "distribution_factor") {
+  const example = balanceExample(locale);
+  return {
+    ...example,
+    measurementModels: example.measurementModels.map((model) => ({
+      ...model,
+      dominantContributionCoverage: coverage,
+      relationships: [],
+    })),
+    previewScenarios: [
+      {
+        key: "meia_d_dominante",
+        label:
+          locale === "en"
+            ? "200 g, resolution half-width 0.002 g"
+            : "200 g, semiamplitude da resolução 0,002 g",
+        inputs: { pontos: [{ ...BALANCE_ROW, meia_d: "0.002" }] },
+      },
+    ],
+  };
+}
+
+function toleranceLimit(outputKey, label, expression, role) {
+  return {
+    outputKey,
+    label,
+    expression,
+    unit: "g",
+    scope: ROW,
+    reporting: { role, group: "calibration_result" },
+  };
+}
+
+function balanceWithDecisionRule(locale) {
+  const en = locale === "en";
+  const example = balanceExample(locale);
+  return {
+    ...example,
+    formulas: [
+      toleranceLimit(
+        "ema_inferior",
+        en ? "Lower limit (−MPE)" : "Limite inferior (−EMA)",
+        "-0.003",
+        "tolerance_lower_limit",
+      ),
+      toleranceLimit(
+        "ema_superior",
+        en ? "Upper limit (+MPE)" : "Limite superior (+EMA)",
+        "0.003",
+        "tolerance_upper_limit",
+      ),
+    ],
+    certificateContent: {
+      ...example.certificateContent,
+      decisionRule: {
+        kind: "guarded_acceptance",
+        guardBand: { basis: "ilac_g8", multiplier: "1" },
+        specification: en
+          ? "Maximum permissible error ±3 mg, as agreed with the customer"
+          : "Erro máximo admissível ±3 mg, acordado com o cliente",
+        conformanceProbabilityOnCertificate: true,
+      },
+    },
+  };
+}
+
+const validationRecord = await tsImport(
+  `${root}apps/api/src/domains/methods/validation-record.ts`,
+  import.meta.url,
+);
+const documentsModule = await tsImport(
+  `${root}packages/documents/src/index.ts`,
+  import.meta.url,
+);
+
+function recordScenarios(locale) {
+  return templates.TEMPLATE_REGISTRY["weighing-instrument"]
+    .inLanguage(locale)
+    .previewScenarios.map((scenario) => ({
+      key: scenario.key,
+      label: scenario.label,
+      inputs: scenario.inputs,
+    }));
+}
+
+function publishedRecordVersion(product, version, locale) {
+  const row = {
+    id: METHOD_ID,
+    name: product.name,
+    version,
+    status: "PUBLISHED",
+    templateKey: "weighing-instrument",
+    templateVersion: 6,
+    dataFields: product.dataFields,
+    variableBindings: [],
+    formulas: product.formulas,
+    measurementModels: product.measurementModels,
+    coverage: product.coverage ?? null,
+    validations: [],
+    certificateContent: product.certificateContent ?? null,
+    methodFingerprint: null,
+    publicationEvidence: null,
+    monteCarloValidation: null,
+  };
+  const scenarios = recordScenarios(locale);
+  const compiled = definition.compileMethodDraft(
+    validationRecord.storedDraft(row),
+    {
+      engine,
+      requirePublishable: true,
+      previewScenarios: scenarios,
+      includePreviewScenariosInFingerprint: false,
+    },
+  );
+  if (!compiled.ok) throw new Error("the record example does not compile");
+  return {
+    ...row,
+    compiledMethod: compiled.method,
+    methodFingerprint: compiled.method.methodFingerprint,
+    publicationEvidence: JSON.parse(
+      JSON.stringify({
+        methodFingerprint: compiled.method.methodFingerprint,
+        engineVersion: compiled.method.engine.engineVersion,
+        engineContractVersion: compiled.method.engine.contractVersion,
+        engineModuleSha256: compiled.method.engine.moduleSha256,
+        applicationRelease: "2026.12.21",
+        compiledAt: "2026-12-16T13:00:00.000Z",
+        previewScenarios: scenarios,
+        previewResults: compiled.previewResults,
+        diagnostics: compiled.diagnostics,
+        publicationFingerprint: compiled.method.methodFingerprint.replace(
+          "method:",
+          "publication:",
+        ),
+      }),
+    ),
+  };
+}
+
+function validationRecordHtml(locale) {
+  globalThis.React ??= createRequire(
+    here("../../../packages/documents/package.json"),
+  )("react");
+  const product = weighingProduct(locale);
+  const current = publishedRecordVersion(product, 2, locale);
+  const [scenario] = recordScenarios(locale);
+  const outcome = validationRecord.methodValidationRecordData(
+    {
+      labName: "Laboratório Exemplo de Calibração",
+      timeZone: "America/Sao_Paulo",
+      method: current,
+      previous: publishedRecordVersion(product, 1, locale),
+      previousVersion: 1,
+      events: [
+        ["new_version", "Helena Duarte", "2026-12-15T12:00:00.000Z"],
+        ["request_approval", "Helena Duarte", "2026-12-15T17:40:00.000Z"],
+        ["technical_review", "Rafael Moura", "2026-12-16T13:00:00.000Z"],
+        ["quality_approve", "Carla Nunes", "2026-12-16T15:10:00.000Z"],
+      ]
+        .map(([action, name, at], index) => ({
+          id: index + 1,
+          action,
+          changes: null,
+          performedByName: name,
+          performedAt: new Date(at),
+        }))
+        .concat([
+          {
+            id: 9,
+            action: "laboratory_validation",
+            changes: {
+              methodFingerprint: current.methodFingerprint,
+              validation: {
+                intendedUse:
+                  locale === "en"
+                    ? "Non-automatic weighing instruments of class I and II up to 220 g, in the laboratory."
+                    : "Instrumentos de pesagem não automáticos de classe I e II até 220 g, no laboratório.",
+                requirements:
+                  locale === "en"
+                    ? "U ≤ 0.002 g at 100 g, at about 95 % coverage."
+                    : "U ≤ 0,002 g em 100 g, com abrangência de aproximadamente 95 %.",
+                reference:
+                  locale === "en"
+                    ? "EURAMET cg-18 v4.0, Appendix H1: the guide's own result for this point."
+                    : "EURAMET cg-18 v4.0, Apêndice H1: o resultado do próprio guia para este ponto.",
+                comparisons: [
+                  {
+                    scenarioKey: scenario.key,
+                    resultKey: "erro_indicacao",
+                    row: 0,
+                    referenceValue: "0.0007",
+                    referenceExpandedUncertainty: "0.0018",
+                  },
+                ],
+                statement:
+                  locale === "en"
+                    ? "Fit for the intended use: the result agrees with the guide's within the uncertainties (|Eₙ| ≤ 1)."
+                    : "Adequado ao uso pretendido: o resultado concorda com o do guia dentro das incertezas (|Eₙ| ≤ 1).",
+              },
+            },
+            performedByName: "Carla Nunes",
+            performedAt: new Date("2026-12-16T15:30:00.000Z"),
+          },
+        ]),
+      templateAwaitsValidation: true,
+      templateName: product.name,
+    },
+    engine,
+    (id) => id,
+  );
+  if (!outcome.ok) throw new Error("no record");
+  return {
+    current,
+    html: documentsModule.renderMethodValidationRecordHtml(outcome.data, {
+      language: locale,
+    }),
+  };
+}
+
+function validatedMethodRecord(product) {
+  const draft = productToDraft.buildDraftFromProduct({
+    ...product,
+    metadata: { source: "docs" },
+  });
+  const scenarios = product.previewScenarios ?? [];
+  const compiled = definition.compileMethodDraft(draft, {
+    engine,
+    previewScenarios: scenarios,
+  });
+  if (!compiled.ok) {
+    throw new Error(
+      `the example does not compile: ${JSON.stringify(compiled.diagnostics)}`,
+    );
+  }
+  const validation = definition.runMonteCarloValidation({
+    method: compiled.method,
+    scenarios,
+    engine,
+    ranBy: "Helena Duarte",
+    ranAt: "2026-12-18T14:20:00.000Z",
+  });
+  return {
+    ...methodRecord(product),
+    status: "PENDING_APPROVAL",
+    compiledMethod: compiled.method,
+    methodFingerprint: compiled.method.methodFingerprint,
+    publicationEvidence: { previewResults: compiled.previewResults },
+    monteCarloValidation: validation,
+  };
+}
+
+async function monteCarloSection(browser, locale, record) {
+  const { context, unmocked } = await newContext(browser, locale, [
+    [
+      new RegExp(
+        `/api/methods/(${METHOD_ID}|${fixtures.fixturePublicId(METHOD_ID)})$`,
+      ),
+      () => record,
+    ],
+    [/\/api\/methods\/[^/]+\/audit$/, () => ({ data: [] })],
+    [/\/api\/asset-types/, () => ({ data: [], total: 0 })],
+  ]);
+  const page = await context.newPage();
+  page.on("pageerror", (error) =>
+    console.error("  page error:", error.message),
+  );
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      console.error("  console:", message.text());
+    }
+  });
+  await page.goto(
+    `${args.web}/dashboard/methods/${fixtures.fixturePublicId(METHOD_ID)}`,
+    { waitUntil: "load" },
+  );
+  const title =
+    locale === "en"
+      ? "Monte Carlo validation"
+      : "Validação por Monte Carlo";
+  const heading = page.getByText(title, { exact: true }).first();
+  await heading.waitFor({ timeout: 60_000 }).catch(async (error) => {
+    await page.screenshot({
+      path: `${args.out ?? "./"}failed-monte-carlo.png`,
+      fullPage: true,
+    });
+    console.error("  unmocked:", [...unmocked]);
+    throw error;
+  });
+  await page.setViewportSize({ width: 1900, height: HEIGHT });
+  await sleep(1500);
+  const region = heading.locator("xpath=ancestor::section[1]");
+  await region.scrollIntoViewIfNeeded();
+  return { context, page, unmocked, png: await region.screenshot() };
 }
 
 function methodRoutes(product, { compile = true } = {}) {
@@ -548,71 +1174,17 @@ async function openExecution(browser, locale, job, extraRoutes = []) {
   return { context, page, unmocked };
 }
 
-const WEIGHING_EN = {
-  carga_nominal: "Nominal load of the point",
-  m_ref: "Conventional mass of the weights (m_ref)",
-  indicacao: "Indication in the error test (I)",
-  incerteza_padrao: "Expanded uncertainty of the weights (U)",
-  k_referencia: "Coverage factor k of the weights' certificate",
-  resolucao: "Resolution / scale interval (d)",
-  rep_1: "Repeatability, reading 1",
-  rep_2: "Repeatability, reading 2",
-  rep_3: "Repeatability, reading 3",
-  rep_4: "Repeatability, reading 4",
-  rep_5: "Repeatability, reading 5",
-  excentricidade_max: "Largest eccentricity difference (|ΔI_ecc|max)",
-  carga_excentricidade: "Eccentricity test load (L_ecc)",
-  u_empuxo: "Air buoyancy uncertainty (u(δm_B))",
-  u_deriva: "Drift uncertainty of the weights (u(δm_D))",
-  pontos_pesagem: "Weighing calibration points",
-  media_repetibilidade: "Mean of the repeatability test",
-  erro: "Indication error (E)",
-  desvio_padrao: "Experimental standard deviation (repeatability)",
-  u_repetibilidade: "Repeatability uncertainty (Type A)",
-  var_res_zero: "Rounding variance at zero",
-  u_res_zero: "Rounding uncertainty at zero",
-  var_res_carga: "Rounding variance at load",
-  u_res_carga: "Rounding uncertainty at load",
-  var_excentricidade: "Eccentricity variance",
-  u_excentricidade: "Eccentricity uncertainty",
-  u_referencia: "Uncertainty of the reference weights",
-  var_repetibilidade: "Repeatability variance (Type A)",
-  var_combinada: "Combined variance",
-  u_combinada: "Combined standard uncertainty",
-  veff: "Effective degrees of freedom (Welch–Satterthwaite)",
-  fator_k: "Coverage factor (k)",
-  u_expandida: "Expanded uncertainty (U)",
-};
-
 function weighingProduct(locale) {
-  const template = templates.TEMPLATE_REGISTRY["weighing-instrument"];
-  const product = template.productDefinition;
-  if (locale !== "en") return { ...product, name: template.defaultName };
-  const label = (key, fallback) => WEIGHING_EN[key] ?? fallback;
-  return {
-    ...product,
-    name: "Non-automatic weighing instrument: indication error",
-    dataFields: product.dataFields.map((field) => ({
-      ...field,
-      label: label(field.key, field.label),
-      columns: field.columns?.map((item) => ({
-        ...item,
-        label: label(item.key, item.label),
-      })),
-    })),
-    formulas: product.formulas.map((formula) => ({
-      ...formula,
-      label: label(formula.outputKey, formula.label),
-    })),
-  };
+  const template =
+    templates.TEMPLATE_REGISTRY["weighing-instrument"].inLanguage(locale);
+  return { ...template.productDefinition, name: template.defaultName };
 }
 
-function officialResults(product, row) {
+function officialResults(product, inputs) {
   const compiled = compiledOf(product);
-  const key = product.dataFields[0].key;
   const execution = definition.executeCompiledMethod(
     compiled,
-    { inputs: { [key]: [row] } },
+    { inputs },
     { engine },
   );
   return { ...execution.outputs, __compiledExecution: execution };
@@ -632,7 +1204,7 @@ const TEXT = {
     results: /^Results/,
     details: /^Calculation details/,
     trace: /^Calculation traceability/,
-    indication: /^Indication in the error test/,
+    indication: /^Indication in the error of indication test/,
     ambiguous: "100,000",
   },
 };
@@ -658,7 +1230,7 @@ const SHOTS = [
       const opened = await openBuilder(
         browser,
         locale,
-        weighingProduct(locale),
+        tachometerWorksheet(locale),
       );
       const { page } = opened;
       const region = page
@@ -678,6 +1250,233 @@ const SHOTS = [
         .locator("#mb-modelos .rounded-md.border")
         .first();
       return { ...opened, png: await crop(opened.page, editor) };
+    },
+  },
+  {
+    name: "metodo-repetibilidade-combinada",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(browser, locale, pooledBalance(locale));
+      const section = opened.page.locator("#mb-repetibilidade");
+      const quantity = opened.page
+        .locator("#mb-modelos .rounded-md.border")
+        .filter({ has: opened.page.locator('input[value="dI_rep"]') })
+        .last();
+      const png = await stacked([
+        await crop(opened.page, section),
+        await crop(opened.page, quantity),
+      ]);
+      return { ...opened, png };
+    },
+  },
+  {
+    name: "metodo-modelos-ligados",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(
+        browser,
+        locale,
+        linkedAdjustment(locale),
+      );
+      const change = opened.page
+        .locator("#mb-modelos .rounded-md.border")
+        .filter({ has: opened.page.locator('input[value="E_apos"]') })
+        .last()
+        .locator("xpath=..");
+      const shared = opened.page
+        .locator("#mb-modelos .rounded-md.border")
+        .filter({ has: opened.page.locator('input[value="m"]') })
+        .last();
+      const png = await stacked([
+        await crop(opened.page, change),
+        await crop(opened.page, shared),
+      ]);
+      return { ...opened, png };
+    },
+  },
+  {
+    name: "metodo-resultados-ligados",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const product = linkedAdjustment(locale);
+      const inputs = {
+        pontos: [
+          {
+            antes: "100.3",
+            apos: "100.0",
+            m: "100.0002",
+            u_m: "0.08",
+            meia_d: "0.05",
+          },
+          {
+            antes: "200.5",
+            apos: "200.1",
+            m: "200.0004",
+            u_m: "0.16",
+            meia_d: "0.05",
+          },
+        ],
+      };
+      const job = fixtures.buildExecutableJobDetail({
+        status: "REVIEW",
+        methodSnapshot: {
+          ...fixtures.buildSimpleMethodSnapshot(),
+          methodName: product.name,
+          compiledMethod: compiledOf(product),
+          dataFields: product.dataFields,
+          formulas: product.formulas,
+          measurementModels: product.measurementModels,
+        },
+        data: inputs,
+        results: JSON.parse(
+          JSON.stringify(
+            definition.buildOfficialExecutionResults(
+              definition.executeCompiledMethod(
+                compiledOf(product),
+                { inputs },
+                { engine },
+              ),
+            ),
+          ),
+        ),
+        standardsSnapshot: [],
+        performedAt: "2026-12-17T13:00:00.000Z",
+      });
+      const { context, unmocked } = await newContext(
+        browser,
+        locale,
+        [
+          [new RegExp(`/api/jobs/${JOB_PUBLIC_ID}$`), () => job],
+          [
+            /\/api\/jobs$/,
+            (_request, url) => {
+              const list = fixtures.buildJobsList();
+              return url.searchParams.get("status") === "REVIEW"
+                ? {
+                    ...list,
+                    data: list.data.slice(0, 1).map((row) => ({
+                      ...row,
+                      status: "REVIEW",
+                    })),
+                    total: 1,
+                  }
+                : { ...list, data: [], total: 0 };
+            },
+          ],
+          [/\/api\/standards$/, () => fixtures.buildStandardsList([])],
+        ],
+        MANAGED_LAB,
+      );
+      const page = await context.newPage();
+      page.on("pageerror", (error) =>
+        console.error("  page error:", error.message),
+      );
+      await page.goto(`${args.web}/dashboard/review?tab=calibrations`, {
+        waitUntil: "load",
+      });
+      const title = locale === "en" ? "Linked results" : "Resultados ligados";
+      const heading = page.getByText(title, { exact: true }).first();
+      await heading.waitFor({ timeout: 60_000 }).catch(async (error) => {
+        await page.screenshot({
+          path: `${args.out ?? "./"}failed-linked-results.png`,
+          fullPage: true,
+        });
+        console.error("  unmocked:", [...unmocked]);
+        throw error;
+      });
+      await sleep(1500);
+      const region = heading.locator("xpath=ancestor::section[1]");
+      return { context, page, unmocked, png: await crop(page, region) };
+    },
+  },
+  {
+    name: "metodo-curva-ajustada",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(browser, locale, weighingProduct(locale));
+      const section = opened.page.locator("#mb-ajustes");
+      return { ...opened, png: await crop(opened.page, section) };
+    },
+  },
+  {
+    name: "revisao-curva-ajustada",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const template =
+        templates.TEMPLATE_REGISTRY["weighing-instrument"].inLanguage(locale);
+      const product = weighingProduct(locale);
+      const scenario = template.previewScenarios.find(
+        (item) => item.key === "aproximacao_h1",
+      );
+      const inputs = scenario.inputs;
+      const compiled = compiledOf(product);
+      const job = fixtures.buildExecutableJobDetail({
+        status: "REVIEW",
+        methodSnapshot: {
+          ...fixtures.buildSimpleMethodSnapshot(),
+          methodName: product.name,
+          compiledMethod: compiled,
+          dataFields: product.dataFields,
+          formulas: product.formulas,
+          measurementModels: product.measurementModels,
+          curveFits: product.curveFits,
+        },
+        data: inputs,
+        results: JSON.parse(
+          JSON.stringify(
+            definition.buildOfficialExecutionResults(
+              definition.executeCompiledMethod(compiled, { inputs }, { engine }),
+            ),
+          ),
+        ),
+        standardsSnapshot: [],
+        performedAt: "2026-12-17T13:00:00.000Z",
+      });
+      const { context, unmocked } = await newContext(
+        browser,
+        locale,
+        [
+          [new RegExp(`/api/jobs/${JOB_PUBLIC_ID}$`), () => job],
+          [
+            /\/api\/jobs$/,
+            (_request, url) => {
+              const list = fixtures.buildJobsList();
+              return url.searchParams.get("status") === "REVIEW"
+                ? {
+                    ...list,
+                    data: list.data.slice(0, 1).map((row) => ({
+                      ...row,
+                      status: "REVIEW",
+                    })),
+                    total: 1,
+                  }
+                : { ...list, data: [], total: 0 };
+            },
+          ],
+          [/\/api\/standards$/, () => fixtures.buildStandardsList([])],
+        ],
+        MANAGED_LAB,
+      );
+      const page = await context.newPage();
+      page.on("pageerror", (error) =>
+        console.error("  page error:", error.message),
+      );
+      await page.goto(`${args.web}/dashboard/review?tab=calibrations`, {
+        waitUntil: "load",
+      });
+      const title = locale === "en" ? "Fitted curves" : "Curvas ajustadas";
+      const heading = page.getByText(title, { exact: true }).first();
+      await heading.waitFor({ timeout: 60_000 }).catch(async (error) => {
+        await page.screenshot({
+          path: `${args.out ?? "./"}failed-fitted-curve.png`,
+          fullPage: true,
+        });
+        console.error("  unmocked:", [...unmocked]);
+        throw error;
+      });
+      await sleep(1500);
+      const region = heading.locator("xpath=ancestor::section[1]");
+      return { context, page, unmocked, png: await crop(page, region) };
     },
   },
   {
@@ -707,6 +1506,167 @@ const SHOTS = [
     },
   },
   {
+    name: "metodo-bloco-fases",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(
+        browser,
+        locale,
+        phaseBlockExample(locale),
+      );
+      const block = opened.page
+        .getByText(locale === "en" ? "Phase block" : "Bloco de fases", {
+          exact: true,
+        })
+        .first()
+        .locator("xpath=ancestor::div[contains(@class,'rounded-md')][1]");
+      return { ...opened, png: await crop(opened.page, block) };
+    },
+  },
+  {
+    name: "metodo-registro-validacao",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const { current } = validationRecordHtml(locale);
+      const record = {
+        ...methodRecord(weighingProduct(locale)),
+        ...current,
+        id: METHOD_ID,
+        publicId: fixtures.fixturePublicId(METHOD_ID),
+      };
+      const { context, unmocked } = await newContext(
+        browser,
+        locale,
+        [
+          [
+            new RegExp(
+              `/api/methods/(${METHOD_ID}|${fixtures.fixturePublicId(METHOD_ID)})$`,
+            ),
+            () => record,
+          ],
+          [/\/api\/methods\/[^/]+\/audit$/, () => ({ data: [] })],
+          [/\/api\/asset-types/, () => ({ data: [], total: 0 })],
+        ],
+        MANAGED_LAB,
+      );
+      const page = await context.newPage();
+      page.on("pageerror", (error) =>
+        console.error("  page error:", error.message),
+      );
+      page.on("console", (message) => {
+        if (message.type() === "error") {
+          console.error("  console:", message.text());
+        }
+      });
+      await page.goto(
+        `${args.web}/dashboard/methods/${fixtures.fixturePublicId(METHOD_ID)}`,
+        { waitUntil: "load" },
+      );
+      const open = page.getByRole("button", {
+        name:
+          locale === "en"
+            ? "Download the validation record"
+            : "Baixar o registro de validação",
+      });
+      await open.waitFor({ timeout: 60_000 }).catch(async (error) => {
+        await page.screenshot({
+          path: `${args.out ?? "./"}failed-validation-record.png`,
+          fullPage: true,
+        });
+        console.error("  unmocked:", [...unmocked]);
+        throw error;
+      });
+      await page.setViewportSize({ width: 1900, height: HEIGHT });
+      await sleep(1200);
+      await page
+        .getByRole("button", {
+          name:
+            locale === "en"
+              ? "Record the laboratory’s validation"
+              : "Registrar a validação do laboratório",
+        })
+        .click();
+      await sleep(800);
+      const region = page
+        .getByText(
+          locale === "en" ? "Validation record" : "Registro de validação",
+          { exact: true },
+        )
+        .first()
+        .locator("xpath=ancestor::section[1]");
+      await region.scrollIntoViewIfNeeded();
+      return { context, page, unmocked, png: await region.screenshot() };
+    },
+  },
+  {
+    name: "metodo-registro-documento",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const { html } = validationRecordHtml(locale);
+      const context = await browser.newContext({
+        viewport: { width: 900, height: 1300 },
+        deviceScaleFactor: SCALE,
+      });
+      const page = await context.newPage();
+      await page.setContent(html, { waitUntil: "load" });
+      await sleep(300);
+      return {
+        context,
+        page,
+        unmocked: new Set(),
+        png: await page.screenshot({
+          clip: { x: 0, y: 0, width: 900, height: 1300 },
+        }),
+      };
+    },
+  },
+  {
+    name: "metodo-regra-decisao",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(
+        browser,
+        locale,
+        balanceWithDecisionRule(locale),
+      );
+      const editor = opened.page
+        .getByText(locale === "en" ? "Decision rule" : "Regra de decisão", {
+          exact: true,
+        })
+        .first()
+        .locator("xpath=ancestor::div[contains(@class,'space-y-3')][1]");
+      return { ...opened, png: await crop(opened.page, editor) };
+    },
+  },
+  {
+    name: "metodo-monte-carlo",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      return monteCarloSection(
+        browser,
+        locale,
+        validatedMethodRecord(dominatedBalance(locale, "student_t")),
+      );
+    },
+  },
+  {
+    name: "metodo-monte-carlo-leituras",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const template =
+        templates.TEMPLATE_REGISTRY["frequency-indication"].inLanguage(locale);
+      return monteCarloSection(
+        browser,
+        locale,
+        validatedMethodRecord({
+          ...template.productDefinition,
+          name: template.defaultName,
+          previewScenarios: template.previewScenarios.slice(0, 1),
+        }),
+      );
+    },
+  },
+  {
     name: "execucao-resultados",
     dir: OUT_JOBS,
     async run(browser, locale) {
@@ -714,7 +1674,7 @@ const SHOTS = [
       const opened = await openExecution(
         browser,
         locale,
-        jobWith(product, weighingRow()),
+        jobWithInputs(product, weighingInputs()),
       );
       const { page } = opened;
       await openSection(page, TEXT[locale].results);
@@ -730,6 +1690,80 @@ const SHOTS = [
     },
   },
   {
+    name: "execucao-contribuicao-dominante",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const example = balanceExample(locale);
+      const product = {
+        ...example,
+        measurementModels: example.measurementModels.map((model) => ({
+          ...model,
+          relationships: [],
+        })),
+      };
+      const opened = await openExecution(
+        browser,
+        locale,
+        jobWith(product, { ...BALANCE_ROW, meia_d: "0.002" }),
+      );
+      const readout = opened.page.locator("aside section").first();
+      return { ...opened, png: await crop(opened.page, readout) };
+    },
+  },
+  {
+    name: "execucao-veredito",
+    dir: OUT_JOBS,
+    async run(browser, locale) {
+      const opened = await openExecution(
+        browser,
+        locale,
+        jobWith(balanceWithDecisionRule(locale), BALANCE_ROW),
+      );
+      const readout = opened.page.locator("aside section").first();
+      return { ...opened, png: await crop(opened.page, readout) };
+    },
+  },
+  {
+    name: "execucao-orcamento",
+    dir: OUT_JOBS,
+    async run(browser, locale) {
+      const opened = await openExecution(
+        browser,
+        locale,
+        jobWith(balanceExample(locale), BALANCE_ROW),
+      );
+      const { page } = opened;
+      await page.setViewportSize({ width: WIDTH, height: 720 });
+      await page
+        .getByText(
+          locale === "en"
+            ? "View uncertainty budget"
+            : "Ver orçamento de incerteza",
+          { exact: true },
+        )
+        .first()
+        .click();
+      await sleep(1200);
+      const dialog = page.getByRole("dialog").first();
+      await dialog.waitFor();
+      const sheet = await dialog.boundingBox();
+      const end = await dialog
+        .getByText(/^(Prévia|Preview):/)
+        .last()
+        .boundingBox();
+      if (!sheet || !end) throw new Error("no budget to capture");
+      const png = await page.screenshot({
+        clip: {
+          x: sheet.x,
+          y: sheet.y,
+          width: sheet.width,
+          height: end.y + end.height + 24 - sheet.y,
+        },
+      });
+      return { ...opened, png };
+    },
+  },
+  {
     name: "execucao-numero-ambiguo",
     dir: OUT_JOBS,
     async run(browser, locale) {
@@ -737,7 +1771,7 @@ const SHOTS = [
       const opened = await openExecution(
         browser,
         locale,
-        jobWith(product, weighingRow()),
+        jobWithInputs(product, weighingInputs()),
       );
       const { page } = opened;
       const cell = page
@@ -793,10 +1827,10 @@ const SHOTS = [
     dir: OUT_JOBS,
     async run(browser, locale) {
       const product = weighingProduct(locale);
-      const row = weighingRow();
+      const inputs = weighingInputs();
       const job = {
-        ...jobWith(product, row),
-        results: officialResults(product, row),
+        ...jobWithInputs(product, inputs),
+        results: officialResults(product, inputs),
       };
       const opened = await openExecution(browser, locale, job);
       const region = await openSection(opened.page, TEXT[locale].trace);
@@ -823,23 +1857,16 @@ function withCoverage(product, coverage) {
   return {
     ...product,
     coverage,
-    formulas: product.formulas
-      .filter((formula) => formula.outputKey !== "veff")
-      .map((formula) =>
-        formula.outputKey === "fator_k"
-          ? { ...formula, expression: "coverage_factor" }
-          : formula,
-      ),
+    formulas: product.formulas.map((formula) =>
+      formula.outputKey === "fator_k"
+        ? { ...formula, expression: "coverage_factor" }
+        : formula,
+    ),
   };
 }
 
 function frequencyProduct(locale) {
-  const template = templates.TEMPLATE_REGISTRY["frequency-indication"];
-  return {
-    ...template.productDefinition,
-    name:
-      locale === "en" ? "Tachometer: indication error" : template.defaultName,
-  };
+  return tachometerWorksheet(locale);
 }
 
 function frequencyRow() {
@@ -851,10 +1878,14 @@ function frequencyRow() {
   );
 }
 
-function certificateJob(locale, product) {
+function steadyFrequencyRow() {
+  const row = frequencyRow();
+  return { ...row, leitura_2: row.leitura_1, leitura_3: row.leitura_1 };
+}
+
+function certificateJob(locale, product, row = frequencyRow()) {
   const party = CERTIFICATE_PARTIES[locale];
   const compiled = compiledOf(product);
-  const row = frequencyRow();
   const execution = definition.executeCompiledMethod(
     compiled,
     { inputs: { pontos_rotacao: [row] } },
@@ -911,7 +1942,6 @@ function certificateJob(locale, product) {
       methodName: product.name,
       methodVersion: 3,
       methodFingerprint: compiled.methodFingerprint,
-      accreditedScope: false,
       certificateContent: { procedureCode: "PC-012", referenceStandards: [] },
       dataFields: product.dataFields,
       formulas: product.formulas,
@@ -954,11 +1984,16 @@ async function captureCertificates(browser) {
   const variants = [
     {
       name: "certificado-abrangencia-probabilidade",
-      coverage: { kind: "probability", probability: "0.9545" },
+      coverage: {
+        kind: "probability",
+        probability: "0.9545",
+        degreesOfFreedomRule: "truncated",
+      },
     },
     {
       name: "certificado-abrangencia-fator",
-      coverage: { kind: "factor", factor: "2" },
+      coverage: { kind: "factor", factor: "2", probability: "0.9545" },
+      row: steadyFrequencyRow(),
     },
   ];
   for (const locale of LOCALES) {
@@ -966,7 +2001,7 @@ async function captureCertificates(browser) {
       if (ONLY && !ONLY.has(variant.name)) continue;
       const product = withCoverage(frequencyProduct(locale), variant.coverage);
       const layout = buildCheckedCertificateLayoutData(
-        certificateJob(locale, product),
+        certificateJob(locale, product, variant.row),
         definition.engineCoverageFactorOf(engine),
         {
           contentRules: "current",
@@ -1051,7 +2086,7 @@ try {
         openExecution(
           browser,
           locale,
-          jobWith(weighingProduct(locale), weighingRow()),
+          jobWithInputs(weighingProduct(locale), weighingInputs()),
         ),
       );
       continue;

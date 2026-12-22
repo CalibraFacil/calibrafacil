@@ -1,3 +1,4 @@
+import type { ConformityPoint } from '@calibra-facil/shared/decision-rule'
 import type {
   JobAllowedActions,
   JobCertificateLanguage,
@@ -18,6 +19,7 @@ export type ReviewMethodColumn = {
   unit?: string | null
   phase?: string | null
   quantityKind?: string | null
+  role?: string | null
 }
 
 export type ReviewMethodField = {
@@ -27,10 +29,11 @@ export type ReviewMethodField = {
   unit?: string | null
   source?: string | null
   assetSpecKey?: string | null
+  tableRole?: string | null
+  pointColumn?: string | null
   weighingRangeResolver?: {
     enabled?: boolean
     assetSpecKey?: string
-    pointColumn?: string
   } | null
   columns?: ReviewMethodColumn[] | null
 }
@@ -56,8 +59,8 @@ export type ReviewMethodSnapshot = {
   dataFields?: ReviewMethodField[] | null
   formulas?: ReviewFormula[] | null
   measurementModels?: unknown[] | null
+  curveFits?: unknown[] | null
   validations?: unknown[] | null
-  accreditedScope?: boolean | null
 }
 
 export type ReviewStandardSnapshot = {
@@ -155,6 +158,8 @@ export type AdjustmentSummaryRow = {
   afterError: unknown
   beforeMargin: string | null
   afterMargin: string | null
+  beforePoint: ConformityPoint | null
+  afterPoint: ConformityPoint | null
   beforeUncertainty?: string | null
   afterUncertainty?: string | null
 }

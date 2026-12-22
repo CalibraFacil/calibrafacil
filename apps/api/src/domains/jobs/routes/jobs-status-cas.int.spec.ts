@@ -6,7 +6,10 @@ import { loginAs } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
 import { seedOrg } from "../../../../test/integration/seed";
 import { seedJobForOrg } from "../../../../test/integration/tenant-refs";
-import { executableMethodSnapshot } from "../../../../test/integration/executable-method";
+import {
+  executableMethodSnapshot,
+  executablePoints,
+} from "../../../../test/integration/executable-method";
 import {
   auditActions,
   changeJobBeforeNextTransaction,
@@ -47,7 +50,7 @@ type Site = {
   from: JobStatus;
   rival: JobStatus;
   to: JobStatus;
-  send: (jobId: number, userId: string) => Promise<Response>;
+  send: (jobId: number, userId: string) => Response | Promise<Response>;
 };
 
 const SITES: Site[] = [
@@ -177,7 +180,7 @@ describe("jobsRouter — the asset snapshot frozen before execute/submit is a gu
     name: string;
     from: JobStatus;
     to: JobStatus;
-    send: (jobId: number) => Promise<Response>;
+    send: (jobId: number) => Response | Promise<Response>;
   };
 
   const SNAPSHOT_SITES: SnapshotSite[] = [
@@ -189,7 +192,9 @@ describe("jobsRouter — the asset snapshot frozen before execute/submit is a gu
         jobsRouter.request(`/${jobId}/execute`, {
           method: "POST",
           headers: JSON_HEADERS,
-          body: JSON.stringify({ data: { indication: "10", reference: "9" } }),
+          body: JSON.stringify({
+            data: { indication: "10", reference: "9", ...executablePoints() },
+          }),
         }),
     },
     {
@@ -202,7 +207,7 @@ describe("jobsRouter — the asset snapshot frozen before execute/submit is a gu
           headers: JSON_HEADERS,
           body: JSON.stringify({
             calibrationLocation: { type: "lab", addressText: "Laboratório" },
-            data: { indication: "10", reference: "9" },
+            data: { indication: "10", reference: "9", ...executablePoints() },
           }),
         }),
     },

@@ -162,10 +162,10 @@ describe("a method that declares results in two tables prints both", () => {
     const { data } = render(twoTablesJob());
     expect(data.uncertaintyStatements).toEqual([
       expect.stringMatching(
-        /^Tensão contínua: .*k = 2,00, com ν\(eff\) = ∞ graus.*95,45 %\.$/,
+        /^Tensão contínua: .*k = 2,00, o qual para uma distribuição normal, com ν\(eff\) = ∞ graus.*aproximadamente 95 %\.$/,
       ),
       expect.stringMatching(
-        /^Corrente contínua: .*k = 2,37, o qual para uma distribuição t com ν\(eff\) = 8 graus.*95,45 %\.$/,
+        /^Corrente contínua: .*k = 2,37, o qual para uma distribuição t com ν\(eff\) = 8 graus.*aproximadamente 95 %\.$/,
       ),
     ]);
   });
@@ -182,7 +182,9 @@ describe("a method that declares results in two tables prints both", () => {
       },
     });
     expect(data.uncertaintyStatements).toBeUndefined();
-    expect(data.uncertaintyStatement).toContain("k = 2,00, com ν(eff) = ∞");
+    expect(data.uncertaintyStatement).toContain(
+      "k = 2,00, o qual para uma distribuição normal, com ν(eff) = ∞",
+    );
   });
 
   it("prints the same certificate (golden)", async () => {

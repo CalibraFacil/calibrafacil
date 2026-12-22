@@ -589,7 +589,7 @@ describe("REQ-18I-PULL: a device reads only its own laboratory", () => {
     expect(
       own.events.some(
         (e) =>
-          [bCustomer, bGone].includes(e.entityId) &&
+          [bCustomer, bGone].some((id) => id === e.entityId) &&
           e.entityType === "customer",
       ),
     ).toBe(false);

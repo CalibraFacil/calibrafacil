@@ -25,6 +25,8 @@ const goldenDraft: MethodDraft = {
       measurand: "y",
       expression: "x1 + 2 * x2",
       coverageProbability: "0.9545",
+      degreesOfFreedomRule: "fractional",
+      dominantContributionCoverage: "student_t",
       quantities: [
         {
           symbol: "x1",

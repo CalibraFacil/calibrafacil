@@ -1,6 +1,10 @@
 import { t } from '@lingui/core/macro'
 
 import { parseNumericValue } from '@calibra-facil/shared'
+import {
+  weightFitness,
+  weightFitnessFigure,
+} from '@calibra-facil/shared/oiml-r111'
 
 import type { StandardFormData } from './forms'
 
@@ -10,6 +14,7 @@ export type StandardWarning = {
     | 'calibrationDate'
     | 'coverageFactor'
     | 'uncertaintyUnit'
+    | 'certifiedValues'
   message: string
 }
 
@@ -33,6 +38,7 @@ export function describeStandardWarnings(
     | 'distribution'
     | 'uncertaintyUnit'
     | 'certifiedValues'
+    | 'compositionProfiles'
   >,
   now: Date = new Date(),
 ): StandardWarning[] {
@@ -87,6 +93,30 @@ export function describeStandardWarnings(
         message: t`A incerteza está em ${declaredUnit} e os valores certificados em ${valueUnitList}. Confira as unidades.`,
       })
     }
+  }
+
+  const weights = [
+    ...data.certifiedValues.map((value) => ({ ...value, profileClass: '' })),
+    ...data.compositionProfiles,
+  ]
+  for (const weight of weights) {
+    const fitness = weightFitness({
+      nominal: weight.nominal,
+      unit: weight.unit,
+      uncertainty: weight.uncertainty,
+      coverageFactor: weight.coverageFactor.trim() || data.coverageFactor,
+      maxError: weight.maxError.trim() || null,
+      weightClass: weight.profileClass,
+    })
+    if (fitness.kind !== 'exceeds') continue
+    const nominal = weight.nominal
+    const weightClass = fitness.weightClass ?? '—'
+    const uncertainty = weightFitnessFigure(fitness.uncertaintyAtTwoMg)
+    const limit = weightFitnessFigure(fitness.limitMg)
+    warnings.push({
+      field: 'certifiedValues',
+      message: t`O peso ${nominal} (classe ${weightClass}) tem incerteza expandida ${uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe (${limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza.`,
+    })
   }
 
   return warnings

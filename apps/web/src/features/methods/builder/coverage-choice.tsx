@@ -20,25 +20,58 @@ import {
 
 const UNDECLARED = 'undeclared'
 
+function DecimalField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: string
+  onChange: (text: string) => void
+}) {
+  const refusal = decimalFieldRefusalDetail(value)
+  const noticeId = useId()
+  return (
+    <Field label={label}>
+      <Input
+        inputMode="decimal"
+        value={value}
+        aria-invalid={refusal ? true : undefined}
+        aria-describedby={noticeId}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <NumberRefusalNotice id={noticeId} refusal={refusal} onUse={onChange} />
+    </Field>
+  )
+}
+
 export function CoverageChoice({
   mode,
   value,
+  claim,
   onModeChange,
   onValueChange,
+  onClaimChange,
   allowUndeclared = false,
 }: {
   mode: CoverageMode | null
   value: string
+  claim: string
   onModeChange: (mode: CoverageMode | null) => void
   onValueChange: (text: string) => void
+  onClaimChange: (text: string) => void
   allowUndeclared?: boolean
 }) {
-  const refusal = decimalFieldRefusalDetail(value)
-  const noticeId = useId()
   const label = (current: CoverageMode | null) =>
     current === null ? t`Não declarada` : coverageModeLabel(current)
   return (
-    <div className="grid gap-3 md:grid-cols-[1fr_160px]">
+    <div
+      className={
+        mode === 'factor'
+          ? 'grid gap-3 md:grid-cols-[1fr_160px_200px]'
+          : 'grid gap-3 md:grid-cols-[1fr_160px]'
+      }
+    >
       <Field
         label={t({
           message: 'Abrangência',
@@ -72,27 +105,23 @@ export function CoverageChoice({
         </Select>
       </Field>
       {mode === null ? null : (
-        <Field
+        <DecimalField
           label={
             mode === 'factor'
               ? t`Fator de abrangência (k)`
               : t`Probabilidade (p)`
           }
-        >
-          <Input
-            inputMode="decimal"
-            value={value}
-            aria-invalid={refusal ? true : undefined}
-            aria-describedby={noticeId}
-            onChange={(event) => onValueChange(event.target.value)}
-          />
-          <NumberRefusalNotice
-            id={noticeId}
-            refusal={refusal}
-            onUse={onValueChange}
-          />
-        </Field>
+          value={value}
+          onChange={onValueChange}
+        />
       )}
+      {mode === 'factor' ? (
+        <DecimalField
+          label={t`Probabilidade que k dá (p)`}
+          value={claim}
+          onChange={onClaimChange}
+        />
+      ) : null}
     </div>
   )
 }

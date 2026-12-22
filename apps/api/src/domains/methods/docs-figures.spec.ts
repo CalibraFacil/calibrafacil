@@ -53,6 +53,8 @@ const WORKED_MODEL: MethodDraft = {
       measurand: "E",
       expression: "I - (m_A + m_B) + dI",
       coverageProbability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+      dominantContributionCoverage: "distribution_factor",
       quantities: [
         {
           symbol: "I",
@@ -186,16 +188,15 @@ describe("the figures the documentation states are the engine's", () => {
     const [scenario] = template.previewScenarios;
     if (!scenario) throw new Error("the tachometer has no scenario");
     const preview = runMethodPreview(compiled.method, scenario, { engine });
-    const first = (key: string) => {
-      const value = preview.formulaResults.find(
-        (item) => item.key === key,
-      )?.value;
-      return String(Array.isArray(value) ? value[0] : value);
-    };
+    const entry = preview.measurementModelResults.find(
+      (item) => item.key === "erro_rotacao",
+    );
+    const row = Array.isArray(entry?.result) ? entry.result[0] : entry?.result;
+    if (!row) throw new Error("the tachometer's model has no result");
     return {
-      k: first("fator_k"),
-      U: first("u_expandida"),
-      veff: first("veff"),
+      k: row.coverageFactor,
+      U: row.expandedUncertainty,
+      veff: row.coverageDegreesOfFreedom ?? row.effectiveDegreesOfFreedom,
     };
   })();
 

@@ -148,7 +148,20 @@ efetivos e a incerteza combinada são linhas de **Resultados** (uma por ponto qu
 linha), o painel do ponto mostra o resultado com $U$, $k$ e $\nu_{\text{eff}}$, e as observações
 do motor sobre o modelo (por exemplo, a da avaliação de segunda ordem) aparecem junto do resultado:
 
-![A bancada com o ponto de 100 g preenchido e, à direita, o resultado do ponto: +0,0007 g, U = 0,0018 g, k = 2,00, erro de indicação; no fim, a linha Resultados com 17 fórmulas e a marca Prévia local](./execucao-resultados.webp)
+![A bancada com o ponto de 100 g preenchido e o ensaio de repetibilidade abaixo dele; à direita, o resultado do ponto: +0,0007 g, U = 0,0018 g, k = 2,00, erro de indicação, ν_eff > 100 e uma nota do motor sobre a avaliação de segunda ordem](./execucao-resultados.webp)
+
+Com uma regra de decisão no método, o painel diz o veredito do ponto, a margem até o limite de
+tolerância mais próximo ao lado de $U$ e a regra com a sua banda de guarda; a probabilidade de
+conformidade de cada ponto aparece na revisão (veja
+[Critérios de aceitação](../metodos/criterios-de-aceitacao.mdx)):
+
+![O resultado do ponto com regra de decisão: +0,00127 g, U = 0,00036 g, k = 2,02, o veredito Conforme, a margem +0,00173 g ao lado de U e a regra Aceitação com banda de guarda, w = 1 × U (valor da ILAC-G8)](./execucao-veredito.webp)
+
+**Ver orçamento de incerteza** abre o orçamento do ponto: cada grandeza do modelo com a sua
+contribuição $c_i\,u(x_i)$ e a fração de $u_c^2$ que ela responde, com a parte das correlações
+repartida entre as grandezas correlacionadas:
+
+![O orçamento de incerteza do ponto 1, prévia calculada na bancada: I 0,000071 g (15,9 % de u_c²), dI 0,000029 g (2,7 %), m_A e m_B 0,00008 g (40,7 % cada)](./execucao-orcamento.webp)
 
 A marca ao lado de **Resultados** diz de onde vêm os números: **Prévia local** (calculados agora,
 no navegador), **Prévia (não salva)** (há um resultado oficial, mas você mudou leituras depois) ou
@@ -177,7 +190,7 @@ o fator $k$ do certificado de um padrão digitado como 0:
 
 ## Detalhes do cálculo
 
-A linha **Detalhes do cálculo** diz qual motor calcula ("Motor 1.0.0 (contrato 1.0)"), quantas
+A linha **Detalhes do cálculo** diz qual motor calcula ("Motor <EngineVersion /> (contrato <EngineContract />)"), quantas
 chamadas ao motor a prévia fez e as **observações** do motor sobre a propagação e sobre os dados,
 cada uma com a chave do modelo e, num modelo por ponto, o ponto. No exemplo resolvido de
 [Cálculos de incerteza](../incerteza/motor-matematico.mdx#exemplo-resolvido), com dois pesos
@@ -207,7 +220,7 @@ Depois que o servidor calculou o resultado oficial (ao salvar e ao enviar), a li
 fingerprint do **Método**, das **Entradas** e do **Resultado**, a **Versão do motor**, o **Contrato
 do motor** e o **Módulo do motor (SHA-256)**, com o número de chamadas ao motor registradas:
 
-![Rastreabilidade do cálculo com os fingerprints do método, das entradas e do resultado, a versão do motor 1.0.0, o contrato 1.0 e o SHA-256 do módulo](./execucao-rastreabilidade.webp)
+![Rastreabilidade do cálculo com os fingerprints do método, das entradas e do resultado, a versão do motor, o contrato e o SHA-256 do módulo](./execucao-rastreabilidade.webp)
 
 O certificado imprime os mesmos identificadores (veja
 [Layout e numeração](../certificados/layout-e-numeracao.mdx#incerteza-e-proveniência-do-cálculo)).

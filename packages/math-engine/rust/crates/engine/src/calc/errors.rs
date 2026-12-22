@@ -129,6 +129,10 @@ pub enum Base<'a> {
     Model {
         symbols: &'a [String],
         fixed_factor: bool,
+        /// The index in the request of each relationship the uncertainty
+        /// layer was given (a joint evaluation gives each measurand those
+        /// between its own quantities).
+        relationships: &'a [usize],
     },
     /// `uncertainty.typeA` and `uncertainty.typeB`: the source is `input`.
     Source,
@@ -190,7 +194,15 @@ impl Base<'_> {
         match site {
             Site::Source => "input".to_owned(),
             Site::Quantity(index) => self.quantity(index),
-            Site::Relationship(index) => index_path(self.relationships(), index),
+            Site::Relationship(index) => {
+                let index = match self {
+                    Base::Model { relationships, .. } => {
+                        relationships.get(index).copied().unwrap_or(index)
+                    }
+                    _ => index,
+                };
+                index_path(self.relationships(), index)
+            }
             Site::Correlations => self.relationships().to_owned(),
             Site::Combination => "input".to_owned(),
             Site::Coverage => self.coverage().to_owned(),
@@ -220,11 +232,6 @@ pub fn gum_error(error: &GumError, base: Base<'_>) -> ProtocolError {
         GumError::NotPositive { site, field } => ProtocolError::new(
             ErrorCode::NotPositive,
             base.field(*site, *field),
-            Params::new(),
-        ),
-        GumError::InvalidLimits { site } => ProtocolError::new(
-            ErrorCode::InvalidLimits,
-            field_path(&field_path(&base.source(*site), "limits"), "upper"),
             Params::new(),
         ),
         GumError::TooFewObservations { site, .. } => ProtocolError::new(
@@ -283,6 +290,9 @@ pub fn gum_error(error: &GumError, base: Base<'_>) -> ProtocolError {
             base.relationships(),
             Params::new().text("symbol", base.symbol(*quantity)),
         ),
+        GumError::DegreesOfFreedomBelowOne { .. } => {
+            internal_error("calc.degreesOfFreedomBelowOne")
+        }
         GumError::UnknownQuantity { .. } => internal_error("calc.relationshipIndex"),
         GumError::LengthMismatch { .. } => internal_error("calc.budgetLength"),
         GumError::Internal { what } => internal_error(what),
@@ -298,6 +308,20 @@ pub fn gum_error(error: &GumError, base: Base<'_>) -> ProtocolError {
                 mapped
             }
         }
+    }
+}
+
+/// `ERR_DEGREES_OF_FREEDOM_BELOW_ONE` at the rule (SPEC 4.3), with the
+/// degrees of freedom that were to be truncated; their text needs the
+/// calculation's budget, which [`gum_error`] has not.
+pub fn below_one(degrees_of_freedom: &Exact, work: &mut Work) -> ProtocolError {
+    match crate::real::to_text(degrees_of_freedom, work) {
+        Ok(text) => ProtocolError::new(
+            ErrorCode::DegreesOfFreedomBelowOne,
+            "input.degreesOfFreedomRule",
+            Params::new().text("degreesOfFreedom", text),
+        ),
+        Err(error) => real_error(&error, "input"),
     }
 }
 
@@ -334,6 +358,33 @@ pub fn gum_diagnostic(
                 crate::real::to_text(coverage_factor, work)?,
             ),
         ),
+        GumDiagnostic::DominantNonNormal {
+            quantity,
+            distribution,
+            share,
+            ratio_squared,
+            coverage_probability,
+        } => {
+            let shape = match *distribution {
+                "rectangular" => crate::stats::Shape::Rectangular,
+                "triangular" => crate::stats::Shape::Triangular,
+                _ => crate::stats::Shape::UShaped,
+            };
+            let ratio = crate::real::sqrt(ratio_squared, work)?.value;
+            let mut params = Params::new()
+                .text(
+                    "quantity",
+                    symbols.get(*quantity).cloned().unwrap_or_default(),
+                )
+                .text("distribution", *distribution)
+                .text("share", crate::real::to_text(share, work)?)
+                .text("ratio", crate::real::to_text(&ratio, work)?);
+            if let Some(p) = coverage_probability {
+                let k = crate::stats::bounded_coverage_factor(shape, p, work)?.value;
+                params = params.text("coverageFactor", crate::real::to_text(&k, work)?);
+            }
+            Diagnostic::new(DiagnosticCode::DominantNonNormalContribution, params)
+        }
         GumDiagnostic::TypeAEstimateGiven { quantity } => Diagnostic::new(
             DiagnosticCode::TypeAEstimateGiven,
             Params::new().text(

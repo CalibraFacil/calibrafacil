@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 type EnvironmentalApprovalSnapshot = {
   withinLimits?: boolean | null
   outOfLimitsJustification?: string | null
@@ -10,6 +12,7 @@ export type JobApprovalState = {
 export function buildJobApprovalInput(
   envJustification: string,
   outsideScopeConfirmed = false,
+  unexaminedDoubtsConfirmed = false,
 ) {
   const environmentalJustification = envJustification.trim()
 
@@ -20,6 +23,20 @@ export function buildJobApprovalInput(
         ? environmentalJustification
         : undefined,
     ...(outsideScopeConfirmed ? { outsideScopeConfirmed: true } : {}),
+    ...(unexaminedDoubtsConfirmed ? { unexaminedDoubtsConfirmed: true } : {}),
+  }
+}
+
+export function unexaminedDoubtText(code: string): string {
+  switch (code) {
+    case 'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION':
+      return t`uma contribuição não normal (retangular, triangular ou em U) domina a incerteza`
+    case 'DIAG_SECOND_ORDER_SIGNIFICANT':
+      return t`os termos de segunda ordem do modelo são significativos`
+    case 'DIAG_ZERO_COMBINED_UNCERTAINTY':
+      return t`a incerteza combinada de primeira ordem é nula, e a de segunda ordem não`
+    default:
+      return t`o intervalo de primeira ordem está em dúvida`
   }
 }
 

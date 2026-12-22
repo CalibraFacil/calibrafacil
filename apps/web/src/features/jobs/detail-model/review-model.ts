@@ -7,7 +7,10 @@ import {
   resolveDisplayUnit,
 } from '@calibra-facil/shared/units'
 import { normalizeMethodValidations } from '@/features/methods/runtime/method-validations'
-import { decisionRuleKindOf } from '@calibra-facil/shared/decision-rule'
+import {
+  decisionRuleOf,
+  recordedConformity,
+} from '@calibra-facil/shared/decision-rule'
 import { type AcceptanceItem, type ReviewJobDetailData } from './types'
 import {
   buildReviewAssetSpecDefinitions,
@@ -16,17 +19,26 @@ import {
 } from './approved-record'
 import { pointColumnKeyOf } from '@calibra-facil/shared/measurement-report'
 import {
-  PRIORITY_REVIEW_FIELD_KEYS,
+  isPriorityReviewField,
+  priorityReviewFields,
   orderByReportedRole,
   reportedResultKinds,
 } from './display'
 import { phaseOutput, recordResults } from './reported-results'
+import { buildFittedCurves } from './fitted-curves'
+import { buildLinkedResults } from './linked-results'
 import { buildAcceptanceItems, buildAdjustmentSummaryRows } from './adjustments'
 import {
   buildJobVerdictModel,
   formatCoverageFactor,
   formatExpandedUncertainty,
 } from './verdict'
+
+export function methodNotValidatedText(usesSeal = true): string {
+  return usesSeal
+    ? t`A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação.`
+    : t`A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação.`
+}
 
 export function buildScopeComplianceWarnings(
   job: ReviewJobDetailData | null | undefined,
@@ -55,6 +67,17 @@ export function buildScopeComplianceWarnings(
         message: usesSeal
           ? t`A unidade não tem linhas de escopo cadastradas: a calibração está fora do escopo da acreditação e o certificado será emitido sem o símbolo de acreditação.`
           : t`A unidade não tem linhas de escopo cadastradas: a calibração está fora do escopo da acreditação e o certificado será emitido sem a acreditação.`,
+        severity: 'warning',
+        status: 'warning',
+      },
+    ]
+  }
+
+  if (status === 'METHOD_NOT_VALIDATED') {
+    return [
+      {
+        key: 'scope-compliance-method-not-validated',
+        message: methodNotValidatedText(usesSeal),
         severity: 'warning',
         status: 'warning',
       },
@@ -161,13 +184,11 @@ export function buildJobReviewModel(
     !!displayReviewResults &&
     Object.keys(displayReviewResults).length > 0
   const criticalReviewFields = [
-    ...reviewDataFields.filter((field) =>
-      PRIORITY_REVIEW_FIELD_KEYS.includes(field.key),
-    ),
+    ...priorityReviewFields(reviewDataFields),
     ...reviewDataFields.filter(
       (field) =>
         field.type === 'table' &&
-        !PRIORITY_REVIEW_FIELD_KEYS.includes(field.key) &&
+        !isPriorityReviewField(field) &&
         hasTableRows(displayReviewData?.[field.key]),
     ),
   ]
@@ -196,9 +217,7 @@ export function buildJobReviewModel(
         )
       : []
   const comparable = (phase: 'before' | 'after') =>
-    displayUnitForReview(
-      phaseOutput(record, 'conformity_margin', phase)?.unit,
-    ) ===
+    displayUnitForReview(phaseOutput(record, 'primary_result', phase)?.unit) ===
     displayUnitForReview(
       phaseOutput(record, 'expanded_uncertainty', phase)?.unit,
     )
@@ -207,6 +226,7 @@ export function buildJobReviewModel(
     columns: phasedField?.columns ?? [],
     pointKey: pointColumnKeyOf(phasedField),
     record,
+    conformity: recordedConformity(job?.results),
     uncertaintyComparable: {
       before: comparable('before'),
       after: comparable('after'),
@@ -214,9 +234,7 @@ export function buildJobReviewModel(
   })
   const acceptanceItems = buildAcceptanceItems({
     validations: reviewValidations,
-    displayReviewData,
-    displayReviewResults,
-    record,
+    results: job?.results,
   })
   const environmentalWarning =
     job?.environmentalSnapshot && !job.environmentalSnapshot.withinLimits
@@ -247,10 +265,17 @@ export function buildJobReviewModel(
     environmentWithinLimits: job?.environmentalSnapshot?.withinLimits ?? null,
     expandedUncertainty,
     coverageFactor: formatCoverageFactor(record),
-    decisionRule: decisionRuleKindOf(methodSnapshot),
+    decisionRule: decisionRuleOf(methodSnapshot),
   })
 
+  const linkedResults = buildLinkedResults(
+    methodSnapshot.measurementModels,
+    job?.results,
+  )
+  const fittedCurves = buildFittedCurves(methodSnapshot.curveFits, job?.results)
   return {
+    linkedResults,
+    fittedCurves,
     assetResolution,
     reviewDataFields,
     reviewFormulas,

@@ -1,0 +1,17 @@
+{
+ "boost-erf_inv_data": {
+  "cases": 100,
+  "boostRoundsToIt": 100,
+  "boostOneOrTwoAway": 0
+ },
+ "boost-erfc_inv_data": {
+  "cases": 100,
+  "boostRoundsToIt": 100,
+  "boostOneOrTwoAway": 0
+ },
+ "boost-erfc_inv_big_data": {
+  "cases": 200,
+  "boostRoundsToIt": 200,
+  "boostOneOrTwoAway": 0
+ }
+}

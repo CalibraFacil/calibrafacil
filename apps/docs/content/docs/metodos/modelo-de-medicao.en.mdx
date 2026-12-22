@@ -1,6 +1,6 @@
 ---
 title: "Measurement model"
-description: "The GUM model editor: the model expression, the coverage, the quantities and each one's uncertainty source (Type A, normal, rectangular, triangular, U-shaped, divisor), correlations and covariances, stated sensitivity coefficients and degrees of freedom."
+description: "The GUM model editor: the model expression, the coverage, the quantities and each one's uncertainty source (standard uncertainty or variance, Type A from observations, from a standard deviation or variance of a separate test or from the method's pooled repeatability, normal, rectangular, triangular, U-shaped, trapezoidal, curvilinear trapezoid, divisor), correlations and covariances, stated sensitivity coefficients and degrees of freedom."
 ---
 
 A **measurement model** states the measurand as a function of the input quantities,
@@ -24,18 +24,75 @@ of a balance measured with two weights from the same set.
 | :------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Key**                   | The model's name in the method. Only acceptance criteria can read a model's result, by this key                                                                                                              |
 | **Label**                 | The model's name for people                                                                                                                                                                                  |
-| **Coverage**              | **Coverage probability** (a new model starts at 0.9545) or **Fixed coverage factor** (starts at 2)                                                                                                           |
+| **Coverage**              | **Coverage probability** (a new model starts at 0.9545) or **Fixed coverage factor** (starts at 2, with **Probability k gives** at 0.9545)                                                                   |
 | **Scope**                 | **Once per calibration**, or **Once per row of a table**: one calculation per point of the chosen **Table**                                                                                                  |
 | **The model's result is** | **Main result (error)**, **Measured value** or **Not reported**: the result's role on the certificate and the bench (see [Formulas](./formulas.mdx)); with **Phase**, which phase of the table it belongs to |
 | **Measurand**             | The result's symbol ($E$, $V_0$)                                                                                                                                                                             |
 | **Model expression**      | $f(X_1, \ldots, X_N)$, in the language of [formulas](./formulas.mdx#the-language)                                                                                                                            |
 
 The model's **Coverage** is required and applies to it alone: with a probability, $k$ is the
-Student's t quantile for $\nu_{\text{eff}}$; with a fixed factor, $k$ is that factor and the result
-carries the note "The coverage factor is fixed by the method". A fixed factor is the right choice
-when the output is not approximately normal, for example dominated by a rectangular component, and
-the laboratory adopts a justified $k$. The probability is kept as an exact decimal: 0.9545 is
-9545/10000.
+Student's t quantile at the degrees of freedom the model's rule gives; with a fixed factor, $k$ is
+that factor and the result carries the note "The coverage factor is fixed by the method".
+
+A probability declares two choices, with no default (the compiler refuses the model without them):
+
+- **Degrees of freedom k is taken at**: **Truncated to the integer below**, as EA-4/02 and
+  NIT-DICLA-021 read their table of factors (the certificate prints that integer), or **With the
+  fraction**, which the GUM also allows. Under the truncated rule a $\nu_{\text{eff}}$ below 1 is
+  refused, and the message asks for more readings.
+- **When a non-normal contribution dominates**: when one rectangular, triangular or U-shaped
+  contribution dominates $u_c$ (the others add up to at most 0.3 of it), the output has its
+  distribution and the t-distribution $k$ overstates $U$. **Factor of the dominant distribution**
+  takes that distribution's factor for the probability (1.65 for a rectangular one at 95 %), as
+  EA-4/02 and EURAMET cg-18 do: the engine evaluates the model again with that $k$ fixed, the
+  execution and review screens show the contribution, its share and the t factor it replaced, and
+  the certificate says which distribution $k$ comes from. **Factor of Student's t-distribution**
+  keeps the larger t factor, and the certificate says the interval covers more than the stated
+  probability.
+
+  The distribution's factor is exact only when that contribution is alone. The others, a normal
+  of standard deviation $r \cdot u_1$ beside it, move the coverage of $k \cdot u_c$, and at the
+  engine's threshold ($r = 0.3$) a rectangular contribution's 1.65 covers 92.9 % instead of
+  95.45 %. So the method takes the distribution's factor only where the interval it gives covers
+  the declared probability to within **0.5 percentage points**, the difference between 95 % and the
+  95.45 % of the conventional $k = 2$ that "approximately 95 %" already admits; elsewhere it keeps
+  Student's factor, and the certificate says the interval covers more than the declared probability.
+  The largest $r$ that keeps the coverage within that distance, computed by integrating the
+  convolution of the distribution with the normal (mpmath, 30 digits; the product holds it as data,
+  `DOMINANT_RATIO_LIMITS`, rounded down):
+
+  | Distribution |   95 % | 95.45 % |    99 % |  99.73 % |
+  | :----------- | -----: | ------: | ------: | -------: |
+  | Rectangular  |  0.125 |   0.114 |  0.0424 |   0.0281 |
+  | Triangular   |    0.3 |     0.3 |   0.281 |    0.264 |
+  | U-shaped     | 0.0214 |  0.0181 | 0.00193 | 0.000585 |
+
+  The coverage of the rectangular factor at 95.45 % is 95.45 % at $r = 0$, 95.49 % at 0.05,
+  95.11 % at 0.1, 94.53 % at 0.15, 93.94 % at 0.2 and 92.92 % at 0.3; the triangular factor stays
+  between 95.35 % and 95.45 % up to 0.3; the U-shaped one falls to 92.75 % already at 0.05. At
+  another probability the method keeps Student's factor.
+
+  **The two balance methods treat buoyancy differently, and that moves $k$ and $U$.** The
+  weighing-instrument template enters the buoyancy of the weights as a standard uncertainty with a
+  normal distribution, so its $k$ follows Student (about 2.00 at the loads of EURAMET cg-18 H1).
+  The mass-balance method enters it as rectangular with a half-width, the form of cg-18's buoyancy
+  equations, so where buoyancy dominates and the others add up to at most 0.114 of it, $k$ is the
+  rectangular 1.65 and $U$ is about 17 % smaller for the same budget: at H1's 150 g, 0.00221 g
+  against 0.00267 g (and against the guide's 0.00268 g at its single indication). At H1's 50 g and
+  100 g the others are 0.194 and 0.119 of buoyancy, and the mass-balance method keeps 2.00 too.
+  Both are permitted (cg-18 B3 and B4); the method says which it takes, and a laboratory that
+  moves from one to the other should expect its $U$ to move by that much.
+
+![The point result on the execution screen with a dominant rectangular contribution: U = 0.0019 g with k = 1.65, and the note that the contribution of “dI” (rectangular distribution) dominates the combined uncertainty, that the method takes its factor and that the t-distribution factor would be 2.00](./execucao-contribuicao-dominante.en.webp)
+
+The application's method templates declare both choices this way: truncated, and the factor of
+the dominant distribution. The fixed factor declares the
+probability it gives, and the certificate accepts it from 9 effective degrees of freedom (those of
+ten readings), or below that only where the t factor of that probability at the model's
+$\nu_{\text{eff}}$ does not exceed it: it is the choice for an approximately normal output with large
+effective degrees of freedom (every input Type B, for example); where the engine finds a dominant non-normal contribution, the
+output is not normal and the certificate refuses the fixed factor. The probability
+is kept as an exact decimal: 0.9545 is 9545/10000.
 
 ## Quantities
 
@@ -44,6 +101,7 @@ Each symbol of the expression is a quantity (**Quantities**, **Add**), with:
 | Field                  | What it is                                                                                                                   |
 | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
 | **Symbol**             | The name in the expression                                                                                                   |
+| **Label**              | Optional: the quantity's name for people, shown in the bench's uncertainty budget                                            |
 | **Source**             | Where the estimate comes from: a field, a column of the scope's table, a formula or a constant                               |
 | **Uncertainty**        | The kind of uncertainty source (below). A quantity has one source                                                            |
 | **Unit**               | The quantity's unit, checked by the dimensional check                                                                        |
@@ -58,29 +116,49 @@ exact decimal.
 
 ## The uncertainty sources
 
-| Source                                  | What to enter                                                                           | Variance  | When to use it                                                                                                                             |
-| :-------------------------------------- | :-------------------------------------------------------------------------------------- | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Stated standard uncertainty**         | **Standard uncertainty** $u$                                                            | $u^2$     | The standard uncertainty is already known, for example from another evaluation                                                             |
-| **Type A (observations)**               | the **Observations**: **Series of a repeated field** or **Values from several sources** | $s^2/n$   | Repeated readings of the same measurand, in the same calibration                                                                           |
-| **Normal (expanded uncertainty and k)** | **Expanded uncertainty** $U$ and **Certificate k**                                      | $(U/k)^2$ | A standard's calibration certificate ($U$ with its $k$)                                                                                    |
-| **Rectangular**                         | **Half-width** $a$, or **Lower and upper limits**                                       | $a^2/3$   | Only limits are known, with no most likely value: the resolution of a digital indicator, a ±a specification                                |
-| **Triangular**                          | half-width or limits                                                                    | $a^2/6$   | Known limits, with values near the centre more likely than near the limits                                                                 |
-| **U-shaped**                            | half-width or limits                                                                    | $a^2/2$   | The value spends more time near the limits: a quantity that oscillates sinusoidally, such as the temperature of a bath with on-off control |
-| **Stated divisor**                      | **Divisor** $d$ and half-width or limits                                                | $(a/d)^2$ | Another distribution with a known divisor that is none of the above                                                                        |
+| Source                                     | What to enter                                                     | Variance           | When to use it                                                                                                                                  |
+| :----------------------------------------- | :---------------------------------------------------------------- | :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stated standard uncertainty**            | **By the standard uncertainty** $u$, or **By the variance** $u^2$ | $u^2$              | The standard uncertainty is already known, for example from another evaluation; the variance keeps exact a value that came out of a calculation |
+| **Type A (repeatability)**                 | **How the repeatability is stated** (below)                       | $s^2/m$            | Repeated readings: of this calibration, of a test separate from it, or of the method's history                                                  |
+| **Normal (expanded uncertainty and k)**    | **Expanded uncertainty** $U$ and **Certificate k**                | $(U/k)^2$          | A standard's calibration certificate ($U$ with its $k$)                                                                                         |
+| **Rectangular**                            | **Half-width** $a$, or **Lower and upper limits**                 | $a^2/3$            | Only limits are known, with no most likely value: the resolution of a digital indicator, a ±a specification                                     |
+| **Triangular**                             | half-width or limits                                              | $a^2/6$            | Known limits, with values near the centre more likely than near the limits                                                                      |
+| **U-shaped**                               | half-width or limits                                              | $a^2/2$            | The value spends more time near the limits: a quantity that oscillates sinusoidally, such as the temperature of a bath with on-off control      |
+| **Trapezoidal**                            | half-width $a$ of the base or limits, and **β (top ÷ base)**      | $a^2(1+\beta^2)/6$ | The sum of two rectangular contributions, of half-widths $a(1+\beta)/2$ and $a(1-\beta)/2$, in one quantity                                     |
+| **Curvilinear trapezoid (inexact limits)** | half-width $a$ or limits, and **Uncertainty of each limit (±d)**  | $a^2/3 + d^2/9$    | A rectangular distribution whose limits are known only to within $\pm d$: a certificate value that is itself rounded                            |
+| **Stated divisor**                         | **Divisor** $d$ and half-width or limits                          | $(a/d)^2$          | Another distribution with a known divisor that is none of the above                                                                             |
 
 With **Lower and upper limits**, the half-width is half the distance between them, and the
 estimate is still the **Source**'s (the limits do not change it). The upper limit cannot be below
 the lower one.
 
-**Type A.** The estimate is the mean of the observations, and **Source** shows **Mean of the
-observations**. The observations come from **Series of a repeated field** (a field with several
-readings, through **Repeated field**) or from **Values from several sources** (a list, under
-**Sources of the observations**, of fields, the point's columns, formulas or constants;
-**Observation** adds one). At least two are needed. The uncertainty is the standard deviation of
-the mean, $s/\sqrt{n}$, with $\nu = n - 1$, unless **Degrees of freedom** states another value.
-Use Type A when the repeated readings are part of this calibration; a repeatability evaluated
-earlier (in a study of the method) enters as **Stated standard uncertainty**, with its degrees of
-freedom.
+**Type A.** **How the repeatability is stated** has five choices:
+
+| Choice                                                      | What to enter                                                                              | Variance  | Degrees of freedom                |
+| :---------------------------------------------------------- | :----------------------------------------------------------------------------------------- | :-------- | :-------------------------------- |
+| **Series of a repeated field**                              | the **Repeated field**, a field with several readings                                      | $s^2/n$   | $n - 1$, unless another is stated |
+| **Values from several sources**                             | the **Sources of the observations**: fields, the point's columns, formulas or constants    | $s^2/n$   | $n - 1$, unless another is stated |
+| **Standard deviation of one reading, from a separate test** | the **Standard deviation of one reading (s)** and the **Readings averaged now (m)**        | $s^2/m$   | those of $s$, stated (required)   |
+| **Variance of one reading, from a separate test**           | the **Variance of one reading (s²)** and the **Readings averaged now (m)**                 | $s^2/m$   | those of $s$, stated (required)   |
+| **Pooled repeatability from the method's history**          | one of the method's **Pooled repeatability** entries and the **Readings averaged now (m)** | $s_p^2/m$ | its $\nu_p$ (state no others)     |
+
+With the first two, the readings are part of this calibration: the estimate is their mean, and
+**Source** shows **Mean of the observations**; at least two are needed. With the other three, the
+repeatability comes from elsewhere and **Source** gives the estimate (usually the constant 0 of a
+correction). A test of the same calibration separate from the point, such as a balance's
+repeatability test, enters by the variance of one reading, which a formula over the test's table
+computes exactly (the largest $s^2$ of the loads tested, for instance), with $\nu = n - 1$ for the
+$n$ readings of each load (EURAMET cg-18, 7.1.1). Stating the variance, not the standard
+deviation, keeps exact what the engine receives: a standard deviation is a square root rounded to
+34 digits.
+
+**Trapezoidal.** $\beta$ goes from 0 to 1: $\beta = 1$ is the rectangular distribution and
+$\beta = 0$ the triangular one. Two rectangular contributions summed in one quantity, as EA-4/02
+does in its examples, are a trapezoidal one (JCGM 101, 6.4.4; GUM, 4.3.9).
+
+**Curvilinear trapezoid.** A rectangular distribution of half-width $a$ whose limits are known only
+to within $\pm d$, with $d$ from zero to $a$ (JCGM 101, 6.4.3): a certificate that states ±0.1 V,
+itself a rounded figure, has $d = 0.05$ V.
 
 **Normal.** The $k$ is the one on the standard's certificate, not this calibration's. Without
 **Degrees of freedom**, the quantity enters with $\nu = \infty$; if the certificate states
@@ -88,6 +166,166 @@ $\nu_{\text{eff}}$, enter it.
 
 **Degrees of freedom of a Type B source.** A Type B source enters with $\nu = \infty$ unless the
 laboratory states another value (for example, when the half-width itself is uncertain).
+
+## Pooled repeatability
+
+A laboratory that tests the method's repeatability often has, in its history, a standard deviation
+better known than that of the few readings of each calibration: the pooled standard deviation
+$s_p$ of the $Q$ series, $s_p^2 = \frac{1}{\nu_p}\sum_j \nu_j s_j^2$, with $\nu_p = \sum_j \nu_j$
+degrees of freedom (JCGM 101, 6.4.9.6). The method editor's **Pooled repeatability** section
+declares each one (**Add repeatability**):
+
+| Field                                      | What it is                                                                   |
+| :----------------------------------------- | :--------------------------------------------------------------------------- |
+| **Key**, **Label**, **Unit**               | How quantities choose it and how it appears in the validation record         |
+| **Standard deviation of one reading (sₚ)** | The pooled standard deviation, of one reading                                |
+| **Degrees of freedom (νₚ)**                | The sum of the series' degrees of freedom                                    |
+| **Where it comes from**                    | The series, how many readings each and when: the validation record prints it |
+
+A Type A quantity takes it through **Pooled repeatability from the method's history**, with the
+readings averaged now: the variance is $s_p^2/m$ and the degrees of freedom are $\nu_p$. With more
+than two degrees of freedom the output has a standard deviation in the propagation of
+distributions, and the Monte Carlo validation compares the intervals where three readings of the
+calibration did not allow it.
+
+![The method editor's Pooled repeatability section, with the repeatability of the balance's history, sₚ 0.00012 g with 18 degrees of freedom and where it comes from; and, in a model, the quantity dI_rep of Type A by the pooled repeatability from the method's history, with three readings averaged now](./metodo-repetibilidade-combinada.en.webp)
+
+## Fitted curves
+
+A **fitted curve** approximates the results of a table of points by an equation, fitted by least
+squares in exact arithmetic by the engine. It is what EURAMET cg-18 v4.0 calls the approximation of
+the error of indication (C2.2): 8.3 lets the certificate state the errors "as discrete values and/or
+by an equation resulting from approximation". Under **Fitted curves**, each curve declares:
+
+| Field                               | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Table of the points**             | Each row is a point (x, y)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **x** and **y**                     | A column, a formula per point or the result of a model per point; a row whose x or y is not computed is left out, with a warning                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Uncertainty of y**                | **Stated**: each point enters with the $u_c$ of the model that gives y and weighs $1/u^2$; the parameters have infinite degrees of freedom, and the chi-squared test ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) says whether the curve describes the points within their uncertainties; where it does not, the scatter is added and the curve fitted again (below). **From the residuals**: equal weights, and the uncertainty comes from the scatter about the curve, with $n - p$ degrees of freedom (GUM H.3). There is no default |
+| **Degree** and **Constant term**    | A polynomial of degree 0 to 10, with a constant term or through zero; no default                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Centre**                          | The powers are of $x - c$, like GUM H.3's $t - t_0$                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Influences the points share**     | The model's quantities common to all points (the reference standard)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **The certificate shows the curve** | The equation, the parameters with their standard uncertainties, the range of x and the approximated value with $U$ at each point                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+![The Fitted curves section of the balance method's editor: the curve aproximacao_erro over the calibration points, x from the indication column, y from the error-of-indication model, stated uncertainty, degree 1 through zero, 95.45 % with truncated degrees of freedom, units in g, and the standards' mass, the buoyancy and the drift ticked as influences the points share](./metodo-curva-ajustada.en.webp)
+
+The balance model shipped with the product declares cg-18's approximation C2.2-16, $E(R) = a_1 R$,
+with each point's error and its $u_c$. With the four loads of example H1 (buoyancy from the
+temperature variation), it gives $a_1 = 6.7096 \times 10^{-6}$ and $u(a_1) = 1.2426 \times 10^{-6}$,
+where H1.4/A prints $6.709 \times 10^{-6}$ and $1.242 \times 10^{-6}$: the guide fits with its table's
+$u(E)$ rounded to three digits, and the method uses each point's unrounded $u_c$ (the drift, for
+instance, is $D/\sqrt{3}$ with $D = 1.25\,U$, which the table prints rounded); with the table's
+values, the engine reproduces all three printed figures. In a calibration with a single
+point the curve is not made, and the certificate does not show it.
+
+The points of one calibration share influences, above all the standard: cg-18 (C2.2-3b) takes them as
+fully correlated, and admits ignoring them only where the indication's uncertainty dominates
+(C2.2-3d). The engine's fit weights the points as independent, as H1.4/A itself does, and the
+method then adds the shared part back, fully correlated as C2.2-3b takes it: with $\mathbf{s}$ the
+shared standard uncertainties of the points and $P$ the fit's weights, $\mathbf{g} = U(\hat{a})
+X^{T} P \mathbf{s}$, and the stated covariance of the parameters is $U(\hat{a}) + \mathbf{g}
+\mathbf{g}^{T}$, so the approximation at $x$ adds $(\mathbf{r}(x)^{T}\mathbf{g})^{2}$ to its variance. The
+exact covariance of the weighted estimate would also subtract the shared variance the weights took as
+independent; leaving that out keeps the uncertainties on the safe side. In the H1 example $u(a_1)$
+goes from $1.2426 \times 10^{-6}$ to $2.4255 \times 10^{-6}$, and at 100 g the approximation's
+$U$ is 0.000485 g beside the point's own 0.00050 g (the independent fit alone gave 0.00025 g). The
+review and the certificate say how much of each point's variance comes from the shared influences
+(up to 87 % in the example) and that the uncertainties add it back.
+
+### When the points scatter more than their uncertainties explain
+
+With stated uncertainties, the chi-squared test fails when the points scatter about the curve more
+than their uncertainties explain, which happens by chance alone in about 40 % of sound calibrations
+with four degrees of freedom. The curve is not refused for it. The method does what cg-18 C2.2.2.2
+does: it takes the standard deviation of the fit from the residuals,
+$s_{fit} = \sqrt{\sum_j (f(I_j) - E_j)^2 / (n - n_{par})}$ (C2.2-18b), combines it with each
+point's uncertainty, with the weights $p_j = 1/(u^2(E_j) + s_{fit}^2)$ (C2.2-18c), and fits again.
+The new fit always meets the test: its chi-squared is at most the first fit's residuals under the
+new weights, $\sum_j v_j^2/(u^2(E_j) + s_{fit}^2)$, which is below $\sum_j v_j^2/s_{fit}^2 = \nu$.
+In C2.2's matrix form it is the model's covariance $s_m^2 I$ of C2.2-3c with $s_m = s_{fit}$.
+$s_{fit}$ and the new weights are computed by the engine, exact up to its correctly rounded square
+roots, and the shared influences are then added back as above, with the new weights and each point's
+own shared part, so that they are counted once. The execution records the new fit with $s_{fit}$,
+the first and the final chi-squared and the fingerprints of both fits.
+
+For a 3200 g balance with a resolution of 0.01 g calibrated at five loads from 100 g to 2000 g,
+$\chi^2_{obs} = 5.170$ for $\nu = 4$; $s_{fit} = 0.0090$ g, and the new fit has
+$\chi^2_{obs} = 1.902$. The review, the method's validation record and the certificate say that the
+scatter was added, with $s_{fit}$ in the result's unit. If $s_{fit}$ is large beside the points'
+uncertainties, the polynomial may not describe the instrument well: C2.2's other remedy is a
+polynomial of higher degree, which the method states.
+
+The calibration review shows the curve with the points, the residuals, the parameters and, at each
+point, the curve's value with its expanded uncertainty, rounded as the certificate rounds them:
+
+![The Fitted curves section in the calibration review: the equation f(x) = a₁·x, the range from 50.0004 g to 220.0014 g, the chi-squared test passed with 3 degrees of freedom, up to 87.2 % of a point's variance coming from the shared influences, the chart of the four points with the line, the residual chart, the parameter a₁ = 0.00000671 with standard uncertainty 0.00000124, and the table with the curve's value and U (k = 2.00) at each point](./revisao-curva-ajustada.en.webp)
+
+cg-18's uncertainty in use (7.4), which adds the reading's and the conditions of use to the curve's,
+is not computed: it depends on conditions the calibration does not measure.
+
+## Linked models
+
+A model can read the result of another model of the method: in the quantity, **Uncertainty** →
+**Result of another model** and, under **Model read**, one of the models declared above it. The
+quantity is that result, with its uncertainty and its degrees of freedom; it has no **Source**,
+**Degrees of freedom** or **Sensitivity** of its own. It serves a result derived from two results
+that share influences: the change an adjustment produces (after minus before, against the same
+weights), a hysteresis (descending minus ascending, against the same standard), a sum of points
+measured with the same standard. Written as a formula over values, such a result has no
+uncertainty; written as a model that takes the two results as independent, its uncertainty comes
+out wrong, too small or too large (GUM-6, 10.5).
+
+Linked models are evaluated together, in one request to the engine, over one table of quantities,
+and the engine gives the covariance and the correlation of the results, which are recorded with the
+execution and appear in the calibration's review, under **Linked results**.
+
+- **What a model can read.** Only models declared above it. A model evaluated once reads only
+  models evaluated once; a model per point reads models of the same point, of the same table, or
+  evaluated once.
+- **The same quantity in two models.** When two linked models declare a quantity with the same
+  symbol, each declaration says, under **In the models evaluated together**, whether it is **The
+  same quantity in the linked models** (a point's weights before and after the adjustment: the
+  declaration must be identical in both, and the quantity enters once) or **A quantity of this
+  model's own** (the rounding of two different readings: each enters separately). Without that
+  declaration the compiler refuses: a name alone neither merges nor separates quantities.
+- **One coverage.** Linked models declare the same coverage probability and the same rule for the
+  degrees of freedom, or the same fixed factor: a joint request has one coverage. Each model keeps
+  its own choice for a dominant non-normal contribution.
+- **No stated sensitivity.** A sensitivity coefficient holds for one equation; in a linked model,
+  write the quantity into the equation.
+- **Monte Carlo.** The Monte Carlo validation of a linked model samples its composed model, the
+  formula with the models it reads written out: a model with one output. A joint run over several
+  results (JCGM 102, 7) is not made by this engine version, and the validation record says so.
+
+In the JCGM 102 example (9.2), $Y_1 = X_1 + X_3$ and $Y_2 = X_2 + X_3$ with unit uncertainties have
+$r(Y_1, Y_2) = 0.5$, and the difference $Y_1 - Y_2$, read as a linked model, has $u = \sqrt{2}$: the
+common effect $X_3$ cancels. Taking $Y_1$ and $Y_2$ as independent, $u$ would be 2.
+
+![The editor of a model per point, the change by the adjustment, with the quantities after and before as Result of another model: the error after the adjustment and the error before the adjustment; and, in a phase model, the weights' mass declared The same quantity in the linked models](./metodo-modelos-ligados.en.webp)
+
+### Example: the change an adjustment produces
+
+A balance is read before and after its adjustment with the same weights at each point. The method
+has three per-point models: **Error before the adjustment**
+($E_\text{before} = I_\text{before} - m + d_\text{before}$), **Error after the adjustment**
+($E_\text{after} = I_\text{after} - m + d_\text{after}$) and **Change by the adjustment**
+($D = E_\text{after} - E_\text{before}$), whose two quantities are **Result of another model**. The
+mass $m$ of the weights is **The same quantity in the linked models**; the roundings $d$
+(rectangular, half-width 0.05 g) are **A quantity of this model's own**.
+
+| Point |  Before |   After | Mass of the weights | $u(m)$ |
+| ----: | ------: | ------: | ------------------: | -----: |
+|     1 | 100.3 g | 100.0 g |          100.0002 g | 0.08 g |
+|     2 | 200.5 g | 200.1 g |          200.0004 g | 0.16 g |
+
+The change is $-0.3$ g at point 1 and $-0.4$ g at point 2, with $u(D) = 0.0408$ g at both: the
+mass of the weights enters both errors with the same sign and cancels, leaving the two roundings
+($\sqrt{2} \cdot 0.05/\sqrt{3}$). Taking the two errors as independent, $u$ would be $0.1203$ g and
+$0.2299$ g: the weights' uncertainty counted twice. In the calibration review, **Linked results**
+shows, at each point, the correlation between the three results: $0.885$ between the two errors at
+point 1 ($u(m)^2$ over the product of the two uncertainties) and $0.968$ at point 2.
+
+![Linked results in the calibration review: the correlation between the error before the adjustment, the error after the adjustment and the change by the adjustment, at each of the two points](./metodo-resultados-ligados.en.webp)
 
 ## Correlations and covariances
 
@@ -106,8 +344,11 @@ engine refuses a relationship of a quantity with itself, a pair with two relatio
 that is not a quantity of the model, a coefficient outside [−1, 1], a covariance larger than the
 uncertainties allow and a set of correlations that contradict each other. With relationships
 declared, the effective degrees of freedom use the Welch-Satterthwaite generalization for
-correlated quantities, and the second-order assessment is not made (both appear as engine notes in
-execution).
+correlated quantities; the second-order assessment and the dominant-contribution diagnostic are made
+with them, taking the correlated quantities as jointly normal (both appear as engine notes in
+execution, and the note names the correlated quantities that have another declared distribution).
+The Monte Carlo simulation also draws the correlated quantities as normal, with the declared
+covariances.
 
 ## Stated sensitivity coefficients
 

@@ -41,7 +41,7 @@
     "seed:scale": "tsx ./scripts/seed-scale.ts",
     "db:audit:method-dimensions": "tsx ./scripts/audit-method-dimensions.mjs",
     "lint": "oxlint",
-    "check-types": "node ../../scripts/typecheck.mjs --noEmit",
+    "check-types": "node ../../scripts/typecheck.mjs --noEmit && node ../../scripts/typecheck.mjs -p tsconfig.spec.json --noEmit",
     "retention:inventory": "tsx ./scripts/records-retention-inventory.ts",
     "tenancy:doc": "tsx ./scripts/tenancy-doc.ts",
     "gen:job-transitions-sql": "tsx ./scripts/gen-job-transitions-sql.ts",

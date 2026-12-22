@@ -56,8 +56,9 @@ fn cases() -> Vec<(Vec<u8>, ErrorCode, String, String)> {
         (raw(r#"{"op":"formula.evaluate","input":{"values":{}}}"#), ErrorCode::MissingField, s("input.formula"), s(r#"{"field":"formula"}"#)),
         (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"rectangular"}}"#), ErrorCode::MissingOneOf, s("input"), s(r#"{"fields":["halfWidth","limits"]}"#)),
         (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"rectangular","halfWidth":1,"limits":{"lower":0,"upper":1}}}"#), ErrorCode::ExclusiveFields, s("input.limits"), s(r#"{"fields":["halfWidth","limits"]}"#)),
-        (raw(r#"{"op":"formula.explode"}"#), ErrorCode::UnknownOperation, s("op"), s(r#"{"value":"formula.explode","allowed":["info","formula.check","formula.evaluate","formula.evaluateSteps","model.evaluate","uncertainty.typeA","uncertainty.typeB","statistics.coverageFactor","statistics.studentTQuantile","statistics.studentTCdf","statistics.normalQuantile","statistics.welchSatterthwaite"]}"#)),
-        (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"gaussian"}}"#), ErrorCode::UnknownVariant, s("input.kind"), s(r#"{"value":"gaussian","allowed":["standard","normal","rectangular","triangular","uShaped","custom"]}"#)),
+        (raw(r#"{"op":"formula.explode"}"#), ErrorCode::UnknownOperation, s("op"), s(r#"{"value":"formula.explode","allowed":["info","formula.check","formula.evaluate","formula.evaluateSteps","model.evaluate","model.evaluateJoint","curve.fit","uncertainty.typeA","uncertainty.typeB","statistics.coverageFactor","statistics.studentTQuantile","statistics.studentTCdf","statistics.normalQuantile","statistics.welchSatterthwaite"]}"#)),
+        (model("a+q", &format!(r#"{A},"q":{{"estimate":1,"uncertainty":{{"kind":"influences","sensitivities":{{"a":1}}}}}}"#), r#","relationships":[{"kind":"correlation","between":["a","q"],"value":0.5}]"#).into_bytes(), ErrorCode::DerivedQuantity, s("input.relationships[0].between[1]"), s(r#"{"symbol":"q"}"#)),
+        (raw(r#"{"op":"uncertainty.typeB","input":{"kind":"gaussian"}}"#), ErrorCode::UnknownVariant, s("input.kind"), s(r#"{"value":"gaussian","allowed":["standard","normal","rectangular","triangular","uShaped","custom","trapezoidal","curvilinearTrapezoid"]}"#)),
         (raw(r#"{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"1,5"}}}"#), ErrorCode::InvalidNumber, s("input.values.x"), s(r#"{"reason":"syntax"}"#)),
         (raw(r#"{"op":"formula.evaluate","input":{"formula":"x","values":{"x":"1e-4933"}}}"#), ErrorCode::InvalidNumber, s("input.values.x"), s(r#"{"reason":"exponent","minimum":"-4932"}"#)),
         (model("a", A, "").replace(r#""input""#, r#""options":{"monteCarlo":{"kind":"fixed","trials":1000.5}},"input""#).into_bytes(), ErrorCode::NotAnInteger, s("options.monteCarlo.trials"), s("{}")),
@@ -86,6 +87,8 @@ fn cases() -> Vec<(Vec<u8>, ErrorCode, String, String)> {
         (model("sqrt(a)", &A.replace(r#""estimate":1"#, r#""estimate":0"#), "").into_bytes(), ErrorCode::DerivativeUndefined, s("input.quantities.a"), s(r#"{"function":"sqrt","quantity":"a"}"#)),
         (model("a+b", &two, r#","relationships":[{"kind":"covariance","between":["a","b"],"value":2}]"#).into_bytes(), ErrorCode::InvalidCovariance, s("input.relationships[0]"), s(r#"{"first":"a","second":"b"}"#)),
         (model("a+b+c", &three, r#","relationships":[{"kind":"correlation","between":["a","b"],"value":0.9},{"kind":"correlation","between":["a","c"],"value":0.9},{"kind":"correlation","between":["b","c"],"value":-0.9}]"#).into_bytes(), ErrorCode::CovarianceNotPsd, s("input.relationships"), s(r#"{"symbol":"c"}"#)),
+        (br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"0.75","degreesOfFreedomRule":"truncated"}}"#.to_vec(), ErrorCode::DegreesOfFreedomBelowOne, s("input.degreesOfFreedomRule"), s(r#"{"degreesOfFreedom":"0.75"}"#)),
+        (raw(r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":2},"points":[{"x":1,"y":1},{"x":1,"y":2},{"x":2,"y":3},{"x":2,"y":5}]}}"#), ErrorCode::SingularDesign, s("input.points"), s(r#"{"parameters":"3"}"#)),
     ]
 }
 
@@ -172,7 +175,7 @@ fn work_exceeded_is_at_the_place_the_budget_ran_out() {
             "input.formula",
         ),
         (
-            &br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"7.5"}}"#[..],
+            &br#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedomRule":"fractional","degreesOfFreedom":"7.5"}}"#[..],
             "input.coverageProbability",
         ),
     ] {
@@ -259,5 +262,5 @@ fn the_table_drives_every_code_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(ErrorCode::ALL.len(), 48);
+    assert_eq!(ErrorCode::ALL.len(), 51);
 }

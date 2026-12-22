@@ -315,6 +315,7 @@ fn literal_value(
         return Ok(Literal {
             value: crate::real::Exact::zero(),
             text: "0".to_owned(),
+            binary: None,
         });
     }
     let text = decimal_text(false, &digits, exponent);
@@ -328,7 +329,11 @@ fn literal_value(
     // ten (built once per exponent for the calculation, `int::pow10_cached`)
     // and the fraction they make, each charged by its operands.
     match parse_decimal(&source, &wide, work) {
-        Ok(value) => Ok(Literal { value, text }),
+        Ok(value) => Ok(Literal {
+            value,
+            text,
+            binary: None,
+        }),
         Err(RealError::ValueSize { .. }) => Err(FormulaError::LiteralRange { position }),
         Err(RealError::WorkExceeded { .. }) => Err(FormulaError::WorkExceeded { position }),
         Err(_) => Err(FormulaError::Internal {

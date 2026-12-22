@@ -41,13 +41,22 @@ describe('reviewColumnShortLabel', () => {
     ).toBe('Fator k do certificado do padrão')
   })
 
-  it('keeps the phase a flat table needs to stay unambiguous', () => {
+  it('keeps the declared phase a flat table needs, whatever the label says', () => {
     expect(reviewColumnShortLabel(column('Leitura (L)', 'before'))).toBe(
       'Antes do ajuste · L',
     )
     expect(reviewColumnShortLabel(column('Leitura antes (L)', 'before'))).toBe(
-      'L',
+      'Antes do ajuste · L',
     )
+  })
+
+  it('names an eccentricity reading by its phase alone', () => {
+    expect(
+      reviewColumnShortLabel(
+        { ...column('Antes do ajuste', 'before'), role: 'reading' },
+        'eccentricity',
+      ),
+    ).toBe('Antes do ajuste')
   })
 
   it('writes a worded label in sentence case and leaves symbols alone', () => {

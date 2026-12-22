@@ -1,5 +1,6 @@
 import type { SyncBootstrapResponse } from "@calibra-facil/contracts";
 import type { LocalDatabase } from "@calibra-facil/local-db";
+import type { MethodDraft } from "@calibra-facil/method-definition";
 
 export function asBootstrapPage(snapshot: SyncBootstrapResponse) {
   return {
@@ -96,4 +97,109 @@ export function answerAttachmentUpload(
     objectKey: String(record.objectKey),
     completedAt: new Date().toISOString(),
   });
+}
+
+const CERTIFICATE_POINTS = "certificate_points";
+
+export function certificatePoints(): Record<string, unknown> {
+  return { [CERTIFICATE_POINTS]: [{ nominal: "10", reading: "10.01" }] };
+}
+
+function pointsRow() {
+  return { kind: "table_row" as const, tableKey: CERTIFICATE_POINTS };
+}
+
+export function publishedMassErrorMethodDraft(): MethodDraft {
+  return {
+    id: "mass_error",
+    version: 1,
+    status: "published",
+    name: "Mass error",
+    inputs: [
+      {
+        kind: "scalar",
+        key: "indication",
+        label: "Indication",
+        required: true,
+      },
+      { kind: "scalar", key: "reference", label: "Reference", required: true },
+      {
+        kind: "table",
+        key: CERTIFICATE_POINTS,
+        label: "Points",
+        role: "calibration_points",
+        pointColumn: "nominal",
+        columns: [
+          { key: "nominal", label: "Nominal", type: "number", unit: "g" },
+          {
+            key: "reading",
+            label: "Reading",
+            type: "number",
+            unit: "g",
+            role: "reading",
+          },
+        ],
+      },
+    ],
+    formulas: [
+      {
+        key: "error",
+        label: "Error",
+        expression: "indication - reference",
+        outputKind: "error",
+        required: true,
+      },
+      {
+        key: "point_error",
+        label: "Point error",
+        expression: "reading - nominal",
+        outputUnit: "g",
+        scope: pointsRow(),
+        required: true,
+        reporting: { role: "primary_result", includeInCertificate: true },
+      },
+      {
+        key: "point_uc",
+        label: "Combined standard uncertainty",
+        expression: "0.005 + 0 * reading",
+        outputUnit: "g",
+        scope: pointsRow(),
+        required: true,
+        reporting: { role: "combined_standard_uncertainty" },
+      },
+      {
+        key: "point_dof",
+        label: "Effective degrees of freedom",
+        expression: "1000000000 + 0 * reading",
+        scope: pointsRow(),
+        required: true,
+        reporting: { role: "effective_degrees_of_freedom" },
+      },
+      {
+        key: "point_u",
+        label: "Expanded uncertainty",
+        expression: "coverage_factor * point_uc",
+        outputUnit: "g",
+        scope: pointsRow(),
+        required: true,
+        reporting: { role: "expanded_uncertainty", includeInCertificate: true },
+      },
+    ],
+    coverage: { kind: "factor", factor: "2", probability: "0.9545" },
+    measurementModels: [],
+    acceptanceCriteria: [],
+    previewScenarios: [
+      {
+        key: "nominal",
+        label: "Nominal",
+        inputs: {
+          indication: "10.03",
+          reference: "10",
+          ...certificatePoints(),
+        },
+        expected: { formulas: { error: "0.03" } },
+      },
+    ],
+    metadata: { validationStatus: "pending_revalidation" },
+  };
 }

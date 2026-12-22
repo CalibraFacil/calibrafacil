@@ -11,17 +11,23 @@ import {
   tableIndexes,
   type PlanEvaluation,
 } from "./evaluation";
+import { evaluateCurveFits } from "./curve-fit";
 import { collectEvaluationValues } from "./inputs";
+import { statedResult, type StatedResult } from "./stated-result";
 import { isActive } from "./plan";
 import { missingFailure, type StepOutcome } from "./worksheet";
 import type {
   AcceptanceCriterionPreviewResult,
   CalibrationPhaseSnapshot,
+  CompiledMeasurementModelDefinition,
+  DominantDistributionCoverage,
   CompiledMethod,
+  CurveFitResult,
   EngineCallRecord,
   ExpectedFigure,
   FormulaOutput,
   FormulaPreviewResult,
+  JointModelResult,
   MeasurementModelPreviewResult,
   MethodDiagnostic,
   MethodPreviewResult,
@@ -32,6 +38,8 @@ import type {
 export type MethodEvaluation = {
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
+  jointResults: readonly JointModelResult[];
+  fitResults: readonly CurveFitResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   outputs: Record<string, FormulaOutput>;
@@ -41,6 +49,17 @@ export type MethodEvaluation = {
 type Expected = MethodPreviewScenario["expected"];
 
 const INFINITE_FIGURE = "Infinity";
+
+function claimedCoverage(
+  model: CompiledMeasurementModelDefinition,
+): Pick<
+  MeasurementModelPreviewResult,
+  "coverageFactorProbability" | "degreesOfFreedomRule"
+> {
+  return model.coverage.kind === "factor"
+    ? { coverageFactorProbability: model.coverage.probability }
+    : { degreesOfFreedomRule: model.coverage.degreesOfFreedomRule };
+}
 
 function rowOutcomes(
   evaluation: PlanEvaluation,
@@ -172,9 +191,13 @@ export function evaluateCompiledMethod(
       }
     }
     const results: ModelResult[] = [];
+    const stated: StatedResult[] = [];
+    const dominant: (DominantDistributionCoverage | null)[] = [];
     outcomes.forEach((outcome, row) => {
       if (outcome.ok) {
         results.push(outcome.result);
+        stated.push(statedResult(outcome.result, outcome.request));
+        dominant.push(outcome.dominant ?? null);
         return;
       }
       diagnostics.push(
@@ -197,7 +220,15 @@ export function evaluateCompiledMethod(
     if (results.length !== outcomes.length) continue;
     const expectedModel = expected?.measurementModels?.[model.key];
     if (rowScoped) {
-      measurementModelResults.push({ key: model.key, result: results });
+      measurementModelResults.push({
+        key: model.key,
+        result: results,
+        stated,
+        ...claimedCoverage(model),
+        ...(dominant.some((entry) => entry !== null)
+          ? { dominantDistribution: dominant }
+          : {}),
+      });
       outputs[model.key] = results.map((result) => result.value);
       validateExpected(
         results.map((result) => result.value),
@@ -232,8 +263,16 @@ export function evaluateCompiledMethod(
       continue;
     }
     const [result] = results;
-    if (!result) continue;
-    measurementModelResults.push({ key: model.key, result });
+    const [scalarStated] = stated;
+    if (!result || !scalarStated) continue;
+    const [scalarDominant] = dominant;
+    measurementModelResults.push({
+      key: model.key,
+      result,
+      stated: scalarStated,
+      ...claimedCoverage(model),
+      ...(scalarDominant ? { dominantDistribution: scalarDominant } : {}),
+    });
     outputs[model.key] = result.value;
     validateExpected(
       result.value,
@@ -319,9 +358,21 @@ export function evaluateCompiledMethod(
     }
   }
 
+  const fits = evaluateCurveFits(
+    engine,
+    method,
+    values,
+    evaluation,
+    tableIndex,
+    evaluation.calls,
+  );
+  diagnostics.push(...fits.diagnostics);
+
   return {
     formulaResults,
     measurementModelResults,
+    jointResults: evaluation.joint,
+    fitResults: fits.results,
     acceptanceCriteriaResults,
     diagnostics,
     outputs,
@@ -349,6 +400,12 @@ export function runMethodPreview(
     passed: scenario.expectFailure ? hasErrors : !hasErrors,
     formulaResults: evaluation.formulaResults,
     measurementModelResults: evaluation.measurementModelResults,
+    ...(evaluation.jointResults.length > 0
+      ? { jointResults: [...evaluation.jointResults] }
+      : {}),
+    ...(evaluation.fitResults.length > 0
+      ? { fitResults: [...evaluation.fitResults] }
+      : {}),
     acceptanceCriteriaResults: evaluation.acceptanceCriteriaResults,
     diagnostics: evaluation.diagnostics,
     calls: evaluation.calls,

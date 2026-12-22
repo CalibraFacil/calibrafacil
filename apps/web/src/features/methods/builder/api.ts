@@ -1,11 +1,16 @@
+import type { MethodCurveFit } from '@calibra-facil/schemas'
+import { completeCurveFits } from './curve-fit-forms'
 import { t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
+import { glossaryNames } from '@/features/methods/runtime/method-names'
+import { methodVariableGlossary } from '@/features/methods/variable-glossary'
 import {
   methodDiagnosticText,
   readMethodDiagnostic,
 } from '@/features/methods/runtime/method-diagnostic-messages'
 import {
   measurementModelForSaving,
+  pooledRepeatabilityForSaving,
   methodCoverageForSaving,
 } from './measurement-model-forms'
 
@@ -50,7 +55,17 @@ const UNTRANSLATED_DIAGNOSTICS: ReadonlySet<string> = new Set([
   'BLOCKING_ACCEPTANCE_CRITERION_FAILED',
 ])
 
-function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
+function normalizeDiagnostics(
+  value: unknown,
+  draft: MethodDraft,
+): Array<MethodDiagnostic> {
+  const nameOf = glossaryNames(
+    methodVariableGlossary({
+      dataFields: draft.inputs,
+      formulas: draft.formulas,
+      measurementModels: draft.measurementModels,
+    }),
+  )
   if (!Array.isArray(value)) return []
 
   return value.map((item) => {
@@ -65,7 +80,7 @@ function normalizeDiagnostics(value: unknown): Array<MethodDiagnostic> {
     const read = readMethodDiagnostic(item)
     const explanation =
       read && !UNTRANSLATED_DIAGNOSTICS.has(read.code)
-        ? methodDiagnosticText(read, 'author')
+        ? methodDiagnosticText(read, 'author', nameOf)
         : undefined
     return {
       code: optionalString(diagnostic.code),
@@ -108,10 +123,16 @@ function normalizeFormulaList(value: unknown): Array<MethodNormalForm> {
   return []
 }
 
-function draftForServer(draft: MethodDraft): MethodDraft {
+function draftForServer(
+  draft: MethodDraft,
+): Omit<MethodDraft, 'curveFits'> & { curveFits: MethodCurveFit[] } {
   return {
     ...draft,
     measurementModels: draft.measurementModels.map(measurementModelForSaving),
+    pooledRepeatabilities: draft.pooledRepeatabilities.map(
+      pooledRepeatabilityForSaving,
+    ),
+    curveFits: completeCurveFits(draft.curveFits),
     ...(draft.coverage
       ? { coverage: methodCoverageForSaving(draft.coverage) }
       : {}),
@@ -126,7 +147,7 @@ export async function compileMethodDraft(
   })
 
   return {
-    diagnostics: normalizeDiagnostics(result.diagnostics),
+    diagnostics: normalizeDiagnostics(result.diagnostics, draft),
     fingerprint: result.fingerprint ?? undefined,
     normalForms: normalizeFormulaList(result.normalForms),
     compiledMethod: result.compiledMethod,
@@ -142,22 +163,18 @@ export async function previewMethodDraft(params: {
   })
 
   return {
-    diagnostics: normalizeDiagnostics(result.diagnostics),
+    diagnostics: normalizeDiagnostics(result.diagnostics, params.draft),
     results: result.results ?? {},
   }
 }
 
 export async function publishMethodDraft(params: {
   methodId: number
-  sampleData: Record<string, unknown>
   reasonForChange?: string
 }): Promise<unknown> {
   return calibraApi.methods.publishDraft({
     params: { id: params.methodId },
-    body: {
-      sampleData: params.sampleData,
-      reasonForChange: params.reasonForChange,
-    },
+    body: { reasonForChange: params.reasonForChange },
   })
 }
 

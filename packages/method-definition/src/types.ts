@@ -1,9 +1,20 @@
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
-import type { DecimalText, ModelResult } from "@calibra-facil/math-engine";
+import type { StatedResult } from "./stated-result";
+import type {
+  DecimalText,
+  DegreesOfFreedomText,
+  Diagnostic,
+  ModelResult,
+} from "@calibra-facil/math-engine";
 import type { CalibrationPhaseMode } from "@calibra-facil/shared/calibration-record";
 import type {
+  DegreesOfFreedomRule,
+  DominantContributionCoverage,
+  DominantDistribution,
   FormulaReportingRole,
   MeasurementModelReportingRole,
+  MethodTableColumnRole,
+  MethodTableRole,
 } from "@calibra-facil/shared";
 import type {
   EngineFailure,
@@ -103,7 +114,7 @@ type TableColumn = {
   label: string;
   type: "text" | "number";
   unit?: string;
-  role?: "standard_value" | "mass_standard_composition";
+  role?: MethodTableColumnRole;
   quantityKind?: QuantityKind;
   phase?: CalibrationPhase | "always";
   includeInCertificate?: boolean;
@@ -114,13 +125,14 @@ type TableColumn = {
       certifiedValue?: string;
       compositionLabel?: string;
       expandedUncertainty?: string;
-      expandedUncertaintySquares?: string;
+      standardUncertainty?: string;
       maxError?: string;
       drift?: string;
       buoyancy?: string;
     };
-    uncertaintyMode?: "expanded_rss" | "expanded_arithmetic";
+    uncertaintyMode?: "expanded_arithmetic" | "standard_arithmetic";
     quantityMode?: "linear_per_item_then_rss" | "profile_linear";
+    referenceBasis?: "certificate" | "nominal_tolerance";
   };
   standardValue?: {
     matchBy?: "nominal";
@@ -139,6 +151,8 @@ export type TableInput = {
   kind: "table";
   key: string;
   label: string;
+  role?: MethodTableRole;
+  pointColumn?: string;
   minRows?: number;
   maxRows?: number;
   columns: TableColumn[];
@@ -233,24 +247,59 @@ export type MethodTypeAObservations =
   | { kind: "series"; inputKey: string }
   | { kind: "values"; sources: QuantitySource[] };
 
+export type MethodTypeASpread =
+  | { standardDeviation: MethodValue; variance?: never; pooled?: never }
+  | { variance: MethodValue; standardDeviation?: never; pooled?: never }
+  | { pooled: string; standardDeviation?: never; variance?: never };
+
 export type MethodUncertainty =
-  | { kind: "standard"; standardUncertainty: MethodValue }
-  | { kind: "typeA"; observations: MethodTypeAObservations }
+  | { kind: "standard"; standardUncertainty: MethodValue; variance?: never }
+  | { kind: "standard"; variance: MethodValue; standardUncertainty?: never }
+  | {
+      kind: "typeA";
+      observations: MethodTypeAObservations;
+      averagedReadings?: never;
+      standardDeviation?: never;
+      variance?: never;
+      pooled?: never;
+    }
+  | ({
+      kind: "typeA";
+      averagedReadings: MethodValue;
+      observations?: never;
+    } & MethodTypeASpread)
   | {
       kind: "normal";
       expandedUncertainty: MethodValue;
       coverageFactor: MethodValue;
     }
   | ({ kind: "rectangular" | "triangular" | "uShaped" } & MethodBound)
-  | ({ kind: "custom"; divisor: MethodValue } & MethodBound);
+  | ({ kind: "custom"; divisor: MethodValue } & MethodBound)
+  | ({ kind: "trapezoidal"; beta: MethodValue } & MethodBound)
+  | ({
+      kind: "curvilinearTrapezoid";
+      limitHalfWidth: MethodValue;
+    } & MethodBound)
+  | { kind: "measurementModel"; key: string };
+
+export type MethodPooledRepeatability = {
+  key: string;
+  label: string;
+  unit?: string;
+  standardDeviation: MethodValue;
+  degreesOfFreedom: MethodValue;
+  basis: string;
+};
 
 export type MethodQuantity = {
   symbol: string;
+  label?: string;
   source?: QuantitySource;
   unit?: string;
   uncertainty: MethodUncertainty;
   degreesOfFreedom?: MethodValue;
   sensitivity?: MethodValue;
+  shared?: boolean;
   metadata?: SafeMetadata;
 };
 
@@ -276,12 +325,45 @@ type MethodMeasurementModelCommon = {
 export type MethodMeasurementModel =
   | (MethodMeasurementModelCommon & {
       coverageProbability: MethodValue;
+      degreesOfFreedomRule?: DegreesOfFreedomRule;
+      dominantContributionCoverage?: DominantContributionCoverage;
       coverageFactor?: never;
+      coverageFactorProbability?: never;
     })
   | (MethodMeasurementModelCommon & {
       coverageFactor: MethodValue;
+      coverageFactorProbability: MethodValue;
       coverageProbability?: never;
+      degreesOfFreedomRule?: never;
+      dominantContributionCoverage?: never;
     });
+
+export type CurveFitSource =
+  | { kind: "column"; columnKey: string }
+  | { kind: "formula"; key: string }
+  | { kind: "model"; key: string };
+
+export type CurveFitUncertainty = "stated" | "residuals";
+
+export type MethodCurveFit = {
+  key: string;
+  label: string;
+  tableKey: string;
+  x: CurveFitSource;
+  y: CurveFitSource;
+  uncertainty: CurveFitUncertainty;
+  degree: number;
+  intercept: boolean;
+  center?: MethodValue;
+  evaluateAt?: MethodValue[];
+  coverageProbability: MethodValue;
+  degreesOfFreedomRule: DegreesOfFreedomRule;
+  sharedQuantities?: string[];
+  xUnit?: string;
+  outputUnit?: string;
+  reporting?: { includeInCertificate: boolean };
+  metadata?: SafeMetadata;
+};
 
 export type MethodAcceptanceCriterion = {
   key: string;
@@ -320,8 +402,12 @@ type MethodMetadata = SafeMetadata & {
 };
 
 export type MethodCoverage =
-  | { kind: "probability"; probability: string }
-  | { kind: "factor"; factor: string };
+  | {
+      kind: "probability";
+      probability: string;
+      degreesOfFreedomRule?: DegreesOfFreedomRule;
+    }
+  | { kind: "factor"; factor: string; probability: string };
 
 export const COVERAGE_PROBABILITY_NAME = "coverage_probability";
 
@@ -341,6 +427,8 @@ export type MethodDraft = {
   formulas: MethodFormula[];
   coverage?: MethodCoverage;
   measurementModels: MethodMeasurementModel[];
+  pooledRepeatabilities?: MethodPooledRepeatability[];
+  curveFits?: MethodCurveFit[];
   acceptanceCriteria: MethodAcceptanceCriterion[];
   previewScenarios: MethodPreviewScenario[];
   metadata: MethodMetadata;
@@ -387,7 +475,7 @@ export type PlanAggregateStep = {
   kind: "aggregate";
   name: string;
   scope: PlanScope;
-  reduce: "mean" | "std" | "min" | "max";
+  reduce: "mean" | "std" | "min" | "max" | "first" | "count";
   ddof: number;
   items: PlanListItem[];
   activation?: PlanActivation;
@@ -412,9 +500,18 @@ export type PlanModel = {
   activation?: PlanActivation;
 };
 
+export type PlanJointGroup = {
+  key: string;
+  scope: PlanScope;
+  measurands: string[];
+  evaluated: string[];
+  symbols: Record<string, Record<string, string>>;
+};
+
 export type EvaluationPlan = {
   formulaSteps: PlanStep[];
   models: PlanModel[];
+  jointGroups?: PlanJointGroup[];
   criterionSteps: PlanStep[];
   criteria: PlanCriterion[];
 };
@@ -434,8 +531,14 @@ export type PlanSeries =
   | { kind: "rowSteps"; table: string; name: string }
   | { kind: "rowModels"; table: string; name: string };
 
+export type CompiledTypeASpread = {
+  kind: "standardDeviation" | "variance";
+  value: CompiledValue;
+};
+
 export type CompiledUncertainty =
   | { kind: "standard"; standardUncertainty: CompiledValue }
+  | { kind: "standard"; variance: CompiledValue }
   | {
       kind: "typeA";
       observations:
@@ -443,20 +546,35 @@ export type CompiledUncertainty =
         | { kind: "values"; values: CompiledValue[] };
     }
   | {
+      kind: "typeA";
+      spread: CompiledTypeASpread;
+      averagedReadings: CompiledValue;
+      pooled?: string;
+    }
+  | {
       kind: "normal";
       expandedUncertainty: CompiledValue;
       coverageFactor: CompiledValue;
     }
   | { kind: "rectangular" | "triangular" | "uShaped"; bound: CompiledBound }
-  | { kind: "custom"; divisor: CompiledValue; bound: CompiledBound };
+  | { kind: "custom"; divisor: CompiledValue; bound: CompiledBound }
+  | { kind: "trapezoidal"; beta: CompiledValue; bound: CompiledBound }
+  | {
+      kind: "curvilinearTrapezoid";
+      limitHalfWidth: CompiledValue;
+      bound: CompiledBound;
+    }
+  | { kind: "measurementModel"; model: string };
 
 export type CompiledQuantity = {
   symbol: string;
+  label?: string;
   estimate?: CompiledValue;
   uncertainty: CompiledUncertainty;
   degreesOfFreedom?: CompiledValue;
   sensitivity?: CompiledValue;
   unit?: string;
+  shared?: boolean;
 };
 
 export type CompiledRelationship = {
@@ -466,8 +584,13 @@ export type CompiledRelationship = {
 };
 
 export type CompiledCoverage =
-  | { kind: "probability"; probability: DecimalText }
-  | { kind: "factor"; factor: CompiledValue };
+  | {
+      kind: "probability";
+      probability: DecimalText;
+      degreesOfFreedomRule: DegreesOfFreedomRule;
+      dominantContributionCoverage: DominantContributionCoverage;
+    }
+  | { kind: "factor"; factor: CompiledValue; probability: DecimalText };
 
 export type NormalizedAcceptanceCriterion = MethodAcceptanceCriterion & {
   normalForm: string;
@@ -506,6 +629,26 @@ export type CompiledMeasurementModelDefinition = {
   metadata?: SafeMetadata;
 };
 
+export type CompiledCurveFit = {
+  key: string;
+  label: string;
+  tableKey: string;
+  x: CurveFitSource;
+  y: CurveFitSource;
+  uncertainty: CurveFitUncertainty;
+  degree: number;
+  intercept: boolean;
+  center: DecimalText;
+  evaluateAt: DecimalText[];
+  coverageProbability: DecimalText;
+  degreesOfFreedomRule: DegreesOfFreedomRule;
+  sharedQuantities: string[];
+  xUnit?: string;
+  outputUnit?: string;
+  reporting?: { includeInCertificate: boolean };
+  metadata?: SafeMetadata;
+};
+
 export type CompiledMethod = {
   methodId: string;
   methodVersion: number;
@@ -517,6 +660,8 @@ export type CompiledMethod = {
   inputs: MethodInput[];
   formulas: CompiledFormulaDefinition[];
   measurementModels: CompiledMeasurementModelDefinition[];
+  pooledRepeatabilities?: MethodPooledRepeatability[];
+  curveFits?: CompiledCurveFit[];
   acceptanceCriteria: NormalizedAcceptanceCriterion[];
   coverage?: MethodCoverage;
   plan: EvaluationPlan;
@@ -537,9 +682,96 @@ export type FormulaPreviewResult = {
   formulaFingerprint: string;
 };
 
+export type DominantDistributionCoverage = {
+  probability: DecimalText;
+  quantity: string;
+  distribution: DominantDistribution;
+  share: DecimalText;
+  ratio: DecimalText;
+  studentT: {
+    coverageFactor: DecimalText;
+    coverageDegreesOfFreedom: DegreesOfFreedomText;
+    expandedUncertainty: DecimalText;
+  };
+};
+
 export type MeasurementModelPreviewResult = {
   key: string;
   result: ModelResult | ModelResult[];
+  stated?: StatedResult | StatedResult[];
+  coverageFactorProbability?: DecimalText;
+  degreesOfFreedomRule?: DegreesOfFreedomRule;
+  dominantDistribution?:
+    | DominantDistributionCoverage
+    | (DominantDistributionCoverage | null)[];
+};
+
+export type JointModelResult = {
+  group: string;
+  row: number | null;
+  models: string[];
+  inputFingerprint: string;
+  resultFingerprint: string;
+  covariance: DecimalText[][];
+  correlation: (DecimalText | null)[][];
+};
+
+export type CurveFitPoint = {
+  row: number;
+  x: DecimalText;
+  y: DecimalText;
+  standardUncertainty?: DecimalText;
+  sharedVariance?: DecimalText;
+  refitStandardUncertainty?: DecimalText;
+};
+
+export type CurveFitRefit = {
+  standardDeviation: DecimalText;
+  firstChiSquared: DecimalText;
+  chiSquared: DecimalText;
+  firstInputFingerprint: string;
+  firstResultFingerprint: string;
+};
+
+export type CurveFitParameterResult = {
+  name: string;
+  power: number;
+  value: DecimalText;
+  standardUncertainty: DecimalText;
+  fitStandardUncertainty?: DecimalText;
+};
+
+export type CurveFitPredictionResult = {
+  x: DecimalText;
+  value: DecimalText;
+  standardUncertainty: DecimalText;
+  coverageFactor?: DecimalText;
+  expandedUncertainty?: DecimalText;
+  fitStandardUncertainty?: DecimalText;
+  fitExpandedUncertainty?: DecimalText;
+  atPoint: boolean;
+};
+
+export type CurveFitResult = {
+  key: string;
+  inputFingerprint: string;
+  resultFingerprint: string;
+  points: CurveFitPoint[];
+  parameters: CurveFitParameterResult[];
+  covariance: DecimalText[][];
+  correlation: (DecimalText | null)[][];
+  degreesOfFreedom: DegreesOfFreedomText;
+  residualDegreesOfFreedom: DecimalText;
+  residualSumOfSquares: DecimalText;
+  residualStandardDeviation?: DecimalText;
+  rSquared?: DecimalText;
+  consistent: boolean | null;
+  refit?: CurveFitRefit;
+  predictions: CurveFitPredictionResult[];
+  range: { low: DecimalText; high: DecimalText };
+  diagnostics: Diagnostic[];
+  fitCovariance?: DecimalText[][];
+  sharedSensitivity?: DecimalText[];
 };
 
 export type AcceptanceCriterionPreviewResult = {
@@ -567,6 +799,8 @@ export type MethodPreviewResult = {
   passed: boolean;
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
+  jointResults?: JointModelResult[];
+  fitResults?: CurveFitResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   calls: EngineCallRecord[];
@@ -587,6 +821,8 @@ export type CompiledMethodExecutionResult = {
   resultFingerprint: string;
   formulaResults: FormulaPreviewResult[];
   measurementModelResults: MeasurementModelPreviewResult[];
+  jointResults?: JointModelResult[];
+  fitResults?: CurveFitResult[];
   acceptanceCriteriaResults: AcceptanceCriterionPreviewResult[];
   diagnostics: MethodDiagnostic[];
   outputs: Record<string, FormulaOutput>;

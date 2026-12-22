@@ -204,6 +204,8 @@ const row = (
   afterError,
   beforeMargin: null,
   afterMargin: null,
+  beforePoint: null,
+  afterPoint: null,
 })
 
 describe('evidence helpers', () => {
@@ -406,6 +408,8 @@ describe('pointMapRows (where the point map takes its points from)', () => {
           afterError: 0.5,
           beforeMargin: '2',
           afterMargin: '3',
+          beforePoint: null,
+          afterPoint: null,
         },
       ],
       criticalReviewFields: [weighing],

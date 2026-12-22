@@ -84,6 +84,10 @@ msgid "A lançar"
 msgstr "A lançar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A linha do resultado comparado é contada a partir de 0: a primeira linha da tabela do cenário é 0"
+msgstr "A linha do resultado comparado é contada a partir de 0: a primeira linha da tabela do cenário é 0"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A OS já pode seguir para faturamento."
 msgstr "A OS já pode seguir para faturação."
 
@@ -192,12 +196,12 @@ msgid "Aceita pelo órgão público"
 msgstr "Aceite pelo organismo público"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
-msgstr "Aceitação com banda de guarda w = U (ILAC-G8, binária)"
+msgid "Aceitação com banda de guarda (binária: conforme ou não conforme)"
+msgstr "Aceitação com banda de guarda (binária: conforme ou não conforme)"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Aceitação simples (ILAC-G8, sem banda de guarda)"
-msgstr "Aceitação simples (ILAC-G8, sem banda de guarda)"
+msgid "Aceitação simples (sem banda de guarda)"
+msgstr "Aceitação simples (sem banda de guarda)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Aceito"
@@ -974,6 +978,10 @@ msgid "De Profundidade"
 msgstr "De profundidade"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Declare se o método é adequado ao uso pretendido, e com que limites"
+msgstr "Declare se o método é adequado ao uso pretendido, e com que limites"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Defeito de fabricação"
 msgstr "Defeito de fabricação"
 
@@ -1022,6 +1030,14 @@ msgid "Descreva o ponto"
 msgstr "Descreva o ponto"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva o uso pretendido: o que o método mede, em que faixa e para quê"
+msgstr "Descreva o uso pretendido: o que o método mede, em que gama e para quê"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Descreva os requisitos que o método precisa cumprir, como a incerteza alvo"
+msgstr "Descreva os requisitos que o método tem de cumprir, como a incerteza alvo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Descrição deve ter pelo menos 10 caracteres"
 msgstr "A descrição deve ter pelo menos 10 carateres"
 
@@ -1047,6 +1063,18 @@ msgstr "Diâmetro do mostrador"
 msgctxt "asset type hidrometro"
 msgid "Diâmetro Nominal (DN)"
 msgstr "Diâmetro nominal (DN)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Diga com que resultado de referência o laboratório comparou o método e de onde ele vem"
+msgstr "Diga com que resultado de referência o laboratório comparou o método e de onde vem"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Diga de onde vem a repetibilidade combinada: as séries, quantas leituras cada uma e quando"
+msgstr "Indique de onde vem a repetibilidade combinada: as séries, quantas leituras cada uma e quando"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Diga se a curva tem termo constante ou passa pela origem"
+msgstr "Indique se a curva tem termo constante ou passa pela origem"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type esfigmomanometro"
@@ -1514,6 +1542,10 @@ msgid "Erro ao cancelar a NFS-e"
 msgstr "Erro ao cancelar a NFS-e"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao cancelar a validação por Monte Carlo"
+msgstr "Erro ao cancelar a validação por Monte Carlo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao cancelar competência"
 msgstr "Erro ao cancelar a competência"
 
@@ -1970,6 +2002,14 @@ msgid "Erro ao iniciar execução"
 msgstr "Erro ao iniciar a execução"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ler a validação por Monte Carlo"
+msgstr "Erro ao ler a validação por Monte Carlo"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao ler as calibrações com dúvidas que a validação não examinou"
+msgstr "Erro ao ler as calibrações com dúvidas que a validação não examinou"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao liberar certificado com exceção"
 msgstr "Erro ao disponibilizar o certificado com exceção"
 
@@ -2214,6 +2254,10 @@ msgid "Erro ao submeter"
 msgstr "Erro ao submeter"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Erro ao validar o método por Monte Carlo"
+msgstr "Erro ao validar o método por Monte Carlo"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Erro ao verificar"
 msgstr "Erro ao verificar"
 
@@ -2267,8 +2311,28 @@ msgid "Escala/Régua"
 msgstr "Escala/régua"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha como a incerteza de y entra no ajuste"
+msgstr "Escolha como a incerteza de y entra no ajuste"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha de onde vem o x da curva"
+msgstr "Escolha de onde vem o x da curva"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha de onde vem o y da curva"
+msgstr "Escolha de onde vem o y da curva"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
 msgstr "Escolha feita com o contabilista para que o cliente aproveite o crédito total. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior do que o valor cobrado."
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha o cenário comparado"
+msgstr "Escolha o cenário comparado"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha o resultado comparado"
+msgstr "Escolha o resultado comparado"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha o técnico"
@@ -2277,6 +2341,10 @@ msgstr "Escolha o técnico"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escreva o comentário"
 msgstr "Escreva o comentário"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escreva o valor como um número decimal, com ponto"
+msgstr "Escreva o valor como um número decimal, com ponto"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type esfigmomanometro"
@@ -3413,6 +3481,10 @@ msgid "Falha ao gerar o documento"
 msgstr "Falha ao gerar o documento"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao gerar o registro de validação"
+msgstr "Falha ao gerar o registo de validação"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao gerar o relatório de retenção"
 msgstr "Falha ao gerar o relatório de conservação"
 
@@ -3479,6 +3551,10 @@ msgstr "Falha ao registar a decisão sobre os modelos"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar a retenção legal"
 msgstr "Falha ao registar a retenção legal"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Falha ao registrar a validação do laboratório"
+msgstr "Falha ao registar a validação do laboratório"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Falha ao registrar o consentimento"
@@ -3757,6 +3833,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Fora do âmbito da acreditação: a unidade não tem linhas de âmbito registadas."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Fora do âmbito da acreditação: a versão do método usada não tem a validação do laboratório registada. Registe-a na página do método, no registo de validação, antes de emitir com acreditação."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Fora do âmbito da acreditação: há um ponto calibrado que nenhuma linha do âmbito cobre (grandeza, gama, tipo de instrumento ou método)."
 
@@ -3982,6 +4062,10 @@ msgstr "Indique o código IBGE do município, com 7 dígitos"
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0123456789"
 msgstr "Introduza o endereço Peppol como esquema:identificador, por exemplo 0208:0123456789"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o grau do polinômio, de 0 a 10"
+msgstr "Indique o grau do polinómio, de 0 a 10"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo"
@@ -4697,6 +4781,10 @@ msgid "O fim da validade vem depois do início"
 msgstr "O fim da validade vem depois do início"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "O grau vai de 0 a 10"
+msgstr "O grau vai de 0 a 10"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."
 msgstr "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."
 
@@ -4729,12 +4817,12 @@ msgid "O limite de membros da organização foi atingido."
 msgstr "O limite de membros da organização foi atingido."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O método estava marcado como fora do escopo da acreditação."
-msgstr "O método estava marcado como fora do âmbito da acreditação."
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
 msgstr "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O multiplicador da banda de guarda não está entre os valores da ILAC-G8 para esta regra"
+msgstr "O multiplicador da banda de guarda não está entre os valores da ILAC-G8 para esta regra"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :"
@@ -5207,6 +5295,10 @@ msgid "Registrada pelo fisco"
 msgstr "Registada pelo fisco"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Registre ao menos uma comparação com o resultado de referência"
+msgstr "Registe pelo menos uma comparação com o resultado de referência"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Registro de não conformidade"
 msgstr "Registo de não conformidade"
 
@@ -5231,8 +5323,12 @@ msgid "Registro/Aprovação Inmetro"
 msgstr "Registo/aprovação Inmetro"
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)"
-msgstr "Regra não binária com w = U (ILAC-G8: conforme, conforme condicional, não conforme condicional, não conforme)"
+msgid "Regra não binária (conforme, conforme condicional, não conforme condicional, não conforme)"
+msgstr "Regra não binária (conforme, conforme condicional, não conforme condicional, não conforme)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Rejeição com banda de guarda (binária, a banda fica fora da tolerância)"
+msgstr "Rejeição com banda de guarda (binária, a banda fica fora da tolerância)"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Rejeitada"
@@ -5581,6 +5677,10 @@ msgid "Só um identificador pode ser o principal"
 msgstr "Só um identificador pode ser o principal"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Só uma tabela declara o que ela registra"
+msgstr "Só uma tabela declara o que regista"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Sob consulta"
 msgstr "Sob consulta"
 
@@ -5913,6 +6013,22 @@ msgstr "Ultrassónico"
 msgctxt "asset type hidrometro"
 msgid "Ultrassônico (estático)"
 msgstr "Ultrassónico (estático)"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo declara a probabilidade de abrangência que ele dá"
+msgstr "Um fator de expansão fixo declara a probabilidade de expansão que dá"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um fator de abrangência fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de abrangência"
+msgstr "Um fator de expansão fixo não toma graus de liberdade nem trata uma contribuição dominante: essas escolhas acompanham a probabilidade de expansão"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um valor acordado com o cliente"
+msgstr "Um valor acordado com o cliente"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Um valor da ILAC-G8"
+msgstr "Um valor da ILAC-G8"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Uma faixa tem no máximo 5.000 números"

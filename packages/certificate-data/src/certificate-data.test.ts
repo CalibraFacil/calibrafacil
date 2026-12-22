@@ -260,8 +260,8 @@ describe("buildCertificateData", () => {
   it("injects the accreditation seal when accredited and a renderer is provided", () => {
     const job = goldenJob();
     job.lab.accreditationActive = true;
-    job.methodSnapshot.accreditedScope = true;
     const withSeal = buildCertificateData(job, {
+      accredited: true,
       renderAccreditationSeal: (accreditationNumber) =>
         `data:image/svg+xml;base64,${accreditationNumber ?? ""}`,
     });

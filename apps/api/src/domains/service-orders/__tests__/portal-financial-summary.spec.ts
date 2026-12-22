@@ -36,6 +36,8 @@ function financialStatus(
   return {
     serviceOrderId: 42,
     serviceOrderNumber: "OS-42",
+    lines: [],
+    warnings: [],
     status: "AWAITING_PAYMENT",
     label: "Aguardando confirmação de pagamento",
     description: "Aguardando confirmação de pagamento",

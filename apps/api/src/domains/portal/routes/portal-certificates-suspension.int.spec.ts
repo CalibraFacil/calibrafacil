@@ -1,3 +1,4 @@
+import { minimalMethodSnapshot } from "../../../../test/integration/executable-method";
 import { beforeEach, describe, expect, it } from "vitest";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { eq, sql } from "drizzle-orm";
@@ -100,7 +101,7 @@ async function seedApprovedCertificate(params: {
     customerId: params.customerId,
     assetId: params.assetId,
     serviceId: params.serviceId,
-    methodSnapshot: { accreditedScope: false },
+    methodSnapshot: minimalMethodSnapshot(),
     status: "APPROVED",
     createdBy: params.createdBy,
     performedAt: now,
@@ -185,10 +186,11 @@ describe("portalRouter certificate routes — portal access gate (SEC-05)", () =
     });
     expect(open.status).toBe(200);
 
-    for (const closing of [
+    const closings: Array<Partial<typeof organization.$inferInsert>> = [
       { status: "SUSPENDED", deletedAt: null },
       { status: "SUSPENDED", deletedAt: new Date("2026-01-03T00:00:00.000Z") },
-    ]) {
+    ];
+    for (const closing of closings) {
       await withStatusRepair((tx) =>
         tx
           .update(organization)

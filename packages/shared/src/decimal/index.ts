@@ -37,7 +37,7 @@ export {
   truncateToInteger,
   type ExactDecimal,
   type RoundingRule,
-} from "./exact";
+} from "./exact.js";
 export {
   ENGINE_WORKING_PRECISION,
   addRationals,
@@ -51,12 +51,14 @@ export {
   rationalOfDecimal,
   type ExactRational,
   type RationalRounding,
-} from "./rational";
+} from "./rational.js";
 export {
   ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT,
   COMBINED_UNCERTAINTY_SIGNIFICANT_DIGITS,
   COVERAGE_FACTOR_REPORT_DECIMALS,
   COVERAGE_RELATION_RELATIVE_TOLERANCE_EXPONENT,
+  DEGREES_OF_FREEDOM_BELOW_ONE,
+  FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM,
   INFINITE_DEGREES_OF_FREEDOM_ARGUMENT,
   INFINITE_DEGREES_OF_FREEDOM_SYMBOL,
   checkStatedCoverage,
@@ -65,6 +67,9 @@ export {
   type CoverageFactRole,
   type CoverageFactorOf,
   type CoverageFacts,
+  type CoverageStatement,
+  type DegreesOfFreedomRuleName,
+  type DominantDistributionName,
   type CoverageRelationFailure,
   type StatedCoverage,
   type StatedCoverageResult,
@@ -73,9 +78,13 @@ export {
   REPORTED_DEGREES_OF_FREEDOM_CAP,
   REPORT_ROUNDING,
   decimalPlacesOf,
+  formatAsRecorded,
   formatAtDecimalPlaces,
   formatCombinedUncertainty,
   formatCoverageFactor,
+  approximateCoveragePercent,
+  CONFORMANCE_PERCENT_DECIMALS,
+  formatConformancePercent,
   formatCoveragePercent,
   formatEffectiveDegreesOfFreedom,
   formatExpandedUncertainty,
@@ -83,8 +92,11 @@ export {
   formatGroupedUpToDecimalPlaces,
   formatNaturalValue,
   formatNominalPoint,
+  nominalPointDecimalText,
   formatOnReportGrid,
   formatReading,
+  formatSharePercent,
+  SHARE_PERCENT_DECIMALS,
   formatUpToDecimalPlaces,
   isProbabilityText,
   localizeDecimalText,
@@ -92,18 +104,15 @@ export {
   reportGrid,
   resolutionDecimalPlaces,
   roundMeasurementForReport,
+  roundParameterForReport,
   type ReportGrid,
   type ReportedMeasurement,
-} from "./report";
-export {
-  DISPLAY_ROUNDING,
-  formatDecimalValue,
-  type DecimalDisplayOptions,
-} from "./display";
+} from "./report.js";
+export { formatDecimalValue, type DecimalDisplayOptions } from "./display.js";
 export {
   formatDecimalInput,
   isPartialDecimalInput,
   parseDecimalInput,
   readDecimalInput,
   type DecimalInputResult,
-} from "./locale";
+} from "./locale.js";

@@ -52,3 +52,36 @@ export const METHOD_MACHINE = defineStateMachine({
 export function isMethodDraft(status: string): boolean {
   return METHOD_MACHINE.canTransition(status, "edit");
 }
+
+export const METHOD_MONTE_CARLO_RUN_STATUSES = [
+  "QUEUED",
+  "RUNNING",
+  "COMPLETED",
+  "FAILED",
+  "CANCELLED",
+  "TIMED_OUT",
+] as const;
+export type MethodMonteCarloRunStatus =
+  (typeof METHOD_MONTE_CARLO_RUN_STATUSES)[number];
+
+export const ACTIVE_METHOD_MONTE_CARLO_RUN_STATUSES = [
+  "QUEUED",
+  "RUNNING",
+] as const satisfies readonly MethodMonteCarloRunStatus[];
+
+export const METHOD_MONTE_CARLO_RUN_MACHINE = defineStateMachine({
+  name: "Monte Carlo validation run",
+  states: METHOD_MONTE_CARLO_RUN_STATUSES,
+  commands: ["request", "start", "complete", "fail", "cancel", "time_out"],
+  transitions: [
+    { from: null, command: "request", to: "QUEUED" },
+    { from: "QUEUED", command: "start", to: "RUNNING" },
+    { from: "RUNNING", command: "start", to: "RUNNING" },
+    { from: "RUNNING", command: "complete", to: "COMPLETED" },
+    { from: "QUEUED", command: "fail", to: "FAILED" },
+    { from: "RUNNING", command: "fail", to: "FAILED" },
+    { from: "QUEUED", command: "cancel", to: "CANCELLED" },
+    { from: "RUNNING", command: "cancel", to: "CANCELLED" },
+    { from: "RUNNING", command: "time_out", to: "TIMED_OUT" },
+  ],
+});

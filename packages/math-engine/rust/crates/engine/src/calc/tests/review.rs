@@ -38,7 +38,7 @@ fn unavailable(response: &str, which: &str, reason: &str) -> bool {
 #[test]
 fn a_run_reads_the_student_t_inverse_of_a_small_tail_correctly() {
     let response = respond(
-        r#"{"op":"model.evaluate","options":{"formulaLimits":{"maxExponentMagnitude":15},"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":10000,"seed":3}},"input":{"formula":"x*student_t_inverse_2t(1e-15,1)","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}},"coverageProbability":"0.95"}}"#,
+        r#"{"op":"model.evaluate","options":{"formulaLimits":{"maxExponentMagnitude":15},"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":10000,"seed":3}},"input":{"formula":"x*student_t_inverse_2t(1e-15,1)","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
     );
     let mean: f64 = member(&response, "monteCarlo", "mean")
         .and_then(|text| text.parse().ok())
@@ -51,7 +51,7 @@ fn a_run_reads_the_student_t_inverse_of_a_small_tail_correctly() {
         (5.0, 1_801.608_763_214_35),
     ] {
         let response = respond(&format!(
-            r#"{{"op":"model.evaluate","options":{{"formulaLimits":{{"maxExponentMagnitude":15}},"secondOrder":false,"monteCarlo":{{"kind":"fixed","trials":10000,"seed":3}}}},"input":{{"formula":"x*student_t_inverse_2t(1e-15,{nu})","quantities":{{"x":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":"0.1"}}}}}},"coverageProbability":"0.95"}}}}"#
+            r#"{{"op":"model.evaluate","options":{{"formulaLimits":{{"maxExponentMagnitude":15}},"secondOrder":false,"monteCarlo":{{"kind":"fixed","trials":10000,"seed":3}}}},"input":{{"formula":"x*student_t_inverse_2t(1e-15,{nu})","quantities":{{"x":{{"estimate":1,"uncertainty":{{"kind":"standard","standardUncertainty":"0.1"}}}}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#
         ));
         let mean: f64 = member(&response, "monteCarlo", "mean")
             .and_then(|text| text.parse().ok())
@@ -71,15 +71,15 @@ fn a_run_reads_the_student_t_inverse_of_a_small_tail_correctly() {
 fn a_run_binary64_cannot_hold_is_not_reported() {
     for (text, reason) in [
         (
-            r#"{"op": "model.evaluate", "input": {"formula": "x*1e-400", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}, "monteCarlo": {"kind": "fixed", "trials": 1000}}}"#,
+            r#"{"op": "model.evaluate", "input": {"formula": "x*1e-400", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}, "monteCarlo": {"kind": "fixed", "trials": 1000}}}"#,
             "precision",
         ),
         (
-            r#"{"op": "model.evaluate", "input": {"formula": "x*1e-300", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}, "monteCarlo": {"kind": "fixed", "trials": 1000}}}"#,
+            r#"{"op": "model.evaluate", "input": {"formula": "x*1e-300", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}, "monteCarlo": {"kind": "fixed", "trials": 1000}}}"#,
             "precision",
         ),
         (
-            r#"{"op": "model.evaluate", "input": {"formula": "x+student_t_inverse_2t(1e-15,1)", "quantities": {"x": {"estimate": "0", "uncertainty": {"kind": "standard", "standardUncertainty": "1"}}}, "coverageProbability": "0.95"}, "options": {"monteCarlo": {"kind": "fixed", "trials": 1000}, "formulaLimits": {"maxExponentMagnitude": 4931}}}"#,
+            r#"{"op": "model.evaluate", "input": {"formula": "x+student_t_inverse_2t(1e-15,1)", "quantities": {"x": {"estimate": "0", "uncertainty": {"kind": "standard", "standardUncertainty": "1"}}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}, "options": {"monteCarlo": {"kind": "fixed", "trials": 1000}, "formulaLimits": {"maxExponentMagnitude": 4931}}}"#,
             "precision",
         ),
     ] {
@@ -95,7 +95,7 @@ fn a_run_binary64_cannot_hold_is_not_reported() {
 #[test]
 fn a_literal_beyond_binary64_leaves_the_gum_result() {
     let response = respond(
-        r#"{"op": "model.evaluate", "input": {"formula": "x+0*1e400", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}, "secondOrder": false, "monteCarlo": {"kind": "fixed", "trials": 1000}}}"#,
+        r#"{"op": "model.evaluate", "input": {"formula": "x+0*1e400", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}, "secondOrder": false, "monteCarlo": {"kind": "fixed", "trials": 1000}}}"#,
     );
     assert!(response.starts_with(r#"{"ok":true"#), "{response}");
     assert!(
@@ -109,7 +109,7 @@ fn a_literal_beyond_binary64_leaves_the_gum_result() {
 #[test]
 fn a_model_undefined_in_every_trial_returns_the_gum_result() {
     let response = respond(
-        r#"{"op":"model.evaluate","options":{"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":1000,"seed":1}},"input":{"formula":"if_zero(a - 1, 1, sqrt(-1))","quantities":{"a":{"estimate":1,"sensitivity":0,"uncertainty":{"kind":"standard","standardUncertainty":1}}},"coverageProbability":0.95}}"#,
+        r#"{"op":"model.evaluate","options":{"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":1000,"seed":1}},"input":{"formula":"if_zero(a - 1, 1, sqrt(-1))","quantities":{"a":{"estimate":1,"sensitivity":0,"uncertainty":{"kind":"standard","standardUncertainty":1}}},"coverageProbability":0.95,"degreesOfFreedomRule":"fractional"}}"#,
     );
     assert!(response.starts_with(r#"{"ok":true"#), "{response}");
     assert!(
@@ -124,7 +124,7 @@ fn a_model_undefined_in_every_trial_returns_the_gum_result() {
 #[test]
 fn a_fixed_run_that_spends_the_work_limit_is_refused() {
     let response = respond(
-        r#"{"op": "model.evaluate", "input": {"formula": "((((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22))))))+((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22)))))))+(((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22))))))+((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22))))))))", "quantities": {"a": {"estimate": "0", "uncertainty": {"kind": "standard", "standardUncertainty": "0.01"}}}, "coverageProbability": "0.95"}, "options": {"formulaLimits": {"maxExpressionLength": 20000, "maxAstDepth": 512, "maxAstNodes": 10000, "maxIdentifierLength": 256, "maxNumberLiteralLength": 512, "maxSignificantDigits": 512, "maxExponentMagnitude": 4931}, "secondOrder": false, "monteCarlo": {"kind": "fixed", "trials": 321543}}}"#,
+        r#"{"op": "model.evaluate", "input": {"formula": "((((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22))))))+((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22)))))))+(((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22))))))+((((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))))+(((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+(sin(a*1e22)+(sin(a*1e22)+sin(a*1e22))))+((sin(a*1e22)+(sin(a*1e22)+sin(a*1e22)))+((sin(a*1e22)+sin(a*1e22))+(sin(a*1e22)+sin(a*1e22))))))))", "quantities": {"a": {"estimate": "0", "uncertainty": {"kind": "standard", "standardUncertainty": "0.01"}}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}, "options": {"formulaLimits": {"maxExpressionLength": 20000, "maxAstDepth": 512, "maxAstNodes": 10000, "maxIdentifierLength": 256, "maxNumberLiteralLength": 512, "maxSignificantDigits": 512, "maxExponentMagnitude": 4931}, "secondOrder": false, "monteCarlo": {"kind": "fixed", "trials": 321543}}}"#,
     );
     assert!(
         response.starts_with(
@@ -140,7 +140,7 @@ fn a_fixed_run_that_spends_the_work_limit_is_refused() {
 #[test]
 fn a_literal_beyond_binary64_makes_the_assessment_unavailable() {
     let response = respond(
-        r#"{"op": "model.evaluate", "input": {"formula": "x+0*1e400", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}}}"#,
+        r#"{"op": "model.evaluate", "input": {"formula": "x+0*1e400", "quantities": {"x": {"estimate": "1", "uncertainty": {"kind": "standard", "standardUncertainty": "0.1"}}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}, "options": {"formulaLimits": {"maxExponentMagnitude": 4931}}}"#,
     );
     assert!(response.starts_with(r#"{"ok":true"#), "{response}");
     assert!(
@@ -148,11 +148,11 @@ fn a_literal_beyond_binary64_makes_the_assessment_unavailable() {
         "{response}"
     );
     for text in [
-        r#"{"op":"model.evaluate","input":{"formula":"round(x0*x0-1e4800)","quantities":{"x0":{"uncertainty":{"observations":["0.4079664822453165","-0.1087581364074666","0.29102155012339787",-320215.2953075726,"0.6049644677621263","-1.3029016597144472","980836.945510804","-792997.6396928933","0.015604265250998412",-253783.3772051268],"kind":"typeA"},"sensitivity":"959950.4685504979"},"x1":{"estimate":"363283.50352177257","uncertainty":{"limits":{"lower":"212405.56706598098","upper":"466563.05546976347"},"kind":"uShaped"},"sensitivity":612595.5075009561}},"coverageProbability":0.2810126781817296},"options":{"formulaLimits":{"maxExponentMagnitude":4931,"maxAstNodes":10000,"maxIdentifierLength":256,"maxSignificantDigits":512,"maxExpressionLength":20000}}}"#,
-        r#"{"op":"model.evaluate","input":{"formula":"min(x0,x0,1e4800,89998633,47404,1E+5)","quantities":{"x0":{"estimate":-670394.0419488881,"uncertainty":{"kind":"standard","standardUncertainty":"3"},"degreesOfFreedom":"2","unit":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","metadata":{},"sensitivity":"0e99999999999999999999"}},"coverageProbability":0.04592394850705528},"options":{"secondOrder":true,"formulaLimits":{"maxExpressionLength":20000,"maxAstDepth":512,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxSignificantDigits":512,"maxExponentMagnitude":4931}}}"#,
-        r#"{"op":"model.evaluate","input":{"formula":"min(12345678901234567890123456789012345,1e4800,x0)","quantities":{"x0":{"estimate":"201388.7866162688","uncertainty":{"kind":"triangular","halfWidth":"2.002540135865134"},"degreesOfFreedom":"Infinity","sensitivity":1.0}},"coverageProbability":0.5437568493258735},"options":{"formulaLimits":{"maxAstDepth":512,"maxAstNodes":10000,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxSignificantDigits":512,"maxExponentMagnitude":4931}}}"#,
-        r#"{"op":"model.evaluate","input":{"formula":"tan(if_zero(x0,((round(x0^2))/((if_zero(x0-x0,1e16,0.0000001))^(0)))*(tan(if_zero(max(94932362521622166.775e+17,x0,x0)-max(94932362521622166.775e+17,x0,x0),min(exp(x0)),log10(x0)))),(floor(if_zero(x0,x0-x0,sqrt(9.99e4931))))*(2488568324)))","quantities":{"x0":{"estimate":169489.87109073997,"uncertainty":{"kind":"triangular","halfWidth":0.021340799260644028},"sensitivity":"-879816.4726964377"}},"coverageProbability":0.09075346218930402},"options":{"formulaLimits":{"maxExpressionLength":20000,"maxAstNodes":10000,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxSignificantDigits":512,"maxExponentMagnitude":4931}}}"#,
-        r#"{"op":"model.evaluate","input":{"formula":"ceil(if_zero(9.99e4931,-x2,x1))-floor((log10(student_t_inverse_2t(0.05,1.9)))*(cos(x0)))","quantities":{"x0":{"estimate":"-0","uncertainty":{"divisor":8.770663241780138,"kind":"custom","limits":{"lower":"-185268.72509116668","upper":399553.03089858964}},"sensitivity":"423385.13617806486"},"x1":{"estimate":740431.7483081731,"uncertainty":{"kind":"normal","expandedUncertainty":"1.0116591714997059","coverageFactor":"1.7628643403292221"},"sensitivity":54927.00019018422},"x2":{"estimate":"2e-4932","uncertainty":{"halfWidth":"5.3331781038334185","kind":"triangular"},"degreesOfFreedom":"10","sensitivity":197961.29309106315}},"coverageProbability":0.95},"options":{"secondOrder":true,"formulaLimits":{"maxAstNodes":10000,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxExponentMagnitude":4931,"maxAstDepth":512}}}"#,
+        r#"{"op":"model.evaluate","input":{"formula":"round(x0*x0-1e4800)","quantities":{"x0":{"uncertainty":{"observations":["0.4079664822453165","-0.1087581364074666","0.29102155012339787",-320215.2953075726,"0.6049644677621263","-1.3029016597144472","980836.945510804","-792997.6396928933","0.015604265250998412",-253783.3772051268],"kind":"typeA"},"sensitivity":"959950.4685504979"},"x1":{"estimate":"363283.50352177257","uncertainty":{"limits":{"lower":"212405.56706598098","upper":"466563.05546976347"},"kind":"uShaped"},"sensitivity":612595.5075009561}},"coverageProbability":0.2810126781817296,"degreesOfFreedomRule":"fractional"},"options":{"formulaLimits":{"maxExponentMagnitude":4931,"maxAstNodes":10000,"maxIdentifierLength":256,"maxSignificantDigits":512,"maxExpressionLength":20000}}}"#,
+        r#"{"op":"model.evaluate","input":{"formula":"min(x0,x0,1e4800,89998633,47404,1E+5)","quantities":{"x0":{"estimate":-670394.0419488881,"uncertainty":{"kind":"standard","standardUncertainty":"3"},"degreesOfFreedom":"2","unit":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","metadata":{},"sensitivity":"0e99999999999999999999"}},"coverageProbability":0.04592394850705528,"degreesOfFreedomRule":"fractional"},"options":{"secondOrder":true,"formulaLimits":{"maxExpressionLength":20000,"maxAstDepth":512,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxSignificantDigits":512,"maxExponentMagnitude":4931}}}"#,
+        r#"{"op":"model.evaluate","input":{"formula":"min(12345678901234567890123456789012345,1e4800,x0)","quantities":{"x0":{"estimate":"201388.7866162688","uncertainty":{"kind":"triangular","halfWidth":"2.002540135865134"},"degreesOfFreedom":"Infinity","sensitivity":1.0}},"coverageProbability":0.5437568493258735,"degreesOfFreedomRule":"fractional"},"options":{"formulaLimits":{"maxAstDepth":512,"maxAstNodes":10000,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxSignificantDigits":512,"maxExponentMagnitude":4931}}}"#,
+        r#"{"op":"model.evaluate","input":{"formula":"tan(if_zero(x0,((round(x0^2))/((if_zero(x0-x0,1e16,0.0000001))^(0)))*(tan(if_zero(max(94932362521622166.775e+17,x0,x0)-max(94932362521622166.775e+17,x0,x0),min(exp(x0)),log10(x0)))),(floor(if_zero(x0,x0-x0,sqrt(9.99e4931))))*(2488568324)))","quantities":{"x0":{"estimate":169489.87109073997,"uncertainty":{"kind":"triangular","halfWidth":0.021340799260644028},"sensitivity":"-879816.4726964377"}},"coverageProbability":0.09075346218930402,"degreesOfFreedomRule":"fractional"},"options":{"formulaLimits":{"maxExpressionLength":20000,"maxAstNodes":10000,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxSignificantDigits":512,"maxExponentMagnitude":4931}}}"#,
+        r#"{"op":"model.evaluate","input":{"formula":"ceil(if_zero(9.99e4931,-x2,x1))-floor((log10(student_t_inverse_2t(0.05,1.9)))*(cos(x0)))","quantities":{"x0":{"estimate":"-0","uncertainty":{"divisor":8.770663241780138,"kind":"custom","limits":{"lower":"-185268.72509116668","upper":399553.03089858964}},"sensitivity":"423385.13617806486"},"x1":{"estimate":740431.7483081731,"uncertainty":{"kind":"normal","expandedUncertainty":"1.0116591714997059","coverageFactor":"1.7628643403292221"},"sensitivity":54927.00019018422},"x2":{"estimate":"2e-4932","uncertainty":{"halfWidth":"5.3331781038334185","kind":"triangular"},"degreesOfFreedom":"10","sensitivity":197961.29309106315}},"coverageProbability":0.95,"degreesOfFreedomRule":"fractional"},"options":{"secondOrder":true,"formulaLimits":{"maxAstNodes":10000,"maxIdentifierLength":256,"maxNumberLiteralLength":512,"maxExponentMagnitude":4931,"maxAstDepth":512}}}"#,
     ] {
         let response = respond(text);
         assert!(!response.contains("ERR_INTERNAL"), "{response}");
@@ -177,10 +177,10 @@ fn a_missing_alternative_comes_before_a_cross_reference() {
 #[test]
 fn the_default_degrees_of_freedom_of_type_a_are_one_input() {
     let absent = respond(
-        r#"{"op": "model.evaluate", "input": {"formula": "x", "quantities": {"x": {"uncertainty": {"kind": "typeA", "observations": ["1", "2", "4"]}}}, "coverageProbability": "0.95"}}"#,
+        r#"{"op": "model.evaluate", "input": {"formula": "x", "quantities": {"x": {"uncertainty": {"kind": "typeA", "observations": ["1", "2", "4"]}}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}}"#,
     );
     let spelled = respond(
-        r#"{"op": "model.evaluate", "input": {"formula": "x", "quantities": {"x": {"uncertainty": {"kind": "typeA", "observations": ["1", "2", "4"]}, "degreesOfFreedom": "2"}}, "coverageProbability": "0.95"}}"#,
+        r#"{"op": "model.evaluate", "input": {"formula": "x", "quantities": {"x": {"uncertainty": {"kind": "typeA", "observations": ["1", "2", "4"]}, "degreesOfFreedom": "2"}}, "coverageProbability": "0.95","degreesOfFreedomRule":"fractional"}}"#,
     );
     for name in ["inputFingerprint", "resultFingerprint"] {
         let of = |response: &str| {
@@ -208,7 +208,7 @@ fn the_errors_of_a_series_are_at_its_field() {
         .map(|index| format!(r#""{index}.5e-4400""#))
         .collect();
     let text = format!(
-        r#"{{"op":"model.evaluate","input":{{"formula":"q","quantities":{{"q":{{"uncertainty":{{"kind":"typeA","observations":[{}]}}}}}},"coverageProbability":"0.95"}}}}"#,
+        r#"{{"op":"model.evaluate","input":{{"formula":"q","quantities":{{"q":{{"uncertainty":{{"kind":"typeA","observations":[{}]}}}}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#,
         many.join(",")
     );
     let response = handle(text.as_bytes(), &Engine::with_work_limit(2_000_000), &BUILD);
@@ -225,7 +225,7 @@ fn the_errors_of_a_series_are_at_its_field() {
 #[test]
 fn a_tiny_uncertainty_is_not_called_zero() {
     let response = respond(
-        r#"{"op":"model.evaluate","options":{"formulaLimits":{"maxExponentMagnitude":400}},"input":{"formula":"x*1e-300","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}},"coverageProbability":"0.95"}}"#,
+        r#"{"op":"model.evaluate","options":{"formulaLimits":{"maxExponentMagnitude":400}},"input":{"formula":"x*1e-300","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
     );
     assert!(
         !response.contains("DIAG_SECOND_ORDER_RATIO_UNDEFINED"),
@@ -315,7 +315,7 @@ fn every_unknown_name_is_listed() {
 fn an_exact_comparison_too_large_for_the_engine_is_precision() {
     let model = |options: &str| {
         format!(
-            r#"{{"op":"model.evaluate","options":{{"formulaLimits":{{"maxExponentMagnitude":200}}{options}}},"input":{{"formula":"z*1e-100+(1/3)^9600","quantities":{{"z":{{"estimate":"1e-210","uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}},"coverageProbability":"0.95"}}}}"#
+            r#"{{"op":"model.evaluate","options":{{"formulaLimits":{{"maxExponentMagnitude":200}}{options}}},"input":{{"formula":"z*1e-100+(1/3)^9600","quantities":{{"z":{{"estimate":"1e-210","uncertainty":{{"kind":"standard","standardUncertainty":1}}}}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#
         )
     };
     let response = respond(&model(""));

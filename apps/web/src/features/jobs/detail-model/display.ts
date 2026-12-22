@@ -14,7 +14,15 @@ import {
   formatNominalPoint,
   reportGrid,
 } from '@calibra-facil/shared/decimal'
-import { type ReviewFormula, type ReviewMethodColumn } from './types'
+import {
+  declaredTables,
+  tableRoleOf,
+} from '@calibra-facil/shared/measurement-report'
+import {
+  type ReviewFormula,
+  type ReviewMethodColumn,
+  type ReviewMethodField,
+} from './types'
 
 const PHASE_LABEL_MESSAGES = {
   before: msg`Antes do ajuste`,
@@ -32,10 +40,15 @@ export const PHASE_DISPLAY_LABELS: Readonly<
   },
 }
 
-export function reviewColumnDisplayLabel(column: ReviewMethodColumn): string {
+export function reviewColumnDisplayLabel(
+  column: ReviewMethodColumn,
+  tableRole: string | null = null,
+): string {
   const phase = column.phase
   if (phase !== 'before' && phase !== 'after') return column.label
-  if (/antes|ap[óo]s/i.test(column.label)) return column.label
+  if (tableRole === 'eccentricity' && column.role === 'reading') {
+    return PHASE_DISPLAY_LABELS[phase]
+  }
   return `${PHASE_DISPLAY_LABELS[phase]} · ${column.label}`
 }
 
@@ -44,18 +57,22 @@ export const REVIEW_ACTION_BUTTON_CLASS = ''
 export const REVIEW_SURFACE_CLASS =
   'min-w-0 rounded-xl border bg-card text-card-foreground shadow-xs/5 not-dark:bg-clip-padding'
 
-export const PRIORITY_REVIEW_FIELD_KEYS = [
-  'pontos_indicacao',
-  'excentricidade',
-  'repetibilidade',
-]
+export function isPriorityReviewField(field: ReviewMethodField): boolean {
+  return tableRoleOf(field) !== null
+}
+
+export function priorityReviewFields<T extends ReviewMethodField>(
+  fields: readonly T[],
+): T[] {
+  return declaredTables(fields)
+}
 
 const REVIEW_ROLE_ORDER: readonly string[] = [
   'primary_result',
   'measured_value',
   'mean_indication',
-  'conformity_margin',
-  'conformity_verdict',
+  'tolerance_lower_limit',
+  'tolerance_upper_limit',
   'expanded_uncertainty',
   'coverage_factor',
   'effective_degrees_of_freedom',

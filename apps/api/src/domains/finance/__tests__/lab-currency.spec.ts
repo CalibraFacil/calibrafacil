@@ -119,6 +119,7 @@ describe("ERP connectors and currency (REQ-CUR-ERP)", () => {
     integration: {
       id: "integration-1",
       organizationId: "org-1",
+      unitId: null,
       type: "financial_erp",
       provider: "conta_azul",
       name: "Conta Azul",

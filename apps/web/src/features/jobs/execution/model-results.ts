@@ -1,8 +1,23 @@
 import { t } from '@lingui/core/macro'
+import { budgetEvaluationLabel } from '@/features/methods/runtime/evaluation-labels'
 import type { FormulaReportingRole } from '@calibra-facil/shared'
 import type { CompiledMethodSnapshot } from '@calibra-facil/contracts'
 import type { MethodFormula } from '@/features/methods/runtime/types'
 import {
+  absoluteDecimal,
+  canonicalDecimalText,
+  multiplyDecimals,
+  readReportValue,
+} from '@calibra-facil/shared/decimal'
+import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
+import {
+  modelBudgetLines,
+  recordedDominantDistribution,
+  type RecordedDominantDistribution,
+} from '@calibra-facil/shared/measurement-report'
+import type { BudgetLine } from '@/features/methods/runtime/types'
+import {
+  dominantDistributionText,
   isModelDiagnostic,
   modelDiagnosticText,
 } from '@/features/methods/runtime/engine-messages'
@@ -96,7 +111,8 @@ export function modelResultFormulas(
         : null
     const name = model.label || model.key
     return MODEL_FIELDS.map((entry): MethodFormula => {
-      const role = entry.field === 'value' ? valueRole : entry.role
+      const role =
+        entry.field === 'value' || valueRole === null ? valueRole : entry.role
       return {
         outputKey: entryKey(model.key, entry),
         expression: '',
@@ -123,6 +139,7 @@ type ModelResultLike = {
   effectiveDegreesOfFreedom?: unknown
   combinedStandardUncertainty?: unknown
   diagnostics?: unknown
+  budget?: unknown
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -140,24 +157,77 @@ function fieldText(result: ModelResultLike, field: ModelField): string | null {
   return typeof value === 'string' ? value : null
 }
 
-function notesOf(result: ModelResultLike): string[] {
-  const diagnostics = Array.isArray(result.diagnostics)
-    ? result.diagnostics
-    : []
-  return diagnostics.filter(isModelDiagnostic).map(modelDiagnosticText)
+const REPLACED_BY_DOMINANT_NOTE: ReadonlySet<string> = new Set([
+  'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION',
+  'DIAG_COVERAGE_FACTOR_FIXED',
+])
+
+function notesOf(
+  result: ModelResultLike,
+  dominant: RecordedDominantDistribution | null,
+): string[] {
+  const diagnostics = (
+    Array.isArray(result.diagnostics) ? result.diagnostics : []
+  ).filter(isModelDiagnostic)
+  if (dominant === null) return diagnostics.map(modelDiagnosticText)
+  const k = fieldText(result, 'coverageFactor')
+  return [
+    ...(k === null ? [] : [dominantDistributionText(dominant, k)]),
+    ...diagnostics
+      .filter((diagnostic) => !REPLACED_BY_DOMINANT_NOTE.has(diagnostic.code))
+      .map(modelDiagnosticText),
+  ]
+}
+
+function contributionText(
+  standardUncertainty: string,
+  sensitivity: string,
+): string {
+  const u = readReportValue(standardUncertainty)
+  const c = readReportValue(sensitivity)
+  if (u === null || c === null) return standardUncertainty
+  return formatCalibrationValue(
+    canonicalDecimalText(absoluteDecimal(multiplyDecimals(c, u))),
+  )
+}
+
+function statedFingerprint(stated: unknown): string | null {
+  return typeof stated === 'object' &&
+    stated !== null &&
+    'fingerprint' in stated &&
+    typeof stated.fingerprint === 'string'
+    ? stated.fingerprint
+    : null
+}
+
+function budgetOf(result: ModelResultLike): BudgetLine[] {
+  return modelBudgetLines(result).map((line) => ({
+    key: line.symbol,
+    label: line.label ? `${line.label} (${line.symbol})` : line.symbol,
+    evaluation: budgetEvaluationLabel(line.kind),
+    sensitivity: formatCalibrationValue(line.sensitivity),
+    text: contributionText(line.standardUncertainty, line.sensitivity),
+    share: line.share,
+  }))
 }
 
 export function modelResultValues(
   models: ReadonlyArray<{
     key: string
     result: ModelResultLike | readonly ModelResultLike[]
+    dominantDistribution?: unknown
+    stated?: unknown
   }>,
 ): {
   outputs: Record<string, string | string[]>
   notes: Map<string, string[][]>
+  budgets: Map<string, BudgetLine[][]>
+  statements: Map<string, (string | null)[]>
 } {
   const outputs: Record<string, string | string[]> = {}
   const notes = new Map<string, string[][]>()
+  const budgets = new Map<string, BudgetLine[][]>()
+  const statements = new Map<string, (string | null)[]>()
   for (const model of models) {
     const rows = Array.isArray(model.result) ? model.result : [model.result]
     const scalar = !Array.isArray(model.result)
@@ -169,8 +239,21 @@ export function modelResultValues(
       outputs[entryKey(model.key, entry)] =
         scalar && first !== undefined ? first : texts
     }
-    const rowNotes = rows.map(notesOf)
+    const rowNotes = rows.map((row, index) =>
+      notesOf(row, recordedDominantDistribution(model, index)),
+    )
     if (rowNotes.some((row) => row.length > 0)) notes.set(model.key, rowNotes)
+    const rowBudgets = rows.map(budgetOf)
+    if (rowBudgets.some((row) => row.length > 0)) {
+      budgets.set(model.key, rowBudgets)
+    }
+    const stated = Array.isArray(model.stated) ? model.stated : [model.stated]
+    const fingerprints = rows.map((_, index) =>
+      statedFingerprint(stated[index]),
+    )
+    if (fingerprints.some((fingerprint) => fingerprint !== null)) {
+      statements.set(model.key, fingerprints)
+    }
   }
-  return { outputs, notes }
+  return { outputs, notes, budgets, statements }
 }

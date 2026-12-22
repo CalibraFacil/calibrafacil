@@ -7,9 +7,17 @@ import {
   methodAuditLog,
   user,
   member,
-  type MethodInputField,
-  type MethodFormula,
+  methodMonteCarloRun,
 } from "@calibra-facil/db/schema";
+import {
+  MethodFormulaSchema,
+  MethodInputFieldSchema,
+  MethodMeasurementModelSchema,
+  type MethodCoverage,
+  type MethodFormula,
+  type MethodInputField,
+  type MethodMeasurementModel,
+} from "@calibra-facil/schemas";
 import { and, eq } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -18,7 +26,7 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-const MINIMAL_DATA_FIELDS = [
+const MINIMAL_DATA_FIELDS = MethodInputFieldSchema.array().parse([
   {
     key: "x",
     type: "number",
@@ -27,7 +35,149 @@ const MINIMAL_DATA_FIELDS = [
     unit: "mm",
     defaultValue: 0.0,
   },
-] as const;
+]);
+
+const POINTS_ROW = { kind: "table_row", tableKey: "pontos" } as const;
+
+const CERTIFIABLE_DATA_FIELDS = MethodInputFieldSchema.array().parse([
+  {
+    key: "pontos",
+    label: "Pontos",
+    type: "table",
+    tableRole: "calibration_points",
+    pointColumn: "nominal",
+    columns: [
+      {
+        key: "nominal",
+        label: "Nominal",
+        type: "number",
+        unit: "g",
+        quantityKind: "reference",
+      },
+      {
+        key: "indicacao",
+        label: "Indicação",
+        type: "number",
+        unit: "g",
+        quantityKind: "indication",
+      },
+    ],
+  },
+]);
+
+const CERTIFIABLE_FORMULAS = MethodFormulaSchema.array().parse([
+  {
+    outputKey: "erro_indicacao",
+    expression: "pontos_indicacao - pontos_nominal",
+    unit: "g",
+    scope: POINTS_ROW,
+    reporting: { role: "primary_result", includeInCertificate: true },
+  },
+  {
+    outputKey: "u_c",
+    expression: "0.05",
+    unit: "g",
+    scope: POINTS_ROW,
+    reporting: { role: "combined_standard_uncertainty" },
+  },
+  {
+    outputKey: "nu_eff",
+    expression: "1000000000",
+    scope: POINTS_ROW,
+    reporting: { role: "effective_degrees_of_freedom" },
+  },
+  {
+    outputKey: "u_expandida",
+    expression: "coverage_factor * u_c",
+    unit: "g",
+    scope: POINTS_ROW,
+    reporting: { role: "expanded_uncertainty", includeInCertificate: true },
+  },
+]);
+
+const CERTIFIABLE_SAMPLE = {
+  pontos: [{ nominal: "10", indicacao: "10.1" }],
+} as const;
+
+const CERTIFIABLE_METHOD = {
+  dataFields: CERTIFIABLE_DATA_FIELDS,
+  formulas: CERTIFIABLE_FORMULAS,
+  coverage: { kind: "factor", factor: "2", probability: "0.9545" },
+} as const;
+
+const DOUBTED_METHOD = {
+  dataFields: MethodInputFieldSchema.array().parse([
+    {
+      key: "pontos",
+      label: "Pontos",
+      type: "table",
+      tableRole: "calibration_points",
+      pointColumn: "nominal",
+      columns: [
+        {
+          key: "nominal",
+          label: "Nominal",
+          type: "number",
+          unit: "g",
+          quantityKind: "reference",
+        },
+        {
+          key: "indicacao",
+          label: "Indicação",
+          type: "number",
+          unit: "g",
+          quantityKind: "indication",
+        },
+      ],
+    },
+  ]),
+  measurementModels: MethodMeasurementModelSchema.array().parse([
+    {
+      key: "erro",
+      label: "Erro de indicação (E)",
+      scope: POINTS_ROW,
+      measurand: "E",
+      expression: "indicacao - nominal + delta * delta / nominal",
+      outputUnit: "g",
+      coverageProbability: "0.9545",
+      degreesOfFreedomRule: "truncated",
+      dominantContributionCoverage: "distribution_factor",
+      reporting: { includeInCertificate: true, role: "primary_result" },
+      quantities: [
+        {
+          symbol: "indicacao",
+          unit: "g",
+          source: {
+            kind: "table_column",
+            tableKey: "pontos",
+            columnKey: "indicacao",
+          },
+          uncertainty: { kind: "standard", standardUncertainty: 0.01 },
+        },
+        {
+          symbol: "nominal",
+          unit: "g",
+          source: {
+            kind: "table_column",
+            tableKey: "pontos",
+            columnKey: "nominal",
+          },
+          uncertainty: { kind: "standard", standardUncertainty: 0 },
+        },
+        {
+          symbol: "delta",
+          unit: "g",
+          source: { kind: "constant", value: 0 },
+          uncertainty: { kind: "standard", standardUncertainty: 1 },
+        },
+      ],
+    },
+  ]),
+};
+
+const DOUBTED_SAMPLE = {
+  pontos: [{ nominal: "10", indicacao: "10.1" }],
+} as const;
 
 async function seedMethod(params: {
   orgId: string;
@@ -39,6 +189,8 @@ async function seedMethod(params: {
   assetTypeId?: number | null;
   dataFields?: MethodInputField[];
   formulas?: MethodFormula[];
+  measurementModels?: MethodMeasurementModel[];
+  coverage?: MethodCoverage;
 }): Promise<number> {
   const name = `Método Teste ${params.nameSuffix ?? params.orgId}`;
   const [row] = await withStatusRepair((tx) =>
@@ -53,8 +205,9 @@ async function seedMethod(params: {
         status: params.status,
         dataFields: params.dataFields ?? MINIMAL_DATA_FIELDS,
         formulas: params.formulas ?? [],
+        measurementModels: params.measurementModels ?? [],
+        coverage: params.coverage ?? null,
         validations: [],
-        accreditedScope: false,
         createdBy: params.createdBy,
         technicalReviewedBy: params.technicalReviewedBy ?? null,
       })
@@ -235,6 +388,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       orgId: "org-sm3",
       createdBy: org.userId,
       status: "TECHNICAL_REVIEWED",
+      ...CERTIFIABLE_METHOD,
       technicalReviewedBy: org.userId,
       assetTypeId,
     });
@@ -243,7 +397,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     const res = await methodsRouter.request(`/${methodId}/quality-approve`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { x: 1.0 } }),
+      body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
     });
 
     expect(res.status).toBe(200);
@@ -310,7 +464,6 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
         dataFields: MINIMAL_DATA_FIELDS,
         formulas: [],
         validations: [],
-        accreditedScope: false,
       }),
     });
 
@@ -378,6 +531,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       orgId: "org-fe",
       createdBy: ownerAId,
       status: "TECHNICAL_REVIEWED",
+      ...CERTIFIABLE_METHOD,
       technicalReviewedBy: ownerAId,
       assetTypeId,
     });
@@ -388,7 +542,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ sampleData: { x: 1.0 } }),
+        body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
       },
     );
     expect(selfApproveRes.status).toBe(400);
@@ -407,7 +561,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ sampleData: { x: 1.0 } }),
+        body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
       },
     );
     expect(distinctRes.status).toBe(200);
@@ -438,6 +592,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       orgId: "org-pub",
       createdBy: ownerAId,
       status: "TECHNICAL_REVIEWED",
+      ...CERTIFIABLE_METHOD,
       technicalReviewedBy: ownerAId,
       assetTypeId,
     });
@@ -446,7 +601,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     const selfPublishRes = await methodsRouter.request(`/${methodId}/publish`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { x: 1.0 } }),
+      body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
     });
     expect(selfPublishRes.status).toBe(400);
     const selfPublishBody = await selfPublishRes.json();
@@ -462,7 +617,7 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     const distinctRes = await methodsRouter.request(`/${methodId}/publish`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { x: 1.0 } }),
+      body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
     });
     expect(distinctRes.status).toBe(200);
     const distinctBody = await distinctRes.json();
@@ -604,30 +759,37 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     });
   });
 
-  const DIMENSIONALLY_BAD_DATA_FIELDS: MethodInputField[] = [
-    {
-      key: "massa",
-      label: "Massa",
-      type: "number",
-      required: true,
-      unit: "g",
-      defaultValue: 0.0,
-    },
-    {
-      key: "tensao",
-      label: "Tensão",
-      type: "number",
-      required: true,
-      unit: "V",
-      defaultValue: 0.0,
-    },
-  ];
-  const DIMENSIONALLY_BAD_FORMULAS: MethodFormula[] = [
-    { outputKey: "erro", expression: "massa + tensao", unit: "g" },
-  ];
+  const DIMENSIONALLY_BAD_DATA_FIELDS: MethodInputField[] =
+    MethodInputFieldSchema.array().parse([
+      {
+        key: "massa",
+        label: "Massa",
+        type: "number",
+        required: true,
+        unit: "g",
+        defaultValue: 0.0,
+      },
+      {
+        key: "tensao",
+        label: "Tensão",
+        type: "number",
+        required: true,
+        unit: "V",
+        defaultValue: 0.0,
+      },
+    ]);
+  const DIMENSIONALLY_BAD_FORMULAS: MethodFormula[] =
+    MethodFormulaSchema.array().parse([
+      { outputKey: "erro", expression: "massa + tensao", unit: "g" },
+    ]);
   const DIMENSIONALLY_BAD_FORMULA = {
     dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
     formulas: DIMENSIONALLY_BAD_FORMULAS,
+  };
+  const INCOHERENT_CERTIFIABLE_METHOD = {
+    dataFields: [...CERTIFIABLE_DATA_FIELDS, ...DIMENSIONALLY_BAD_DATA_FIELDS],
+    formulas: [...CERTIFIABLE_FORMULAS, ...DIMENSIONALLY_BAD_FORMULAS],
+    coverage: CERTIFIABLE_METHOD.coverage,
   };
 
   const MAGNUS_METHOD = {
@@ -828,15 +990,16 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       status: "DRAFT",
       nameSuffix: "ra-incoerente",
       assetTypeId,
-      dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
-      formulas: DIMENSIONALLY_BAD_FORMULAS,
+      ...INCOHERENT_CERTIFIABLE_METHOD,
     });
 
     loginAs({ userId: org.userId, organizationId: org.orgId });
     const res = await methodsRouter.request(`/${methodId}/request-approval`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { massa: 10, tensao: 5 } }),
+      body: JSON.stringify({
+        sampleData: { ...CERTIFIABLE_SAMPLE, massa: 10, tensao: 5 },
+      }),
     });
 
     expect(res.status).toBe(422);
@@ -872,15 +1035,16 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       technicalReviewedBy: org.userId,
       assetTypeId,
       nameSuffix: "qa-incoerente",
-      dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
-      formulas: DIMENSIONALLY_BAD_FORMULAS,
+      ...INCOHERENT_CERTIFIABLE_METHOD,
     });
 
     loginAs({ userId: ownerId, organizationId: "org-dim-qa" });
     const res = await methodsRouter.request(`/${methodId}/quality-approve`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { massa: 10, tensao: 5 } }),
+      body: JSON.stringify({
+        sampleData: { ...CERTIFIABLE_SAMPLE, massa: 10, tensao: 5 },
+      }),
     });
 
     expect(res.status).toBe(422);
@@ -916,15 +1080,16 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
       technicalReviewedBy: org.userId,
       assetTypeId,
       nameSuffix: "pub-incoerente",
-      dataFields: DIMENSIONALLY_BAD_DATA_FIELDS,
-      formulas: DIMENSIONALLY_BAD_FORMULAS,
+      ...INCOHERENT_CERTIFIABLE_METHOD,
     });
 
     loginAs({ userId: publisherId, organizationId: "org-dim-pub" });
     const res = await methodsRouter.request(`/${methodId}/publish`, {
       method: "POST",
       headers: JSON_HEADERS,
-      body: JSON.stringify({ sampleData: { massa: 10, tensao: 5 } }),
+      body: JSON.stringify({
+        sampleData: { ...CERTIFIABLE_SAMPLE, massa: 10, tensao: 5 },
+      }),
     });
 
     expect(res.status).toBe(422);
@@ -943,5 +1108,271 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
     expect(row?.status).toBe("TECHNICAL_REVIEWED");
     expect(row?.status).not.toBe("PUBLISHED");
     expect(row?.publishedAt).toBeNull();
+  });
+});
+
+describe("approval of a method version whose first-order interval is in doubt", () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  async function doubtedWorld(orgId: string) {
+    const org = await seedOrgWithPro({
+      orgId,
+      userId: `user-admin-${orgId}`,
+      role: "admin",
+    });
+    const approverId = `user-owner-${orgId}`;
+    await seedExtraMember({ userId: approverId, orgId, role: "owner" });
+    const methodId = await seedMethod({
+      orgId,
+      createdBy: org.userId,
+      status: "TECHNICAL_REVIEWED",
+      technicalReviewedBy: org.userId,
+      assetTypeId: await seedAssetType(),
+      nameSuffix: orgId,
+      ...DOUBTED_METHOD,
+    });
+    return { org, approverId, methodId };
+  }
+
+  function post(methodId: number, action: string, sampleData: unknown) {
+    return methodsRouter.request(`/${methodId}/${action}`, {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ sampleData }),
+    });
+  }
+
+  async function settledRun(methodId: number) {
+    for (let attempt = 0; attempt < 600; attempt += 1) {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      const [run] = await db
+        .select()
+        .from(methodMonteCarloRun)
+        .where(eq(methodMonteCarloRun.methodId, methodId));
+      if (run && run.status !== "QUEUED" && run.status !== "RUNNING") {
+        return run;
+      }
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error("the Monte Carlo run did not settle");
+  }
+
+  async function validated(methodId: number, sampleData: unknown) {
+    const queued = await post(methodId, "monte-carlo-validation", sampleData);
+    expect(queued.status).toBe(200);
+    expect(await queued.json()).toMatchObject({ status: "QUEUED" });
+    return settledRun(methodId);
+  }
+
+  async function stored(methodId: number) {
+    const [row] = await db
+      .select({
+        status: calibrationMethod.status,
+        publishedAt: calibrationMethod.publishedAt,
+        monteCarloValidation: calibrationMethod.monteCarloValidation,
+      })
+      .from(calibrationMethod)
+      .where(eq(calibrationMethod.id, methodId));
+    return row;
+  }
+
+  it("a doubted method is not approved or published without a current Monte Carlo validation, and a validation of other data is not current", async () => {
+    const { org, approverId, methodId } = await doubtedWorld("org-mc-req");
+
+    loginAs({ userId: approverId, organizationId: "org-mc-req" });
+    for (const action of ["quality-approve", "publish"]) {
+      const refused = await post(methodId, action, DOUBTED_SAMPLE);
+      expect(refused.status, action).toBe(400);
+      expect((await refused.json()).code, action).toBe(
+        "method_monte_carlo_validation_required",
+      );
+    }
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-req" });
+    expect(
+      await validated(methodId, {
+        pontos: [{ nominal: "20", indicacao: "20.1" }],
+      }),
+    ).toMatchObject({ status: "COMPLETED" });
+
+    loginAs({ userId: approverId, organizationId: "org-mc-req" });
+    const stale = await post(methodId, "quality-approve", DOUBTED_SAMPLE);
+    expect(stale.status).toBe(400);
+    expect((await stale.json()).code).toBe(
+      "method_monte_carlo_validation_required",
+    );
+    expect(await stored(methodId)).toMatchObject({
+      status: "TECHNICAL_REVIEWED",
+      publishedAt: null,
+    });
+  });
+
+  it("a Monte Carlo validation that shows the GUM interval shorter refuses approval and publication (method_monte_carlo_optimistic), and the record stays with the method", async () => {
+    const { org, approverId, methodId } = await doubtedWorld("org-mc-opt");
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-opt" });
+    expect(await validated(methodId, DOUBTED_SAMPLE)).toMatchObject({
+      status: "COMPLETED",
+      verdict: "optimistic",
+    });
+    const record = (await stored(methodId))?.monteCarloValidation;
+    expect(record).toMatchObject({
+      verdict: "optimistic",
+      ranBy: org.userId,
+      runs: [
+        {
+          modelKey: "erro",
+          row: 0,
+          outcome: { kind: "run", assessment: { outcome: "optimistic" } },
+        },
+      ],
+    });
+
+    loginAs({ userId: approverId, organizationId: "org-mc-opt" });
+    for (const action of ["quality-approve", "publish"]) {
+      const refused = await post(methodId, action, DOUBTED_SAMPLE);
+      expect(refused.status, action).toBe(400);
+      expect((await refused.json()).code, action).toBe(
+        "method_monte_carlo_optimistic",
+      );
+    }
+    expect(await stored(methodId)).toMatchObject({
+      status: "TECHNICAL_REVIEWED",
+      publishedAt: null,
+      monteCarloValidation: { verdict: "optimistic" },
+    });
+
+    const [audit] = await db
+      .select({ changes: methodAuditLog.changes })
+      .from(methodAuditLog)
+      .where(
+        and(
+          eq(methodAuditLog.methodId, methodId),
+          eq(methodAuditLog.action, "monte_carlo_validation"),
+        ),
+      );
+    expect(audit?.changes).toMatchObject({ verdict: "optimistic", runs: 1 });
+  });
+
+  it("a laboratory validates one method at a time: a second request waits for the queued run, which can be cancelled, and a scenario beyond the bounds is refused with its sentence", async () => {
+    const { org, methodId } = await doubtedWorld("org-mc-busy");
+    const [seeded] = await db
+      .select({ assetTypeId: calibrationMethod.assetTypeId })
+      .from(calibrationMethod)
+      .where(eq(calibrationMethod.id, methodId));
+    const otherId = await seedMethod({
+      orgId: "org-mc-busy",
+      createdBy: org.userId,
+      status: "TECHNICAL_REVIEWED",
+      technicalReviewedBy: org.userId,
+      assetTypeId: seeded?.assetTypeId ?? null,
+      nameSuffix: "org-mc-busy-other",
+      ...DOUBTED_METHOD,
+    });
+    await db.insert(methodMonteCarloRun).values({
+      organizationId: "org-mc-busy",
+      methodId: otherId,
+      contentFingerprint: "queued-elsewhere",
+      scenarios: [],
+      requestedBy: org.userId,
+    });
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-busy" });
+    const busy = await post(methodId, "monte-carlo-validation", DOUBTED_SAMPLE);
+    expect(busy.status).toBe(409);
+    expect((await busy.json()).code).toBe("method_monte_carlo_lab_busy");
+    const again = await post(otherId, "monte-carlo-validation", DOUBTED_SAMPLE);
+    expect(again.status).toBe(409);
+    expect((await again.json()).code).toBe("method_monte_carlo_running");
+
+    const cancelled = await methodsRouter.request(
+      `/${otherId}/monte-carlo-run/cancel`,
+      { method: "POST", headers: JSON_HEADERS },
+    );
+    expect(cancelled.status).toBe(200);
+    expect(await cancelled.json()).toMatchObject({ status: "CANCELLED" });
+
+    const tooMany = await post(methodId, "monte-carlo-validation", {
+      pontos: Array.from({ length: 65 }, () => ({
+        nominal: "20",
+        indicacao: "20.1",
+      })),
+    });
+    expect(tooMany.status).toBe(400);
+    expect((await tooMany.json()).code).toBe(
+      "method_monte_carlo_too_much_work",
+    );
+
+    const latest = await methodsRouter.request(`/${otherId}/monte-carlo-run`);
+    expect(await latest.json()).toMatchObject({ status: "CANCELLED" });
+  });
+
+  it("a validation optimistic only through the t distribution of a Type A input is approved with the approver's confirmation, which the publication evidence and the audit record, and refused without it", async () => {
+    const { org, approverId, methodId } = await doubtedWorld("org-mc-typea");
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-typea" });
+    expect(await validated(methodId, DOUBTED_SAMPLE)).toMatchObject({
+      status: "COMPLETED",
+      verdict: "optimistic",
+    });
+    const record = (await stored(methodId))?.monteCarloValidation;
+    await db
+      .update(calibrationMethod)
+      .set({
+        monteCarloValidation: {
+          ...(typeof record === "object" && record !== null ? record : {}),
+          verdict: "optimisticTypeA",
+        },
+      })
+      .where(eq(calibrationMethod.id, methodId));
+
+    loginAs({ userId: approverId, organizationId: "org-mc-typea" });
+    const refused = await post(methodId, "quality-approve", DOUBTED_SAMPLE);
+    expect(refused.status).toBe(400);
+    expect((await refused.json()).code).toBe(
+      "method_monte_carlo_type_a_unconfirmed",
+    );
+
+    const approved = await methodsRouter.request(
+      `/${methodId}/quality-approve`,
+      {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          sampleData: DOUBTED_SAMPLE,
+          confirmsMonteCarloFinding: true,
+        }),
+      },
+    );
+    expect(approved.status).toBe(200);
+    const [row] = await db
+      .select({
+        status: calibrationMethod.status,
+        publicationEvidence: calibrationMethod.publicationEvidence,
+      })
+      .from(calibrationMethod)
+      .where(eq(calibrationMethod.id, methodId));
+    expect(row?.status).toBe("PUBLISHED");
+    expect(row?.publicationEvidence).toMatchObject({
+      monteCarloConfirmation: {
+        finding: "optimisticTypeA",
+        confirmedBy: approverId,
+      },
+    });
+    const [audit] = await db
+      .select({ changes: methodAuditLog.changes })
+      .from(methodAuditLog)
+      .where(
+        and(
+          eq(methodAuditLog.methodId, methodId),
+          eq(methodAuditLog.action, "quality_approve"),
+        ),
+      );
+    expect(audit?.changes).toMatchObject({
+      monteCarloConfirmation: "optimisticTypeA",
+    });
   });
 });

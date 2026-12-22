@@ -7,6 +7,7 @@
 //! | source | kurtosis |
 //! | --- | --- |
 //! | rectangular, triangular, U-shaped (any ν) | 9/5, 12/5, 3/2 |
+//! | trapezoidal, curvilinear trapezoid (any ν) | the uncertainty layer's exact kurtosis (`gum::source`), then the nearest double |
 //! | standard, normal, Type A with ν infinite | 3 |
 //! | standard, normal, Type A with a finite ν above 4 | 3 + 6/(ν − 4), exact, then the nearest double |
 //! | standard, normal, Type A with ν of 4 or fewer; custom | 3, and `DIAG_SECOND_ORDER_KURTOSIS_ASSUMED` |
@@ -21,17 +22,26 @@
 //! certificate's u_c² and only Δ is binary64; `relativeIncrease` is null
 //! exactly when that u_c² is zero.
 //!
+//! Quantities joined by relationships are one group each, taken as jointly
+//! normal: their covariance matrix (each entry the double nearest to the
+//! exact covariance, with its distance as its bound) goes to the
+//! second-order layer, which whitens them (`second_order::whiten`, SPEC 6).
+//! Those whose own distribution is not normal are named in
+//! `DIAG_SECOND_ORDER_CORRELATED_INPUTS`, and their kurtoses are not used.
+//!
+//! The error of every elementary call the bounds read is proved by the exact
+//! layer (`second_order::ExactCertificates`), charged to the request's work
+//! budget: spending it is `ERR_WORK_EXCEEDED` at `options.secondOrder`.
+//!
 //! Two checks guard the figures (PROTOCOL section 7), and the assessment is
 //! reported only when both pass. The second-order layer's bounds
 //! ([`second_order::imprecision`]) bound every figure, the second and third
 //! derivatives included, so they see a cancellation inside the Taylor passes
-//! that nothing else can; but they are only as good as their assumptions (the
-//! accuracy of the elementary functions) and they bound the binary64 program,
-//! not its agreement with the exact model. [`believed`] compares y and the
+//! that nothing else can; but they bound the binary64 program, not its
+//! agreement with the exact model. [`believed`] compares y and the
 //! first-order terms with the exact ones, so it sees a binary64 program that
 //! computes something else (a step whose jump the binary64 argument crosses, a
-//! sum that loses a term) and a function less accurate than assumed; but it
-//! sees nothing beyond the first derivatives. Each figure is then written
+//! sum that loses a term); but it sees nothing beyond the first derivatives. Each figure is then written
 //! through its bound ([`second_order::bounded_text`]).
 
 use std::cmp::Ordering;
@@ -43,8 +53,8 @@ use crate::protocol::{
 };
 use crate::real::{Exact, RealError, Work};
 use crate::second_order::{
-    self, ARCSINE_KURTOSIS, Input, NORMAL_KURTOSIS, Options, Outcome as Assessed,
-    RECTANGULAR_KURTOSIS, SecondOrder, SecondOrderError, TRIANGULAR_KURTOSIS,
+    self, ARCSINE_KURTOSIS, Bounded, ExactCertificates, Group, Input, NORMAL_KURTOSIS, Options,
+    Outcome as Assessed, RECTANGULAR_KURTOSIS, SecondOrder, SecondOrderError, TRIANGULAR_KURTOSIS,
 };
 
 use super::convert::{self, nearest_f64};
@@ -79,13 +89,25 @@ pub fn distance_bound(exact: &Exact, binary: f64, work: &mut Work) -> Result<f64
     })
 }
 
-/// The kurtosis of a quantity, and whether it was assumed.
-fn kurtosis(kind: UncertaintyKind, dof: &Dof, work: &mut Work) -> Result<(f64, bool), RealError> {
+/// The kurtosis of a quantity, and whether it was assumed. `exact` is the
+/// uncertainty layer's exact kurtosis of a trapezoidal or curvilinear
+/// trapezoidal source (`None` at a variance of zero, where none is needed).
+fn kurtosis(
+    kind: UncertaintyKind,
+    dof: &Dof,
+    exact: Option<&Exact>,
+    work: &mut Work,
+) -> Result<(f64, bool), RealError> {
     match kind {
         UncertaintyKind::Rectangular => return Ok((RECTANGULAR_KURTOSIS, false)),
         UncertaintyKind::Triangular => return Ok((TRIANGULAR_KURTOSIS, false)),
         UncertaintyKind::UShaped => return Ok((ARCSINE_KURTOSIS, false)),
-        UncertaintyKind::Custom => return Ok((NORMAL_KURTOSIS, true)),
+        UncertaintyKind::Custom | UncertaintyKind::Influences => {
+            return Ok((NORMAL_KURTOSIS, true));
+        }
+        UncertaintyKind::Trapezoidal | UncertaintyKind::CurvilinearTrapezoid => {
+            return Ok((exact.map_or(NORMAL_KURTOSIS, nearest_f64), false));
+        }
         UncertaintyKind::Standard | UncertaintyKind::Normal | UncertaintyKind::TypeA => {}
     }
     let Dof::Finite(nu) = dof else {
@@ -115,6 +137,62 @@ fn not_reported(reason: &str, diagnostics: &mut Vec<Diagnostic>) -> Assessment {
         numbers: None,
         computed: None,
     }
+}
+
+/// The covariance matrix of each group of correlated quantities, each entry
+/// the double nearest to the exact covariance (the variance on the
+/// diagonal) with a bound on its distance to it; `None` when an entry is
+/// beyond binary64.
+fn covariance_groups(
+    solved: &Solved<'_>,
+    joined: &[Vec<usize>],
+    work: &mut Work,
+) -> Result<Option<Vec<Group>>, RealError> {
+    let pairs: std::collections::BTreeMap<(usize, usize), &Exact> = solved
+        .prepared
+        .covariances
+        .entries
+        .iter()
+        .map(|entry| {
+            let pair = (entry.first.min(entry.second), entry.first.max(entry.second));
+            (pair, &entry.value)
+        })
+        .collect();
+    let mut groups = Vec::with_capacity(joined.len());
+    for members in joined {
+        let mut covariance = Vec::with_capacity(members.len().saturating_mul(members.len()));
+        for &row in members {
+            for &column in members {
+                let exact = if row == column {
+                    solved
+                        .prepared
+                        .quantities
+                        .get(row)
+                        .map(|quantity| quantity.resolved.variance.clone())
+                } else {
+                    Some(
+                        pairs
+                            .get(&(row.min(column), row.max(column)))
+                            .map_or_else(Exact::zero, |value| (*value).clone()),
+                    )
+                };
+                let exact = exact.ok_or(RealError::Internal {
+                    what: "calc.secondOrderGroup",
+                })?;
+                let value = nearest_f64(&exact);
+                if !value.is_finite() {
+                    return Ok(None);
+                }
+                let bound = distance_bound(&exact, value, work)?;
+                covariance.push(Bounded { value, bound });
+            }
+        }
+        groups.push(Group {
+            members: members.clone(),
+            covariance,
+        });
+    }
+    Ok(Some(groups))
 }
 
 /// The reason of `DIAG_SECOND_ORDER_UNAVAILABLE` when binary64 does not hold
@@ -260,15 +338,27 @@ fn written(value: f64, bound: f64, site: &'static str) -> Outcome<String> {
         .ok_or_else(|| internal_error(site))
 }
 
-/// The assessment, its diagnostics pushed onto `diagnostics`.
+/// The assessment, its diagnostics pushed onto `diagnostics`, charged to
+/// `work_left` (the work left of the request's second-order limit; an
+/// assessment that needs more is refused).
 pub fn assess(
     solved: &Solved<'_>,
     work: &mut Work,
+    work_left: &mut u64,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Outcome<Assessment> {
     let mut inputs = Vec::with_capacity(solved.symbols.len());
     let mut assumed = Vec::new();
     let mut finite = true;
+    // The quantities joined by relationships: one group each, taken as
+    // jointly normal (`second_order::whiten`); their own kurtoses are not
+    // used, and those whose own distribution is not normal are named.
+    let joined: Vec<Vec<usize>> = super::monte_carlo::groups(solved)
+        .into_iter()
+        .filter(|group| group.len() > 1)
+        .collect();
+    let in_group = |index: usize| joined.iter().any(|group| group.contains(&index));
+    let mut taken_normal = Vec::new();
     let lines = solved
         .symbols
         .iter()
@@ -286,11 +376,26 @@ pub fn assess(
         let (value, kurtosis_assumed) = kurtosis(
             source.uncertainty.kind(),
             &quantity.resolved.degrees_of_freedom,
+            quantity.resolved.kurtosis.as_ref(),
             work,
         )
         .map_err(|error| real_error(&error, &path))?;
-        if included && kurtosis_assumed && !quantity.resolved.variance.is_zero() {
-            assumed.push(symbol.clone());
+        let grouped = in_group(index);
+        if included && !quantity.resolved.variance.is_zero() {
+            if grouped {
+                let normal = matches!(
+                    source.uncertainty.kind(),
+                    UncertaintyKind::Standard
+                        | UncertaintyKind::Normal
+                        | UncertaintyKind::TypeA
+                        | UncertaintyKind::Custom
+                ) && (value == NORMAL_KURTOSIS || kurtosis_assumed);
+                if !normal {
+                    taken_normal.push(symbol.clone());
+                }
+            } else if kurtosis_assumed {
+                assumed.push(symbol.clone());
+            }
         }
         let estimate = nearest_f64(&quantity.estimate);
         let uncertainty = nearest_f64(&quantity.resolved.standard_uncertainty);
@@ -338,6 +443,20 @@ pub fn assess(
             Params::new().list("quantities", assumed),
         ));
     }
+    if solved.prepared.covariances.declared > 0 {
+        diagnostics.push(Diagnostic::new(
+            DiagnosticCode::SecondOrderCorrelatedInputs,
+            Params::new()
+                .int("count", solved.prepared.covariances.declared)
+                .list("quantities", taken_normal),
+        ));
+    }
+    let groups = match covariance_groups(solved, &joined, work) {
+        Ok(Some(groups)) => groups,
+        Ok(None) => return Ok(unavailable(second_order::Reason::Overflow, diagnostics)),
+        Err(error) if is_size(&error) => return Ok(not_reported(PRECISION, diagnostics)),
+        Err(error) => return Err(real_error(&error, "input.relationships")),
+    };
     let first_order_variance = nearest_f64(&solved.gum.combined.combined_variance);
     if !finite || !first_order_variance.is_finite() {
         return Ok(unavailable(second_order::Reason::Overflow, diagnostics));
@@ -355,13 +474,19 @@ pub fn assess(
         }
     }
     let options = Options {
-        work_limit: second_order::DEFAULT_WORK_LIMIT,
+        work_limit: *work_left,
         left_out_variance: 0.0,
         first_order_variance: Some(first_order_variance),
+        groups,
     };
-    let assessment = match second_order::assess(solved.formula, &inputs, &options) {
-        Ok(assessment) => assessment,
-        Err(SecondOrderError::WorkExceeded { .. }) => {
+    let mut certificates = ExactCertificates::new(work);
+    let assessed = second_order::assess(solved.formula, &inputs, &options, &mut certificates);
+    let assessment = match assessed {
+        Ok(assessment) => {
+            *work_left = work_left.saturating_sub(assessment.work);
+            assessment
+        }
+        Err(SecondOrderError::WorkExceeded { .. } | SecondOrderError::BudgetSpent) => {
             return Err(ProtocolError::new(
                 ErrorCode::WorkExceeded,
                 "options.secondOrder",

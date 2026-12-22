@@ -39,7 +39,7 @@ import {
   certifiableJobResults,
   certifiableMethodSnapshot,
   certifiableReviewJob,
-  withConformityMargins,
+  withRecordedConformity,
 } from "../../../../test/integration/certifiable-job";
 
 const mocks = vi.hoisted(() => {
@@ -233,6 +233,7 @@ async function releaseAuditRows(id: number) {
     .select({
       action: jobAuditLog.action,
       performedBy: jobAuditLog.performedBy,
+      changes: jobAuditLog.changes,
     })
     .from(jobAuditLog)
     .where(eq(jobAuditLog.jobId, id));
@@ -243,7 +244,11 @@ type Outcome = { approved: true } | { approved: false; code: string };
 
 type EntryPoint = {
   name: "cloud route" | "public API";
-  approve: (jobId: number, userId: string) => Promise<Outcome>;
+  approve: (
+    jobId: number,
+    userId: string,
+    body?: Record<string, unknown>,
+  ) => Promise<Outcome>;
   approvedStatus: "GENERATING_PDF";
 };
 
@@ -255,12 +260,12 @@ const REFUSAL_CODES: Record<string, string> = {
 const cloud: EntryPoint = {
   name: "cloud route",
   approvedStatus: "GENERATING_PDF",
-  async approve(jobId, userId) {
+  async approve(jobId, userId, request = {}) {
     loginPerRequestHeader(ORG);
     const res = await jobsRouter.request(`/${jobId}/approve`, {
       method: "POST",
       headers: { ...JSON_HEADERS, "x-test-user-id": userId },
-      body: JSON.stringify({}),
+      body: JSON.stringify(request),
     });
     if (res.status === 200) return { approved: true };
     const body: { code?: string } = await res.json();
@@ -311,13 +316,13 @@ function publicRequest(
 const publicApi: EntryPoint = {
   name: "public API",
   approvedStatus: "GENERATING_PDF",
-  async approve(jobId, userId) {
+  async approve(jobId, userId, request = {}) {
     const key = await seedKeyFor(userId);
     const res = await publicRequest(
       key.rawKey,
       `/jobs/${jobId}/approve`,
       "POST",
-      {},
+      request,
     );
     if (res.status === 200) return { approved: true };
     const body: { error: { code: string } } = await res.json();
@@ -433,8 +438,10 @@ describe("approval policy — one policy across every entry point", () => {
       {
         gap: "expanded_uncertainty_not_k_times_uc",
         tableKey: "pontos",
+        tableLabel: "Pontos",
         phase: null,
         row: 0,
+        point: { value: "10.00", unit: "g" },
         expandedUncertainty: "0.15",
         coverageFactorTimesCombined: "0.1",
       },
@@ -456,7 +463,7 @@ describe("approval policy — one policy across every entry point", () => {
               tableKey: "pontos",
               phase: null,
               rows: [
-                { coverageFactor: "2.00", effectiveDegreesOfFreedom: null },
+                { coverageFactor: "2.00", effectiveDegreesOfFreedom: "∞" },
               ],
             },
           ],
@@ -543,10 +550,62 @@ describe("approval policy — one policy across every entry point", () => {
   );
 
   eachEntryPoint(
+    "a result whose first-order interval is in doubt in a way the method's Monte Carlo validation never examined is released only with the approver's recorded confirmation naming it",
+    async (entry) => {
+      const results = certifiableJobResults();
+      const jobId = await seedReviewJob(fixture, {
+        results: {
+          ...results,
+          __compiledExecution: {
+            coverage: { kind: "factor", factor: "2", probability: "0.9545" },
+            measurementModelResults: [
+              {
+                key: "erro_secundario",
+                result: {
+                  value: "0.1",
+                  combinedStandardUncertainty: "0.05",
+                  expandedUncertainty: "0.1",
+                  coverageFactor: "2",
+                  coverageProbability: "0.9545",
+                  effectiveDegreesOfFreedom: "Infinity",
+                  diagnostics: [
+                    { code: "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION" },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      });
+
+      await expect(entry.approve(jobId, CHECKER)).resolves.toEqual({
+        approved: false,
+        code: "unexamined_first_order_doubt",
+      });
+      expect((await readJob(jobId)).status).toBe("REVIEW");
+      expect(await releaseAuditRows(jobId)).toHaveLength(0);
+
+      await expect(
+        entry.approve(jobId, CHECKER, { unexaminedDoubtsConfirmed: true }),
+      ).resolves.toEqual({ approved: true });
+      const [release] = await releaseAuditRows(jobId);
+      expect(release?.changes).toMatchObject({
+        unexaminedDoubtsConfirmed: ["DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION"],
+      });
+    },
+  );
+
+  eachEntryPoint(
     "REQ-APPROVAL-004: out-of-limits environment without a justification blocks the release",
     async (entry) => {
       const jobId = await seedReviewJob(fixture, {
         environmentalSnapshot: {
+          temperature: "30",
+          humidity: "50",
+          pressure: null,
+          recordedAt: "2026-06-25T12:00:00.000Z",
+          recordedBy: "tech",
+          limits: null,
           withinLimits: false,
           outOfLimitsJustification: null,
         },
@@ -1228,7 +1287,7 @@ async function ootRows(jobId: number) {
 
 function nonConformingJob(fixture: Fixture) {
   return seedReviewJob(fixture, {
-    ...withConformityMargins([0.2, -0.1]),
+    ...withRecordedConformity([0.2, -0.1]),
     performedAt: new Date("2026-03-01T10:00:00.000Z"),
   });
 }
@@ -1287,7 +1346,7 @@ describe("post-approval effects are atomic with the approval (roadmap 2 B2, Q39)
 
   it("B2: a conforming approval writes the date advance but no OOT event and no customer alert", async () => {
     const jobId = await seedReviewJob(fixture, {
-      ...withConformityMargins([0.2, 0.1]),
+      ...withRecordedConformity([0.2, 0.1]),
     });
 
     await expect(cloud.approve(jobId, CHECKER)).resolves.toEqual({

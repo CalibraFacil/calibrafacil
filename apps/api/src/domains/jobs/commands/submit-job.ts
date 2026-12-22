@@ -1,3 +1,4 @@
+import { nominalBoundWeightRefusal } from "./weight-fitness-refusal";
 import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
 import { certificateResultGapsOfJob } from "@calibra-facil/jobs-core/certificate-input";
 import { engineCoverageFactorOf } from "@calibra-facil/method-definition";
@@ -159,6 +160,7 @@ export type JobExecutionResult =
     }
   | { status: "asset_unavailable"; error: DomainError }
   | { status: "record_incomplete"; error: DomainError }
+  | { status: "weight_unfit"; error: DomainError }
   | {
       status: "official_execution_failed";
       failure: OfficialExecutionFailure;
@@ -511,6 +513,14 @@ async function runJobExecutionIn(
     existing.methodSnapshot,
   );
 
+  if (isSubmit) {
+    const unfit = nominalBoundWeightRefusal(
+      existing.methodSnapshot.dataFields,
+      nextData,
+    );
+    if (unfit) return { status: "weight_unfit", error: unfit };
+  }
+
   const reconciledMethod = await reconcileMethodSnapshotEngine({
     methodSnapshot: existing.methodSnapshot,
     organizationId,
@@ -575,7 +585,7 @@ async function runJobExecutionIn(
         assetSnapshot: nextAssetSnapshot,
       },
       engineCoverageFactorOf(command.engine),
-    ).filter((gap) => gap.gap !== "no_results_table");
+    );
     if (gaps.length > 0) {
       return {
         status: "certificate_refused",

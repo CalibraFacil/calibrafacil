@@ -88,9 +88,11 @@ $$
 = \frac{(3{,}14333\ldots \times 10^{-8})^2}{(5 \times 10^{-9})^2 / 4} = 158{,}0887\ldots
 $$
 
-**6. O fator de abrangência e a incerteza expandida.** $k$ é o quantil t de Student com
-$\nu = 158{,}0887$ (sem truncar) para 95,45 %: $k = 2{,}015940$. Então
-$U = k \cdot u_c = 3{,}574150 \times 10^{-4}$ g.
+**6. O fator de abrangência e a incerteza expandida.** O método declara a regra truncada, a da
+EA e da Cgcre: $k$ é o quantil t de Student com $\nu = 158$, o inteiro abaixo de
+$\nu_{\text{eff}}$, para 95,45 %: $k = 2{,}015949$. Então
+$U = k \cdot u_c = 3{,}574166 \times 10^{-4}$ g. Com a regra fracionária, $k$ seria o quantil
+com $\nu = 158{,}0887$, $2{,}015940$.
 
 O motor devolve exatamente estes números, com 34 algarismos significativos:
 
@@ -100,8 +102,8 @@ O motor devolve exatamente estes números, com 34 algarismos significativos:
 | $u_c^2$            | 3.143333333333333333333333333333333E-8   |
 | $u_c$              | 0.0001772944819596293395405942275953199  |
 | $\nu_{\text{eff}}$ | 158.0887111111111111111111111111111      |
-| $k$                | 2.015939666335376468988005250836318      |
-| $U$                | 0.0003574149788047985935679442062247531  |
+| $k$                | 2.015948684150197886352873451415348      |
+| $U$                | 0.0003574165776136057646270140776073457  |
 
 e o orçamento, por grandeza, com a contribuição de cada uma para $u_c^2$ (a covariância
 dividida igualmente entre $m_A$ e $m_B$): $I$ 15,9 %, $m_A$ 40,7 %, $m_B$ 40,7 %,
@@ -217,7 +219,8 @@ observação dizendo isso. A generalização supõe que as incertezas das grande
 foram estimadas de forma independente; uma incerteza que é uma só estimativa usada duas vezes
 deve ser uma só grandeza no modelo.
 
-$\nu_{\text{eff}}$ é calculado exatamente e usado sem truncar.
+$\nu_{\text{eff}}$ é calculado exatamente e informado sem truncar; a regra do método decide em
+que graus de liberdade $k$ é tomado.
 
 ### Fator de abrangência e incerteza expandida
 
@@ -226,10 +229,27 @@ U = k \cdot u_c
 $$
 
 O fator $k$ não é fixo em 2. No modelo de medição, $k$ é o quantil da distribuição t de Student
-com $\nu_{\text{eff}}$ graus de liberdade, **real, não truncado**, para a probabilidade de
-abrangência $p$ declarada, de modo que $P(\lvert t \rvert \le k) = p$; com
-$\nu_{\text{eff}} = \infty$, é o quantil da distribuição normal. O método declara $p$, ou fixa
-$k$: uma das duas coisas, sempre. Não existe uma probabilidade padrão que o motor suponha.
+para a probabilidade de abrangência $p$ declarada, de modo que $P(\lvert t \rvert \le k) = p$,
+nos graus de liberdade que a **regra declarada pelo método** dá: **truncada**, o
+$\nu_{\text{eff}}$ truncado para o inteiro imediatamente inferior, como a EA-4/02 e a
+NIT-DICLA-021 leem a sua tabela de fatores (é a regra dos modelos que acompanham a aplicação);
+ou **fracionária**, o próprio $\nu_{\text{eff}}$, que o GUM também admite. Com a regra
+truncada, um $\nu_{\text{eff}}$ abaixo de 1 é recusado: nenhuma tabela tem um inteiro abaixo
+de 1, e a mensagem pede mais leituras. Com $\nu_{\text{eff}} = \infty$, $k$ é o quantil da
+distribuição normal. O método declara $p$ e a regra, ou fixa $k$: uma das duas coisas, sempre.
+Não existe uma probabilidade nem uma regra padrão que o motor suponha. O resultado informa os
+graus de liberdade em que $k$ foi tomado, e o certificado imprime esses.
+
+Quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3
+dela), a saída tem a distribuição dessa contribuição, e o $k$ da distribuição t superestima
+$U$ em até cerca de 21 %. O motor identifica o caso, e o método declara o que fazer: o **fator
+da distribuição dominante** (1,65 para a retangular a 95 %), como fazem a EA-4/02 e a EURAMET
+cg-18, ou o **fator da distribuição t**, que é maior e cobre mais que a probabilidade
+declarada. Com o fator da distribuição, a aplicação pede ao motor o mesmo modelo com esse $k$
+fixo, e o certificado diz de que distribuição ele vem; ela o faz só quando esse fator cobre a
+probabilidade declarada a menos de 0,5 ponto percentual com as demais contribuições ao lado (uma
+retangular a 95,45 % cujas demais somam no máximo 0,114 dela) e mantém o fator de t fora disso; veja
+[Diagnósticos](../metodos/diagnosticos.mdx).
 
 $k$ calculado pelo motor (arredondado a duas casas):
 
@@ -254,7 +274,7 @@ $\nu = \infty$ o motor dá $k = 2{,}0000024$, que o certificado escreve 2,00.
 Num orçamento em fórmulas, `student_t_inverse_2t(1 - coverage_probability, veff)` descarta a
 parte fracionária de $\nu$ antes de calcular o quantil, como a função `TINV` das planilhas, para
 que o orçamento reproduza a planilha do laboratório. O $k$ desse caminho é o da tabela t no $\nu$
-inteiro.
+inteiro, e um método por fórmulas só declara a regra truncada (veja [Fórmulas](../metodos/formulas.mdx)).
 
 Uma incerteza combinada zero não é recusada: o resultado tem $\nu_{\text{eff}} = \infty$,
 $U = 0$ e a observação "A incerteza combinada é zero: nenhuma grandeza contribui com incerteza." $\nu_{\text{eff}}$ abaixo de 1 também
@@ -312,7 +332,10 @@ calibração traz Monte Carlo hoje.
 
 O registro da calibração e o certificado escrevem os números com o mesmo formatador, a partir do
 mesmo texto decimal exato, então os dois nunca discordam de um algarismo. Os valores guardados
-pelo motor não mudam. O arredondamento é ao mais próximo, com a metade para longe do zero.
+pelo motor não mudam. O arredondamento é uma só regra, em um só lugar: ao mais próximo, e um
+empate exato (o algarismo a retirar é 5 seguido só de zeros) vai para o algarismo par (1,25 vira
+1,2; 1,35 vira 1,4), a regra da ABNT NBR 5891 e a que a ISO 80000-1, citada pela ILAC-P14 e pela
+NIT-DICLA-021, prefere. Arredonda-se uma vez, do valor exato, depois de todos os cálculos.
 
 1. **Incerteza expandida $U$**: dois algarismos significativos, com o zero final mantido
    ($U$ = 0,000899841 vira 0,00090, nunca 0,0009), como pedem a NIT-DICLA-021 e a ILAC-P14.
@@ -329,13 +352,13 @@ pelo motor não mudam. O arredondamento é ao mais próximo, com a metade para l
    certificado seja verdadeira, isto é, que o fator de abrangência da probabilidade declarada
    com o $\nu$ impresso, arredondado a duas casas, seja o $k$ impresso. A partir de $10^6$,
    escreve-se ∞, e $k$ tem de ser o fator normal; acima de 100, >100, e $k$ tem de estar entre
-   o fator normal e o fator t com 100 graus; abaixo disso, o inteiro **truncado** (35,86 vira
-   35), que é o $\nu$ de uma fórmula com `student_t_inverse_2t`, porque essa função trunca. Um
-   modelo de medição calcula $k$ com o $\nu$ real, não inteiro: quando o inteiro não reproduz o
-   $k$ (com $\nu$ pequeno, perto de 2, o $k$ muda muito de um inteiro ao seguinte), imprime-se
-   o $\nu$ truncado no menor número de casas, de uma a quatro, que o reproduz (2,1247 vira
-   2,124). Se nenhum reproduz, o certificado não é emitido (veja
-   [Layout e numeração](../certificados/layout-e-numeracao.mdx)).
+   o fator normal e o fator t com 100 graus; abaixo disso, os graus de liberdade em que o
+   motor tomou $k$: com a regra truncada, o inteiro (35,86 vira 35), que o motor informa e que é
+   também o $\nu$ de uma fórmula com `student_t_inverse_2t`; com a regra fracionária, o $\nu$
+   truncado no menor número de casas, de uma a quatro, que reproduz o $k$ (2,1247 vira 2,124).
+   Se nenhum reproduz, o certificado não é emitido (veja
+   [Layout e numeração](../certificados/layout-e-numeracao.mdx)). Onde $k$ vem da distribuição de
+   uma contribuição dominante, nenhum $\nu$ é impresso.
 6. **Fator de abrangência $k$**: duas casas decimais (2,02).
 
 Os números saem sem separador de milhar, e um valor que arredonda para zero sai sem sinal. O
@@ -386,8 +409,9 @@ digitado.
 1. **Propagação de primeira ordem.** O resultado é o de primeira ordem. A avaliação de segunda
    ordem é informada ao lado dele e não muda $u_c$, $k$ nem $U$.
 2. **Saídas não gaussianas.** O motor deriva $k$ da distribuição t, ou usa um $k$ fixado. Ele
-   não faz a convolução de uma distribuição dominante (resultado retangular ou trapezoidal); nesse
-   caso o laboratório fixa $k$, como faz o modelo de multímetro do catálogo.
+   não faz a convolução de uma distribuição dominante (resultado retangular ou trapezoidal): o $k$
+   da distribuição t fica então acima do de 95 % dessa distribuição (1,65 para a retangular), o
+   que é conservador. Um $k$ menor exigiria Monte Carlo, que a aplicação ainda não pede.
 3. **Funções não suaves** só entram na propagação com coeficientes de sensibilidade informados.
 4. **A avaliação de segunda ordem** só é feita para grandezas independentes, e não é feita
    quando a dupla precisão não comporta o modelo.

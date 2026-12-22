@@ -62,7 +62,7 @@ pub fn model(shape: &ModelShape, rng: &mut Rng) -> String {
         }
         out.push('}');
     }
-    out.push_str(r#"},"coverageProbability":"0.95""#);
+    out.push_str(r#"},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional""#);
     if shape.all_pairs {
         out.push_str(r#","relationships":["#);
         let mut first = true;

@@ -100,6 +100,11 @@ const PRODUCER_FIXTURES = {
   "email domain health timer": { type: "EMAIL_DOMAIN_HEALTH" },
   "instrument catalog sync timer": { type: "INSTRUMENT_CATALOG_SYNC" },
   "retention sweep timer": { type: "RETENTION_SWEEP" },
+  "method Monte Carlo validation": {
+    type: "METHOD_MONTE_CARLO_VALIDATION",
+    runId: 7,
+    organizationId: "org_1",
+  },
 } satisfies Record<string, BackgroundJobMessage>;
 
 describe("background job union", () => {
@@ -130,7 +135,7 @@ describe("background job union", () => {
       schema.safeParse(undefined).success ? ["(omitted)"] : [],
     );
     expect(values).toEqual(["(omitted)"]);
-    expect(types).toHaveLength(18);
+    expect(types).toHaveLength(19);
   });
 
   it("REQ-Q-3 an unknown type is rejected with a reason naming it", () => {

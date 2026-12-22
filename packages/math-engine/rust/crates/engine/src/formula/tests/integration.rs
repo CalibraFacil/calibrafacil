@@ -120,8 +120,14 @@ fn monte_carlo_and_second_order_read_the_formula_layers_tree() {
                 }
             })
             .collect();
-        let assessment = second_order::assess(&formula, &second_inputs, &Options::default())
-            .unwrap_or_else(|e| panic!("{source}: {e}"));
+        let mut work = Work::new(crate::real::DEFAULT_WORK_LIMIT);
+        let assessment = second_order::assess(
+            &formula,
+            &second_inputs,
+            &Options::default(),
+            &mut second_order::ExactCertificates::new(&mut work),
+        )
+        .unwrap_or_else(|e| panic!("{source}: {e}"));
         let numbers = assessment
             .second_order()
             .unwrap_or_else(|| panic!("{source}: {assessment:?}"));

@@ -1,10 +1,12 @@
-import { withFormatLocale } from "../format";
+import { withFormatLocale } from "../format.js";
 import { describe, expect, it } from "vitest";
 
 import { parseDecimal, sameDecimalValue } from "./exact";
 import {
   formatAtDecimalPlaces,
   formatCoverageFactor,
+  approximateCoveragePercent,
+  formatConformancePercent,
   formatCoveragePercent,
   formatEffectiveDegreesOfFreedom,
   formatNominalPoint,
@@ -94,12 +96,16 @@ describe("rounding from 34-digit decimal text, exactly", () => {
     ).toBe("1,00");
     expect(
       formatAtDecimalPlaces("1.0050000000000000000000000000000000", 2),
+    ).toBe("1,00");
+    expect(
+      formatAtDecimalPlaces("1.0050000000000000000000000000000001", 2),
     ).toBe("1,01");
   });
 
-  it("rounds a half away from zero on both signs", () => {
-    expect(formatAtDecimalPlaces("0.125", 2)).toBe("0,13");
-    expect(formatAtDecimalPlaces("-0.125", 2)).toBe("-0,13");
+  it("rounds a half to the even digit on both signs", () => {
+    expect(formatAtDecimalPlaces("0.125", 2)).toBe("0,12");
+    expect(formatAtDecimalPlaces("-0.125", 2)).toBe("-0,12");
+    expect(formatAtDecimalPlaces("0.135", 2)).toBe("0,14");
   });
 
   it("puts the value on the grid U sets, from text with 34 significant digits", () => {
@@ -181,6 +187,16 @@ describe("the stated coverage probability", () => {
     expect(isProbabilityText(0.95)).toBe(false);
   });
 
+  it("states the whole percent a certificate calls approximate, never above the probability", () => {
+    expect(approximateCoveragePercent("0.9545")).toBe("95");
+    expect(approximateCoveragePercent("0.95")).toBe("95");
+    expect(approximateCoveragePercent("0.9973002039367398")).toBe("99");
+    expect(approximateCoveragePercent("0.6827")).toBe("68");
+    expect(approximateCoveragePercent("0.999")).toBe("99");
+    expect(approximateCoveragePercent("0")).toBeNull();
+    expect(approximateCoveragePercent("x")).toBeNull();
+  });
+
   it("prints as a percentage, exactly as stated", () => {
     expect(formatCoveragePercent("0.95")).toBe("95");
     expect(formatCoveragePercent("0.9545")).toBe("95,45");
@@ -190,5 +206,38 @@ describe("the stated coverage probability", () => {
     expect(
       withFormatLocale("en-US", () => formatCoveragePercent("0.9545")),
     ).toBe("95.45");
+  });
+});
+
+describe("the conformance probability a certificate states", () => {
+  it("prints one decimal of the percentage, ties to even", () => {
+    expect(formatConformancePercent("0.92")).toBe("92,0");
+    expect(formatConformancePercent("0.91925")).toBe("91,9");
+    expect(formatConformancePercent("0.9195")).toBe("92,0");
+    expect(formatConformancePercent("0.9185")).toBe("91,8");
+    expect(formatConformancePercent("0.91851")).toBe("91,9");
+    expect(
+      withFormatLocale("en-US", () => formatConformancePercent("0.9195")),
+    ).toBe("92.0");
+  });
+
+  it("never rounds a probability below one up to 100 %", () => {
+    expect(formatConformancePercent("0.9995")).toBe("> 99,9");
+    expect(formatConformancePercent("0.99999999")).toBe("> 99,9");
+    expect(formatConformancePercent("0.99949")).toBe("99,9");
+    expect(formatConformancePercent("1")).toBe("100,0");
+  });
+
+  it("never rounds a probability above zero down to 0 %", () => {
+    expect(formatConformancePercent("0.0005")).toBe("< 0,1");
+    expect(formatConformancePercent("0.00000001")).toBe("< 0,1");
+    expect(formatConformancePercent("0.00051")).toBe("0,1");
+    expect(formatConformancePercent("0")).toBe("0,0");
+  });
+
+  it("writes nothing for what is no probability", () => {
+    expect(formatConformancePercent("-0.1")).toBeNull();
+    expect(formatConformancePercent("x")).toBeNull();
+    expect(formatConformancePercent(null)).toBeNull();
   });
 });

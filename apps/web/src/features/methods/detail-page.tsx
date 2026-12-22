@@ -2,6 +2,9 @@ import { recordRouteId } from '@/lib/route-identifiers'
 import { plural, t } from '@lingui/core/macro'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+
+import { unexaminedDoubtText } from '@/features/jobs/approval-model'
+import { JobStatusBadge } from '@/features/jobs/components/job-status-badge'
 import { METHOD_MACHINE } from '@calibra-facil/schemas/machines'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -56,6 +59,7 @@ import {
 } from '@calibra-facil/ui/alert-dialog'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { Button } from '@calibra-facil/ui/button'
+import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -74,6 +78,22 @@ import { useOperationAvailability } from '@/runtime/use-operation-availability'
 import { formatInstant } from '@calibra-facil/shared/format'
 import { methodKeys } from '@/features/methods/keys'
 import { pageHeaderFocusTarget } from '@/shared/page-header-focus'
+import { MonteCarloValidationSection } from '@/features/methods/components/monte-carlo-validation-section'
+import { ValidationRecordSection } from '@/features/methods/components/validation-record-section'
+import {
+  measurementModelOptions,
+  previewScenarioOptions,
+} from '@/features/methods/validation-record-form'
+import {
+  normalTakenCorrelations,
+  declaresMeasurementModels,
+  firstOrderInDoubt,
+  monteCarloFindingToConfirm,
+  monteCarloJobActive,
+  type MonteCarloJobView,
+  measurementModelLabels,
+  readMonteCarloValidation,
+} from '@/features/methods/monte-carlo-model'
 
 type ReturnToDraftMutation = {
   mutate: (reason: string, options?: { onSuccess?: () => void }) => void
@@ -100,8 +120,11 @@ export function MethodDetailPage({ id }: { id: string }) {
     step: PendingSign
     open: boolean
   } | null>(null)
-  const closePendingSign = () =>
+  const [findingConfirmed, setFindingConfirmed] = useState(false)
+  const closePendingSign = () => {
+    setFindingConfirmed(false)
     setPendingSign((current) => (current ? { ...current, open: false } : null))
+  }
   const [returnOpen, setReturnOpen] = useState(false)
   const [returnReason, setReturnReason] = useState('')
   const focusTitleOnClose = useRef(false)
@@ -122,6 +145,14 @@ export function MethodDetailPage({ id }: { id: string }) {
     'createNewVersion',
   )
   const archiveAvailability = useOperationAvailability('methods', 'archive')
+  const monteCarloAvailability = useOperationAvailability(
+    'methods',
+    'validateMonteCarlo',
+  )
+  const validationRecordAvailability = useOperationAvailability(
+    'methods',
+    'validationRecord',
+  )
 
   const revisionsQuery = useQuery({
     ...methodsListQueryOptions({
@@ -147,11 +178,11 @@ export function MethodDetailPage({ id }: { id: string }) {
   })
 
   const qualityApproveMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (confirmsMonteCarloFinding: boolean) => {
       if (!method) throw new Error(t`Método não carregado`)
       return calibraApi.methods.qualityApprove({
         params: { id: method.id ?? id },
-        body: {},
+        body: confirmsMonteCarloFinding ? { confirmsMonteCarloFinding } : {},
       })
     },
     onSuccess: () => {
@@ -159,6 +190,67 @@ export function MethodDetailPage({ id }: { id: string }) {
       queryClient.invalidateQueries({ queryKey: methodKeys.all })
       toast.success(t`Método aprovado e publicado`)
       closePendingSign()
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  })
+
+  const unexaminedDoubtsQuery = useQuery({
+    queryKey: methodKeys.unexaminedDoubts(id),
+    queryFn: () =>
+      calibraApi.methods.unexaminedDoubtCalibrations({
+        params: { id: method?.id ?? id },
+      }),
+    enabled: Boolean(method),
+  })
+  const unexaminedDoubtCalibrations = unexaminedDoubtsQuery.data ?? []
+
+  const monteCarloRunQuery = useQuery({
+    queryKey: methodKeys.monteCarloRun(id),
+    queryFn: async () => {
+      const before = queryClient.getQueryData<MonteCarloJobView | null>(
+        methodKeys.monteCarloRun(id),
+      )
+      const run = await calibraApi.methods.monteCarloRun({
+        params: { id: method?.id ?? id },
+      })
+      if (monteCarloJobActive(before) && !monteCarloJobActive(run)) {
+        queryClient.invalidateQueries({ queryKey: methodKeys.detail(id) })
+        queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
+      }
+      return run
+    },
+    enabled: Boolean(method),
+    refetchInterval: (query) =>
+      monteCarloJobActive(query.state.data) ? 2000 : false,
+  })
+
+  const monteCarloMutation = useMutation({
+    mutationFn: async () => {
+      if (!method) throw new Error(t`Método não carregado`)
+      return calibraApi.methods.validateMonteCarlo({
+        params: { id: method.id ?? id },
+        body: {},
+      })
+    },
+    onSuccess: (run) => {
+      queryClient.setQueryData(methodKeys.monteCarloRun(id), run)
+      queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
+      toast.success(t`Validação por Monte Carlo pedida ao servidor`)
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  })
+
+  const cancelMonteCarloMutation = useMutation({
+    mutationFn: async () => {
+      if (!method) throw new Error(t`Método não carregado`)
+      return calibraApi.methods.cancelMonteCarlo({
+        params: { id: method.id ?? id },
+      })
+    },
+    onSuccess: (run) => {
+      queryClient.setQueryData(methodKeys.monteCarloRun(id), run)
+      queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
+      toast.success(t`Validação por Monte Carlo cancelada`)
     },
     onError: (mutationError) => toast.error(mutationError.message),
   })
@@ -419,6 +511,31 @@ export function MethodDetailPage({ id }: { id: string }) {
 
   const methodName = method.name
   const version = method.version
+  const monteCarloValidation = readMonteCarloValidation(
+    method.monteCarloValidation,
+  )
+  const canRunMonteCarlo =
+    isManager &&
+    (method.status === 'PENDING_APPROVAL' ||
+      method.status === 'TECHNICAL_REVIEWED')
+  const normalTaken = normalTakenCorrelations(method.publicationEvidence)
+  const findingToConfirm = monteCarloFindingToConfirm(
+    monteCarloValidation,
+    method.methodFingerprint,
+    firstOrderInDoubt(method.publicationEvidence),
+  )
+  const correlatedModels = measurementModelLabels(
+    method.compiledMethod,
+    normalTaken.map(({ key }) => key),
+  ).map((label, index) => ({
+    label,
+    quantities: normalTaken[index]?.quantities ?? [],
+  }))
+  const showsMonteCarlo =
+    declaresMeasurementModels(method.compiledMethod) &&
+    (canRunMonteCarlo ||
+      monteCarloValidation !== null ||
+      correlatedModels.length > 0)
 
   return (
     <>
@@ -451,6 +568,78 @@ export function MethodDetailPage({ id }: { id: string }) {
             <MethodSpecPreview method={method} />
           </div>
         </RecordSection>
+
+        {showsMonteCarlo ? (
+          <MonteCarloValidationSection
+            validation={monteCarloValidation}
+            stale={
+              monteCarloValidation !== null &&
+              monteCarloValidation.methodFingerprint !==
+                method.methodFingerprint
+            }
+            required={firstOrderInDoubt(method.publicationEvidence)}
+            correlatedModels={correlatedModels}
+            canRun={canRunMonteCarlo}
+            disabledReason={offline(monteCarloAvailability)}
+            pending={
+              monteCarloMutation.isPending ||
+              monteCarloJobActive(monteCarloRunQuery.data)
+            }
+            job={monteCarloRunQuery.data ?? null}
+            onRun={() => monteCarloMutation.mutate()}
+            canCancel={
+              canRunMonteCarlo && monteCarloJobActive(monteCarloRunQuery.data)
+            }
+            cancelPending={cancelMonteCarloMutation.isPending}
+            onCancel={() => cancelMonteCarloMutation.mutate()}
+          />
+        ) : null}
+
+        {method.methodFingerprint &&
+        previewScenarioOptions(method.publicationEvidence).length > 0 ? (
+          <RecordSection title={t`Registro de validação`}>
+            <ValidationRecordSection
+              methodId={method.id ?? id}
+              scenarios={previewScenarioOptions(method.publicationEvidence)}
+              results={measurementModelOptions(method.compiledMethod)}
+              canRecord={isManager && method.status !== 'ARCHIVED'}
+              disabledReason={offline(validationRecordAvailability)}
+              onRecorded={() =>
+                queryClient.invalidateQueries({
+                  queryKey: methodKeys.audit(id),
+                })
+              }
+            />
+          </RecordSection>
+        ) : null}
+
+        {unexaminedDoubtCalibrations.length > 0 ? (
+          <RecordSection
+            title={t`Calibrações com dúvidas que a validação não examinou`}
+            description={t`O resultado destas calibrações põe em dúvida o intervalo de primeira ordem de um modo que nenhum cenário da validação por Monte Carlo deste método tinha. A aprovação de cada uma pede uma confirmação registrada. Acrescente um cenário assim à validação do método e valide de novo.`}
+          >
+            <RecordItemList label={t`Calibrações com dúvidas não examinadas`}>
+              {unexaminedDoubtCalibrations.map((calibration) => (
+                <RecordItem
+                  key={calibration.publicId}
+                  title={
+                    <Link
+                      to="/dashboard/jobs/$id"
+                      params={{ id: calibration.publicId }}
+                      className="font-mono text-link tabular-nums hover:underline"
+                    >
+                      {calibration.code}
+                    </Link>
+                  }
+                  detail={calibration.doubts
+                    .map(unexaminedDoubtText)
+                    .join('; ')}
+                  trailing={<JobStatusBadge status={calibration.status} />}
+                />
+              ))}
+            </RecordItemList>
+          </RecordSection>
+        ) : null}
 
         {revisions.length > 1 ? (
           <RecordSection title={t`Revisões`}>
@@ -537,8 +726,52 @@ export function MethodDetailPage({ id }: { id: string }) {
         description={t`A revisão v${version} é publicada e passa a ser oferecida em novas calibrações. Ela deixa de poder ser editada: mudanças exigem uma nova revisão. A aprovação fica registrada com o seu nome e a data.`}
         confirmLabel={t`Aprovar e publicar`}
         pending={qualityApproveMutation.isPending}
-        onConfirm={() => qualityApproveMutation.mutate()}
-      />
+        confirmDisabled={findingToConfirm !== null && !findingConfirmed}
+        onConfirm={() =>
+          qualityApproveMutation.mutate(
+            findingToConfirm !== null && findingConfirmed,
+          )
+        }
+      >
+        {findingToConfirm === 'optimisticTypeA' ? (
+          <label className="flex items-start gap-3 text-sm">
+            <Checkbox
+              className="mt-0.5"
+              checked={findingConfirmed}
+              onCheckedChange={(checked) =>
+                setFindingConfirmed(Boolean(checked))
+              }
+            />
+            <span>
+              <span className="font-medium">
+                {t`Confirmo o intervalo do GUM onde a validação por Monte Carlo o achou mais curto só pela distribuição t de uma avaliação Tipo A`}
+              </span>
+              <span className="text-muted-foreground block">
+                {t`Li a diferença na seção Validação por Monte Carlo. O certificado segue o GUM, como pedem os guias de acreditação; a confirmação fica registrada com o seu nome e a data no registro de validação do método.`}
+              </span>
+            </span>
+          </label>
+        ) : null}
+        {findingToConfirm === 'optimistic' ? (
+          <label className="flex items-start gap-3 text-sm">
+            <Checkbox
+              className="mt-0.5"
+              checked={findingConfirmed}
+              onCheckedChange={(checked) =>
+                setFindingConfirmed(Boolean(checked))
+              }
+            />
+            <span>
+              <span className="font-medium">
+                {t`Li que a validação por Monte Carlo achou o intervalo do GUM mais curto que o de Monte Carlo`}
+              </span>
+              <span className="text-muted-foreground block">
+                {t`Os diagnósticos do método não exigem a validação, e a aprovação não é recusada por ela. A diferença está na seção Validação por Monte Carlo; a confirmação fica registrada com o seu nome e a data no registro de validação do método.`}
+              </span>
+            </span>
+          </label>
+        ) : null}
+      </ConfirmActionDialog>
       <ConfirmActionDialog
         open={pendingSign?.open === true && pendingSign.step === 'archive'}
         onOpenChange={(open) => {

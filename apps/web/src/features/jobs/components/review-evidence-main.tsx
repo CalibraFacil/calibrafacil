@@ -31,6 +31,7 @@ import {
   renderReviewResult,
   type JobReviewModel,
 } from './review-render-helpers'
+import { FittedCurve } from './fitted-curves-section'
 import { JobSection } from './job-section'
 import {
   CalibrationIcon,
@@ -54,6 +55,8 @@ export function ReviewEvidenceMain({
     reviewHasResults,
     orderedReviewFormulas,
     reviewStandards,
+    linkedResults,
+    fittedCurves,
   } = review
   const summaryUnit = displayUnitForReview('g')
   const withUnit = (label: string) =>
@@ -175,6 +178,76 @@ export function ReviewEvidenceMain({
               <Trans>Não há pontos de indicação para resumir.</Trans>
             </p>
           )}
+        </JobSection>
+      ) : null}
+
+      {fittedCurves.length > 0 ? (
+        <JobSection
+          surface={surface}
+          icon={CalibrationIcon}
+          title={t`Curvas ajustadas`}
+          description={t`A curva que o método ajusta aos pontos desta calibração, com os parâmetros, os pontos, os resíduos e o valor aproximado com a sua incerteza.`}
+        >
+          <div className="space-y-8">
+            {fittedCurves.map((curve) => (
+              <FittedCurve key={curve.key} curve={curve} />
+            ))}
+          </div>
+        </JobSection>
+      ) : null}
+
+      {linkedResults.length > 0 ? (
+        <JobSection
+          surface={surface}
+          icon={CalibrationIcon}
+          title={t`Resultados ligados`}
+          description={t`Modelos avaliados juntos sobre as mesmas grandezas: a correlação entre os resultados, que a execução registra com a covariância exata.`}
+        >
+          <div className="space-y-5">
+            {linkedResults.map((linked) => {
+              const point = (linked.row ?? 0) + 1
+              return (
+                <TableFrame
+                  key={linked.key}
+                  label={
+                    linked.row === null
+                      ? t`Correlação entre os resultados`
+                      : t`Correlação entre os resultados no ponto ${point}`
+                  }
+                  headerTint
+                  pinFirstColumn
+                >
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>
+                        {linked.row === null ? t`Resultado` : t`Ponto ${point}`}
+                      </TableHead>
+                      {linked.labels.map((label) => (
+                        <TableHead key={label} className="text-end">
+                          {label}
+                        </TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {linked.labels.map((label, rowIndex) => (
+                      <TableRow key={label}>
+                        <TableCell>{label}</TableCell>
+                        {linked.labels.map((column, columnIndex) => (
+                          <TableCell
+                            key={column}
+                            className="text-end font-mono tabular-nums"
+                          >
+                            {linked.correlation[rowIndex]?.[columnIndex] ?? '—'}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </TableFrame>
+              )
+            })}
+          </div>
         </JobSection>
       ) : null}
 

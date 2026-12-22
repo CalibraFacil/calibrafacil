@@ -77,8 +77,9 @@ pub use procedure::{
 pub use program::{BinaryOp, Fault, FormulaTree, Function, NodeView, Number, OwnedNode, Program};
 pub use summary::Interval;
 pub use validation::{
-    GumInterval, IntervalKind, Validation, ValidationReport, ValidationRequest,
-    numerical_tolerance, validate_gum_interval,
+    GumInterval, IntervalKind, Validation, ValidationReport, ValidationRequest, Verdict,
+    numerical_tolerance, order_statistic_standard_error, validate_gum_interval,
+    validate_with_errors,
 };
 
 #[cfg(test)]

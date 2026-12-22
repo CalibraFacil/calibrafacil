@@ -12,26 +12,22 @@ export const de: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Erweiterungsfaktor k aus dem Kalibrierschein des Normals",
   "field.pontos_rotacao.column.resolucao.label": "Auflösung des Messgeräts",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Unsicherheit der Drift/Alterung des Normals",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Drift-/Alterungsgrenze des Bezugsnormals (± größte Änderung)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Unsicherheit der Ableseauflösung des Normals",
   "field.pontos_rotacao.column.leitura_1.label": "Ablesung 1",
   "field.pontos_rotacao.column.leitura_2.label": "Ablesung 2",
   "field.pontos_rotacao.column.leitura_3.label": "Ablesung 3",
-  "formula.media.label": "Mittlere Anzeige",
-  "formula.erro.label": "Messabweichung der Anzeige (E)",
-  "formula.desvio_padrao.label": "Empirische Standardabweichung",
-  "formula.var_repetibilidade.label": "Varianz der Wiederholpräzision (Typ A)",
-  "formula.u_repetibilidade.label":
-    "Unsicherheit der Wiederholpräzision (Typ A)",
-  "formula.u_resolucao.label": "Unsicherheit der Auflösung",
-  "formula.u_referencia.label": "Unsicherheit des Bezugsnormals",
-  "formula.var_combinada.label": "Kombinierte Varianz",
-  "formula.u_combinada.label": "Kombinierte Standardunsicherheit",
-  "formula.veff.label": "Effektive Freiheitsgrade (Welch–Satterthwaite)",
-  "formula.fator_k.label": "Erweiterungsfaktor (k)",
-  "formula.u_expandida.label": "Erweiterte Messunsicherheit (U)",
+  "model.erro_rotacao.label": "Messabweichung der Anzeige (E)",
+  "model.erro_rotacao.quantity.n_i.label":
+    "Mittlere Anzeige des Drehzahlmessers",
+  "model.erro_rotacao.quantity.n_ref.label": "Referenzdrehzahl",
+  "model.erro_rotacao.quantity.dn_res.label": "Auflösung des Drehzahlmessers",
+  "model.erro_rotacao.quantity.dn_deriva.label":
+    "Drift und Alterung des Bezugsnormals",
+  "model.erro_rotacao.quantity.dn_res_ref.label":
+    "Ableseauflösung des Bezugsnormals",
   "certificate.section.0.title": "METHODE",
   "certificate.section.0.paragraph.0":
     "Die Kalibrierung erfolgt durch direkten Vergleich der Referenzdrehzahl mit der Anzeige des Drehzahlmessers. Die Messabweichung der Anzeige ist E = mittlere Anzeige − Referenzwert.",
@@ -52,7 +48,7 @@ export const de: TemplateTranslation = {
   "certificate.section.2.paragraph.0":
     "Die kombinierte Standardunsicherheit wurde nach EA-4/02 (§4.1) ermittelt, indem die Beiträge aus Wiederholpräzision (Typ A), Auflösung des Messgeräts, Bezugsnormal, Drift/Alterung des Normals und Ableseauflösung des Normals quadratisch addiert wurden.",
   "certificate.section.2.paragraph.1":
-    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (EA-4/02 Anhang E). Da die Messung 3 Ablesungen umfasst (weniger als 10 Beobachtungen), ist ein fester Wert k = 2 nicht anwendbar (EA-4/02 §5.3): k geht gegen 2, wenn die Terme nach Typ B überwiegen, und steigt, wenn die Wiederholpräzision überwiegt.",
+    "Die erweiterte Messunsicherheit ist U = k·u_c; der Erweiterungsfaktor k wird aus den effektiven Freiheitsgraden (Welch–Satterthwaite) und der Student-t-Verteilung für eine Überdeckungswahrscheinlichkeit von etwa 95,45 % bestimmt (EA-4/02 Anhang E). Da die Messung 3 Ablesungen umfasst (weniger als 10 Beobachtungen), ist ein fester Wert k = 2 nicht anwendbar (EA-4/02 §5.3): k geht gegen 2, wenn die Terme nach Typ B überwiegen, und steigt, wenn die Wiederholpräzision überwiegt. Wenn ein rechteckiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon), ist k der Faktor der Rechteckverteilung, 1,65 für 95 % (EA-4/02 §S9.14). Die Methode nimmt den Faktor der Verteilung nur, wenn das Intervall, das er ergibt, die angegebene Wahrscheinlichkeit auf höchstens 0,5 Prozentpunkte genau überdeckt (bei einem rechteckigen Beitrag und 95,45 %, wenn die übrigen zusammen höchstens das 0,114-Fache davon ergeben); sonst behält sie den Student-Faktor, und der Kalibrierschein sagt, dass das Intervall mehr als die angegebene Wahrscheinlichkeit überdeckt.",
   "certificate.section.2.paragraph.2":
     "Rückführung: Die Referenzdrehzahl ist über die im Kalibrierschein des Bezugsnormals angegebene Kalibrierkette auf das SI (Sekunde / Hertz) rückgeführt; diese Methode fügt kein eigenes Zeit-/Frequenznormal hinzu. Für Drehzahl/Frequenz gibt es keinen eigenen Fachleitfaden – es gilt die allgemeine EA-4/02, die eine fachspezifische Ergänzung erfordern kann (§1.1).",
   "certificate.section.2.paragraph.3":
@@ -86,12 +82,20 @@ export const de: TemplateTranslation = {
   "governance.conformance.4.ref": "EA-4/02 M:2022 (Rückführung)",
   "governance.conformance.4.note":
     "Die Referenzdrehzahl ist über die Kalibrierkette des Normals, die in dessen Kalibrierschein angegeben ist, auf das SI (Sekunde / Hertz) rückgeführt; diese Methode fügt kein eigenes Zeit-/Frequenznormal hinzu. Für Drehzahl/Frequenz gibt es keinen eigenen Fachleitfaden: Es gilt die allgemeine EA-4/02, die eine fachspezifische Ergänzung erfordern kann.",
+  "governance.conformance.5.ref":
+    "EA-4/02 und NIT-DICLA-021 (Freiheitsgrade von k)",
+  "governance.conformance.5.note":
+    "Erklärte Regel für die Freiheitsgrade des Erweiterungsfaktors: abgeschnitten. Der Faktor k der t-Verteilung wird bei den effektiven Freiheitsgraden genommen, abgeschnitten auf die nächstkleinere ganze Zahl, wie EA-4/02 und NIT-DICLA-021 es für das Ablesen ihrer Tabelle der Erweiterungsfaktoren vorschreiben und der GUM es zulässt; das Zertifikat druckt diese ganze Zahl. Diese Methode ist für Laboratorien geschrieben, die nach den Regeln der EA oder der Cgcre akkreditiert sind; außerhalb davon lässt der GUM auch die gebrochene Regel zu, die das Laboratorium in der Methode erklären kann.",
+  "governance.conformance.6.ref":
+    "EA-4/02 und EURAMET cg-18 (dominierender Beitrag)",
+  "governance.conformance.6.note":
+    "Erklärte Wahl, wenn ein rechteckiger, dreieckiger oder U-förmiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon): der Faktor dieser Verteilung. Die Ausgangsgröße ist dann im Wesentlichen wie dieser Beitrag verteilt, und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar; k ist der Faktor der Verteilung für die erklärte Wahrscheinlichkeit (1,65 für die Rechteckverteilung bei 95 %), und das Zertifikat nennt die Verteilung, aus der er stammt. Der Rechenkern erkennt den dominierenden Beitrag; die Prüfansicht zeigt ihn. Die Methode nimmt den Faktor der Verteilung nur, wenn das Intervall, das er ergibt, die angegebene Wahrscheinlichkeit auf höchstens 0,5 Prozentpunkte genau überdeckt (bei einem rechteckigen Beitrag und 95,45 %, wenn die übrigen zusammen höchstens das 0,114-Fache davon ergeben); sonst behält sie den Student-Faktor, und der Kalibrierschein sagt, dass das Intervall mehr als die angegebene Wahrscheinlichkeit überdeckt.",
   "governance.verificar.0.ref": "EA-4/02 M:2022 (Bezugsnormal)",
   "governance.verificar.0.item":
     "Der konventionelle Wert, die erweiterte Messunsicherheit U und der Erweiterungsfaktor k des Bezugsnormals werden automatisch aus dem gewählten Bezugsnormal übernommen (bearbeitbar); gleichen Sie sie vor dem Ausstellen mit dem Kalibrierschein des Normals ab.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (Drift des Normals)",
   "governance.verificar.1.item":
-    "Die Standardunsicherheit der Drift/Alterung des Bezugsnormals (u_deriva_padrao), rechteckverteilt ± die größte Änderung geteilt durch √3, wird automatisch aus dem gewählten Bezugsnormal übernommen, wenn dessen Kalibrierschein eine Drift angibt (bearbeitbar); 0, wenn keine Historie vorliegt – gleichen Sie sie mit dem Kalibrierschein ab.",
+    "Die Drift-/Alterungsgrenze des Bezugsnormals (deriva_padrao), die größte zwischen Kalibrierungen erwartete Änderung ±, geht rechteckverteilt ein, u = Grenze/√3; sie wird automatisch aus dem gewählten Bezugsnormal übernommen, wenn das Normal eine Driftgrenze angibt (bearbeitbar); 0, wenn keine Historie vorliegt – gleichen Sie sie mit dem Kalibrierschein ab.",
   "governance.verificar.2.ref": "EA-4/02 M:2022 (Ableseauflösung des Normals)",
   "governance.verificar.2.item":
     "Einzugebender WERT: Standardunsicherheit der ABLESEAUFLÖSUNG des Normals (u_resolucao_referencia), wenn die Referenz ABGELESEN wird (Stroboskop/Zähler) statt als kalibrierter konventioneller Wert vorzuliegen. Setzen Sie 0, wenn die Referenz ein kalibrierter Sollwert ist; andernfalls geben Sie die letzte Stelle Ihres Normals an.",

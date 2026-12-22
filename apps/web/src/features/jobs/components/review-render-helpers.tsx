@@ -40,7 +40,7 @@ export function renderReviewFieldValue(
 
   if (
     field.type === 'table' &&
-    field.key === 'repetibilidade' &&
+    field.tableRole === 'repeatability' &&
     field.columns &&
     Array.isArray(value)
   ) {
@@ -57,6 +57,7 @@ export function renderReviewFieldValue(
     return (
       <ReviewReadingsTable
         label={field.label}
+        tableRole={field.tableRole ?? null}
         columns={field.columns}
         value={value}
         displayUnit={displayUnitForReview}

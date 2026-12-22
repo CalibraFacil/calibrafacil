@@ -1,5 +1,8 @@
 import { plural, t } from '@lingui/core/macro'
-import { foldText } from '@calibra-facil/shared/text'
+import {
+  columnWithRole,
+  pointColumnKeyOf,
+} from '@calibra-facil/shared/measurement-report'
 import { type ClipboardEvent, type FocusEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
@@ -233,7 +236,7 @@ const COMPOSITION_TOTAL_TARGETS: Array<
 > = [
   ['certifiedValue', 'certifiedValue'],
   ['expandedUncertainty', 'expandedUncertainty'],
-  ['expandedUncertaintySquares', 'expandedUncertaintySquares'],
+  ['standardUncertainty', 'standardUncertainty'],
   ['maxError', 'maxError'],
   ['drift', 'drift'],
   ['buoyancy', 'buoyancy'],
@@ -245,7 +248,7 @@ const PANEL_HIDDEN_COMPOSITION_TARGETS: Array<
   'certifiedValue',
   'compositionLabel',
   'expandedUncertainty',
-  'expandedUncertaintySquares',
+  'standardUncertainty',
   'maxError',
   'drift',
   'buoyancy',
@@ -267,17 +270,6 @@ function getMeasurementColumnGroup(
 ): MeasurementColumnGroup {
   if (column.phase === 'before') return 'before'
   if (column.phase === 'after') return 'after'
-
-  const text = foldText(`${column.key} ${column.label}`)
-
-  if (text.includes('antes') && text.includes('leitura')) {
-    return 'before'
-  }
-
-  if (text.includes('apos') && text.includes('leitura')) {
-    return 'after'
-  }
-
   return 'other'
 }
 
@@ -294,13 +286,7 @@ function isColumnPhaseActive(
 }
 
 function getEccentricityPointColumn(field: MethodInputField) {
-  const configured = field.eccentricityIndicator?.pointColumn?.trim()
-  if (configured) return configured
-
-  return field.columns?.find((column) => {
-    const text = foldText(`${column.key} ${column.label}`)
-    return text.includes('posicao') || text.includes('ponto')
-  })?.key
+  return columnWithRole(field, 'position')?.key
 }
 
 function getEccentricityLoadPoints(field: MethodInputField) {
@@ -310,14 +296,8 @@ function getEccentricityLoadPoints(field: MethodInputField) {
   const pointColumn = getEccentricityPointColumn(field)
   if (!pointColumn) return null
 
-  const configuredPoints = eccentricity.loadPoints
-    ?.map((point) => point.trim())
-    .filter(Boolean)
   const variant = eccentricity.variant ?? 'circular_platform'
-  const loadPoints =
-    configuredPoints && configuredPoints.length > 0
-      ? configuredPoints
-      : DEFAULT_ECCENTRICITY_LOAD_POINTS[variant]
+  const loadPoints = DEFAULT_ECCENTRICITY_LOAD_POINTS[variant]
 
   return loadPoints.length > 0 ? { pointColumn, loadPoints } : null
 }
@@ -457,20 +437,16 @@ function resolveRowWeighingRange(
   const columns = field.columns || []
   const weighingRangeResolver = getWeighingRangeResolver(field)
 
-  if (
-    !weighingRangeResolver?.assetSpecKey ||
-    !weighingRangeResolver.pointColumn
-  ) {
+  const pointColumnKey = pointColumnKeyOf(field)
+  if (!weighingRangeResolver?.assetSpecKey || !pointColumnKey) {
     return null
   }
 
-  const weighingRangePointColumn = columns.find(
-    (col) => col.key === weighingRangeResolver.pointColumn,
-  )
+  const pointColumn = columns.find((col) => col.key === pointColumnKey)
 
   return resolveWeighingRange(
-    row[weighingRangeResolver.pointColumn],
-    weighingRangeResolver.pointUnit ?? weighingRangePointColumn?.unit,
+    row[pointColumnKey],
+    weighingRangeResolver.pointUnit ?? pointColumn?.unit,
     assetSpecifications?.[weighingRangeResolver.assetSpecKey],
   )
 }
@@ -481,12 +457,13 @@ function resolveMassCompositionTarget(
 ): { value: string; unit: MassUnit } | null {
   const columns = field.columns || []
   const resolver = getWeighingRangeResolver(field)
-  if (!resolver?.pointColumn) return null
+  const pointColumnKey = pointColumnKeyOf(field)
+  if (!resolver || !pointColumnKey) return null
 
-  const point = canonicalTextOf(row[resolver.pointColumn])
+  const point = canonicalTextOf(row[pointColumnKey])
   if (point == null) return null
 
-  const pointColumn = columns.find((col) => col.key === resolver.pointColumn)
+  const pointColumn = columns.find((col) => col.key === pointColumnKey)
   const unit = normalizeMassUnit(resolver.pointUnit ?? pointColumn?.unit)
   if (unit == null) return null
 
@@ -536,7 +513,10 @@ function isResolutionConstrainedColumn(
 ): boolean {
   if (col.type !== 'number') return false
   if (col.phase === 'before' || col.phase === 'after') return true
-  return getWeighingRangeResolver(field)?.pointColumn === col.key
+  return (
+    getWeighingRangeResolver(field) !== undefined &&
+    pointColumnKeyOf(field) === col.key
+  )
 }
 
 export function applyTableWeighingRangeResolvers(
@@ -731,7 +711,7 @@ export function TableInputRenderer({
   for (const targetKey of Object.values(
     weighingRangeResolver?.targetColumns ?? {},
   )) {
-    if (targetKey && targetKey !== weighingRangeResolver?.pointColumn) {
+    if (targetKey && targetKey !== pointColumnKeyOf(field)) {
       panelHiddenColumnKeys.add(targetKey)
     }
   }
@@ -1874,9 +1854,7 @@ export function TableInputRenderer({
       : planColumnFit({ availableWidth, columnWidths })
   const rowColumns = columns.slice(0, fittedCount)
   const subRowColumns = columns.slice(fittedCount)
-  const subRowLabel = subRowColumns.every((col) =>
-    foldText(col.label).includes('leitura'),
-  )
+  const subRowLabel = subRowColumns.every((col) => col.role === 'reading')
     ? t`mais leituras`
     : t`mais campos`
   const fittedWidths = (() => {

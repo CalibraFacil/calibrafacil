@@ -19,18 +19,25 @@ const readings: MethodDraft["inputs"] = [
 
 const common: MethodFormula[] = [
   {
+    required: true,
     key: "m",
     label: "Média",
     expression: "(l1 + l2 + l3) / 3",
     reporting: { role: "mean_indication" },
   },
   {
+    required: true,
     key: "u_rep",
     label: "u repetibilidade",
     expression:
       "sqrt(((l1 - m) ^ 2 + (l2 - m) ^ 2 + (l3 - m) ^ 2) / 2) / sqrt(3)",
   },
-  { key: "u_res", label: "u resolução", expression: "(d / 2) / sqrt(3)" },
+  {
+    required: true,
+    key: "u_res",
+    label: "u resolução",
+    expression: "(d / 2) / sqrt(3)",
+  },
 ];
 
 function budget(
@@ -45,23 +52,27 @@ function budget(
       ...common,
       ...extra,
       {
+        required: true,
         key: "u_c",
         label: "u combinada",
         expression: "sqrt(u_rep ^ 2 + u_res ^ 2 + u_ref ^ 2)",
       },
       {
+        required: true,
         key: "veff",
         label: "ν efetivo",
         expression: veff,
         reporting: { role: "effective_degrees_of_freedom" },
       },
       {
+        required: true,
         key: "k",
         label: "k",
         expression: k,
         reporting: { role: "coverage_factor" },
       },
       {
+        required: true,
         key: "U",
         label: "U",
         expression: "k * u_c",
@@ -78,11 +89,13 @@ const ROUNDED_VEFF = "(u_c ^ 4) / ((u_rep ^ 4) / 2)";
 
 const VARIANCES: MethodFormula[] = [
   {
+    required: true,
     key: "var_rep",
     label: "variância de repetibilidade",
     expression: "((l1 - m) ^ 2 + (l2 - m) ^ 2 + (l3 - m) ^ 2) / 6",
   },
   {
+    required: true,
     key: "var_c",
     label: "variância combinada",
     expression: "var_rep + (d ^ 2) / 12 + u_ref ^ 2",
@@ -94,6 +107,7 @@ const RATIONAL_VEFF = "(var_c ^ 2) / ((var_rep ^ 2) / 2)";
 const PROBABILITY: NonNullable<MethodDraft["coverage"]> = {
   kind: "probability",
   probability: "0.9545",
+  degreesOfFreedomRule: "truncated",
 };
 
 const INPUTS = {
@@ -135,12 +149,42 @@ describe("a method states its coverage once, as data", () => {
       codes(
         budget(
           RATIONAL_VEFF,
-          { kind: "factor", factor: "2" },
+          { kind: "factor", factor: "2", probability: "0.9545" },
           "student_t_inverse_2t(1 - coverage_probability, veff)",
           VARIANCES,
         ),
       ),
     ).toContain("METHOD_COVERAGE_NOT_READ");
+  });
+
+  it("refuses a probability without the rule for the degrees of freedom of k", () => {
+    expect(
+      codes(
+        budget(
+          RATIONAL_VEFF,
+          { kind: "probability", probability: "0.9545" },
+          undefined,
+          VARIANCES,
+        ),
+      ),
+    ).toContain("METHOD_COVERAGE_DEGREES_OF_FREEDOM_RULE_MISSING");
+  });
+
+  it("refuses the fractional rule where a formula takes k from student_t_inverse_2t, which truncates", () => {
+    expect(
+      codes(
+        budget(
+          RATIONAL_VEFF,
+          {
+            kind: "probability",
+            probability: "0.9545",
+            degreesOfFreedomRule: "fractional",
+          },
+          undefined,
+          VARIANCES,
+        ),
+      ),
+    ).toContain("METHOD_COVERAGE_FRACTIONAL_RULE_IN_FORMULA");
   });
 
   it("refuses a key that takes a reserved name", () => {
@@ -184,7 +228,11 @@ describe("a method states its coverage once, as data", () => {
     const written = compileMethodDraft(
       budget(
         RATIONAL_VEFF,
-        { kind: "probability", probability: "0.95450" },
+        {
+          kind: "probability",
+          probability: "0.95450",
+          degreesOfFreedomRule: "truncated",
+        },
         undefined,
         VARIANCES,
       ),
@@ -201,29 +249,77 @@ describe("a method states its coverage once, as data", () => {
     );
   });
 
-  it("lets a fixed coverage factor be read by name", () => {
-    const draft = validDraft({
+  const fixedFactorDraft = (
+    factor: string,
+    probability: string,
+    degrees: boolean,
+  ) =>
+    validDraft({
       inputs: readings,
       formulas: [
         ...common,
         {
+          required: true,
           key: "u_c",
           label: "u combinada",
           expression: "sqrt(u_rep ^ 2 + u_res ^ 2 + u_ref ^ 2)",
         },
+        ...(degrees
+          ? [
+              {
+                required: true,
+                key: "nu",
+                label: "graus de liberdade efetivos",
+                expression: "1000000000",
+                reporting: { role: "effective_degrees_of_freedom" as const },
+              },
+            ]
+          : []),
         {
+          required: true,
           key: "U",
           label: "U",
           expression: "coverage_factor * u_c",
           reporting: { role: "expanded_uncertainty" },
         },
       ],
-      coverage: { kind: "factor", factor: "2" },
+      coverage: { kind: "factor", factor, probability },
       acceptanceCriteria: [],
       previewScenarios: [],
     });
-    const compiled = compileMethodDraft(draft, { engine });
+
+  it("lets a fixed coverage factor be read by name", () => {
+    const compiled = compileMethodDraft(fixedFactorDraft("2", "0.9545", true), {
+      engine,
+    });
     expect(compiled.ok).toBe(true);
+  });
+
+  it("refuses a fixed coverage factor whose rows compute no effective degrees of freedom", () => {
+    const compiled = compileMethodDraft(
+      fixedFactorDraft("2", "0.9545", false),
+      { engine },
+    );
+    expect(compiled.ok).toBe(false);
+    expect(compiled.diagnostics.map((item) => item.code)).toContain(
+      "REPORTING_FIXED_FACTOR_DEGREES_OF_FREEDOM_MISSING",
+    );
+  });
+
+  it("refuses a fixed coverage factor below the normal factor of its stated probability", () => {
+    const below = compileMethodDraft(fixedFactorDraft("2", "0.99", true), {
+      engine,
+    });
+    expect(below.ok).toBe(false);
+    expect(
+      below.diagnostics.find(
+        (item) => item.code === "METHOD_COVERAGE_FACTOR_BELOW_NORMAL",
+      )?.details,
+    ).toEqual({ factor: "2.00", normalFactor: "2.58", probability: "0.99" });
+    const equal = compileMethodDraft(fixedFactorDraft("1.96", "0.95", true), {
+      engine,
+    });
+    expect(equal.ok).toBe(true);
   });
 });
 

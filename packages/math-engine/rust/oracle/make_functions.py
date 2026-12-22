@@ -23,6 +23,14 @@ HARD = 400
 FUNCTIONS = ["sqrt", "exp", "log", "log10", "sin", "cos", "tan", "asin", "acos", "atan", "pow", "coverageFactor", "pi", "student_t_inverse_2t"]
 
 
+
+def worker_count():
+    """The worker processes: ORACLE_JOBS, 6 by default (the machine is shared
+    with other suites; the answers do not depend on it)."""
+    import os
+
+    return max(1, int(os.environ.get("ORACLE_JOBS", "6")))
+
 def dec(x, digits):
     with mp.workdps(digits + 30):
         s = mpmath.nstr(x, digits + 5, min_fixed=-10**9, max_fixed=10**9)
@@ -355,6 +363,9 @@ def request_for(case):
         inp = {"coverageProbability": a[0]}
         if len(a) > 1:
             inp["degreesOfFreedom"] = a[1]
+        # The quantile at the degrees of freedom as given, fraction kept: the
+        # truncated rule's integers are among them.
+        inp["degreesOfFreedomRule"] = "fractional"
         return {"op": "statistics.coverageFactor", "input": inp}
     if fn == "pow":
         return wire.formula_request("x ^ y", {"x": a[0], "y": a[1]})
@@ -383,7 +394,7 @@ def main():
     (HERE / "cases" / "functions").mkdir(parents=True, exist_ok=True)
     (HERE / "expected" / "functions").mkdir(parents=True, exist_ok=True)
     names = sys.argv[1:] or FUNCTIONS
-    with multiprocessing.Pool(min(14, len(names))) as pool:
+    with multiprocessing.Pool(min(worker_count(), len(names))) as pool:
         results = pool.map(do_function, names, chunksize=1)
     for fn, rows in results:
         with open(HERE / "cases" / "functions" / f"{fn}.jsonl", "w") as f, open(HERE / "expected" / "functions" / f"{fn}.jsonl", "w") as g:

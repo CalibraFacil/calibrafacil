@@ -480,6 +480,20 @@ fn one(bytes: &[u8], tally: &mut Tally) {
                         && worksheet.steps.len() <= crate::protocol::limits::MAX_STEPS
                 );
                 assert!(worksheet.values.len() <= crate::protocol::limits::MAX_STEP_VALUES);
+            } else if let Request::ModelEvaluateJoint(joint) = request {
+                let forms: Vec<&str> = joint
+                    .measurands
+                    .iter()
+                    .map(|measurand| measurand.formula.as_str())
+                    .collect();
+                let first = crate::protocol::joint_input_canonical_json(joint, &forms).unwrap();
+                let second = crate::protocol::joint_input_canonical_json(joint, &forms).unwrap();
+                assert_eq!(first, second);
+                assert!(input_fingerprint(request, Some("n")).is_err());
+                assert!(
+                    !joint.measurands.is_empty()
+                        && joint.measurands.len() <= crate::protocol::limits::MAX_MEASURANDS
+                );
             } else if request.operation() != Operation::Info {
                 let first = input_fingerprint(request, Some("n")).unwrap();
                 let second = input_fingerprint(request, Some("n")).unwrap();

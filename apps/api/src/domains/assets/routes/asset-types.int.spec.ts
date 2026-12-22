@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { assetTypesRouter } from "./asset-types";
 import { db } from "@calibra-facil/db";
-import { assetType } from "@calibra-facil/db/schema";
+import {
+  assetType,
+  type AssetTypeFieldDefinition,
+} from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
@@ -14,7 +17,7 @@ const JSON_HEADERS = {
 
 const ONE_FIELD = [
   { key: "resolution", label: "Resolução", type: "number", required: true },
-];
+] satisfies AssetTypeFieldDefinition[];
 
 function createBody(overrides?: {
   name?: string;

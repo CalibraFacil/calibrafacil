@@ -1,14 +1,32 @@
+import type { DegreesOfFreedomRule } from '@calibra-facil/shared'
+import type { MethodCurveFit } from '@calibra-facil/schemas'
 import { t } from '@lingui/core/macro'
 import type { MethodStatus } from '@calibra-facil/schemas/machines'
 import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
+
+export type MethodDraftDecisionRule =
+  | {
+      kind: 'simple_acceptance'
+      specification: string
+      conformanceProbabilityOnCertificate: boolean
+    }
+  | {
+      kind: Exclude<DecisionRuleKind, 'simple_acceptance'>
+      guardBand: { basis: 'ilac_g8' | 'customer_agreed'; multiplier: string }
+      specification: string
+      conformanceProbabilityOnCertificate: boolean
+    }
 import {
   METHOD_QUANTITY_KINDS,
+  type MethodTableRole,
+  type METHOD_COLUMN_PHASES,
   type ECCENTRICITY_INDICATOR_VARIANTS,
   type ENVIRONMENT_FIELDS,
   type FORMULA_REPORTING_GROUPS,
   type FORMULA_REPORTING_ROLES,
   type MASS_COMPOSITION_OPTION_SOURCES,
   type MASS_COMPOSITION_QUANTITY_MODES,
+  type MASS_COMPOSITION_REFERENCE_BASES,
   type MASS_COMPOSITION_UNCERTAINTY_MODES,
   type MASS_UNITS,
   type METHOD_INPUT_FIELD_SOURCES,
@@ -23,6 +41,7 @@ import {
 } from '@calibra-facil/shared'
 import type {
   MethodMeasurementModel,
+  MethodPooledRepeatability,
   MethodQuantity,
   MethodQuantityRelationship,
   MethodUncertainty,
@@ -43,6 +62,7 @@ export type MethodDraftTableColumn = {
   type: (typeof METHOD_TABLE_COLUMN_TYPES)[number]
   unit?: string
   role?: (typeof METHOD_TABLE_COLUMN_ROLES)[number]
+  phase?: (typeof METHOD_COLUMN_PHASES)[number]
   quantityKind?: MethodDraftQuantityKind
   includeInCertificate?: boolean
   massComposition?: {
@@ -52,27 +72,25 @@ export type MethodDraftTableColumn = {
       certifiedValue?: string
       compositionLabel?: string
       expandedUncertainty?: string
-      expandedUncertaintySquares?: string
+      standardUncertainty?: string
       maxError?: string
       drift?: string
       buoyancy?: string
     }
     uncertaintyMode?: (typeof MASS_COMPOSITION_UNCERTAINTY_MODES)[number]
     quantityMode?: (typeof MASS_COMPOSITION_QUANTITY_MODES)[number]
+    referenceBasis?: (typeof MASS_COMPOSITION_REFERENCE_BASES)[number]
   }
 }
 
 interface MethodDraftEccentricityIndicatorConfig {
   enabled?: boolean
   variant?: (typeof ECCENTRICITY_INDICATOR_VARIANTS)[number]
-  pointColumn?: string
-  loadPoints?: string[]
 }
 
 interface MethodDraftWeighingRangeResolverConfig {
   enabled?: boolean
   assetSpecKey?: string
-  pointColumn?: string
   pointUnit?: (typeof MASS_UNITS)[number]
   targetColumns?: {
     rangeLabel?: string
@@ -97,7 +115,10 @@ export type MethodDraftInput = {
   source?: (typeof METHOD_INPUT_FIELD_SOURCES)[number]
   assetSpecKey?: string
   allowOverride?: boolean
+  tableRole?: MethodTableRole
   pointColumn?: string
+  phaseBlockKey?: string
+  phaseBlockLabel?: string
   eccentricityIndicator?: MethodDraftEccentricityIndicatorConfig
   weighingRangeResolver?: MethodDraftWeighingRangeResolverConfig
 }
@@ -158,6 +179,7 @@ export type MethodDraftFormula = {
     group?: (typeof FORMULA_REPORTING_GROUPS)[number]
     phase?: 'before' | 'after'
   }
+  metadata?: Record<string, string | number | boolean | null>
 }
 
 export type MethodDraftValidation = {
@@ -189,9 +211,39 @@ export type MethodDraftRelationship = MethodQuantityRelationship
 
 export type MethodDraftMeasurementModel = MethodMeasurementModel
 
+export type MethodDraftPooledRepeatability = MethodPooledRepeatability
+
+type MethodDraftCurveFitSource =
+  | { kind: 'column'; columnKey: string }
+  | { kind: 'formula'; key: string }
+  | { kind: 'model'; key: string }
+
+export type MethodDraftCurveFit = {
+  key: string
+  label: string
+  tableKey: string
+  x: MethodDraftCurveFitSource | null
+  y: MethodDraftCurveFitSource | null
+  uncertainty: 'stated' | 'residuals' | null
+  degree: string
+  intercept: boolean | null
+  center: string
+  evaluateAt: string
+  coverageProbability: string
+  degreesOfFreedomRule: DegreesOfFreedomRule
+  sharedQuantities: string[]
+  xUnit: string
+  outputUnit: string
+  includeInCertificate: boolean
+}
+
 export type MethodDraftCoverage =
-  | { kind: 'probability'; probability: string }
-  | { kind: 'factor'; factor: string }
+  | {
+      kind: 'probability'
+      probability: string
+      degreesOfFreedomRule?: DegreesOfFreedomRule
+    }
+  | { kind: 'factor'; factor: string; probability: string }
 
 export type MethodDraftCertificateContent = {
   procedureCode?: string
@@ -199,8 +251,7 @@ export type MethodDraftCertificateContent = {
   certifiedValuesDisplay?: 'full' | 'hidden'
   massCompositionDisplay?: 'full' | 'hidden'
   uncertaintyBudgetDisplay?: 'full' | 'hidden'
-  decisionRuleStatement?: string
-  decisionRuleKind?: DecisionRuleKind
+  decisionRule?: MethodDraftDecisionRule
   sections?: Array<
     | {
         kind: 'paragraphs'
@@ -231,6 +282,8 @@ export interface MethodDraft {
   variables: Array<MethodDraftVariableBinding>
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
+  pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
+  curveFits: Array<MethodDraftCurveFit>
   coverage?: MethodDraftCoverage
   validations: Array<MethodDraftValidation>
   uncertainty: Array<MethodDraftUncertaintyComponent>
@@ -248,6 +301,8 @@ export interface MethodRecordData {
   variableBindings?: Array<MethodDraftVariableBinding>
   formulas?: Array<MethodDraftFormula>
   measurementModels?: Array<MethodDraftMeasurementModel>
+  pooledRepeatabilities?: Array<MethodDraftPooledRepeatability>
+  curveFits?: Array<MethodCurveFit>
   coverage?: MethodDraftCoverage | null
   validations?: Array<MethodDraftValidation>
   uncertaintyParams?: Array<MethodDraftUncertaintyComponent>
@@ -262,6 +317,8 @@ export interface MethodDraftSavePayload {
   variableBindings: Array<MethodDraftVariableBinding>
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
+  pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
+  curveFits: Array<MethodCurveFit>
   coverage: MethodDraftCoverage | null
   validations: Array<MethodDraftValidation>
   uncertaintyParams: Array<MethodDraftUncertaintyComponent>
@@ -316,6 +373,8 @@ export function emptyMethodDraft(): MethodDraft {
     variables: [],
     formulas: [],
     measurementModels: [],
+    pooledRepeatabilities: [],
+    curveFits: [],
     validations: [],
     uncertainty: [],
     certificate: {

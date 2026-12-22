@@ -273,7 +273,7 @@ pub fn model_with_extremes(rng: &mut Rng) -> Vec<u8> {
         _ => "",
     };
     format!(
-        r#"{{"op":"model.evaluate","options":{{"formulaLimits":{{"maxExponentMagnitude":4931,"maxSignificantDigits":512,"maxNumberLiteralLength":512}},"secondOrder":{second}{run}}},"input":{{"formula":"{text}","quantities":{{{}}}{relationships},"coverageProbability":"0.95"}}}}"#,
+        r#"{{"op":"model.evaluate","options":{{"formulaLimits":{{"maxExponentMagnitude":4931,"maxSignificantDigits":512,"maxNumberLiteralLength":512}},"secondOrder":{second}{run}}},"input":{{"formula":"{text}","quantities":{{{}}}{relationships},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#,
         quantities.join(",")
     )
     .into_bytes()

@@ -22,7 +22,7 @@ async function standardDue(
   lab: Awaited<ReturnType<typeof seedBillingLab>>,
   serial: string,
   daysFromToday: number,
-  status: "ACTIVE" | "RETIRED",
+  status: "ACTIVE" | "INACTIVE",
 ) {
   const id = await seedStandard({
     organizationId: lab.orgId,
@@ -48,7 +48,7 @@ describe("readConsolidatedUnitCounts", () => {
     const other = await seedBillingLab("lab-counts-other");
     await standardDue(lab, "SN-SOON", 5, "ACTIVE");
     await standardDue(lab, "SN-LAPSED", -3, "ACTIVE");
-    await standardDue(lab, "SN-RETIRED", 5, "RETIRED");
+    await standardDue(lab, "SN-INACTIVE", 5, "INACTIVE");
     await standardDue(other, "SN-OTHER", 5, "ACTIVE");
     for (const [jobId, days] of [
       ["CAL-LATE", -3],

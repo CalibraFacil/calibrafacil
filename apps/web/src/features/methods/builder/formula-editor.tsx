@@ -1,4 +1,6 @@
 import { t } from '@lingui/core/macro'
+import { PhaseAssignmentFields } from './phase-block-settings'
+import { declaredPhaseBlocks } from './phase-blocks'
 import { Trash2Icon } from 'lucide-react'
 
 import { Button } from '@calibra-facil/ui/button'
@@ -46,12 +48,6 @@ function parseReportingGroup(
   }
 }
 
-function parseReportingPhase(
-  value: string | null,
-): NonNullable<MethodDraftFormula['reporting']>['phase'] {
-  return value === 'before' || value === 'after' ? value : undefined
-}
-
 function parseReportingRole(
   value: string | null,
 ): NonNullable<MethodDraftFormula['reporting']>['role'] {
@@ -73,14 +69,6 @@ function groupLabel(group: (typeof reportingGroups)[number]): string {
     case 'raw_calculation':
       return t`Cálculo intermediário`
   }
-}
-
-function phaseLabel(phase: 'before' | 'after' | undefined): string {
-  return phase === 'before'
-    ? t`Antes do ajuste`
-    : phase === 'after'
-      ? t`Após o ajuste`
-      : t`Sem fase (tabela única)`
 }
 
 export function FormulaEditor({
@@ -266,28 +254,13 @@ export function FormulaEditor({
           </Select>
         </Field>
         {formula.scope?.kind === 'table_row' && (
-          <Field label={t`Fase`}>
-            <Select
-              value={formula.reporting?.phase ?? 'none'}
-              onValueChange={(value) =>
-                onChange({
-                  reporting: {
-                    ...formula.reporting,
-                    phase: parseReportingPhase(value),
-                  },
-                })
-              }
-            >
-              <SelectTrigger>
-                <span>{phaseLabel(formula.reporting?.phase)}</span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">{phaseLabel(undefined)}</SelectItem>
-                <SelectItem value="before">{phaseLabel('before')}</SelectItem>
-                <SelectItem value="after">{phaseLabel('after')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
+          <PhaseAssignmentFields
+            item={formula}
+            blocks={declaredPhaseBlocks(inputs)}
+            onChange={(next) =>
+              onChange({ metadata: next.metadata, reporting: next.reporting })
+            }
+          />
         )}
       </div>
     </div>

@@ -1,6 +1,6 @@
 ---
 title: "Modelo de medição"
-description: "O editor de modelos GUM: a expressão do modelo, a abrangência, as grandezas e a fonte de incerteza de cada uma (Tipo A, normal, retangular, triangular, em U, divisor), correlações e covariâncias, coeficientes de sensibilidade informados e graus de liberdade."
+description: "O editor de modelos GUM: a expressão do modelo, a abrangência, as grandezas e a fonte de incerteza de cada uma (incerteza-padrão ou variância, Tipo A por observações, por um desvio-padrão ou variância de um ensaio separado ou pela repetibilidade combinada do método, normal, retangular, triangular, em U, trapezoidal, trapezoidal curvilínea, divisor), correlações e covariâncias, coeficientes de sensibilidade informados e graus de liberdade."
 ---
 
 Um **modelo de medição** declara o mensurando como função das grandezas de entrada,
@@ -24,18 +24,73 @@ de uma balança medido com dois pesos do mesmo jogo.
 | :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Chave**                   | O nome do modelo no método. Só os critérios de aceitação podem ler o resultado de um modelo, por esta chave                                                                                         |
 | **Rótulo**                  | O nome do modelo para as pessoas                                                                                                                                                                    |
-| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2)                                                                                       |
+| **Abrangência**             | **Probabilidade de abrangência** (um modelo novo vem com 0,9545) ou **Fator de abrangência fixo** (vem com 2, e a **Probabilidade que k dá** com 0,9545)                                            |
 | **Escopo**                  | **Uma vez por calibração**, ou **Uma vez por linha de uma tabela**: um cálculo por ponto da **Tabela** escolhida                                                                                    |
 | **O resultado do modelo é** | **Resultado principal (erro)**, **Valor medido** ou **Não relatado**: o papel do resultado no certificado e na bancada (veja [Fórmulas](./formulas.mdx)); com **Fase**, de que fase da tabela ele é |
 | **Mensurando**              | O símbolo do resultado ($E$, $V_0$)                                                                                                                                                                 |
 | **Expressão do modelo**     | $f(X_1, \ldots, X_N)$, na linguagem das [fórmulas](./formulas.mdx#a-linguagem)                                                                                                                      |
 
 A **Abrangência** do modelo é obrigatória e vale só para ele: com uma probabilidade, $k$ é o
-quantil t de Student para $\nu_{\text{eff}}$; com um fator fixo, $k$ é esse fator e o resultado
-traz a observação "O fator de abrangência é fixo pelo método". Um fator fixo é a escolha certa
-quando a saída não é aproximadamente normal, por exemplo dominada por uma componente retangular,
-e o laboratório adota um $k$ justificado. A probabilidade é guardada como decimal exato: 0,9545 é
-9545/10000.
+quantil t de Student nos graus de liberdade que a regra do modelo dá; com um fator fixo, $k$ é esse
+fator e o resultado traz a observação "O fator de abrangência é fixo pelo método".
+
+Uma probabilidade declara duas escolhas, sem padrão (o compilador recusa o modelo sem elas):
+
+- **Graus de liberdade em que k é tomado**: **Truncados para o inteiro abaixo**, como a EA-4/02 e
+  a NIT-DICLA-021 leem a sua tabela de fatores (o certificado imprime esse inteiro), ou **Com a
+  fração**, que o GUM também admite. Com a regra truncada, um $\nu_{\text{eff}}$ abaixo de 1 é
+  recusado, e a mensagem pede mais leituras.
+- **Quando uma contribuição não normal domina**: quando uma contribuição retangular, triangular
+  ou em U domina $u_c$ (as demais somam no máximo 0,3 dela), a saída tem a distribuição dela e o
+  $k$ da distribuição t superestima $U$. **Fator da distribuição dominante** toma o fator dessa
+  distribuição para a probabilidade (1,65 para a retangular a 95 %), como fazem a EA-4/02 e a
+  EURAMET cg-18: o motor reavalia o modelo com esse $k$ fixo, a tela de execução e a de revisão
+  mostram a contribuição, a sua fração e o $k$ de t que ele substituiu, e o certificado diz de que
+  distribuição $k$ vem. **Fator da distribuição t de Student** mantém o $k$ de t, maior, e o
+  certificado diz que o intervalo cobre mais que a probabilidade declarada.
+
+  O fator da distribuição só é exato quando essa contribuição está sozinha. As demais, uma normal
+  de desvio-padrão $r \cdot u_1$ ao lado dela, mudam a abrangência de $k \cdot u_c$, e no limiar
+  do motor ($r = 0{,}3$) o 1,65 de uma retangular cobre 92,9 % em vez de 95,45 %. Por isso o método
+  só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a
+  menos de **0,5 ponto percentual**, a diferença entre 95 % e os 95,45 % do $k = 2$ convencional que
+  "aproximadamente 95 %" já admite; fora disso mantém o fator de Student, e o certificado diz que o
+  intervalo cobre mais que a probabilidade declarada. O maior $r$ que mantém a abrangência nessa
+  distância, calculado integrando a convolução da distribuição com a normal (mpmath, 30
+  algarismos; o produto o guarda como dado, `DOMINANT_RATIO_LIMITS`, arredondado para baixo):
+
+  | Distribuição |   95 % | 95,45 % |    99 % |  99,73 % |
+  | :----------- | -----: | ------: | ------: | -------: |
+  | Retangular   |  0,125 |   0,114 |  0,0424 |   0,0281 |
+  | Triangular   |    0,3 |     0,3 |   0,281 |    0,264 |
+  | Em U         | 0,0214 |  0,0181 | 0,00193 | 0,000585 |
+
+  A abrangência do fator retangular a 95,45 % é 95,45 % em $r = 0$, 95,49 % em 0,05, 95,11 % em
+  0,1, 94,53 % em 0,15, 93,94 % em 0,2 e 92,92 % em 0,3; o fator triangular fica entre 95,35 % e
+  95,45 % até 0,3; o em U cai para 92,75 % já em 0,05. Em outra probabilidade o método mantém o
+  fator de Student.
+
+  **Os dois métodos de balança tratam o empuxo de modos diferentes, e isso move $k$ e $U$.** O
+  template de instrumento de pesagem entra com o empuxo dos pesos como incerteza-padrão de
+  distribuição normal, e o seu $k$ segue Student (cerca de 2,00 nas cargas da EURAMET cg-18 H1). O
+  método de balança por equilíbrio de massa o entra como retangular de semiamplitude dada, a forma
+  das equações de empuxo da cg-18; onde o empuxo domina e as demais somam no máximo 0,114 dele,
+  $k$ é o 1,65 da retangular e $U$ fica cerca de 17 % menor para o mesmo orçamento: nos 150 g da
+  H1, 0,00221 g contra 0,00267 g (e contra os 0,00268 g do guia, na sua indicação única). Nos 50 g
+  e 100 g da H1 as demais somam 0,194 e 0,119 do empuxo, e o método por equilíbrio de massa também
+  mantém 2,00. Os dois são permitidos (cg-18 B3 e B4); o método diz qual toma, e um laboratório que
+  passa de um ao outro deve esperar que o seu $U$ mude nessa medida.
+
+![O resultado do ponto na tela de execução com uma contribuição retangular dominante: U = 0,0019 g com k = 1,65, e a nota de que a contribuição de “dI” (distribuição retangular) domina a incerteza combinada, que o método toma o fator dela e que o fator da distribuição t seria 2,00](./execucao-contribuicao-dominante.webp)
+
+Os modelos de método da aplicação declaram as duas escolhas assim: truncados e fator da
+distribuição dominante. O fator fixo declara a probabilidade
+que dá, e o certificado o aceita a partir de 9 graus de liberdade efetivos (os de dez leituras) ou,
+abaixo disso, só onde o fator t dessa probabilidade com o $\nu_{\text{eff}}$ do modelo não passa dele:
+é a escolha para uma saída aproximadamente normal com graus de liberdade efetivos grandes (todas as
+entradas do Tipo B, por exemplo); onde o motor encontra uma contribuição não normal dominante, a
+saída não é normal e o certificado recusa o fator fixo. A probabilidade é guardada como decimal exato:
+0,9545 é 9545/10000.
 
 ## Grandezas
 
@@ -44,6 +99,7 @@ Cada símbolo da expressão é uma grandeza (**Quantidades**, **Adicionar**), co
 | Campo                  | O que é                                                                                                                  |
 | :--------------------- | :----------------------------------------------------------------------------------------------------------------------- |
 | **Símbolo**            | O nome na expressão                                                                                                      |
+| **Rótulo**             | Opcional: o nome da grandeza para as pessoas, mostrado no orçamento de incerteza da bancada                              |
 | **Fonte**              | De onde vem a estimativa: um campo, uma coluna da tabela do escopo, uma fórmula ou uma constante                         |
 | **Incerteza**          | O tipo da fonte de incerteza (abaixo). Uma grandeza tem uma fonte só                                                     |
 | **Unidade**            | A unidade da grandeza, conferida pela verificação dimensional                                                            |
@@ -58,28 +114,48 @@ preenchidas a partir do certificado dos pesos. Um número é digitado como núme
 
 ## As fontes de incerteza
 
-| Fonte                                | O que informar                                                                     | Variância | Quando usar                                                                                                                                |
-| :----------------------------------- | :--------------------------------------------------------------------------------- | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Incerteza-padrão informada**       | **Incerteza-padrão** $u$                                                           | $u^2$     | A incerteza-padrão já é conhecida, por exemplo de outra avaliação                                                                          |
-| **Tipo A (observações)**             | as **Observações**: **Série de um campo repetido** ou **Valores de várias fontes** | $s^2/n$   | Leituras repetidas do mesmo mensurando, na mesma calibração                                                                                |
-| **Normal (incerteza expandida e k)** | **Incerteza expandida** $U$ e **k do certificado**                                 | $(U/k)^2$ | O certificado de calibração de um padrão ($U$ com o seu $k$)                                                                               |
-| **Retangular**                       | **Semiamplitude** $a$, ou **Limites inferior e superior**                          | $a^2/3$   | Só se conhecem limites, sem valor mais provável: a resolução de um indicador digital, uma especificação ±a                                 |
-| **Triangular**                       | semiamplitude ou limites                                                           | $a^2/6$   | Limites conhecidos e valores perto do centro mais prováveis que perto dos limites                                                          |
-| **Em U**                             | semiamplitude ou limites                                                           | $a^2/2$   | O valor fica mais tempo perto dos limites: uma grandeza que oscila senoidalmente, como a temperatura de um banho com controle liga-desliga |
-| **Divisor informado**                | **Divisor** $d$ e semiamplitude ou limites                                         | $(a/d)^2$ | Outra distribuição com divisor conhecido, que não é nenhuma das acima                                                                      |
+| Fonte                                         | O que informar                                                    | Variância          | Quando usar                                                                                                                                |
+| :-------------------------------------------- | :---------------------------------------------------------------- | :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Incerteza-padrão informada**                | **Pela incerteza-padrão** $u$, ou **Pela variância** $u^2$        | $u^2$              | A incerteza-padrão já é conhecida, por exemplo de outra avaliação; a variância mantém exato um valor que saiu de um cálculo                |
+| **Tipo A (repetibilidade)**                   | **Como a repetibilidade é informada** (abaixo)                    | $s^2/m$            | Leituras repetidas: desta calibração, de um ensaio separado dela, ou do histórico do método                                                |
+| **Normal (incerteza expandida e k)**          | **Incerteza expandida** $U$ e **k do certificado**                | $(U/k)^2$          | O certificado de calibração de um padrão ($U$ com o seu $k$)                                                                               |
+| **Retangular**                                | **Semiamplitude** $a$, ou **Limites inferior e superior**         | $a^2/3$            | Só se conhecem limites, sem valor mais provável: a resolução de um indicador digital, uma especificação ±a                                 |
+| **Triangular**                                | semiamplitude ou limites                                          | $a^2/6$            | Limites conhecidos e valores perto do centro mais prováveis que perto dos limites                                                          |
+| **Em U**                                      | semiamplitude ou limites                                          | $a^2/2$            | O valor fica mais tempo perto dos limites: uma grandeza que oscila senoidalmente, como a temperatura de um banho com controle liga-desliga |
+| **Trapezoidal**                               | semiamplitude $a$ da base ou limites, e **β (topo ÷ base)**       | $a^2(1+\beta^2)/6$ | A soma de duas contribuições retangulares, de semiamplitudes $a(1+\beta)/2$ e $a(1-\beta)/2$, numa só grandeza                             |
+| **Trapezoidal curvilínea (limites inexatos)** | semiamplitude $a$ ou limites, e **Incerteza de cada limite (±d)** | $a^2/3 + d^2/9$    | Uma retangular cujos limites só se conhecem a $\pm d$: um valor de certificado que já é arredondado                                        |
+| **Divisor informado**                         | **Divisor** $d$ e semiamplitude ou limites                        | $(a/d)^2$          | Outra distribuição com divisor conhecido, que não é nenhuma das acima                                                                      |
 
 Com **Limites inferior e superior**, a semiamplitude é a metade da distância entre eles, e a
 estimativa continua sendo a da **Fonte** (os limites não a mudam). O limite superior não pode ser
 menor que o inferior.
 
-**Tipo A.** A estimativa é a média das observações, e a **Fonte** mostra **Média das
-observações**. As observações vêm de **Série de um campo repetido** (um campo com várias leituras,
-pelo **Campo repetido**) ou de **Valores de várias fontes** (uma lista, em **Fontes das
-observações**, de campos, colunas do ponto, fórmulas ou constantes; **Observação** acrescenta
-uma). São precisas ao menos duas. A incerteza é o desvio-padrão da média, $s/\sqrt{n}$, com
-$\nu = n - 1$, salvo quando **Graus de liberdade** informa outro valor. Use o Tipo A quando as
-leituras repetidas fazem parte desta calibração; uma repetibilidade avaliada antes (num estudo do
-método) entra como **Incerteza-padrão informada**, com os seus graus de liberdade.
+**Tipo A.** **Como a repetibilidade é informada** tem cinco escolhas:
+
+| Escolha                                                 | O que informar                                                                     | Variância | Graus de liberdade                   |
+| :------------------------------------------------------ | :--------------------------------------------------------------------------------- | :-------- | :----------------------------------- |
+| **Série de um campo repetido**                          | o **Campo repetido**, um campo com várias leituras                                 | $s^2/n$   | $n - 1$, salvo outro informado       |
+| **Valores de várias fontes**                            | as **Fontes das observações**: campos, colunas do ponto, fórmulas ou constantes    | $s^2/n$   | $n - 1$, salvo outro informado       |
+| **Desvio-padrão de uma leitura, de um ensaio separado** | o **Desvio-padrão de uma leitura (s)** e as **Leituras promediadas agora (m)**     | $s^2/m$   | os de $s$, informados (obrigatório)  |
+| **Variância de uma leitura, de um ensaio separado**     | a **Variância de uma leitura (s²)** e as **Leituras promediadas agora (m)**        | $s^2/m$   | os de $s$, informados (obrigatório)  |
+| **Repetibilidade combinada do histórico do método**     | uma **Repetibilidade combinada** do método e as **Leituras promediadas agora (m)** | $s_p^2/m$ | os $\nu_p$ dela (não informe outros) |
+
+Com as duas primeiras, as leituras fazem parte desta calibração: a estimativa é a média delas, e a
+**Fonte** mostra **Média das observações**; são precisas ao menos duas. Com as outras três, a
+repetibilidade vem de outro lugar e a **Fonte** dá a estimativa (em geral a constante 0 de uma
+correção). Um ensaio separado da mesma calibração, como o ensaio de repetibilidade de uma balança,
+entra pela variância de uma leitura, que uma fórmula sobre a tabela do ensaio calcula exata (o
+maior $s^2$ das cargas ensaiadas, por exemplo), com $\nu = n - 1$ das $n$ leituras de cada carga
+(EURAMET cg-18, 7.1.1). Informar a variância, e não o desvio-padrão, mantém exato o que o motor
+recebe: um desvio-padrão é uma raiz quadrada arredondada a 34 algarismos.
+
+**Trapezoidal.** $\beta$ vai de 0 a 1: $\beta = 1$ é a retangular e $\beta = 0$ a triangular.
+A soma de duas contribuições retangulares numa só grandeza, como a EA-4/02 faz nos seus exemplos,
+é uma trapezoidal (JCGM 101, 6.4.4; GUM, 4.3.9).
+
+**Trapezoidal curvilínea.** Uma retangular de semiamplitude $a$ cujos limites só se conhecem a
+$\pm d$, com $d$ entre zero e $a$ (JCGM 101, 6.4.3): um certificado que declara ±0,1 V, valor que
+já é arredondado, tem $d = 0{,}05$ V.
 
 **Normal.** O $k$ é o do certificado do padrão, não o desta calibração. Sem **Graus de
 liberdade**, a grandeza entra com $\nu = \infty$; se o certificado declara $\nu_{\text{eff}}$,
@@ -87,6 +163,167 @@ informe-o.
 
 **Graus de liberdade de uma fonte do Tipo B.** Uma fonte do Tipo B entra com $\nu = \infty$, salvo
 quando o laboratório informa outro valor (por exemplo, quando a própria semiamplitude é incerta).
+
+## Repetibilidade combinada
+
+Um laboratório que ensaia a repetibilidade do método muitas vezes tem, no histórico, um
+desvio-padrão melhor conhecido que o das poucas leituras de cada calibração: o desvio-padrão
+combinado $s_p$ das $Q$ séries, $s_p^2 = \frac{1}{\nu_p}\sum_j \nu_j s_j^2$, com
+$\nu_p = \sum_j \nu_j$ graus de liberdade (JCGM 101, 6.4.9.6). A seção **Repetibilidade combinada**
+do editor do método declara cada um (**Adicionar repetibilidade**):
+
+| Campo                                 | O que é                                                                        |
+| :------------------------------------ | :----------------------------------------------------------------------------- |
+| **Chave**, **Rótulo**, **Unidade**    | Como as grandezas o escolhem e como ele aparece no registro de validação       |
+| **Desvio-padrão de uma leitura (sₚ)** | O desvio-padrão combinado, de uma leitura                                      |
+| **Graus de liberdade (νₚ)**           | A soma dos graus de liberdade das séries                                       |
+| **De onde vem**                       | As séries, quantas leituras cada uma e quando: o registro de validação imprime |
+
+Uma grandeza Tipo A toma-o por **Repetibilidade combinada do histórico do método**, com as
+leituras promediadas agora: a variância é $s_p^2/m$ e os graus de liberdade são $\nu_p$. Com mais de
+dois graus de liberdade, a saída tem desvio-padrão na propagação de distribuições, e a validação
+por Monte Carlo compara os intervalos onde três leituras da calibração não o permitiam.
+
+![A seção Repetibilidade combinada do editor do método, com a repetibilidade do histórico da balança, sₚ 0,00012 g com 18 graus de liberdade e a origem dela; e, num modelo, a grandeza dI_rep do Tipo A pela repetibilidade combinada do histórico do método, com três leituras promediadas agora](./metodo-repetibilidade-combinada.webp)
+
+## Curvas ajustadas
+
+Uma **curva ajustada** aproxima os resultados de uma tabela de pontos por uma equação, ajustada por
+mínimos quadrados em aritmética exata pelo motor. É o que a EURAMET cg-18 v4.0 chama de aproximação
+do erro de indicação (C2.2): a 8.3 deixa o certificado trazer os erros "como valores discretos e/ou
+por uma equação resultante de aproximação". Em **Curvas ajustadas**, cada curva declara:
+
+| Campo                                   | O que é                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| :-------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tabela dos pontos**                   | Cada linha é um ponto (x, y)                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **x** e **y**                           | Uma coluna, uma fórmula por ponto ou o resultado de um modelo por ponto; uma linha sem x ou y calculados fica de fora, com um aviso                                                                                                                                                                                                                                                                                                                                                              |
+| **Incerteza de y**                      | **Declarada**: cada ponto entra com a $u_c$ do modelo que dá y e pesa $1/u^2$; os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) diz se a curva descreve os pontos dentro das suas incertezas; quando não descreve, a dispersão é somada e a curva é ajustada de novo (abaixo). **Pelos resíduos**: pesos iguais, e a incerteza vem da dispersão em torno da curva, com $n - p$ graus de liberdade (GUM H.3). Não há escolha padrão |
+| **Grau** e **Termo constante**          | Um polinômio de grau 0 a 10, com termo constante ou pela origem; sem valor padrão                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Centro**                              | As potências são de $x - c$, como o $t - t_0$ do GUM H.3                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Influências que os pontos partilham** | As grandezas do modelo comuns a todos os pontos (o padrão de referência)                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **O certificado traz a curva**          | A equação, os parâmetros com as suas incertezas-padrão, a faixa de x e o valor aproximado com $U$ em cada ponto                                                                                                                                                                                                                                                                                                                                                                                  |
+
+![A seção Curvas ajustadas do editor do método de balança: a curva aproximacao_erro sobre os pontos de calibração, x da coluna da indicação, y do modelo do erro de indicação, incerteza declarada, grau 1 pela origem, 95,45 % com graus de liberdade truncados, unidades em g, e a massa dos padrões, o empuxo e a deriva marcados como influências que os pontos partilham](./metodo-curva-ajustada.webp)
+
+O modelo da balança que acompanha o produto declara a aproximação da cg-18 C2.2-16, $E(R) = a_1 R$,
+com o erro de cada ponto e a sua $u_c$. Com as quatro cargas do exemplo H1 (empuxo pela variação de
+temperatura), ela dá $a_1 = 6{,}7096 \times 10^{-6}$ e $u(a_1) = 1{,}2426 \times 10^{-6}$, onde a
+H1.4/A imprime $6{,}709 \times 10^{-6}$ e $1{,}242 \times 10^{-6}$: o guia ajusta com a $u(E)$ da sua
+tabela arredondada a três algarismos, e o método usa a $u_c$ de cada ponto sem arredondar (a deriva,
+por exemplo, é $D/\sqrt{3}$ com $D = 1{,}25\,U$, que a tabela imprime arredondada); com os valores
+da tabela, o motor reproduz os três números impressos. Numa calibração com um só ponto a
+curva não é feita, e o certificado não a traz.
+
+Os pontos de uma calibração partilham influências, o padrão sobretudo: a cg-18 (C2.2-3b) as toma como
+totalmente correlacionadas, e só admite ignorá-las quando a incerteza da indicação domina (C2.2-3d). O
+ajuste do motor pondera os pontos como independentes, como a própria H1.4/A faz, e o método depois
+soma de volta a parte partilhada, totalmente correlacionada como a C2.2-3b a toma: com $\mathbf{s}$ as
+incertezas-padrão partilhadas dos pontos e $P$ os pesos do ajuste, $\mathbf{g} = U(\hat{a}) X^{T} P
+\mathbf{s}$, e a covariância declarada dos parâmetros é $U(\hat{a}) + \mathbf{g}\mathbf{g}^{T}$; a
+aproximação em $x$ soma $(\mathbf{r}(x)^{T}\mathbf{g})^{2}$ à sua variância. A covariância exata da
+estimativa ponderada também subtrairia a variância partilhada que os pesos tomaram como
+independente; deixá-la de fora mantém as incertezas do lado seguro. No exemplo H1, $u(a_1)$ passa de
+$1{,}2426 \times 10^{-6}$ para $2{,}4255 \times 10^{-6}$, e em 100 g o $U$ da aproximação é
+0,000485 g, ao lado dos 0,00050 g do próprio ponto (o ajuste independente sozinho dava 0,00025 g). A
+revisão e o certificado dizem quanto da variância de cada ponto vem das influências partilhadas (no
+exemplo, até 87 %) e que as incertezas a somam de volta.
+
+### Quando os pontos se dispersam mais do que as suas incertezas explicam
+
+Com incertezas declaradas, o teste qui-quadrado falha quando os pontos se dispersam em torno da
+curva mais do que as suas incertezas explicam, o que acontece só por acaso em cerca de 40 % das
+calibrações boas com quatro graus de liberdade. A curva não é recusada por isso. O método faz o que
+a cg-18 C2.2.2.2 faz: toma o desvio-padrão do ajuste pelos resíduos,
+$s_{fit} = \sqrt{\sum_j (f(I_j) - E_j)^2 / (n - n_{par})}$ (C2.2-18b), combina-o com a incerteza
+de cada ponto, com os pesos $p_j = 1/(u^2(E_j) + s_{fit}^2)$ (C2.2-18c), e ajusta de novo. O novo
+ajuste sempre atende ao teste: o seu qui-quadrado é no máximo o dos resíduos do primeiro ajuste com
+os novos pesos, $\sum_j v_j^2/(u^2(E_j) + s_{fit}^2)$, que fica abaixo de
+$\sum_j v_j^2/s_{fit}^2 = \nu$. Na forma matricial da C2.2, é a covariância do modelo $s_m^2 I$ da
+C2.2-3c com $s_m = s_{fit}$. $s_{fit}$ e os novos pesos são calculados pelo motor, exatos até as
+suas raízes quadradas corretamente arredondadas, e as influências partilhadas são então somadas de
+volta como acima, com os novos pesos e a parte partilhada de cada ponto, de modo que entram uma vez
+só. A execução registra o novo ajuste com $s_{fit}$, o primeiro e o último qui-quadrado e as
+impressões digitais dos dois ajustes.
+
+Numa balança de 3200 g com resolução de 0,01 g calibrada em cinco cargas de 100 g a 2000 g,
+$\chi^2_{obs} = 5{,}170$ para $\nu = 4$; $s_{fit} = 0{,}0090$ g, e o novo ajuste tem
+$\chi^2_{obs} = 1{,}902$. A revisão, o registro de validação do método e o certificado dizem que a
+dispersão foi somada, com $s_{fit}$ na unidade do resultado. Se $s_{fit}$ for grande diante das
+incertezas dos pontos, o polinômio pode não descrever bem o instrumento: o outro remédio da C2.2 é
+um polinômio de grau maior, que o método declara.
+
+A revisão da calibração mostra a curva com os pontos, os resíduos, os parâmetros e, em cada ponto, o
+valor da curva com a sua incerteza expandida, arredondados como o certificado arredonda:
+
+![A seção Curvas ajustadas na revisão da calibração: a equação f(x) = a₁·x, a faixa de 50,0004 g a 220,0014 g, o teste qui-quadrado aprovado com 3 graus de liberdade, até 87,2 % da variância de um ponto vinda das influências partilhadas, o gráfico dos quatro pontos com a reta, o gráfico dos resíduos, o parâmetro a₁ = 0,00000671 com incerteza-padrão 0,00000124, e a tabela com o valor da curva e U (k = 2,00) em cada ponto](./revisao-curva-ajustada.webp)
+
+A incerteza de uso da cg-18 (7.4), que soma à da curva a da leitura e as condições de uso, não é
+calculada: ela depende de condições que a calibração não mede.
+
+## Modelos ligados
+
+Um modelo pode ler o resultado de outro modelo do método: na grandeza, **Incerteza** →
+**Resultado de outro modelo** e, em **Modelo lido**, um dos modelos declarados acima dele. A
+grandeza é aquele resultado, com a sua incerteza e os seus graus de liberdade; não tem **Fonte**,
+**Graus de liberdade** nem **Sensibilidade** próprios. Serve para um resultado derivado de dois
+resultados que dividem influências: a mudança que um ajuste produz (depois menos antes, contra os
+mesmos pesos), uma histerese (descendente menos ascendente, contra o mesmo padrão), uma soma de
+pontos medidos com o mesmo padrão. Escrito como fórmula sobre valores, esse resultado não tem
+incerteza; escrito como modelo que toma os dois resultados como independentes, a incerteza sai
+errada, para menos ou para mais (GUM-6, 10.5).
+
+Os modelos ligados são avaliados juntos, numa só requisição ao motor, sobre uma só tabela de
+grandezas, e o motor dá a covariância e a correlação dos resultados, que ficam registradas com a
+execução e aparecem na revisão da calibração, em **Resultados ligados**.
+
+- **O que um modelo pode ler.** Só modelos declarados acima dele. Um modelo avaliado uma vez lê
+  só modelos avaliados uma vez; um modelo por ponto lê modelos do mesmo ponto, da mesma tabela, ou
+  avaliados uma vez.
+- **A mesma grandeza em dois modelos.** Quando dois modelos ligados declaram uma grandeza com o
+  mesmo símbolo, cada declaração diz, em **Nos modelos avaliados juntos**, se é **A mesma grandeza
+  nos modelos ligados** (os pesos de um ponto antes e depois do ajuste: a declaração tem de ser
+  idêntica nos dois, e a grandeza entra uma vez) ou **Uma grandeza própria deste modelo** (o
+  arredondamento de duas leituras diferentes: cada uma entra separada). Sem essa declaração, o
+  compilador recusa: o nome sozinho não junta nem separa grandezas.
+- **Uma abrangência.** Os modelos ligados declaram a mesma probabilidade de abrangência e a mesma
+  regra dos graus de liberdade, ou o mesmo fator fixo: uma requisição conjunta tem uma abrangência
+  só. Cada modelo mantém a sua escolha para uma contribuição não normal dominante.
+- **Sem sensibilidade informada.** Um coeficiente de sensibilidade vale para uma equação; num
+  modelo ligado, escreva a grandeza na equação.
+- **Monte Carlo.** A validação por Monte Carlo de um modelo ligado sorteia o seu modelo composto, a
+  fórmula com os modelos que ele lê escritos por extenso: um modelo de uma saída. Uma simulação
+  conjunta de vários resultados (JCGM 102, 7) não é feita nesta versão do motor, e o registro de
+  validação diz isso.
+
+No exemplo da JCGM 102 (9.2), $Y_1 = X_1 + X_3$ e $Y_2 = X_2 + X_3$ com incertezas unitárias têm
+$r(Y_1, Y_2) = 0{,}5$, e a diferença $Y_1 - Y_2$, lida como modelo ligado, tem $u = \sqrt{2}$: o
+efeito comum $X_3$ se cancela. Tomando $Y_1$ e $Y_2$ como independentes, $u$ seria 2.
+
+![O editor de um modelo por ponto, a mudança pelo ajuste, com as grandezas depois e antes como Resultado de outro modelo: o erro após o ajuste e o erro antes do ajuste; e, num modelo de fase, a massa dos pesos declarada A mesma grandeza nos modelos ligados](./metodo-modelos-ligados.webp)
+
+### Exemplo: a mudança que um ajuste produz
+
+Uma balança é lida antes e depois do ajuste com os mesmos pesos em cada ponto. O método tem três
+modelos por ponto: **Erro antes do ajuste** ($E_\text{antes} = I_\text{antes} - m + d_\text{antes}$),
+**Erro após o ajuste** ($E_\text{após} = I_\text{após} - m + d_\text{após}$) e **Mudança pelo
+ajuste** ($D = E_\text{após} - E_\text{antes}$), cujas duas grandezas são **Resultado de outro
+modelo**. A massa $m$ dos pesos é **A mesma grandeza nos modelos ligados**; os arredondamentos
+$d$ (retangulares, meia-largura 0,05 g) são **Uma grandeza própria deste modelo**.
+
+| Ponto |   Antes |    Após | Massa dos pesos | $u(m)$ |
+| ----: | ------: | ------: | --------------: | -----: |
+|     1 | 100,3 g | 100,0 g |      100,0002 g | 0,08 g |
+|     2 | 200,5 g | 200,1 g |      200,0004 g | 0,16 g |
+
+A mudança é $-0{,}3$ g no ponto 1 e $-0{,}4$ g no ponto 2, com $u(D) = 0{,}0408$ g nos dois: a
+massa dos pesos entra nos dois erros com o mesmo sinal e se cancela, e restam os dois
+arredondamentos ($\sqrt{2} \cdot 0{,}05/\sqrt{3}$). Tomando os dois erros como independentes, $u$
+seria $0{,}1203$ g e $0{,}2299$ g: a incerteza dos pesos contada duas vezes. Na revisão da
+calibração, **Resultados ligados** mostra, em cada ponto, a correlação entre os três resultados:
+$0{,}885$ entre os dois erros no ponto 1 ($u(m)^2$ sobre o produto das duas incertezas) e $0{,}968$ no
+ponto 2.
+
+![Resultados ligados na revisão da calibração: a correlação entre o erro antes do ajuste, o erro após o ajuste e a mudança pelo ajuste, em cada um dos dois pontos](./metodo-resultados-ligados.webp)
 
 ## Correlações e covariâncias
 
@@ -105,8 +342,11 @@ O motor recusa uma relação de uma grandeza com ela mesma, um par com duas rela
 não é grandeza do modelo, um coeficiente fora de [−1, 1], uma covariância maior do que as
 incertezas permitem e um conjunto de correlações incompatíveis entre si. Com relações declaradas,
 os graus de liberdade efetivos usam a generalização de Welch-Satterthwaite para grandezas
-correlacionadas, e a avaliação de segunda ordem não é feita (as duas coisas aparecem como
-observações do motor na execução).
+correlacionadas; a avaliação de segunda ordem e o diagnóstico da contribuição dominante são feitos
+com elas, tomando as grandezas correlacionadas como conjuntamente normais (as duas coisas aparecem
+como observações do motor na execução, e a observação nomeia as grandezas correlacionadas que têm
+outra distribuição declarada). A simulação de Monte Carlo também sorteia as grandezas correlacionadas
+como normais, com as covariâncias declaradas.
 
 ## Coeficientes de sensibilidade informados
 

@@ -61,6 +61,14 @@ class Undecided(Exception):
 # --- exact helpers ------------------------------------------------------------------
 
 
+
+def worker_count():
+    """The worker processes: ORACLE_JOBS, 6 by default (the machine is shared
+    with other suites; the answers do not depend on it)."""
+    import os
+
+    return max(1, int(os.environ.get("ORACLE_JOBS", "6")))
+
 def frac_of(text):
     if "/" in text:
         n, d = text.split("/")
@@ -878,7 +886,7 @@ def main():
             f.write("\n".join(rn34_cases(count, seed)) + "\n")
         return
     fn, count, seed, path = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
-    with multiprocessing.Pool() as pool:
+    with multiprocessing.Pool(worker_count()) as pool:
         if command == "sweep":
             items = [(fn, c) for c in cases(fn, count, seed)]
             lines = pool.map(ref_job, items, chunksize=64)

@@ -1,3 +1,4 @@
+import { minimalMethodSnapshot } from "../../../../test/integration/executable-method";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { beforeEach, describe, expect, it } from "vitest";
 import { organizationOf } from "../../../../test/integration/organization-of";
@@ -90,20 +91,6 @@ async function seedService(params: {
     .returning({ id: service.id });
   if (!row) throw new Error("seedService: insert failed");
   return row.id;
-}
-
-function minimalMethodSnapshot(): Record<string, unknown> {
-  return {
-    methodId: 1,
-    methodName: "Test Method",
-    methodVersion: 1,
-    dataFields: [],
-    variableBindings: [],
-    formulas: [],
-    measurementModels: [],
-    validations: [],
-    uncertaintyParams: [],
-  };
 }
 
 type JobStatus =

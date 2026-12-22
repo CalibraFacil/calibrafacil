@@ -51,6 +51,8 @@ const everySource: MethodMeasurementModel = {
   measurand: "y",
   expression: "a + b + c + d + e + f + g",
   coverageProbability: "0.95",
+  degreesOfFreedomRule: "fractional",
+  dominantContributionCoverage: "student_t",
   quantities: [
     {
       symbol: "a",
@@ -187,6 +189,7 @@ describe("the 1.0 model the compiler builds", () => {
           { kind: "covariance", between: ["d", "g"], value: "0.001" },
         ],
         coverageProbability: "0.95",
+        degreesOfFreedomRule: "fractional",
       },
     ]);
     const result = scalarResult(execution.measurementModelResults[0]?.result);
@@ -224,6 +227,7 @@ describe("the 1.0 model the compiler builds", () => {
       scope: { kind: "table_row", tableKey: "points" },
       expression: "q * 2",
       coverageFactor: "k_ref",
+      coverageFactorProbability: "0.9545",
       quantities: [
         {
           symbol: "q",
@@ -260,6 +264,7 @@ describe("the 1.0 model the compiler builds", () => {
         kind: "reference",
         reference: { kind: "cell", table: "points", column: "k_ref" },
       },
+      probability: "0.9545",
     });
     expect(method.plan.formulaSteps).toEqual([]);
     const recording = recordingEngine();

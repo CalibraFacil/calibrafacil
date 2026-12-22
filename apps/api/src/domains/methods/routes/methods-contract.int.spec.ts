@@ -8,16 +8,69 @@ import { seedOrg } from "../../../../test/integration/seed";
 
 const JSON_HEADERS = { "content-type": "application/json" };
 
-const DATA_FIELDS = [
-  {
-    key: "x",
-    type: "number",
-    label: "Leitura X",
-    required: true,
-    unit: "mm",
-    defaultValue: 0,
-  },
-];
+const POINTS_ROW = { kind: "table_row", tableKey: "pontos" } as const;
+
+const CERTIFIABLE_METHOD = {
+  dataFields: [
+    {
+      key: "pontos",
+      label: "Pontos",
+      type: "table",
+      tableRole: "calibration_points",
+      pointColumn: "nominal",
+      columns: [
+        {
+          key: "nominal",
+          label: "Nominal",
+          type: "number",
+          unit: "g",
+          quantityKind: "reference",
+        },
+        {
+          key: "indicacao",
+          label: "Indicação",
+          type: "number",
+          unit: "g",
+          quantityKind: "indication",
+        },
+      ],
+    },
+  ],
+  formulas: [
+    {
+      outputKey: "erro",
+      expression: "pontos_indicacao - pontos_nominal",
+      unit: "g",
+      scope: POINTS_ROW,
+      reporting: { role: "primary_result", includeInCertificate: true },
+    },
+    {
+      outputKey: "u_c",
+      expression: "0.05",
+      unit: "g",
+      scope: POINTS_ROW,
+      reporting: { role: "combined_standard_uncertainty" },
+    },
+    {
+      outputKey: "nu_eff",
+      expression: "1000000000",
+      scope: POINTS_ROW,
+      reporting: { role: "effective_degrees_of_freedom" },
+    },
+    {
+      outputKey: "u_expandida",
+      expression: "coverage_factor * u_c",
+      unit: "g",
+      scope: POINTS_ROW,
+      reporting: { role: "expanded_uncertainty", includeInCertificate: true },
+    },
+  ],
+  coverage: { kind: "factor", factor: "2", probability: "0.9545" },
+} as const;
+
+const CERTIFIABLE_SAMPLE = {
+  pontos: [{ nominal: "10", indicacao: "10.1" }],
+} as const;
 
 async function parsedBody<TSchema extends z.ZodType>(
   response: Response,
@@ -62,7 +115,7 @@ describe("methods endpoints: real responses honor the definitions' response sche
         headers,
         body: JSON.stringify({
           name: "Método de contrato",
-          dataFields: DATA_FIELDS,
+          ...CERTIFIABLE_METHOD,
         }),
       }),
       methodEndpoints.create.response,
@@ -74,7 +127,7 @@ describe("methods endpoints: real responses honor the definitions' response sche
       await methodsRouter.request(`/${created.id}/request-approval`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ sampleData: { x: 1 } }),
+        body: JSON.stringify({ sampleData: CERTIFIABLE_SAMPLE }),
       }),
       methodEndpoints.requestApproval.response,
     );

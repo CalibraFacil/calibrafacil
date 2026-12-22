@@ -12,11 +12,11 @@ sections, what each one holds and the closing statements are in
 [Calibration certificates](./visao-geral.mdx).
 
 <Aside type="note" title="The certificate's language">
-  The PDF is issued in Brazilian Portuguese, English, Canadian French, Spanish (Mexican Spanish too),
-  German, the French of France, Italian, Dutch, Polish, European Portuguese, or one of them together
-  with English (see
-  [Certificate language](./idioma.mdx)). This page quotes the Portuguese wording where it is printed on
-  a Portuguese certificate.
+  The PDF is issued in Brazilian Portuguese, English, Canadian French, Spanish
+  (Mexican Spanish too), German, the French of France, Italian, Dutch, Polish,
+  European Portuguese, or one of them together with English (see [Certificate
+  language](./idioma.mdx)). This page quotes the Portuguese wording where it is
+  printed on a Portuguese certificate.
 </Aside>
 
 The PDF is generated on **A4** or **Letter**, as the laboratory chose, titled **Certificado de Calibração**, with a running header carrying the
@@ -24,14 +24,14 @@ certificate number and a **Página X de Y** footer.
 
 ### Where each part comes from
 
-| On the certificate | Where it comes from |
-| :--- | :--- |
-| The laboratory's logo, name, CNPJ, address, phone, e-mail and website | **Settings → General** (the **Organization** page) |
-| Calibrating laboratory (legal name, CNPJ, address) | The unit that calibrated, if it has its own CNPJ; otherwise the organization |
-| Accreditation mark and sentence | **Settings → General**, **Accreditation** section, plus the accredited scope (see below) |
-| Signatory (name and title) | Whoever approved the calibration, and the authorized-signatory records in [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx) |
-| Customer, instrument, standards, method, environmental conditions, results | The calibration, frozen at approval |
-| Certificate number | The numbering profile (below) |
+| On the certificate                                                         | Where it comes from                                                                                                                             |
+| :------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| The laboratory's logo, name, CNPJ, address, phone, e-mail and website      | **Settings → General** (the **Organization** page)                                                                                              |
+| Calibrating laboratory (legal name, CNPJ, address)                         | The unit that calibrated, if it has its own CNPJ; otherwise the organization                                                                    |
+| Accreditation mark and sentence                                            | **Settings → General**, **Accreditation** section, plus the accredited scope (see below)                                                        |
+| Signatory (name and title)                                                 | Whoever approved the calibration, and the authorized-signatory records in [Personnel and competence](../laboratorio/pessoal-e-competencias.mdx) |
+| Customer, instrument, standards, method, environmental conditions, results | The calibration, frozen at approval                                                                                                             |
+| Certificate number                                                         | The numbering profile (below)                                                                                                                   |
 
 The signatory printed is whoever approved, with the title from the authorized-signatory records. The
 **Technical manager** section of the laboratory profile is not printed on the certificate.
@@ -74,22 +74,45 @@ the calibration is submitted for review and again at approval, before the data a
    the method's probability at the degrees of freedom as the certificate prints them, rounded to two
    decimals, must be the printed $k$; at ∞, the normal factor; at >100, a value between the normal
    factor and the t factor at 100 degrees. With a fixed factor, the recorded $k$ must be the declared
-   factor, and no probability is stated.
-3. **The printed $\nu_{\text{eff}}$ is the one that makes the sentence true** (see
-   [Rounding the results](../incerteza/motor-matematico.mdx#rounding-the-results)): the truncated
-   integer or, for a model with few degrees of freedom, the fraction with the fewest decimals that
-   reproduces $k$.
+   factor, and it must hold under the conditions in which EA-4/02 and NIT-DICLA-021 admit a fixed
+   factor (EA-4/02 5.1 and 5.3, NIT-DICLA-021 A.5.1 and A.5.3): the uncertainty is reliable enough,
+   which no Type A contribution from fewer than ten readings ensures. From 9 effective degrees of
+   freedom (the truncated integer), those of ten readings, the fixed $k$ holds as declared: a method
+   with a fixed factor below the normal factor of its probability does not compile. Below that, the
+   t factor of that probability at those
+   degrees of freedom (as EA-4/02 Table E.1), rounded to two decimals, may not exceed the fixed $k$:
+   at 95.45 % and $\nu_{\text{eff}}$ = 8, $k = 2$ is refused (the t factor is 2.37) and $k = 3$
+   passes. A method with a fixed factor therefore declares the output that computes
+   $\nu_{\text{eff}}$.
+3. **The printed $\nu_{\text{eff}}$ is the one the engine states it used.** The engine reports the
+   degrees of freedom it took $k$ at, by the rule the method declares: under the truncated rule, the
+   integer, which the certificate prints; under the fractional rule, the fraction with the fewest
+   decimals that reproduces $k$. Below 1 degree of freedom the truncated rule has no integer, and
+   the certificate refuses. A fixed factor prints the truncated rule's integer at its
+   $\nu_{\text{eff}}$.
+4. **A dominant non-normal contribution.** Where one rectangular, triangular or U-shaped
+   contribution dominates the combined uncertainty and the model takes that distribution's factor,
+   the certificate prints that $k$ with no $\nu_{\text{eff}}$, and the sentence says, as EA-4/02
+   does: "…multiplied by the coverage factor k = 1.65, which has been derived from the rectangular
+   distribution of the contribution that dominates the combined uncertainty, for a coverage
+   probability of approximately 95 %". Where the model keeps the t factor, the sentence adds that the
+   interval covers more than the stated probability. A fixed factor beside a dominant non-normal
+   contribution is refused: a fixed factor claims a normal output (EA-4/02 5.1 and 5.2), and the
+   engine found another.
 
 What was checked is frozen with the calibration, and the certificate prints that $k$ and that
 $\nu_{\text{eff}}$ without recomputing anything. A point that fails refuses the submission or the approval,
 and the message names the table, the point, the relation and the two numbers:
 
-| Refusal | What to correct |
-| :--- | :--- |
-| $U$ is not $k$ times $u_c$ | Write the formula of $U$ as $k$'s formula times $u_c$'s, or declare the $u_c$ role on the right output |
-| $k$ is not the declared fixed factor | Use `coverage_factor` in the formula of $k$ |
-| $k$ is not the factor of the probability at those degrees of freedom | Compute $k$ with `student_t_inverse_2t(1 - coverage_probability, ν)` and, where $\nu$ is infinite, with `normal_coverage_factor` |
-| The method declares no $u_c$ | Declare the output that computes $u_c$ as **Combined standard uncertainty** |
+| Refusal                                                                                                                                 | What to correct                                                                                        |
+| :-------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| $U$ is not $k$ times $u_c$                                                                                                              | Write the formula of $U$ as $k$'s formula times $u_c$'s, or declare the $u_c$ role on the right output |
+| $k$ is not the declared fixed factor                                                                                                    | Use `coverage_factor` in the formula of $k$                                                            |
+| The fixed $k$ comes with fewer than 9 effective degrees of freedom and is smaller than the t factor of the declared probability at them | Take more readings, or take $k$ from a probability in a measurement model                              |
+| The fixed $k$ comes beside a dominant non-normal contribution                                                                           | Take $k$ from a probability in a measurement model, which uses that distribution's factor              |
+| The effective degrees of freedom fall below 1 under the truncated rule                                                                  | Take more readings                                                                                     |
+| $k$ is not the factor of the probability at those degrees of freedom                                                                    | Run the calibration again: the recorded factor is not the engine's                                     |
+| The method declares no $u_c$                                                                                                            | Declare the output that computes $u_c$ as **Combined standard uncertainty**                            |
 
 What the certificate cannot check is that a role sits on the right formula when two quantities have
 the same dimension: a "primary result" declared on the mean instead of the error, for example. That is
@@ -105,20 +128,29 @@ The certificate's **Measurement uncertainty** section is one sentence, built fro
 calibration's calculation recorded. It never assumes a coverage: it states the one the method
 declared and the engine used.
 
+The sentences in English follow the explanatory note of ILAC-P14 (5.2); those in Brazilian
+Portuguese are NIT-DICLA-021's (A.6.1.1 for a fixed factor, A.6.2 for the t factor). On a
+certificate accredited by Cgcre, where $k$ comes from the effective degrees of freedom (the
+procedure of EA-4/02 Appendix E), the statement ends as NIT-DICLA-021 asks (A.6.2): "The standard
+measurement uncertainty was determined in accordance with publication EA-4/02.", in the
+certificate's language; with a fixed factor, it does not. The
+probability is written as the word "approximately" asks: the whole percent, truncated, of the
+declared probability (0.9545 and 0.95 become "approximately 95 %", 0.9973 becomes "99 %"), never
+above it.
+
 **A declared probability.** The method (or the measurement model) declared a coverage probability,
-and the certificate writes it with the digits declared (0.9545 becomes "95.45 %"), together with
-$k$ and the effective degrees of freedom:
+and the certificate writes it together with $k$ and the effective degrees of freedom:
 
-![Section 8. Measurement uncertainty of a certificate in English: coverage factor k = 2.37, t-distribution with ν(eff) = 8 effective degrees of freedom, coverage probability of approximately 95.45 %](./certificado-abrangencia-probabilidade.en.webp)
+![Section 8. Measurement uncertainty of a certificate in English: coverage factor k = 2.37, t-distribution with ν(eff) = 8 effective degrees of freedom, coverage probability of approximately 95 %](./certificado-abrangencia-probabilidade.en.webp)
 
-> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
-> combined standard uncertainty by the coverage factor k = 2.37, which for a t-distribution with
-> ν(eff) = 8 effective degrees of freedom corresponds to a coverage probability of approximately
-> 95.45 %.
+> The reported expanded measurement uncertainty is stated as the standard measurement uncertainty
+> multiplied by the coverage factor k = 2.37, which for a t-distribution with ν(eff) = 8 effective
+> degrees of freedom corresponds to a coverage probability of approximately 95 %.
 
 The sentence follows what the calculation recorded, never the value of $k$: only with
 $\nu_{\text{eff}} = \infty$ does it speak of "a normal distribution" ("with ν(eff) = ∞ effective
-degrees of freedom"); a $k$ = 2.00 computed with a large but finite $\nu_{\text{eff}}$ keeps the
+degrees of freedom", and also where $k$ differs by point and every $\nu_{\text{eff}}$ is
+infinite); a $k$ = 2.00 computed with a large but finite $\nu_{\text{eff}}$ keeps the
 t-distribution, written "with more than 100 effective degrees of freedom (ν(eff) > 100)" when
 $\nu_{\text{eff}}$ exceeds 100; with $k$ or $\nu_{\text{eff}}$ different per point, "stated for
 each point in the results table". With different probabilities across models, the coverage is "a
@@ -131,13 +163,15 @@ formula. When the method states a probability and the result row does not declar
 $\nu_{\text{eff}}$, or the calculation did not record them for a point, issuing is refused and
 the calibration's card says which role is missing and in which table.
 
-**A fixed factor.** The method fixed $k$; the certificate states the factor alone, with no
-probability:
+**A fixed factor.** The method fixed $k$ and declared the probability it gives; the certificate
+states both, as ILAC-P14 (5.2) and NIT-DICLA-021 (A.6.1.1) require, after checking that the fixed
+$k$ gives that probability at the recorded degrees of freedom:
 
-![Section 8. Measurement uncertainty with the coverage factor k = 2.00 and no probability](./certificado-abrangencia-fator.en.webp)
+![Section 8. Measurement uncertainty with the coverage factor k = 2.00 and a coverage probability of approximately 95 %](./certificado-abrangencia-fator.en.webp)
 
-> The reported measurement uncertainty is the expanded uncertainty, obtained by multiplying the
-> combined standard uncertainty by the coverage factor k = 2.00.
+> The reported expanded measurement uncertainty is stated as the standard measurement uncertainty
+> multiplied by the coverage factor k = 2.00 such that the coverage probability corresponds to
+> approximately 95 %.
 
 **Neither.** A calculation that recorded neither the probability nor a fixed factor has no
 certificate: issuing is refused, and the calibration's card says "The calculation did not record
@@ -151,12 +185,12 @@ executed with a method that did not record its coverage.
 The sentences exist in every certificate language (see [Certificate language](./idioma.mdx)); in
 Portuguese, for example, "…pelo fator de abrangência k = 2,37, o qual para uma distribuição t com
 ν(eff) = 8 graus de liberdade efetivos corresponde a uma probabilidade de abrangência de
-aproximadamente 95,45 %."
+aproximadamente 95 %."
 
 **Provenance.** At the end of the certificate, below the declarations, one line ties the document
 to the calculation that produced it:
 
-![The certificate's provenance line: engine 1.0.0, module SHA-256, method and result, each with its identifier](./certificado-proveniencia.en.webp)
+![The certificate's provenance line: the engine version, the module's SHA-256, the method and the result, each with its identifier](./certificado-proveniencia.en.webp)
 
 - **engine**: the math engine's version;
 - **module SHA-256**: the digest of the module that computed; when the application could not check
@@ -184,11 +218,11 @@ Accreditations live in the **Accreditations** section of the same page: one line
 with the body, the number, the validity, the body's mark and the combined mutual recognition mark it
 authorized. See [Accreditations and marks](../laboratorio/acreditacoes.mdx).
 
-| Body | Number | What the top of the first page prints |
-| :--- | :--- | :--- |
-| Cgcre (RBC) | Digits only; the CAL prefix is fixed on the seal (**0123** prints as **CAL 0123**) | The RBC seal and "ABNT NBR ISO/IEC 17025", with the combined mark next to it when authorized |
-| Any other, with its mark uploaded | Exactly as the body issued it (**7486.01** prints **7486.01**) | The body's mark, the combined mark when authorized, and the number next to them |
-| Any other, with no mark | Exactly as the body issued it | A text block with "ISO/IEC 17025", the body's name and the number |
+| Body                              | Number                                                                             | What the top of the first page prints                                                        |
+| :-------------------------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- |
+| Cgcre (RBC)                       | Digits only; the CAL prefix is fixed on the seal (**0123** prints as **CAL 0123**) | The RBC seal and "ABNT NBR ISO/IEC 17025", with the combined mark next to it when authorized |
+| Any other, with its mark uploaded | Exactly as the body issued it (**7486.01** prints **7486.01**)                     | The body's mark, the combined mark when authorized, and the number next to them              |
+| Any other, with no mark           | Exactly as the body issued it                                                      | A text block with "ISO/IEC 17025", the body's name and the number                            |
 
 Next to the mark come the statements the body prescribes with the number, where the research found
 them word for word: ema asks for one line per accreditation, with the number and the accreditation
@@ -225,13 +259,13 @@ Arrangement one. Without the mark (layout 1.3.0), the certificate makes no refer
 when the calibration is wholly outside the scope or the laboratory has no accreditation; when only some
 points are outside, the closing statement says **This certificate is issued outside the laboratory's
 scope of accreditation.** Certificates frozen under an earlier layout keep the sentence of their time
-(*not covered by Cgcre/Inmetro accreditation*).
+(_not covered by Cgcre/Inmetro accreditation_).
 
 ![The top of the first page of a Cgcre laboratory's certificate: the Cgcre accreditation sentence (ABNT NBR ISO/IEC 17025, number CAL 0123) in the running header, the laboratory's identity and the RBC seal with CAL 0123](./accreditation-certificate-cgcre.webp)
 
 With another body and the accreditation applied, the first page shows the text block, and the running
-header reads *Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de
-acreditação A2LA, sob o número 7486.01* (calibration laboratory accredited to ISO/IEC 17025 by the
+header reads _Laboratório de Calibração acreditado de acordo com a ISO/IEC 17025 pelo organismo de
+acreditação A2LA, sob o número 7486.01_ (calibration laboratory accredited to ISO/IEC 17025 by the
 accreditation body A2LA, under number 7486.01). No sentence mentions Cgcre or ABNT NBR. Without the
 accreditation, the certificate follows the same layout 1.3.0 rule (earlier layouts said the results
 **are not covered by the laboratory's accreditation (A2LA)**). With A2LA and the other bodies that allow
@@ -257,30 +291,30 @@ the example.
 
 ### The fields
 
-| Field | Default | What it is |
-| :--- | :--- | :--- |
-| **Profile name** | Padrão | Identifies the profile. |
-| **Laboratory code** | `CAL` | The code used by the `{labCode}` token. |
-| **Number format** | `{labCode}-{yyyy}-{seq}` | The number template, with tokens in braces. It must contain `{seq}`. |
-| **Certificate name** | `Certificado {number}` | The name for lists, e-mails and the portal. `{number}` inserts the generated number. |
-| **Sequence reset** | **Every year** | When the counter goes back to the start: **Never**, **Every year**, **Every month** or **By project**. |
-| **Start at** | `1` | The first value. It only applies when a new sequence is created; sequences already started continue from where they are. |
-| **Increment** | `1` | The step between consecutive numbers. |
-| **Digits** | `4` | The minimum width of the counter, zero-padded (`0001`), from 1 to 12. |
-| **Default project code** | empty | Appears only with the **By project** reset. |
+| Field                    | Default                  | What it is                                                                                                               |
+| :----------------------- | :----------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **Profile name**         | Padrão                   | Identifies the profile.                                                                                                  |
+| **Laboratory code**      | `CAL`                    | The code used by the `{labCode}` token.                                                                                  |
+| **Number format**        | `{labCode}-{yyyy}-{seq}` | The number template, with tokens in braces. It must contain `{seq}`.                                                     |
+| **Certificate name**     | `Certificado {number}`   | The name for lists, e-mails and the portal. `{number}` inserts the generated number.                                     |
+| **Sequence reset**       | **Every year**           | When the counter goes back to the start: **Never**, **Every year**, **Every month** or **By project**.                   |
+| **Start at**             | `1`                      | The first value. It only applies when a new sequence is created; sequences already started continue from where they are. |
+| **Increment**            | `1`                      | The step between consecutive numbers.                                                                                    |
+| **Digits**               | `4`                      | The minimum width of the counter, zero-padded (`0001`), from 1 to 12.                                                    |
+| **Default project code** | empty                    | Appears only with the **By project** reset.                                                                              |
 
 ### The tokens
 
-| Token | Becomes |
-| :--- | :--- |
-| `{labCode}` | The laboratory code |
-| `{labName}` | The laboratory's name |
-| `{labSlug}` | The name in lowercase, without accents, with hyphens |
-| `{projectCode}` | The project code (`GERAL` if empty) |
-| `{yyyy}`, `{yy}` | The year with 4 or 2 digits |
+| Token                   | Becomes                                                                  |
+| :---------------------- | :----------------------------------------------------------------------- |
+| `{labCode}`             | The laboratory code                                                      |
+| `{labName}`             | The laboratory's name                                                    |
+| `{labSlug}`             | The name in lowercase, without accents, with hyphens                     |
+| `{projectCode}`         | The project code (`GERAL` if empty)                                      |
+| `{yyyy}`, `{yy}`        | The year with 4 or 2 digits                                              |
 | `{mm}`, `{mon}`, `{dd}` | The month with 2 digits, the abbreviated month (`JAN`…`DEC`) and the day |
-| `{seq}` | The counter, left-padded with zeros (required in the number format) |
-| `{number}` | Certificate name only: the number already generated |
+| `{seq}`                 | The counter, left-padded with zeros (required in the number format)      |
+| `{number}`              | Certificate name only: the number already generated                      |
 
 The year, month and day are those of the **laboratory's day**, not the server's. An unknown token is
 refused on save. Example formats: `LAB01-2026-000123`, `CHEM/BR/2026/0456`, `MICROBIO-APR-26-789`. With the
@@ -298,7 +332,7 @@ defaults, the first certificate of 2026 is `CAL-2026-0001`.
   **Rev. 1**, **Rev. 2**… on the record. It does not reuse the number of the certificate it replaces.
 
 <Aside type="caution">
-  Changing the format when certificates have already been issued puts numbers of different formats side by
-  side in the list. That confuses customers and auditors: decide the format before the first calibration
-  and rarely change it.
+  Changing the format when certificates have already been issued puts numbers of
+  different formats side by side in the list. That confuses customers and
+  auditors: decide the format before the first calibration and rarely change it.
 </Aside>

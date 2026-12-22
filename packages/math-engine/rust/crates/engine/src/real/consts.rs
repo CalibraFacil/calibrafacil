@@ -125,10 +125,6 @@ mod limbs;
 /// only reached beyond that, and by the test that checks the limbs.
 pub const STORED_PREC: usize = 64 * limbs::LIMBS - 16;
 
-/// The precision up to which π comes from its stored limbs (the same as
-/// [`STORED_PREC`]).
-pub const PI_STORED_PREC: usize = STORED_PREC;
-
 /// `C` at a precision its stored limbs cover, from them.
 ///
 /// The first `n` limbs, as an integer, are `floor(C · 2^(64n − 8))`: the

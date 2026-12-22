@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { methodNotValidatedText } from '@/features/jobs/detail-model'
 import { Trans } from '@lingui/react/macro'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -8,17 +9,20 @@ import {
 } from '@calibra-facil/shared'
 import { translateUiText } from '@calibra-facil/shared/ui-text'
 import { formatNumber } from '@calibra-facil/shared/format'
+import { formatDecimalValue } from '@calibra-facil/shared/decimal'
 
 export type ScopeAssessmentView = {
   verdict: ScopeVerdict
   status: string | null
   findings: ReadonlyArray<{
     kind: string
+    reason?: string | null
     pointValue: number
     pointUnit: string
-    reportedU: number | null
-    cmcValue: number | null
+    reportedU: string | null
+    cmcValue: string | null
     cmcUnit: string | null
+    coveragePercent?: string | null
   }>
   pointsTotal: number
 }
@@ -70,12 +74,16 @@ function pointText(value: number, unit: string): string {
 function findingText(finding: ScopeAssessmentView['findings'][number]): string {
   const point = pointText(finding.pointValue, finding.pointUnit)
   if (finding.kind === 'u_below_cmc' && finding.reportedU != null) {
-    const reported = `${formatNumber(finding.reportedU)} ${finding.cmcUnit ?? ''}`
-    const cmc = `${formatNumber(finding.cmcValue ?? 0)} ${finding.cmcUnit ?? ''}`
+    const reported = `${formatDecimalValue(finding.reportedU)} ${finding.cmcUnit ?? ''}`
+    const cmc = `${formatDecimalValue(finding.cmcValue)} ${finding.cmcUnit ?? ''}`
     return t`Ponto ${point}: incerteza ${reported} menor que a CMC ${cmc}.`
   }
   if (finding.kind === 'out_of_scope') {
     return t`Ponto ${point}: nenhuma linha do escopo cobre este ponto, este tipo de instrumento e este método.`
+  }
+  if (finding.reason === 'coverage_probability') {
+    const percent = finding.coveragePercent ?? '—'
+    return t`Ponto ${point}: a incerteza foi declarada a aproximadamente ${percent} %, e a CMC a aproximadamente 95 %; as duas não se comparam sem converter a incerteza, o que só uma avaliação do laboratório pode fazer.`
   }
   return t`Ponto ${point}: não pôde ser comparado ao escopo (sem incerteza ou unidade incompatível com a CMC).`
 }
@@ -85,6 +93,9 @@ export function scopeAssessmentReasons(
 ): string[] {
   if (assessment.status === 'NO_SCOPE_LINES') {
     return [t`Esta unidade não tem linhas de escopo cadastradas.`]
+  }
+  if (assessment.status === 'METHOD_NOT_VALIDATED') {
+    return [methodNotValidatedText()]
   }
   return assessment.findings.map(findingText)
 }

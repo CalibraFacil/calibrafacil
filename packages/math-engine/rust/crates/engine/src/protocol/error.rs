@@ -86,6 +86,7 @@ error_codes! {
     UnknownSymbol, "ERR_UNKNOWN_SYMBOL", Request;
     SelfRelationship, "ERR_SELF_RELATIONSHIP", Request;
     DuplicateRelationship, "ERR_DUPLICATE_RELATIONSHIP", Request;
+    DerivedQuantity, "ERR_DERIVED_QUANTITY", Request;
     FormulaSyntax, "ERR_FORMULA_SYNTAX", Calculation;
     FormulaLimit, "ERR_FORMULA_LIMIT", Calculation;
     UnknownIdentifier, "ERR_UNKNOWN_IDENTIFIER", Calculation;
@@ -101,7 +102,9 @@ error_codes! {
     DerivativeUndefined, "ERR_DERIVATIVE_UNDEFINED", Calculation;
     InvalidCovariance, "ERR_INVALID_COVARIANCE", Calculation;
     CovarianceNotPsd, "ERR_COVARIANCE_NOT_PSD", Calculation;
+    DegreesOfFreedomBelowOne, "ERR_DEGREES_OF_FREEDOM_BELOW_ONE", Calculation;
     DependencyFailed, "ERR_DEPENDENCY_FAILED", Calculation;
+    SingularDesign, "ERR_SINGULAR_DESIGN", Calculation;
     Internal, "ERR_INTERNAL", Calculation;
 }
 
@@ -385,6 +388,10 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
             text(params, "first"),
             text(params, "second")
         ),
+        ErrorCode::DerivedQuantity => format!(
+            "\"{}\" is stated by its influences; only a quantity with a source of its own can stand here.",
+            text(params, "symbol")
+        ),
         ErrorCode::FormulaSyntax => match params.get_text("found") {
             Some("") => format!(
                 "The formula ends at position {} where it needs more.",
@@ -465,9 +472,17 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
             "The relationships are not possible together: the covariance matrix is not positive semidefinite (it fails at \"{}\").",
             text(params, "symbol")
         ),
+        ErrorCode::DegreesOfFreedomBelowOne => format!(
+            "The truncated rule needs at least 1 degree of freedom, and there are {}: no t table has a lower integer.",
+            text(params, "degreesOfFreedom")
+        ),
         ErrorCode::DependencyFailed => format!(
             "The step uses \"{}\", an earlier step that failed.",
             text(params, "step")
+        ),
+        ErrorCode::SingularDesign => format!(
+            "The points do not determine the {} parameters of the model: its normal equations are singular.",
+            text(params, "parameters")
         ),
         ErrorCode::Internal => format!(
             "An internal check failed at {}; this is a defect of the engine.",

@@ -306,7 +306,7 @@ fn chain(n: usize) -> String {
 
 /// Units and time of each kernel at one precision (`kprof <bits>`).
 fn kernel_profile(prec: usize) -> String {
-    use calibra_math_engine::real::{ball::Ball, kernel, rn34};
+    use calibra_math_engine::real::{ball::Ball, int, kernel, rn34};
     let mut out = String::new();
     let mut setup = Work::new(u64::MAX);
     let x = |t: &str, w: &mut Work| real::parse_decimal(t, &WIDE, w).unwrap();
@@ -328,7 +328,7 @@ fn kernel_profile(prec: usize) -> String {
     measure("rn34_dyadic", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = rn34::round_dyadic(b.mid(), -(prec as i64), w); });
     measure("ball_mul", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = b.mul(&b, w); });
     measure("ball_div", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = b.div(&b, w); });
-    measure("sqrt_int32k", &mut |w| { let n = BigInt::one().shl(32760).add(&BigInt::from_u64(12345)); let _ = Ball::sqrt_integer(&n, prec, w); });
+    measure("sqrt_int32k", &mut |w| { let n = BigInt::one().shl(32760).add(&BigInt::from_u64(12345)); let _ = int::sqrt_floor(&int::shl(&n, prec * 2, w).unwrap(), w); });
     measure("ball_sqrt", &mut |w| { let b = Ball::exact(&a07, prec, w).unwrap(); let _ = b.sqrt(w); });
     out
 }

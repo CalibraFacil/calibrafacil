@@ -12,8 +12,8 @@ use super::error::{Param, Params, ProtocolError};
 use super::limits::{BOUNDARY_LIMITS, CONTRACT_VERSION, FormulaLimits};
 use super::request::{MetaValue, Operation, QuantityMeta};
 use super::response::{
-    BudgetEntry, Evaluated, FormulaCheckResult, Interval, McCheck, ModelResult, MonteCarloResult,
-    ResultBody, SecondOrderResult, StepOutcome,
+    BudgetEntry, Evaluated, FitAt, FitResult, FormulaCheckResult, Interval, JointResult, McCheck,
+    ModelResult, MonteCarloResult, ResultBody, SecondOrderResult, StepOutcome,
 };
 use super::syntax_tree::tree_json;
 
@@ -139,7 +139,14 @@ fn check(value: &McCheck) -> Canon {
         ("dLow", text(&value.d_low)),
         ("dHigh", text(&value.d_high)),
         ("delta", text(&value.delta)),
-        ("validated", Canon::Bool(value.validated)),
+        ("deltaBasis", Canon::str(value.delta_basis)),
+        ("standardErrorLow", text(&value.standard_error_low)),
+        ("standardErrorHigh", text(&value.standard_error_high)),
+        ("sideLow", Canon::str(value.side_low)),
+        ("sideHigh", Canon::str(value.side_high)),
+        ("stateLow", Canon::str(value.state_low)),
+        ("stateHigh", Canon::str(value.state_high)),
+        ("verdict", Canon::str(value.verdict)),
     ])
 }
 
@@ -151,6 +158,12 @@ fn monte_carlo(result: &MonteCarloResult) -> Canon {
     if let Some(cap) = result.trial_cap {
         members.push(member("trialCap", count(cap)));
     }
+    push_opt(&mut members, "tolerance", &result.tolerance);
+    push_opt(
+        &mut members,
+        "achievedTolerance",
+        &result.achieved_tolerance,
+    );
     members.push(member("seed", text(&result.seed)));
     push_opt(&mut members, "mean", &result.mean);
     push_opt(
@@ -197,6 +210,11 @@ fn model(result: &ModelResult, full: bool) -> Vec<(String, Canon)> {
         "coverageProbability",
         &result.coverage_probability,
     );
+    push_opt(
+        &mut members,
+        "coverageDegreesOfFreedom",
+        &result.coverage_degrees_of_freedom,
+    );
     members.push(member(
         "expandedUncertainty",
         text(&result.expanded_uncertainty),
@@ -218,6 +236,201 @@ fn model(result: &ModelResult, full: bool) -> Vec<(String, Canon)> {
         members.push(member("monteCarlo", monte_carlo(run)));
     }
     members
+}
+
+/// The diagnostics of one result, as the response writes them (`full`) or
+/// as the result fingerprint holds them: code and parameters, sorted by
+/// their canonical text so that the order of finding them does not matter.
+fn diagnostics_canon(diagnostics: &[Diagnostic], full: bool) -> Canon {
+    let mut entries: Vec<(String, Canon)> = diagnostics
+        .iter()
+        .map(|diagnostic| {
+            let key = super::canon::canonical_json(&diagnostic_canon(diagnostic, false))
+                .unwrap_or_default();
+            (key, diagnostic_canon(diagnostic, full))
+        })
+        .collect();
+    if !full {
+        entries.sort_by(|left, right| super::canon::cmp_utf16(&left.0, &right.0));
+    }
+    Canon::Array(entries.into_iter().map(|(_, canon)| canon).collect())
+}
+
+fn fit_at(at: &FitAt) -> (String, Canon) {
+    match at {
+        FitAt::Scalar(x) => member("x", text(x)),
+        FitAt::Vector(values) => member(
+            "regressors",
+            Canon::Array(values.iter().map(|value| text(value)).collect()),
+        ),
+    }
+}
+
+/// `curve.fit`: the parameters, their covariance and correlation, the
+/// degrees of freedom, the residuals' figures, the predictions, and the fit
+/// as `quantities` of a later request (PROTOCOL.md 5).
+fn fit(result: &FitResult) -> Vec<(String, Canon)> {
+    let mut members = vec![
+        member(
+            "parameters",
+            Canon::Array(
+                result
+                    .parameters
+                    .iter()
+                    .map(|parameter| {
+                        Canon::Object(vec![
+                            member("name", text(&parameter.name)),
+                            member("value", text(&parameter.value)),
+                            member("standardUncertainty", text(&parameter.standard_uncertainty)),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+        member(
+            "covariance",
+            Canon::Array(
+                result
+                    .covariance
+                    .iter()
+                    .map(|row| Canon::Array(row.iter().map(|cell| text(cell)).collect()))
+                    .collect(),
+            ),
+        ),
+        member(
+            "correlation",
+            Canon::Array(
+                result
+                    .correlation
+                    .iter()
+                    .map(|row| Canon::Array(row.iter().map(nullable).collect()))
+                    .collect(),
+            ),
+        ),
+        member("degreesOfFreedom", text(&result.degrees_of_freedom)),
+        member(
+            "residualDegreesOfFreedom",
+            count(result.residual_degrees_of_freedom),
+        ),
+        member(
+            "residualSumOfSquares",
+            text(&result.residual_sum_of_squares),
+        ),
+    ];
+    push_opt(
+        &mut members,
+        "residualStandardDeviation",
+        &result.residual_standard_deviation,
+    );
+    push_opt(&mut members, "rSquared", &result.r_squared);
+    members.push(member(
+        "predictions",
+        Canon::Array(
+            result
+                .predictions
+                .iter()
+                .map(|prediction| {
+                    let mut fields = vec![
+                        fit_at(&prediction.at),
+                        member("value", text(&prediction.value)),
+                        member(
+                            "standardUncertainty",
+                            text(&prediction.standard_uncertainty),
+                        ),
+                    ];
+                    push_opt(&mut fields, "coverageFactor", &prediction.coverage_factor);
+                    push_opt(
+                        &mut fields,
+                        "coverageDegreesOfFreedom",
+                        &prediction.coverage_degrees_of_freedom,
+                    );
+                    push_opt(
+                        &mut fields,
+                        "expandedUncertainty",
+                        &prediction.expanded_uncertainty,
+                    );
+                    Canon::Object(fields)
+                })
+                .collect(),
+        ),
+    ));
+    if let (Some(observations), Some(stated)) = (&result.observations, &result.stated) {
+        let mut quantities = Vec::with_capacity(observations.len().saturating_add(stated.len()));
+        for observation in observations {
+            let uncertainty = match &observation.uncertainty {
+                Ok(u) => member("standardUncertainty", text(u)),
+                Err(variance) => member("variance", text(variance)),
+            };
+            quantities.push((
+                observation.name.clone(),
+                Canon::Object(vec![
+                    member("estimate", text(&observation.estimate)),
+                    member(
+                        "uncertainty",
+                        Canon::Object(vec![member("kind", text("standard")), uncertainty]),
+                    ),
+                    member("degreesOfFreedom", text(&observation.degrees_of_freedom)),
+                ]),
+            ));
+        }
+        for parameter in stated {
+            quantities.push((
+                parameter.name.clone(),
+                Canon::Object(vec![
+                    member("estimate", text(&parameter.estimate)),
+                    member(
+                        "uncertainty",
+                        Canon::Object(vec![
+                            member("kind", text("influences")),
+                            member(
+                                "sensitivities",
+                                Canon::Object(
+                                    parameter
+                                        .sensitivities
+                                        .iter()
+                                        .map(|(name, value)| (name.clone(), text(value)))
+                                        .collect(),
+                                ),
+                            ),
+                        ]),
+                    ),
+                ]),
+            ));
+        }
+        members.push(member("quantities", Canon::Object(quantities)));
+    }
+    members
+}
+
+fn joint(result: &JointResult, full: bool) -> Vec<(String, Canon)> {
+    let measurands = result
+        .measurands
+        .iter()
+        .map(|measurand| {
+            let mut members = vec![member("name", text(&measurand.name))];
+            members.extend(model(&measurand.result, full));
+            members.push(member(
+                "diagnostics",
+                diagnostics_canon(&measurand.diagnostics, full),
+            ));
+            Canon::Object(members)
+        })
+        .collect();
+    let covariance = result
+        .covariance
+        .iter()
+        .map(|row| Canon::Array(row.iter().map(|cell| text(cell)).collect()))
+        .collect();
+    let correlation = result
+        .correlation
+        .iter()
+        .map(|row| Canon::Array(row.iter().map(nullable).collect()))
+        .collect();
+    vec![
+        member("measurands", Canon::Array(measurands)),
+        member("covariance", Canon::Array(covariance)),
+        member("correlation", Canon::Array(correlation)),
+    ]
 }
 
 fn formula_check(
@@ -309,9 +522,13 @@ pub fn body_members(
             ));
             members
         }
-        ResultBody::CoverageFactor(result) => {
-            vec![member("coverageFactor", text(&result.coverage_factor))]
-        }
+        ResultBody::CoverageFactor(result) => vec![
+            member("coverageFactor", text(&result.coverage_factor)),
+            member(
+                "coverageDegreesOfFreedom",
+                text(&result.coverage_degrees_of_freedom),
+            ),
+        ],
         ResultBody::Quantile(result) => vec![member("quantile", text(&result.quantile))],
         ResultBody::Cdf(result) => vec![member("cdf", text(&result.cdf))],
         ResultBody::WelchSatterthwaite(result) => vec![
@@ -321,6 +538,8 @@ pub fn body_members(
                 text(&result.effective_degrees_of_freedom),
             ),
         ],
+        ResultBody::Joint(result) => joint(result, full),
+        ResultBody::Fit(result) => fit(result),
     }
 }
 
@@ -375,12 +594,6 @@ fn limits_canon(limits: &FormulaLimits) -> Canon {
             .map(|(name, value)| (*name, count(u64::from(*value))))
             .collect(),
     )
-}
-
-/// The formula limits as a JSON object of decimal texts.
-#[must_use]
-pub fn formula_limits_canon(limits: &FormulaLimits) -> Canon {
-    limits_canon(limits)
 }
 
 /// The response to `info`.

@@ -672,6 +672,7 @@ describe("a competence date from 2027-01-01", () => {
     const prepared = await prepare(lab, document.id);
     const id: number = prepared.body.data[0].id;
     const record = await recordOf(id);
+    if (!record.dpsDraft) throw new Error("expected a DPS draft");
     await db
       .update(nfseDocument)
       .set({ dpsDraft: { ...record.dpsDraft, competenceDate: "2027-01-02" } })

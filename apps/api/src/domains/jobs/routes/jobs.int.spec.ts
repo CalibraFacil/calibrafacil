@@ -1,3 +1,8 @@
+import type { MethodSnapshot } from "@calibra-facil/db/schema";
+import {
+  MethodFormulaSchema,
+  MethodInputFieldSchema,
+} from "@calibra-facil/schemas";
 import { insertJobs } from "../../../../test/integration/job-fixtures";
 import { changeJobBeforeNextTransaction } from "../../../../test/integration/job-cas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,9 +42,10 @@ import {
   certifiableExecutableMethodSnapshot,
   certifiableReviewJob,
   certifiableWorksheet,
-  withConformityMargins,
+  withRecordedConformity,
 } from "../../../../test/integration/certifiable-job";
 import { requireCompetenceForJob } from "../../../../test/integration/job-competence";
+import { seedPublishedMethodVersion } from "../../../../test/integration/laboratory-validation";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -462,7 +468,7 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
       createdBy: fixture.userId,
       technicianId: fixture.userId,
       status: "REVIEW",
-      ...withConformityMargins([0.5, -0.1, 0.3]),
+      ...withRecordedConformity([0.5, -0.1, 0.3]),
     });
 
     loginAs({ userId: approverUserId, organizationId: "org-a" });
@@ -808,16 +814,16 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
 
 function scopeGuardMethodSnapshot(
   options: {
+    methodId?: number;
     unresolvableSecondTable?: boolean;
-    accreditedScope?: boolean;
   } = {},
-) {
+): MethodSnapshot {
   const secondTable = options.unresolvableSecondTable === true;
   return {
-    methodId: 1,
+    methodId: options.methodId ?? 1,
     methodName: "Massa - Balanças",
     methodVersion: 1,
-    dataFields: [
+    dataFields: MethodInputFieldSchema.array().parse([
       {
         key: "pontos_indicacao",
         label: "Pontos de indicação",
@@ -845,9 +851,9 @@ function scopeGuardMethodSnapshot(
             },
           ]
         : []),
-    ],
+    ]),
     variableBindings: [],
-    formulas: [
+    formulas: MethodFormulaSchema.array().parse([
       {
         outputKey: "erro_apos",
         expression: "1",
@@ -880,6 +886,15 @@ function scopeGuardMethodSnapshot(
         expression: "1",
         scope: { kind: "table_row", tableKey: "pontos_indicacao" },
         reporting: { role: "coverage_factor", group: "uncertainty_budget" },
+      },
+      {
+        outputKey: "veff_apos",
+        expression: "1",
+        scope: { kind: "table_row", tableKey: "pontos_indicacao" },
+        reporting: {
+          role: "effective_degrees_of_freedom",
+          group: "uncertainty_budget",
+        },
       },
       ...(secondTable
         ? [
@@ -922,13 +937,21 @@ function scopeGuardMethodSnapshot(
                 group: "uncertainty_budget",
               },
             },
+            {
+              outputKey: "veff_extra_apos",
+              expression: "1",
+              scope: { kind: "table_row", tableKey: "pontos_extra" },
+              reporting: {
+                role: "effective_degrees_of_freedom",
+                group: "uncertainty_budget",
+              },
+            },
           ]
         : []),
-    ],
+    ]),
     measurementModels: [],
     validations: [],
     uncertaintyParams: [],
-    accreditedScope: options.accreditedScope ?? true,
   } satisfies Record<string, unknown>;
 }
 
@@ -939,18 +962,23 @@ async function seedScopeGuardWorld(params: {
   reportedU: number;
   point?: number;
   secondPoint?: number;
-  methodAccreditedScope?: boolean;
   lineMethodRootIds?: number[] | null;
   withScopeLines?: boolean;
   rowWithoutUncertainty?: boolean;
   unresolvableSecondTable?: boolean;
   accreditationActive?: boolean;
   combinedUncertainty?: number;
+  methodValidated?: boolean;
 }) {
   const fixture = await seedJobFixture({
     orgId: params.orgId,
     userId: params.userId,
     tagSuffix: params.tagSuffix,
+  });
+  const method = await seedPublishedMethodVersion({
+    organizationId: params.orgId,
+    createdBy: params.userId,
+    validated: params.methodValidated !== false,
   });
 
   await setLabAccreditation(params.orgId, {
@@ -1006,8 +1034,8 @@ async function seedScopeGuardWorld(params: {
     submittedBy: maker,
     status: "REVIEW",
     methodSnapshot: scopeGuardMethodSnapshot({
+      methodId: method.id,
       unresolvableSecondTable: params.unresolvableSecondTable === true,
-      accreditedScope: params.methodAccreditedScope ?? true,
     }),
     certificateName: `JOB-${params.tagSuffix}`,
     data: {
@@ -1035,16 +1063,21 @@ async function seedScopeGuardWorld(params: {
           ? [params.reportedU, params.reportedU]
           : [params.reportedU],
       fator_k_apos: params.secondPoint !== undefined ? [2, 2] : [2],
+      veff_apos:
+        params.secondPoint !== undefined
+          ? ["Infinity", "Infinity"]
+          : ["Infinity"],
       ...(params.unresolvableSecondTable
         ? {
             erro_extra_apos: [0.001],
             u_c_extra_apos: [0.01],
             incerteza_expandida_extra_apos: [0.02],
             fator_k_extra_apos: [2],
+            veff_extra_apos: ["Infinity"],
           }
         : {}),
       __compiledExecution: {
-        coverage: { kind: "factor", factor: "2" },
+        coverage: { kind: "factor", factor: "2", probability: "0.9545" },
         measurementModelResults: [],
       },
     },
@@ -1176,13 +1209,12 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
     expect(row?.note).toContain("capacidade declarada");
   });
 
-  it("[HIGH RISK] every point inside the scope is sealed with no confirmation, whatever the old per-method switch said", async () => {
+  it("[HIGH RISK] every point inside the scope is sealed with no confirmation", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-pass",
       userId: "user-seal-pass",
       tagSuffix: "seal-pass",
       reportedU: 0.02,
-      methodAccreditedScope: false,
     });
 
     const res = await approveAs("user-seal-pass", "org-seal-pass", world.jobId);
@@ -1268,6 +1300,39 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
       withheldReason: null,
       verdict: "partly_outside",
       outsidePointsMarked: true,
+    });
+  });
+
+  it("[HIGH RISK] a method version without the laboratory's recorded validation is outside the accredited scope: refused without confirmation, issued without the mark when confirmed (ISO/IEC 17025 7.2.2.1, 7.11.2)", async () => {
+    const world = await seedScopeGuardWorld({
+      orgId: "org-seal-unvalidated",
+      userId: "user-seal-unvalidated",
+      tagSuffix: "seal-unvalidated",
+      reportedU: 0.02,
+      methodValidated: false,
+    });
+
+    const refused = await approveAs(
+      "user-seal-unvalidated",
+      "org-seal-unvalidated",
+      world.jobId,
+    );
+    expect(refused.status).toBe(422);
+    const body = await refused.json();
+    expect(body.details.scopeVerdict).toBe("outside");
+    expect(body.details.scopeCompliance.status).toBe("METHOD_NOT_VALIDATED");
+
+    const res = await approveAs(
+      "user-seal-unvalidated",
+      "org-seal-unvalidated",
+      world.jobId,
+      CONFIRMED,
+    );
+    expect(res.status).toBe(200);
+    expect(await frozenSealOf(world.jobId)).toMatchObject({
+      accredited: false,
+      withheldReason: "method_not_validated",
+      verdict: "outside",
     });
   });
 
@@ -1757,7 +1822,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
     const { id } = await seedFixtureJob(
       "IN_PROGRESS",
       "JOB-CAS-SUBMIT-001",
-      executableMethodSnapshot(),
+      certifiableExecutableMethodSnapshot(),
     );
     changeStatusBeforeNextTransaction(id, "GENERATING_PDF");
 
@@ -1766,7 +1831,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9", marcador: "submit-perdido" },
+        data: { ...certifiableWorksheet(), marcador: "submit-perdido" },
       }),
     });
 
@@ -1830,7 +1895,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
     const { id } = await seedFixtureJob(
       "IN_PROGRESS",
       "JOB-CAS-CTRL-002",
-      executableMethodSnapshot(),
+      certifiableExecutableMethodSnapshot(),
     );
 
     const res = await jobsRouter.request(`/${id}/submit`, {
@@ -1838,7 +1903,7 @@ describe("jobsRouter — status guards (cancel allow-list, compare-and-set)", ()
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9", marcador: "submit-ok" },
+        data: { ...certifiableWorksheet(), marcador: "submit-ok" },
       }),
     });
 
@@ -1924,7 +1989,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       serviceId: fixture.serviceId,
       createdBy: fixture.userId,
       status,
-      methodSnapshot: executableMethodSnapshot(),
+      methodSnapshot: certifiableExecutableMethodSnapshot(),
     });
     const [standard] = await withStatusRepair((tx) =>
       tx
@@ -1961,7 +2026,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId],
         performedAt: performedAt.toISOString(),
         ...(backdateReason ? { backdateReason } : {}),
@@ -1975,7 +2040,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         ...(backdateReason ? { backdateReason } : {}),
       }),
     });
@@ -1986,7 +2051,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId],
         performedAt: performedAt.toISOString(),
       }),
@@ -2037,7 +2102,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       headers: JSON_HEADERS,
       body: JSON.stringify({
         calibrationLocation: { type: "lab", addressText: "Laboratório" },
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         performedAt: lastEvening.toISOString(),
       }),
     });
@@ -2129,7 +2194,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId, standardId],
         performedAt: lastEvening.toISOString(),
       }),
@@ -2153,7 +2218,7 @@ describe("jobsRouter — reference standard validity at the performed date (REQ-
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
-        data: { indication: "10", reference: "9" },
+        data: certifiableWorksheet(),
         selectedStandardIds: [standardId],
       }),
     });

@@ -25,6 +25,34 @@
 //! 8.2 recommends Monte Carlo results obtained to a tolerance of delta / 5,
 //! which the adaptive procedure does when asked for a `tolerance_divisor`
 //! of 5.
+//!
+//! ## The verdict and the run's own error
+//!
+//! `y_low` and `y_high` are estimates, so a comparison of `d` with `delta`
+//! that is close is decided by the draws: at `d = delta` a yes/no verdict is
+//! a coin toss. So each endpoint is given its standard error `s` (below),
+//! and the verdict has three values: `validated` when both `d + 2s <=
+//! delta`, `notValidated` when either `d − 2s > delta`, and `inconclusive`
+//! otherwise (some `d` within two standard errors of `delta`). The factor 2
+//! is 7.9.4's own (its NOTE 6: about 95 %). With `s = 0` the verdict is the
+//! test of 8.1.3 itself (`d <= delta` validated, `d > delta` not), and the
+//! letter of 8.1.3 is kept as [`Validation::validated`].
+//!
+//! ## The standard error of an endpoint
+//!
+//! An endpoint is the order statistic `y_(r)` of the sorted sample of `M`
+//! values, an estimate of the quantile `η` of probability `a = r/M`. The
+//! number of draws below `η` is binomial, `M·a` on average with standard
+//! deviation `j = √(M·a·(1 − a))`; so `η` lies between `y_(r − j)` and `y_(r +
+//! j)` about as often as a normal variable lies within one standard
+//! deviation, and with `f` the density at `η`, `y_(r + j) − y_(r − j) ≈
+//! 2j/(M·f)` while the standard error of `y_(r)` is `√(a(1 − a)/M)/f =
+//! j/(M·f)`. So `s = (y_(r + j) − y_(r − j))/2`, `j` rounded up and the ranks
+//! kept inside `[1, M]`. It is formed from the very sample that gives the
+//! endpoint (where the batch averages of 7.9.4 estimate a different
+//! estimator), for a fixed run as for an adaptive one, and it needs no
+//! density. It is an approximation, like the factor 2: what it buys is that a
+//! verdict near `delta` says so.
 
 use crate::binary64;
 
@@ -125,27 +153,102 @@ impl GumInterval {
     }
 }
 
+/// The three-valued verdict (module documentation).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Validated,
+    NotValidated,
+    Inconclusive,
+}
+
+impl Verdict {
+    /// The verdict's name in a response.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Verdict::Validated => "validated",
+            Verdict::NotValidated => "notValidated",
+            Verdict::Inconclusive => "inconclusive",
+        }
+    }
+}
+
 /// The outcome of comparing a GUM interval with a Monte Carlo interval.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Validation {
     pub delta: f64,
     pub d_low: f64,
     pub d_high: f64,
-    /// `d_low <= delta && d_high <= delta`.
+    /// The standard errors of the two Monte Carlo endpoints, which are those
+    /// of `d_low` and `d_high` (the GUM endpoints are not random).
+    pub standard_error_low: f64,
+    pub standard_error_high: f64,
+    /// `d_low <= delta && d_high <= delta`: 8.1.3 to the letter.
     pub validated: bool,
+    /// The verdict with the run's own error taken into account.
+    pub verdict: Verdict,
 }
 
-/// Equations (19) and (20) and the test of 8.1.3.
+/// Equations (19) and (20) and the test of 8.1.3, with no allowance for the
+/// run's error.
 #[must_use]
 pub fn validate_gum_interval(gum: GumInterval, monte_carlo: &Interval, delta: f64) -> Validation {
+    validate_with_errors(gum, monte_carlo, delta, 0.0, 0.0)
+}
+
+/// Equations (19) and (20), the test of 8.1.3 and the three-valued verdict
+/// for endpoints with standard errors `standard_error_low` and
+/// `standard_error_high` (module documentation).
+#[must_use]
+pub fn validate_with_errors(
+    gum: GumInterval,
+    monte_carlo: &Interval,
+    delta: f64,
+    standard_error_low: f64,
+    standard_error_high: f64,
+) -> Validation {
     let d_low = (gum.low() - monte_carlo.low).abs();
     let d_high = (gum.high() - monte_carlo.high).abs();
+    let ends = [(d_low, standard_error_low), (d_high, standard_error_high)];
+    let verdict = if ends.iter().any(|(d, s)| *d - 2.0 * s > delta) {
+        Verdict::NotValidated
+    } else if ends.iter().all(|(d, s)| *d + 2.0 * s <= delta) {
+        Verdict::Validated
+    } else {
+        Verdict::Inconclusive
+    };
     Validation {
         delta,
         d_low,
         d_high,
+        standard_error_low,
+        standard_error_high,
         validated: d_low <= delta && d_high <= delta,
+        verdict,
     }
+}
+
+/// The standard error of the order statistic of rank `rank` (from 1) of the
+/// sorted sample `sorted` (module documentation); `None` for a rank outside
+/// the sample.
+#[must_use]
+pub fn order_statistic_standard_error(sorted: &[f64], rank: u64) -> Option<f64> {
+    let count = u64::try_from(sorted.len()).ok()?;
+    if rank == 0 || rank > count {
+        return None;
+    }
+    let m = binary64::u64_to_f64(count);
+    let a = binary64::u64_to_f64(rank) / m;
+    // j <= √(M/4) <= 2^12.5 for M <= 2^25: exact in binary64 and in u64.
+    let j = binary64::f64_to_u64_exact((m * a * (1.0 - a)).sqrt().ceil())?;
+    let low = rank.saturating_sub(j).max(1);
+    let high = rank.saturating_add(j).min(count);
+    let at = |r: u64| -> Option<f64> {
+        sorted
+            .get(usize::try_from(r.checked_sub(1)?).ok()?)
+            .copied()
+    };
+    Some((at(high)? - at(low)?) / 2.0)
 }
 
 /// Which Monte Carlo interval the GUM interval is compared with: the
@@ -177,6 +280,13 @@ pub struct ValidationReport {
     pub interval: IntervalKind,
     /// delta of 7.9.2 for the run's u(y); `None` when u(y) is zero.
     pub delta: Option<f64>,
+    /// The Monte Carlo interval the comparisons are made with, and the
+    /// standard errors of its two endpoints (module documentation), for a
+    /// caller that makes the comparison itself in exact arithmetic.
+    pub interval_low: f64,
+    pub interval_high: f64,
+    pub standard_error_low: f64,
+    pub standard_error_high: f64,
     pub gum: Option<Validation>,
     pub second_order: Option<Validation>,
 }

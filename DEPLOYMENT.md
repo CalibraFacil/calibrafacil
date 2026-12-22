@@ -250,7 +250,10 @@ SMTP: set `RESEND_API_KEY` and leave `SMTP_HOST` empty.
 
 The simplest layout serves the API under `/api` on the app's and the portal's own hosts (what
 the Docker setup does). The API can also live on a host of its own, e.g. `api.example.com`:
-then set `AUTH_COOKIE_DOMAIN` and build the frontends with `VITE_API_URL`.
+then set `AUTH_COOKIE_DOMAIN` and build the frontends with `VITE_API_URL`. The build adds that
+origin to `connect-src` in the `_headers` it writes to `dist/`, so the policy it ships lets the
+app reach its API; a `VITE_API_URL` that is neither an absolute `http(s)` address nor a path
+stops the build.
 
 | Host                 | Serves                                                                                   |
 | -------------------- | ---------------------------------------------------------------------------------------- |
@@ -531,9 +534,13 @@ Vite bakes these in at build time. The Docker images also read them when the con
 (the static server answers `/runtime-env.js` with the container's `VITE_*` variables), so one
 image serves any domain; `VITE_API_URL` is the exception and stays a build argument.
 
-Review the content-security policy in `apps/web/public/_headers` before going live. (The
-Docker setup's Caddy sends the same policy, widened for the file-storage address:
-`deploy/Caddyfile`.)
+Review the content-security policy in `apps/web/public/_headers` before going live. The build
+writes it to `dist/_headers` with the origin of `VITE_API_URL` added to `connect-src` when the
+API lives on another origin (`packages/config/src/content-security-policy.ts`); serve the built
+file, not the one in `public/`. (The Docker setup's Caddy sends the same policy, widened for the
+file-storage address: `deploy/Caddyfile`. That setup serves the API on the app's own origin and
+its images are built without `VITE_API_URL`; an image built for an API on another origin needs
+that origin in the `connect-src` of `csp_web` and `csp_portal`.)
 The certificate preview fetches the signed PDF from object storage with pdf.js:
 `_headers` lists Cloudflare R2's S3 endpoint (`https://*.r2.cloudflarestorage.com`) in
 `connect-src` and `frame-src`; with another store or a custom `R2_PUBLIC_ENDPOINT`, add its
@@ -682,8 +689,9 @@ and pass the environment above with `--env-file`.
 - `Dockerfile.static`: the lab app (`--build-arg APP_NAME=web`) or the client portal
   (`APP_NAME=portal`) on port 8080. `--build-arg VITE_API_URL=https://api.example.com` bakes in
   the API's address; leave it out when a reverse proxy serves the API under `/api` on the same
-  origin. The server sets cache headers only, so add the security headers from
-  `apps/web/public/_headers` in the proxy.
+  origin. The server sets cache headers only, so add the security headers from the built
+  `_headers` (`/app/dist/_headers` in the image, with the API's origin already in its policy) in
+  the proxy.
 
 ### Updating
 

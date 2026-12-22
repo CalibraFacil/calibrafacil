@@ -17,6 +17,11 @@ import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { organizationOf } from "../../../../test/integration/organization-of";
 import { serviceOrdersRouter } from "../routes/service-orders";
 import { parseOutboxPayloadByNamespace } from "./email-outbox-payloads";
+import { orgDb } from "../../../lib/org-db";
+import {
+  recordServiceOrderEvent,
+  type ServiceOrderEventInput,
+} from "../service-order-workflow";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -108,7 +113,7 @@ async function seedQuote(
     quoteId: quote.id,
     type: "service",
     description: "Serviço",
-    quantity: "1",
+    quantity: 1,
     unit: "un",
     unitPriceCents: 12_000,
     totalPriceCents: 12_000,
@@ -351,5 +356,39 @@ describe("REQ-SOEMAIL-072: the outbox row and the command are one transaction", 
           ),
         ),
     ).toHaveLength(1);
+  });
+});
+
+describe("REQ-SOEMAIL-062: a status change queues its email in the transaction that records it, and once", () => {
+  it("one row for a repeated status event, none when that transaction rolls back", async () => {
+    const world = await seedWorld("quote_approved");
+    const event = {
+      organizationId: world.org.orgId,
+      unitId: world.org.unitId,
+      serviceOrderId: world.orderId,
+      actorType: "lab_user",
+      actorId: world.org.userId,
+      eventType: "service_order.status_changed",
+      oldValue: { status: "quote_approved" },
+      newValue: { status: "repair_in_progress" },
+    } satisfies ServiceOrderEventInput;
+
+    await orgDb(world.org.orgId).transaction(async (tx) => {
+      await recordServiceOrderEvent(event, tx);
+      await recordServiceOrderEvent(event, tx);
+    });
+    await expect(
+      orgDb(world.org.orgId).transaction(async (tx) => {
+        await recordServiceOrderEvent(
+          { ...event, newValue: { status: "awaiting_calibration" } },
+          tx,
+        );
+        throw new Error("rolled back");
+      }),
+    ).rejects.toThrow("rolled back");
+
+    expect(
+      (await outboxRows(world.orderId)).map((row) => row.eventKey),
+    ).toEqual(["status_email:repair_in_progress"]);
   });
 });

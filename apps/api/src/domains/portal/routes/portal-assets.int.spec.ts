@@ -45,7 +45,7 @@ async function openServiceOrder(ctx: Ctx, assetId: number, number: string) {
       assetId,
       openedByUserId: ctx.portalUserId,
       serviceOrderNumber: number,
-      status: "in_progress",
+      status: "calibration_in_progress",
       claimedDefect: "Não liga",
       intakeCondition: "Sem avarias",
       intakeType: "counter",

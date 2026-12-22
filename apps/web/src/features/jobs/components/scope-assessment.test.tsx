@@ -22,8 +22,8 @@ const belowCmc = {
   kind: 'u_below_cmc',
   pointValue: 100,
   pointUnit: 'g',
-  reportedU: 0.004,
-  cmcValue: 0.01,
+  reportedU: '0.004',
+  cmcValue: '0.01',
   cmcUnit: 'g',
 }
 
@@ -68,6 +68,29 @@ describe('ScopeAssessmentPanel', () => {
       view({ verdict: 'outside', status: 'U_BELOW_CMC', findings: [belowCmc] }),
     )
     expect(reason).toContain('menor que a CMC')
+  })
+
+  it('says why a point stated at another probability was not compared', () => {
+    const [reason] = scopeAssessmentReasons(
+      view({
+        verdict: 'unverified',
+        status: 'NOT_EVALUATED',
+        findings: [
+          {
+            kind: 'not_evaluated',
+            reason: 'coverage_probability',
+            coveragePercent: '99',
+            pointValue: 100,
+            pointUnit: 'g',
+            reportedU: null,
+            cmcValue: null,
+            cmcUnit: null,
+          },
+        ],
+      }),
+    )
+    expect(reason).toContain('aproximadamente 99 %')
+    expect(reason).toContain('aproximadamente 95 %')
   })
 
   it('tells a laboratory without accreditation that the certificate makes no claim', () => {

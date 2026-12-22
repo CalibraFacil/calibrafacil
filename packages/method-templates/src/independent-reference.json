@@ -2,35 +2,40 @@
   "digits": 34,
   "templates": {
     "force-indication": {
-      "ponto_1kN": {
+      "ponto_2kN_cg4_anexo_b": {
         "inputs": {
           "pontos_forca": [
             {
-              "valor_referencia": "1000",
-              "incerteza_referencia": "0.5",
+              "valor_referencia": "2000",
+              "incerteza_referencia": "6.4",
               "k_referencia": "2",
-              "resolucao": "0.1",
-              "u_deriva": "0",
-              "u_temperatura": "0",
-              "leitura_1": "1000.2",
-              "leitura_2": "1000.1",
-              "leitura_3": "1000.3"
+              "resolucao_zero": "10",
+              "resolucao": "10",
+              "u_aproximacao": "0",
+              "leitura_1": "2008.6",
+              "leitura_2": "2008.2",
+              "leitura_3": "2009.8"
             }
-          ]
+          ],
+          "deriva_padrao": "0.1",
+          "coef_temperatura_padrao": "0.01",
+          "diferenca_temperatura": "0.5"
         },
         "figures": {
-          "desvio_padrao": "0.1",
-          "erro": "0.2",
-          "fator_k": "2.003055793866821949981186380195971",
-          "media": "1000.2",
-          "u_combinada": "0.2598076211353315940291169512258809",
-          "u_expandida": "0.5204091608058821351684483442541972",
-          "u_referencia": "0.25",
-          "u_repetibilidade": "0.05773502691896257645091487805019575",
-          "u_resolucao": "0.04082482904638630163662140124509819",
-          "var_combinada": "0.0675",
-          "var_repetibilidade": "0.003333333333333333333333333333333333",
-          "veff": "820.125"
+          "erro_forca.U_k2": "10.672290184293986755115548007179",
+          "erro_forca.coverageFactor": "2.000084795387547038394460596760472",
+          "erro_forca.effectiveDegreesOfFreedom": "30359.79701368343195266272189349112",
+          "erro_forca.estimate": "8.866666666666666666666666666666667",
+          "erro_forca.expandedUncertainty": "10.67274266478508258632370134015253",
+          "erro_forca.relative.E": "0.4433333333333333333333333333333333",
+          "erro_forca.relative.W_k2": "0.53361450921469933775577740035895",
+          "erro_forca.relative.w_c": "0.266807254607349668877888700179475",
+          "erro_forca.relative.w_cal": "0.16",
+          "erro_forca.relative.w_drift": "0.05773502691896257645091487805019575",
+          "erro_forca.relative.w_rep": "0.02403700850309326195412814178313664",
+          "erro_forca.relative.w_res": "0.2041241452319315081831070062254909",
+          "erro_forca.relative.w_temp": "0.002886751345948128822545743902509787",
+          "erro_forca.standardUncertainty": "5.3361450921469933775577740035895"
         }
       },
       "ponto_1kN_repeti_domina": {
@@ -40,28 +45,33 @@
               "valor_referencia": "1000",
               "incerteza_referencia": "0.01",
               "k_referencia": "2",
+              "resolucao_zero": "0.001",
               "resolucao": "0.001",
-              "u_deriva": "0",
-              "u_temperatura": "0",
+              "u_aproximacao": "0",
               "leitura_1": "1000.2",
               "leitura_2": "1000.1",
               "leitura_3": "1000.3"
             }
-          ]
+          ],
+          "deriva_padrao": "0",
+          "coef_temperatura_padrao": "0",
+          "diferenca_temperatura": "0"
         },
         "figures": {
-          "desvio_padrao": "0.1",
-          "erro": "0.2",
-          "fator_k": "4.526550760081991160832494975507102",
-          "media": "1000.2",
-          "u_combinada": "0.05795256681114305915329907555281984",
-          "u_expandida": "0.2623252353476819891051592279848579",
-          "u_referencia": "0.005",
-          "u_repetibilidade": "0.05773502691896257645091487805019575",
-          "u_resolucao": "0.0004082482904638630163662140124509819",
-          "var_combinada": "0.0033585",
-          "var_repetibilidade": "0.003333333333333333333333333333333333",
-          "veff": "2.030314005"
+          "erro_forca.U_k2": "0.1159051336222861183065981511056397",
+          "erro_forca.coverageFactor": "4.526550760081991160832494975507102",
+          "erro_forca.effectiveDegreesOfFreedom": "2.030314005",
+          "erro_forca.estimate": "0.2",
+          "erro_forca.expandedUncertainty": "0.2623252353476819891051592279848579",
+          "erro_forca.relative.E": "0.02",
+          "erro_forca.relative.W_k2": "0.01159051336222861183065981511056397",
+          "erro_forca.relative.w_c": "0.005795256681114305915329907555281984",
+          "erro_forca.relative.w_cal": "0.0005",
+          "erro_forca.relative.w_drift": "0.0",
+          "erro_forca.relative.w_rep": "0.005773502691896257645091487805019575",
+          "erro_forca.relative.w_res": "0.00004082482904638630163662140124509819",
+          "erro_forca.relative.w_temp": "0.0",
+          "erro_forca.standardUncertainty": "0.05795256681114305915329907555281984"
         }
       }
     },
@@ -74,7 +84,7 @@
               "incerteza_referencia": "1",
               "k_referencia": "2",
               "resolucao": "1",
-              "u_deriva_padrao": "0",
+              "deriva_padrao": "0",
               "u_resolucao_referencia": "0",
               "leitura_1": "1502",
               "leitura_2": "1501",
@@ -83,18 +93,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "1.0",
-          "erro": "2.0",
-          "fator_k": "2.366419499743067783254442152733751",
-          "media": "1502.0",
-          "u_combinada": "0.8164965809277260327324280249019638",
-          "u_expandida": "1.932173430580914698012726541866933",
-          "u_referencia": "0.5",
-          "u_repetibilidade": "0.5773502691896257645091487805019575",
-          "u_resolucao": "0.2886751345948128822545743902509787",
-          "var_combinada": "0.6666666666666666666666666666666667",
-          "var_repetibilidade": "0.3333333333333333333333333333333333",
-          "veff": "8.0"
+          "erro_rotacao.coverageFactor": "2.366419499743067783254442152733751",
+          "erro_rotacao.effectiveDegreesOfFreedom": "8.0",
+          "erro_rotacao.estimate": "2.0",
+          "erro_rotacao.expandedUncertainty": "1.932173430580914698012726541866933",
+          "erro_rotacao.standardUncertainty": "0.8164965809277260327324280249019638"
         }
       },
       "ponto_1500rpm_repeti_domina": {
@@ -105,7 +108,7 @@
               "incerteza_referencia": "0.02",
               "k_referencia": "2",
               "resolucao": "0.02",
-              "u_deriva_padrao": "0",
+              "deriva_padrao": "0",
               "u_resolucao_referencia": "0",
               "leitura_1": "1502",
               "leitura_2": "1501",
@@ -114,18 +117,11 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "1.0",
-          "erro": "2.0",
-          "fator_k": "4.526550760081991160832494975507102",
-          "media": "1502.0",
-          "u_combinada": "0.5774657276987671297576342266949327",
-          "u_expandida": "2.613927928636154487622441189023435",
-          "u_referencia": "0.01",
-          "u_repetibilidade": "0.5773502691896257645091487805019575",
-          "u_resolucao": "0.005773502691896257645091487805019575",
-          "var_combinada": "0.3334666666666666666666666666666667",
-          "var_repetibilidade": "0.3333333333333333333333333333333333",
-          "veff": "2.00160032"
+          "erro_rotacao.coverageFactor": "4.526550760081991160832494975507102",
+          "erro_rotacao.effectiveDegreesOfFreedom": "2.00160032",
+          "erro_rotacao.estimate": "2.0",
+          "erro_rotacao.expandedUncertainty": "2.613927928636154487622441189023435",
+          "erro_rotacao.standardUncertainty": "0.5774657276987671297576342266949327"
         }
       }
     },
@@ -145,61 +141,239 @@
           ]
         },
         "figures": {
-          "desvio_padrao": "0.001",
-          "erro": "0.002",
-          "media": "10.002",
-          "u_combinada": "0.002581988897471611256786176933188266",
-          "u_expandida": "0.005163977794943222513572353866376533",
-          "u_referencia": "0.0025",
-          "u_repetibilidade": "0.0005773502691896257645091487805019575",
-          "u_resolucao": "0.0002886751345948128822545743902509787"
+          "erro_tensao.coverageFactor": "2.003132244597134190701250041659278",
+          "erro_tensao.effectiveDegreesOfFreedom": "800.0",
+          "erro_tensao.estimate": "0.002",
+          "erro_tensao.expandedUncertainty": "0.005172065215717188433793078286090108",
+          "erro_tensao.standardUncertainty": "0.002581988897471611256786176933188266"
+        }
+      },
+      "ponto_10V_repeti_domina": {
+        "inputs": {
+          "pontos_tensao": [
+            {
+              "valor_referencia": "10",
+              "incerteza_referencia": "0.0002",
+              "k_referencia": "2",
+              "resolucao": "0.00001",
+              "leitura_1": "10.002",
+              "leitura_2": "10.001",
+              "leitura_3": "10.003"
+            }
+          ]
+        },
+        "figures": {
+          "erro_tensao.coverageFactor": "4.526550760081991160832494975507102",
+          "erro_tensao.effectiveDegreesOfFreedom": "2.12190300125",
+          "erro_tensao.estimate": "0.002",
+          "erro_tensao.expandedUncertainty": "0.002652348888479254308823131011870237",
+          "erro_tensao.standardUncertainty": "0.0005859536386666326237761728954262096"
         }
       }
     },
     "volume-glassware": {
-      "balao_100mL_20C": {
+      "pipeta_10mL_tres_enchimentos": {
         "inputs": {
+          "ponto": [
+            {
+              "volume_nominal": "10"
+            }
+          ],
           "determinacoes": [
             {
-              "volume_nominal": "100",
-              "I_L": "149.82",
-              "I_E": "50",
-              "t_w": "20",
-              "rho_a": "0.0012",
-              "rho_b": "8",
-              "gamma": "0.00001"
+              "I_L": "19.9712",
+              "I_E": "10.0003",
+              "t_w": "20.0"
+            },
+            {
+              "I_L": "19.9790",
+              "I_E": "10.0004",
+              "t_w": "20.1"
+            },
+            {
+              "I_L": "19.9650",
+              "I_E": "10.0002",
+              "t_w": "20.1"
             }
-          ]
+          ],
+          "t_a": "20.6",
+          "amplitude_t_w": "0.1",
+          "pureza_agua": "5",
+          "u_evaporacao": "0.0002",
+          "rho_a": "0.0012",
+          "rho_b": "8.0",
+          "gamma": "0.0000099",
+          "u_balanca": "0.0001",
+          "u_termometro": "0.05",
+          "u_rho_a": "0.00000176",
+          "u_rho_b": "0.03",
+          "gamma_semiamplitude": "0.000000495",
+          "menisco_semiamplitude": "0.0008"
         },
         "figures": {
-          "volume_v0.coverageFactor": "2.105879166842251656710082876042968",
-          "volume_v0.effectiveDegreesOfFreedom": "17.4275950245537108719353039585022",
-          "volume_v0.estimate": "100.1046657352150206775676851374522",
-          "volume_v0.expandedUncertainty": "0.03477844990678306687490871723377292",
-          "volume_v0.standardUncertainty": "0.01651493136661447866326645614556702"
+          "volume_v0.coverageFactor": "4.526550760081991160832494975507102",
+          "volume_v0.effectiveDegreesOfFreedom": "2.072229121932539172342132348536474",
+          "volume_v0.estimate": "10.0000014852573607742123806953694",
+          "volume_v0.expandedUncertainty": "0.01830878946021274309491786605800811",
+          "volume_v0.standardUncertainty": "0.004044755141524384214699732936493929"
         }
       }
     },
     "humidity-magnus": {
-      "ponto_23C_orvalho12C": {
+      "camara_80ur_dkd_r_5_8": {
         "inputs": {
           "pontos_umidade": [
             {
-              "temperatura": "23",
-              "ponto_orvalho": "12",
-              "leitura_ur": "50.5"
+              "ur_nominal": "80",
+              "temperatura": "19.95",
+              "s_temperatura": "0.07745966692414833770358530799564800",
+              "n_temperatura": "60",
+              "correcao_termometro": "-0.01",
+              "incerteza_termometro": "0.02",
+              "k_termometro": "2",
+              "ponto_orvalho": "16.19",
+              "s_orvalho": "0.07745966692414833770358530799564800",
+              "n_orvalho": "60",
+              "correcao_espelho": "-0.02",
+              "incerteza_espelho": "0.05",
+              "k_espelho": "2",
+              "inomogeneidade_t": "0.2",
+              "instabilidade_t": "0.1",
+              "radiacao": "0.05",
+              "inomogeneidade_td": "0.05",
+              "instabilidade_td": "0.1",
+              "leitura_ur": "79.9",
+              "s_ur": "0.3098386676965933508143412319825920",
+              "n_ur": "60",
+              "histerese_ur": "0"
             }
-          ]
+          ],
+          "camada_espelho": "0",
+          "resolucao_termometro": "0.01",
+          "interpolacao_termometro": "0.02",
+          "deriva_termometro": "0.01",
+          "conexao_termometro": "0.001",
+          "termoeletrica_termometro": "0.001",
+          "dissipacao_termometro": "0",
+          "autoaquecimento_termometro": "0.03",
+          "histerese_termometro": "0.01",
+          "resolucao_espelho": "0.01",
+          "interpolacao_espelho": "0.02",
+          "deriva_espelho": "0.05",
+          "repetibilidade_espelho": "0.05",
+          "coef_ambiente_espelho": "0.005",
+          "faixa_ambiente_espelho": "5",
+          "perda_pressao": "5",
+          "incerteza_perda_pressao": "1",
+          "sensibilidade_pressao": "0.0156",
+          "resolucao_ur": "0.1",
+          "dissipacao_item": "0",
+          "autoaquecimento_item": "0.1",
+          "aproximacao_formula": "0.1"
         },
         "figures": {
-          "erro_ur.coverageFactor": "2.0",
-          "erro_ur.effectiveDegreesOfFreedom": "Infinity",
-          "erro_ur.estimate": "0.545639258906828920221983217722477",
-          "erro_ur.expandedUncertainty": "1.540580244582753768576007193459053",
-          "erro_ur.standardUncertainty": "0.7702901222913768842880035967295265",
-          "es_t": "28.02510982794327394446149706975285",
-          "es_td": "13.99976446153833878449782608562857",
-          "ur_referencia": "49.95436074109317107977801678227752"
+          "erro_ur.budget.dT_sht_x": "0.2837060988872282767228455497883916",
+          "erro_ur.coverageFactor": "2.000003717918334633557159642251504",
+          "erro_ur.effectiveDegreesOfFreedom": "1962302.815534223147993099550390543",
+          "erro_ur.estimate": "0.6161982762063191010842985322778581",
+          "erro_ur.expandedUncertainty": "1.678918726064180190270141291738488",
+          "erro_ur.standardUncertainty": "0.8394578025143125355558834709992533",
+          "ponto_orvalho_camara.coverageFactor": "2.000011117622817044189750854274779",
+          "ponto_orvalho_camara.effectiveDegreesOfFreedom": "288229.5016031822222222222222222221",
+          "ponto_orvalho_camara.estimate": "16.248",
+          "ponto_orvalho_camara.expandedUncertainty": "0.1672068304783649376312725585551894",
+          "ponto_orvalho_camara.standardUncertainty": "0.08360295050614740913537221807892818",
+          "temperatura_gas.coverageFactor": "2.000003721860389150216835452476909",
+          "temperatura_gas.effectiveDegreesOfFreedom": "1956249.317899999999999999999999999",
+          "temperatura_gas.estimate": "19.94",
+          "temperatura_gas.expandedUncertainty": "0.2698819576883114646233810360967571",
+          "temperatura_gas.standardUncertainty": "0.1349407277288810236983992730837055",
+          "ur_camara.coverageFactor": "2.000003799808335143896345168236396",
+          "ur_camara.effectiveDegreesOfFreedom": "1843789.745830714013239376200424995",
+          "ur_camara.estimate": "79.28380172379368089891570146772214",
+          "ur_camara.expandedUncertainty": "1.5770469630551635227451303563322",
+          "ur_camara.sensitivity.T_S": "-4.913933776898394963832204281034615",
+          "ur_camara.sensitivity.Td_S": "5.057034966484472049789637133991143",
+          "ur_camara.standardUncertainty": "0.7885219834113792559945340422484146",
+          "ur_referencia": "79.28380172379368089891570146772214"
+        }
+      },
+      "camara_80ur_tres_leituras": {
+        "inputs": {
+          "pontos_umidade": [
+            {
+              "ur_nominal": "80",
+              "temperatura": "19.95",
+              "s_temperatura": "0.07745966692414833770358530799564800",
+              "n_temperatura": "60",
+              "correcao_termometro": "-0.01",
+              "incerteza_termometro": "0.02",
+              "k_termometro": "2",
+              "ponto_orvalho": "16.19",
+              "s_orvalho": "0.07745966692414833770358530799564800",
+              "n_orvalho": "60",
+              "correcao_espelho": "-0.02",
+              "incerteza_espelho": "0.05",
+              "k_espelho": "2",
+              "inomogeneidade_t": "0.2",
+              "instabilidade_t": "0.1",
+              "radiacao": "0.05",
+              "inomogeneidade_td": "0.05",
+              "instabilidade_td": "0.1",
+              "leitura_ur": "79.9",
+              "s_ur": "1.2",
+              "n_ur": "3",
+              "histerese_ur": "0"
+            }
+          ],
+          "camada_espelho": "0",
+          "resolucao_termometro": "0.01",
+          "interpolacao_termometro": "0.02",
+          "deriva_termometro": "0.01",
+          "conexao_termometro": "0.001",
+          "termoeletrica_termometro": "0.001",
+          "dissipacao_termometro": "0",
+          "autoaquecimento_termometro": "0.03",
+          "histerese_termometro": "0.01",
+          "resolucao_espelho": "0.01",
+          "interpolacao_espelho": "0.02",
+          "deriva_espelho": "0.05",
+          "repetibilidade_espelho": "0.05",
+          "coef_ambiente_espelho": "0.005",
+          "faixa_ambiente_espelho": "5",
+          "perda_pressao": "5",
+          "incerteza_perda_pressao": "1",
+          "sensibilidade_pressao": "0.0156",
+          "resolucao_ur": "0.1",
+          "dissipacao_item": "0",
+          "autoaquecimento_item": "0.1",
+          "aproximacao_formula": "0.1"
+        },
+        "figures": {
+          "erro_ur.budget.dT_sht_x": "0.2837060988872282767228455497883916",
+          "erro_ur.coverageFactor": "2.231351317083424113631594262955977",
+          "erro_ur.effectiveDegreesOfFreedom": "12.15015612878162164175303238782228",
+          "erro_ur.estimate": "0.6161982762063191010842985322778581",
+          "erro_ur.expandedUncertainty": "2.427038891238840798408120334428731",
+          "erro_ur.standardUncertainty": "1.087699132206217467818834902620221",
+          "ponto_orvalho_camara.coverageFactor": "2.000011117622817044189750854274779",
+          "ponto_orvalho_camara.effectiveDegreesOfFreedom": "288229.5016031822222222222222222221",
+          "ponto_orvalho_camara.estimate": "16.248",
+          "ponto_orvalho_camara.expandedUncertainty": "0.1672068304783649376312725585551894",
+          "ponto_orvalho_camara.standardUncertainty": "0.08360295050614740913537221807892818",
+          "temperatura_gas.coverageFactor": "2.000003721860389150216835452476909",
+          "temperatura_gas.effectiveDegreesOfFreedom": "1956249.317899999999999999999999999",
+          "temperatura_gas.estimate": "19.94",
+          "temperatura_gas.expandedUncertainty": "0.2698819576883114646233810360967571",
+          "temperatura_gas.standardUncertainty": "0.1349407277288810236983992730837055",
+          "ur_camara.coverageFactor": "2.000003799808335143896345168236396",
+          "ur_camara.effectiveDegreesOfFreedom": "1843789.745830714013239376200424995",
+          "ur_camara.estimate": "79.28380172379368089891570146772214",
+          "ur_camara.expandedUncertainty": "1.5770469630551635227451303563322",
+          "ur_camara.sensitivity.T_S": "-4.913933776898394963832204281034615",
+          "ur_camara.sensitivity.Td_S": "5.057034966484472049789637133991143",
+          "ur_camara.standardUncertainty": "0.7885219834113792559945340422484146",
+          "ur_referencia": "79.28380172379368089891570146772214"
         }
       }
     },
@@ -214,36 +388,54 @@
               "incerteza_padrao": "0.00005",
               "k_referencia": "2",
               "resolucao": "0.0001",
-              "rep_1": "100.0006",
-              "rep_2": "100.0003",
-              "rep_3": "100.0005",
-              "rep_4": "100.0004",
-              "rep_5": "100.0005",
-              "excentricidade_max": "0.0002",
-              "carga_excentricidade": "100",
               "u_empuxo": "0.000889",
-              "u_deriva": "0.000036"
+              "deriva": "0.0000625"
             }
-          ]
+          ],
+          "repetibilidade": [
+            {
+              "carga": "100 g",
+              "leitura_1": "100.0006",
+              "leitura_2": "100.0003",
+              "leitura_3": "100.0005",
+              "leitura_4": "100.0004",
+              "leitura_5": "100.0005"
+            }
+          ],
+          "excentricidade": [
+            {
+              "posicao": "2",
+              "indicacao": "100.0004"
+            },
+            {
+              "posicao": "3",
+              "indicacao": "100.0005"
+            },
+            {
+              "posicao": "4",
+              "indicacao": "100.0007"
+            },
+            {
+              "posicao": "5",
+              "indicacao": "100.0005"
+            }
+          ],
+          "indicacao_centro": "100.0006",
+          "carga_excentricidade": "100"
         },
         "figures": {
-          "desvio_padrao": "0.0001140175425099137979136049025566754",
-          "erro": "0.0007",
-          "fator_k": "2.000163352964666335936250810428165",
-          "media_repetibilidade": "100.00046",
-          "u_combinada": "0.0009001344566230758394675742188630193",
-          "u_excentricidade": "0.00005773537332912409022637358353946405",
-          "u_expandida": "0.001800415952878239379740227805903742",
-          "u_referencia": "0.000025",
-          "u_repetibilidade": "0.0001140175425099137979136049025566754",
-          "u_res_carga": "0.00002886751345948128822545743902509787",
-          "u_res_zero": "0.00002886751345948128822545743902509787",
-          "var_combinada": "0.00000081024204000012",
-          "var_excentricidade": "0.000000003333373333453333333333333333333333",
-          "var_repetibilidade": "0.000000013",
-          "var_res_carga": "0.0000000008333333333333333333333333333333333",
-          "var_res_zero": "0.0000000008333333333333333333333333333333333",
-          "veff": "15538.2760564155280021207104"
+          "erro_indicacao.budget.dI_dig0": "0.00002886751345948128822545743902509787",
+          "erro_indicacao.budget.dI_digL": "0.00002886751345948128822545743902509787",
+          "erro_indicacao.budget.dI_ecc": "0.00005773537332912409022637358353946405",
+          "erro_indicacao.budget.dI_rep": "0.0001140175425099137979136049025566754",
+          "erro_indicacao.budget.dm_B": "0.000889",
+          "erro_indicacao.budget.dm_D": "0.00003608439182435161028182179878137234",
+          "erro_indicacao.budget.m_ref": "0.000025",
+          "erro_indicacao.coverageFactor": "2.000163352964666335936250810428165",
+          "erro_indicacao.effectiveDegreesOfFreedom": "15538.5093814291835264862593809336",
+          "erro_indicacao.estimate": "0.0007",
+          "erro_indicacao.expandedUncertainty": "0.001800422711667145262316259841253148",
+          "erro_indicacao.standardUncertainty": "0.0009001378357415342716837695513886242"
         }
       }
     }

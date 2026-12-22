@@ -106,10 +106,10 @@
 //!   `tan` 15 %, `exp` 14 %), 9 % at 12 000-bit arguments. The reproducer is
 //!   `tests/oracle.rs`, `hardest_legal_arguments_within_a_quarter_of_the_budget`
 //!   (on `tables/maxhard.tsv`, the worst case of seven functions), which
-//!   requires each to finish within a quarter of the limit. So every
-//!   function is correctly rounded on its whole domain within the size cap
-//!   of exact values, which is where the budget, not the precision cap,
-//!   could have stopped it;
+//!   requires each to finish within a quarter of the limit. So the budget
+//!   does not stop a function anywhere inside the size cap of exact values:
+//!   what can end an evaluation there is the precision cap (SPEC 2.2:
+//!   correctly rounded or refused);
 //! - the most expensive case of the 1.2 million of the sweeps, `atan` of a
 //!   34-digit argument near `10^−3981`: 7.5·10^7 (7 %);
 //! - a multiply-add of two 34-digit decimals into an exact sum: about 6 900
@@ -230,12 +230,6 @@ impl Work {
     #[must_use]
     pub fn spent(&self) -> u64 {
         self.spent
-    }
-
-    /// The limit this budget was created with.
-    #[must_use]
-    pub fn limit(&self) -> u64 {
-        self.limit
     }
 
     /// Spends `units`; fails once the total passes the limit.

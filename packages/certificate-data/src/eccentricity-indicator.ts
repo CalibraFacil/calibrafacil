@@ -1,10 +1,9 @@
 import { toRecord } from "@calibra-facil/shared/record";
-import { foldText } from "@calibra-facil/shared/text";
 
 export type CertificateImageContext = {
   dataFields?: ReadonlyArray<{
     key: string;
-    columns?: ReadonlyArray<{ key: string; label?: string }>;
+    columns?: ReadonlyArray<{ key: string; label?: string; role?: string }>;
     eccentricityIndicator?: {
       enabled?: boolean;
       variant?: string;
@@ -65,7 +64,7 @@ export function renderEccentricityIndicatorSvgMarkup(
   );
   const loadPositions =
     variant === "circular_platform"
-      ? resolveCircularEccentricityLoadPositions(context, data)
+      ? resolveCircularEccentricityLoadPositions(context)
       : undefined;
   const svg = renderEccentricityIndicatorSvg({
     variant,
@@ -148,25 +147,19 @@ function isEccentricityIndicatorPosition(
 
 function resolveCircularEccentricityLoadPositions(
   context: CertificateImageContext | undefined,
-  data: Record<string, unknown>,
 ): string[] {
   const field = context?.dataFields?.find(
     (item) => item.eccentricityIndicator?.enabled,
   );
-  const configuredRows = field ? context?.data?.[field.key] : undefined;
-  const rows =
-    field && Array.isArray(configuredRows)
-      ? configuredRows
-      : getPathValue(data, "dataDisplay.excentricidade");
+  const rows = field ? context?.data?.[field.key] : undefined;
 
   if (!field?.columns || !Array.isArray(rows)) {
     return CIRCULAR_ECCENTRICITY_LOAD_POINTS;
   }
 
-  const positionColumn = field.columns.find((column) => {
-    const text = foldText(`${column.key} ${column.label ?? ""}`);
-    return text.includes("posicao") || text.includes("ponto");
-  });
+  const positionColumn = field.columns.find(
+    (column) => column.role === "position",
+  );
 
   if (!positionColumn) {
     return CIRCULAR_ECCENTRICITY_LOAD_POINTS;

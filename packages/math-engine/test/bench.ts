@@ -42,7 +42,7 @@ const MODEL: ModelInput = {
     A: { estimate: "0.0001", uncertainty: { kind: "triangular", limits: { lower: "0.0000999", upper: "0.0001001" } } },
   },
   relationships: [],
-  coverageProbability: "0.9545",
+  coverageProbability: "0.9545", degreesOfFreedomRule: "fractional",
 };
 
 const loadStarted = performance.now();
@@ -62,7 +62,7 @@ const results = {
   evaluateFormulaUs: measure(300, () => engine.evaluateFormula({ formula: "x * 2 + 1", values: { x: "0.1" } })),
   evaluateModelUs: measure(100, () => engine.evaluateModel(MODEL)),
   evaluateModelWithoutSecondOrderUs: measure(100, () => engine.evaluateModel(MODEL, { secondOrder: false })),
-  coverageFactorUs: measure(200, () => engine.coverageFactor({ coverageProbability: "0.95", degreesOfFreedom: "7.3" })),
+  coverageFactorUs: measure(200, () => engine.coverageFactor({ coverageProbability: "0.95", degreesOfFreedomRule: "fractional", degreesOfFreedom: "7.3" })),
   worksheet30StepsUs: measure(100, () => engine.evaluateSteps({ values: { a: "2", b: "3.5", c: 1 }, steps })),
   formulas200SinglyUs: measure(15, () => {
     for (const input of formulas) engine.evaluateFormula(input);

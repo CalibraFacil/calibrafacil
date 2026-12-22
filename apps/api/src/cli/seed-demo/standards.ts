@@ -1,5 +1,11 @@
 import { systemDb as ownerDb } from "@calibra-facil/db";
 import { referenceStandard } from "@calibra-facil/db/schema";
+import { plainDecimalText } from "@calibra-facil/shared/decimal";
+import {
+  nominalMassInMilligrams,
+  oimlR111MaximumPermissibleErrorMg,
+  type OimlR111Class,
+} from "@calibra-facil/shared/oiml-r111";
 import { and, eq } from "drizzle-orm";
 
 import { LAB_ID, numberField } from "./api";
@@ -70,27 +76,44 @@ type StandardSpec = {
   drift?: number;
 };
 
-const E2_MPE_MG: ReadonlyArray<readonly [string, number, number]> = [
-  ["1 mg", 0.001, 0.006],
-  ["2 mg", 0.002, 0.006],
-  ["5 mg", 0.005, 0.008],
-  ["10 mg", 0.01, 0.01],
-  ["20 mg", 0.02, 0.012],
-  ["50 mg", 0.05, 0.016],
-  ["100 mg", 0.1, 0.02],
-  ["200 mg", 0.2, 0.025],
-  ["500 mg", 0.5, 0.03],
-  ["1 g", 1, 0.04],
-  ["2 g", 2, 0.05],
-  ["5 g", 5, 0.06],
-  ["10 g", 10, 0.08],
-  ["20 g", 20, 0.1],
-  ["50 g", 50, 0.12],
-  ["100 g", 100, 0.16],
-  ["200 g", 200, 0.3],
-  ["500 g", 500, 0.8],
-  ["1 kg", 1000, 1.6],
-];
+const E2_NOMINALS = [
+  "1 mg",
+  "2 mg",
+  "5 mg",
+  "10 mg",
+  "20 mg",
+  "50 mg",
+  "100 mg",
+  "200 mg",
+  "500 mg",
+  "1 g",
+  "2 g",
+  "5 g",
+  "10 g",
+  "20 g",
+  "50 g",
+  "100 g",
+  "200 g",
+  "500 g",
+  "1 kg",
+] as const;
+
+const F1_NOMINALS = [
+  "1 g",
+  "2 g",
+  "5 g",
+  "10 g",
+  "20 g",
+  "50 g",
+  "100 g",
+  "200 g",
+  "500 g",
+  "1 kg",
+  "2 kg",
+  "5 kg",
+] as const;
+
+const M1_NOMINALS = ["1 kg", "2 kg", "5 kg", "10 kg", "20 kg"] as const;
 
 const CORRECTION_PATTERN = [
   0.00000012, -0.00000008, 0.00000015, -0.00000005, 0.0000001, -0.00000011,
@@ -98,47 +121,33 @@ const CORRECTION_PATTERN = [
 ];
 
 function massSet(
-  rows: ReadonlyArray<readonly [string, number, number]>,
-  uncertaintyScale: number,
-  maxErrorScale: number,
+  nominals: readonly string[],
+  weightClass: OimlR111Class,
 ): CertifiedValue[] {
-  return rows.map(([nominal, nominalG, mpeMg], index) => {
+  return nominals.map((nominal, index) => {
+    const nominalMg = nominalMassInMilligrams(nominal);
+    const mpeMg =
+      nominalMg === null
+        ? null
+        : oimlR111MaximumPermissibleErrorMg(nominalMg, weightClass);
+    if (nominalMg === null || mpeMg === null) {
+      throw new Error(
+        `${nominal} has no OIML R 111 class ${weightClass} error`,
+      );
+    }
+    const nominalG = Number(plainDecimalText(nominalMg)) / 1000;
+    const mpe = Number(plainDecimalText(mpeMg));
     const delta = CORRECTION_PATTERN[index % CORRECTION_PATTERN.length] ?? 0;
     return {
       nominal,
       value: Number((nominalG * (1 + delta)).toFixed(7)),
-      uncertainty: Number(
-        ((mpeMg / 3 / 1000) * uncertaintyScale).toPrecision(3),
-      ),
+      uncertainty: Number((mpe / 4 / 1000).toPrecision(3)),
       unit: "g",
-      maxError: Number(((mpeMg / 1000) * maxErrorScale).toPrecision(3)),
+      maxError: Number((mpe / 1000).toPrecision(3)),
       coverageFactor: 2,
     };
   });
 }
-
-const F1_ROWS: ReadonlyArray<readonly [string, number, number]> = [
-  ["1 g", 1, 0.12],
-  ["2 g", 2, 0.16],
-  ["5 g", 5, 0.2],
-  ["10 g", 10, 0.25],
-  ["20 g", 20, 0.3],
-  ["50 g", 50, 0.4],
-  ["100 g", 100, 0.5],
-  ["200 g", 200, 1],
-  ["500 g", 500, 2.5],
-  ["1 kg", 1000, 5],
-  ["2 kg", 2000, 10],
-  ["5 kg", 5000, 25],
-];
-
-const M1_ROWS: ReadonlyArray<readonly [string, number, number]> = [
-  ["1 kg", 1000, 50],
-  ["2 kg", 2000, 100],
-  ["5 kg", 5000, 250],
-  ["10 kg", 10000, 500],
-  ["20 kg", 20000, 1000],
-];
 
 function point(
   reference: number,
@@ -170,7 +179,7 @@ const SPECS: readonly StandardSpec[] = [
     calibratedBy: LAB_NAME,
     calibratedDaysAgo: 118,
     validForDays: 247,
-    certifiedValues: massSet(E2_MPE_MG, 1, 1),
+    certifiedValues: massSet(E2_NOMINALS, "E2"),
   },
   {
     key: "pesos-f1",
@@ -184,7 +193,7 @@ const SPECS: readonly StandardSpec[] = [
     calibratedBy: LAB_NAME,
     calibratedDaysAgo: 353,
     validForDays: 12,
-    certifiedValues: massSet(F1_ROWS, 1, 1),
+    certifiedValues: massSet(F1_NOMINALS, "F1"),
   },
   {
     key: "pesos-m1",
@@ -198,7 +207,7 @@ const SPECS: readonly StandardSpec[] = [
     calibratedBy: LAB_NAME,
     calibratedDaysAgo: 140,
     validForDays: 225,
-    certifiedValues: massSet(M1_ROWS, 1, 1),
+    certifiedValues: massSet(M1_NOMINALS, "M1"),
   },
   {
     key: "calibrador",

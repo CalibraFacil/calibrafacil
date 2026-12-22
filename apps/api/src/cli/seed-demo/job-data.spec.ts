@@ -6,6 +6,7 @@ import {
   displayDigitsResolution,
   e2MpeMg,
   hasExactStandardDeviation,
+  limitRows,
   roundTo,
   weighingLoads,
   withSpread,
@@ -26,11 +27,11 @@ describe("number helpers", () => {
 });
 
 describe("physics helpers", () => {
-  it("interpolates the E2 tolerance table", () => {
-    expect(e2MpeMg(100)).toBeCloseTo(0.16, 6);
-    const between = e2MpeMg(150);
-    expect(between).toBeGreaterThan(0.16);
-    expect(between).toBeLessThan(0.3);
+  it("reads the class E2 maximum permissible error from OIML R 111-1 Table 1", () => {
+    expect(e2MpeMg(1)).toBe(0.03);
+    expect(e2MpeMg(100)).toBe(0.16);
+    expect(e2MpeMg(20000)).toBe(30);
+    expect(() => e2MpeMg(150)).toThrow();
   });
 
   it("picks the five largest ladder loads below the capacity", () => {
@@ -67,7 +68,7 @@ describe("buildExecutionData", () => {
     ).toEqual(buildExecutionData("weighing-instrument", specs, createRng(5)));
   });
 
-  it("never produces a worksheet row with identical repeatability readings", () => {
+  it("never produces a repeatability test with identical readings", () => {
     const rng = createRng(31);
     for (let i = 0; i < 40; i += 1) {
       const { data } = buildExecutionData(
@@ -75,15 +76,15 @@ describe("buildExecutionData", () => {
         { capacity: 30000, resolution: 1 },
         rng,
       );
-      const rows = data.pontos_pesagem;
-      if (!Array.isArray(rows)) throw new Error("rows missing");
-      for (const row of rows) {
+      const tests = data.repetibilidade;
+      if (!Array.isArray(tests)) throw new Error("repeatability test missing");
+      for (const test of tests) {
         const readings = [
-          row.rep_1,
-          row.rep_2,
-          row.rep_3,
-          row.rep_4,
-          row.rep_5,
+          test.leitura_1,
+          test.leitura_2,
+          test.leitura_3,
+          test.leitura_4,
+          test.leitura_5,
         ];
         expect(hasExactStandardDeviation(readings, 1)).toBe(false);
       }
@@ -106,6 +107,8 @@ describe("buildExecutionData", () => {
       );
     }
     expect(standardKeys).toEqual(["pesos-e2"]);
+    expect(data.excentricidade).toHaveLength(4);
+    expect(Number.isFinite(data.indicacao_centro)).toBe(true);
   });
 
   it("covers every method the demo adopts", () => {
@@ -116,7 +119,7 @@ describe("buildExecutionData", () => {
       "frequency-indication",
     ] as const) {
       const { data, standardKeys } = buildExecutionData(key, {}, createRng(2));
-      expect(Object.keys(data)).toHaveLength(1);
+      expect(Object.keys(data).length).toBeGreaterThan(0);
       expect(standardKeys.length).toBeGreaterThan(0);
     }
   });
@@ -133,5 +136,22 @@ describe("displayDigitsResolution", () => {
     expect(displayDigitsResolution("7½")).toBe(1e-6);
     expect(displayDigitsResolution(undefined)).toBe(1e-4);
     expect(displayDigitsResolution("¾")).toBe(1e-4);
+  });
+});
+
+describe("a calibration left in progress", () => {
+  it("fills only its first points and keeps the repeatability and eccentricity tests the method requires", () => {
+    const { data } = buildExecutionData(
+      "weighing-instrument",
+      { capacity: 220, resolution: 0.0001 },
+      createRng(3),
+    );
+    const partial = limitRows(data, { final: "IN_PROGRESS", filledPoints: 2 });
+    expect(partial.pontos_pesagem).toHaveLength(2);
+    expect(Object.keys(partial).toSorted()).toEqual(
+      Object.keys(data).toSorted(),
+    );
+    expect(partial.repetibilidade).toEqual(data.repetibilidade);
+    expect(limitRows(data, { final: "APPROVED", filledPoints: 2 })).toBe(data);
   });
 });

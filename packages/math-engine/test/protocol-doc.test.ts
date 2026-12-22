@@ -154,7 +154,7 @@ test("the error codes are the rows of section 6, in order, with their layer and 
     table.map((cells) => unquote(cells[0])),
     Object.keys(ERROR_CODES),
   );
-  assert.equal(table.length, 48);
+  assert.equal(table.length, 51);
   const reasons = rows(section("6"))
     .filter((cells) => cells.length === 2 && /^`[a-z_]+`$/.test(cells[0] ?? ""))
     .map((cells) => unquote(cells[0]));
@@ -187,7 +187,7 @@ test("the diagnostic codes are the rows of section 7, in order, with their sever
     table.map((cells) => unquote(cells[0])),
     Object.keys(DIAGNOSTIC_CODES),
   );
-  assert.equal(table.length, 21);
+  assert.equal(table.length, 26);
   for (const cells of table) {
     const code = unquote(cells[0]);
     const spec = Object.entries(DIAGNOSTIC_CODES).find(([name]) => name === code)?.[1];

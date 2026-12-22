@@ -25,7 +25,13 @@ export function trailingSymbol(label: string): string | null {
   return null
 }
 
-export function reviewColumnShortLabel(column: ReviewMethodColumn): string {
+export function reviewColumnShortLabel(
+  column: ReviewMethodColumn,
+  tableRole: string | null = null,
+): string {
+  if (tableRole === 'eccentricity' && column.role === 'reading') {
+    return reviewColumnDisplayLabel(column, tableRole)
+  }
   const symbol = trailingSymbol(column.label)
   const dash = column.label.split(' — ')
   const base =
@@ -33,7 +39,7 @@ export function reviewColumnShortLabel(column: ReviewMethodColumn): string {
     (dash.length === 2 && dash[1]
       ? dash[1].charAt(0).toUpperCase() + dash[1].slice(1)
       : column.label)
-  const full = reviewColumnDisplayLabel(column)
+  const full = reviewColumnDisplayLabel(column, tableRole)
   const phase = column.phase
   const label = sentenceCase(base)
   if (full !== column.label && (phase === 'before' || phase === 'after')) {

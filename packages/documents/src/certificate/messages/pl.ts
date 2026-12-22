@@ -85,6 +85,21 @@ export const pl: CertificateMessages = {
   columnBeforeAdjustment: "Przed adiustacją",
   columnAfterAdjustment: "Po adiustacji",
   maxEccentricityPrefix: "Największy błąd mimośrodowości: ",
+  columnEccentricityDifference: "Różnica względem środka (ΔI_ecc)",
+  columnFitParameter: "Parametr",
+  columnFitValue: "Wartość",
+  columnFitStandardUncertainty: "Niepewność standardowa",
+  columnFitApproximated: "Wartość przybliżona",
+  curveFitStated:
+    "Przybliżenie {equation}, dopasowane metodą najmniejszych kwadratów do {count} punktów wzorcowania, każdy z wagą równą odwrotności kwadratu jego niepewności standardowej, obowiązuje dla {x} od {low} do {high}.",
+  curveFitResiduals:
+    "Przybliżenie {equation}, dopasowane metodą najmniejszych kwadratów do {count} punktów wzorcowania, z niepewnością oszacowaną z rozrzutu punktów wokół krzywej (liczba stopni swobody: {dof}), obowiązuje dla {x} od {low} do {high}.",
+  curveFitCoverage:
+    "Niepewność rozszerzona wartości przybliżonej w każdym punkcie wynosi U = k·u, przy k = {k}, dla prawdopodobieństwa rozszerzenia około {percent} %; nie obejmuje niepewności odczytu, przy którym przybliżenie jest stosowane.",
+  curveFitShared:
+    "Punkty wzorcowania mają wspólne {quantities}, które stanowią do {share} % wariancji punktu; dopasowanie waży punkty jako niezależne, a niepewności przybliżenia dodają tę wspólną część z powrotem jako w pełni skorelowaną między punktami, bez zmniejszenia, które nadaje jej dopasowanie, tak że nie są zaniżone.",
+  curveFitScatter:
+    "Punkty rozpraszają się wokół przybliżenia bardziej, niż wyjaśniają to ich niepewności standardowe; odchylenie standardowe tego rozrzutu, s = {s}, połączono więc kwadratowo z niepewnością standardową każdego punktu, a przybliżenie dopasowano ponownie z otrzymanymi niepewnościami.",
   eccentricityDiagramLabel: "Położenie urządzenia wskazującego",
   positionFallback: "Położenie {n}",
 
@@ -96,7 +111,7 @@ export const pl: CertificateMessages = {
   coveragePerPointStudent:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną w tabeli wyników odpowiada {probability}.",
   coveragePerPointNormal:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który odpowiada {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który dla rozkładu normalnego odpowiada {probability}.",
   coverageInfiniteDof:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k} przy efektywnej liczbie stopni swobody ν(eff) = ∞, który dla rozkładu normalnego odpowiada {probability}.",
   coverageStudentDof:
@@ -106,9 +121,20 @@ export const pl: CertificateMessages = {
   coverageStudentPerPointDof:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który dla rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną dla każdego punktu w tabeli wyników odpowiada {probability}.",
   coverageFactorStated:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, tak że prawdopodobieństwo rozszerzenia wynosi około {percent} %.",
   coverageFactorPerPoint:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, tak że prawdopodobieństwo rozszerzenia wynosi około {percent} %.",
+  coverageDominantDistribution:
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który wyznaczono z rozkładu {distribution} udziału dominującego w niepewności złożonej, dla {probability}.",
+  coverageDominantPerPoint:
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który w punktach, w których udział prostokątny, trójkątny lub w kształcie litery U dominuje w niepewności złożonej, wyznaczono z rozkładu tego udziału, a w pozostałych z rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną w tabeli wyników, dla {probability}.",
+  coverageDominantKeptStudent:
+    "Tam, gdzie w niepewności złożonej dominuje udział o rozkładzie {distribution}, współczynnik rozkładu t jest większy niż współczynnik tego rozkładu, a prawdopodobieństwo rozszerzenia przedziału jest większe niż około {percent} %.",
+  distributionRectangular: "prostokątnym",
+  distributionTriangular: "trójkątnym",
+  distributionUShaped: "w kształcie litery U",
+  coverageEvaluationGuide:
+    "Niepewność standardową pomiaru wyznaczono zgodnie z publikacją EA-4/02.",
   coverageStatementForTable: "{table}: {statement}",
 
   sectionMethodDeviations: "Odstępstwa od metody",
@@ -117,6 +143,35 @@ export const pl: CertificateMessages = {
   fieldConformityAppliesTo: "Dotyczy",
   fieldConformitySpecification: "Specyfikacja",
   fieldConformityDecisionRule: "Zasada podejmowania decyzji",
+  fieldConformanceProbability: "Prawdopodobieństwo zgodności",
+  conformityVerdictAll: "Zgodny we wszystkich punktach",
+  conformityOutcomePass: "Zgodny",
+  conformityOutcomeConditionalPass: "Warunkowo zgodny",
+  conformityOutcomeConditionalFail: "Warunkowo niezgodny",
+  conformityOutcomeFail: "Niezgodny",
+  conformityOutcomeUndetermined: "Nieokreślony",
+  conformityOutcomeAt: "{outcome} w punktach {points}",
+  conformityListSeparator: "; ",
+  conformityAppliesTo: "{result} ({table}), w punktach {points}",
+  conformityRuleSimple:
+    "Prosta akceptacja (ILAC-G8:09/2019, 4.2.1; JCGM 106:2012, 8.2): wynik jest zgodny, gdy wartość zmierzona leży w przedziale tolerancji, łącznie z granicami.",
+  conformityRuleGuardedAcceptance:
+    "Akceptacja z pasmem ochronnym w = {multiplier} × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): wynik jest zgodny, gdy wartość zmierzona leży w przedziale tolerancji i co najmniej w od każdej granicy.",
+  conformityRuleGuardedRejection:
+    "Odrzucenie z pasmem ochronnym w = {multiplier} × U (JCGM 106:2012, 8.3.3): wynik jest niezgodny, gdy wartość zmierzona leży poza przedziałem tolerancji o więcej niż w.",
+  conformityRuleNonBinary:
+    "Reguła niebinarna z pasmem ochronnym w = {multiplier} × U (ILAC-G8:09/2019, 4.2.3): zgodny, gdy wartość zmierzona leży w przedziale tolerancji i co najmniej w od każdej granicy; warunkowo zgodny, gdy leży w przedziale bliżej niż w od granicy; warunkowo niezgodny, gdy leży poza przedziałem o co najwyżej w; niezgodny, gdy leży poza nim o więcej niż w.",
+  conformityRuleCustomerAgreed:
+    "Mnożnik pasma ochronnego uzgodniono z klientem.",
+  conformityRiskFalseAccept:
+    "W żadnym punkcie prawdopodobieństwo, że przyjęty obiekt jest niezgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; prawdopodobieństwo obliczono w każdym przyjętym punkcie przy rozkładzie jego wyniku, z uwzględnieniem każdej granicy tolerancji.",
+  conformityRiskFalseReject:
+    "W żadnym punkcie prawdopodobieństwo, że odrzucony obiekt jest zgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; prawdopodobieństwo obliczono w każdym odrzuconym punkcie przy rozkładzie jego wyniku, z uwzględnieniem każdej granicy tolerancji.",
+  conformityRiskNotClaimed:
+    "Granica ryzyka, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu, zakłada jedną granicę tolerancji i rozkład normalny wyników pomiaru; ryzyko obliczone w każdym punkcie przy rozkładzie jego wyniku, z uwzględnieniem każdej granicy tolerancji, nie mieści się w tej granicy we wszystkich punktach tego świadectwa; dlatego podaje się prawdopodobieństwo zgodności każdego punktu.",
+  conformanceProbabilityAt: "{point}: {percent} %",
+  conformanceProbabilityBasis:
+    "Jest to prawdopodobieństwo, że wartość wielkości mierzonej leży w przedziale tolerancji (JCGM 106:2012, 7.1), obliczone przy rozkładzie każdego wyniku: rozkładzie t przy liczbie stopni swobody, przy której wyznaczono współczynnik rozszerzenia, lub rozkładzie składowej dominującej w niepewności standardowej złożonej (EA-4/02 M:2022, S9.14).",
   sectionObservations: "Uwagi",
 
   supersedes: "Niniejsze świadectwo zastępuje świadectwo {original}.",

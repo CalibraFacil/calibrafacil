@@ -123,7 +123,7 @@ function standardAuditVocabulary(): AuditEventVocabulary {
       serialNumber: t`Nº de série`,
       manufacturer: t`Fabricante`,
       model: t`Modelo`,
-      drift: t`Deriva`,
+      drift: t`Limite de deriva`,
       distribution: t`Distribuição`,
       calibrationProviderMraRecognized: t`Reconhecimento MRA`,
       calibrationProviderAccreditationNumber: t`Acreditação do provedor`,

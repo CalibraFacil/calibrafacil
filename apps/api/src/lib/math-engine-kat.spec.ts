@@ -46,6 +46,7 @@ describe("the calculation engine the API runs — GUM known answers to 34 digits
       engine.coverageFactor({
         coverageProbability: "0.95",
         degreesOfFreedom: "Infinity",
+        degreesOfFreedomRule: "truncated",
       }).coverageFactor,
     ).toBe(Z_0975);
   });
@@ -55,6 +56,7 @@ describe("the calculation engine the API runs — GUM known answers to 34 digits
       engine.coverageFactor({
         coverageProbability: "0.95",
         degreesOfFreedom: 10,
+        degreesOfFreedomRule: "truncated",
       }).coverageFactor,
     ).toBe(T_0975_NU10);
     expect(
@@ -85,6 +87,7 @@ describe("the calculation engine the API runs — GUM known answers to 34 digits
         },
       },
       coverageProbability: "0.95",
+      degreesOfFreedomRule: "truncated",
     });
     expect(result.value).toBe("10");
     expect(result.combinedVariance).toBe(
@@ -92,6 +95,7 @@ describe("the calculation engine the API runs — GUM known answers to 34 digits
     );
     expect(result.combinedStandardUncertainty).toBe(U_TYPE_A);
     expect(result.effectiveDegreesOfFreedom).toBe("2");
+    expect(result.coverageDegreesOfFreedom).toBe("2");
     expect(result.coverageFactor).toBe(T_0975_NU2);
     expect(result.coverageProbability).toBe("0.95");
     expect(result.expandedUncertainty).toBe(

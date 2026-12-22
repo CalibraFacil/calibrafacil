@@ -841,19 +841,19 @@ describe("signingRouter — real DB + real middleware", () => {
       await lockTaken;
 
       let settled = false;
-      const request = signingRouter
-        .request(path, {
+      const request = Promise.resolve(
+        signingRouter.request(path, {
           method: "PATCH",
           headers: {
             ...JSON_HEADERS,
             "x-active-unit-id": String(org.unitId),
           },
           body: JSON.stringify(body),
-        })
-        .then((res) => {
-          settled = true;
-          return res;
-        });
+        }),
+      ).then((res: Response) => {
+        settled = true;
+        return res;
+      });
       await new Promise((resolve) => setTimeout(resolve, 400));
       expect(settled, "the write must wait for the row lock").toBe(false);
 

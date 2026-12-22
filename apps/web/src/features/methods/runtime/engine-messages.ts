@@ -1,4 +1,6 @@
 import { t } from '@lingui/core/macro'
+
+import { namedItem, type MethodNameOf } from './method-names'
 import {
   DIAGNOSTIC_CODES,
   ERROR_CODES,
@@ -12,7 +14,12 @@ import {
   type FormulaLimit,
   type MathEngineErrorDetail,
 } from '@calibra-facil/math-engine'
-import { formatDecimalValue } from '@calibra-facil/shared/decimal'
+import {
+  formatCoverageFactor,
+  formatDecimalValue,
+  formatExpandedUncertainty,
+  formatSharePercent,
+} from '@calibra-facil/shared/decimal'
 
 export type EngineAudience = 'operator' | 'author'
 
@@ -50,6 +57,7 @@ export const OPERATOR_ERROR_REACH = {
   ERR_UNKNOWN_SYMBOL: 'unreachable',
   ERR_SELF_RELATIONSHIP: 'unreachable',
   ERR_DUPLICATE_RELATIONSHIP: 'unreachable',
+  ERR_DERIVED_QUANTITY: 'unreachable',
   ERR_FORMULA_SYNTAX: 'unreachable',
   ERR_FORMULA_LIMIT: 'unreachable',
   ERR_UNKNOWN_IDENTIFIER: 'reachable',
@@ -65,7 +73,9 @@ export const OPERATOR_ERROR_REACH = {
   ERR_DERIVATIVE_UNDEFINED: 'reachable',
   ERR_INVALID_COVARIANCE: 'reachable',
   ERR_COVARIANCE_NOT_PSD: 'reachable',
+  ERR_DEGREES_OF_FREEDOM_BELOW_ONE: 'reachable',
   ERR_DEPENDENCY_FAILED: 'reachable',
+  ERR_SINGULAR_DESIGN: 'reachable',
   ERR_INTERNAL: 'reachable',
 } as const satisfies Record<ErrorCode, Reach>
 
@@ -124,14 +134,15 @@ function formulaLimitText(limit: FormulaLimit, maximum: string): string {
 
 export function operatorEngineErrorText(
   detail: EngineErrorDetail,
+  nameOf?: MethodNameOf,
 ): string | null {
   switch (detail.code) {
     case 'ERR_UNKNOWN_IDENTIFIER': {
-      const name = quoted(detail.params.identifier)
+      const name = namedItem(detail.params.identifier, nameOf)
       return t`Aguardando o valor de ${name}.`
     }
     case 'ERR_DEPENDENCY_FAILED': {
-      const step = quoted(detail.params.step)
+      const step = namedItem(detail.params.step, nameOf)
       return t`Depende de ${step}, que não pôde ser calculado.`
     }
     case 'ERR_DOMAIN': {
@@ -167,6 +178,14 @@ export function operatorEngineErrorText(
     case 'ERR_COVARIANCE_NOT_PSD': {
       const symbol = quoted(detail.params.symbol)
       return t`As correlações informadas para ${symbol} são incompatíveis entre si.`
+    }
+    case 'ERR_SINGULAR_DESIGN': {
+      const parameters = shown(detail.params.parameters)
+      return t`Os pontos não determinam os ${parameters} parâmetros do ajuste: há menos valores distintos de x do que parâmetros. Meça mais pontos distintos ou reduza o grau do ajuste.`
+    }
+    case 'ERR_DEGREES_OF_FREEDOM_BELOW_ONE': {
+      const nu = shown(detail.params.degreesOfFreedom)
+      return t`Os graus de liberdade efetivos (${nu}) ficaram abaixo de 1, e o método toma k nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, ou reveja o orçamento de incerteza.`
     }
     case 'ERR_NOT_POSITIVE':
       return t`Um valor que precisa ser maior que zero (incerteza, fator de abrangência ou divisor) é zero ou negativo; confira os valores do padrão.`
@@ -211,6 +230,7 @@ export function operatorEngineErrorText(
     case 'ERR_UNKNOWN_SYMBOL':
     case 'ERR_SELF_RELATIONSHIP':
     case 'ERR_DUPLICATE_RELATIONSHIP':
+    case 'ERR_DERIVED_QUANTITY':
     case 'ERR_FORMULA_SYNTAX':
     case 'ERR_FORMULA_LIMIT':
     case 'ERR_UNKNOWN_FUNCTION':
@@ -226,6 +246,7 @@ export function operatorEngineErrorText(
 
 export function authorEngineErrorText(
   detail: EngineErrorDetail,
+  nameOf?: MethodNameOf,
 ): string | null {
   switch (detail.code) {
     case 'ERR_FORMULA_SYNTAX': {
@@ -238,7 +259,7 @@ export function authorEngineErrorText(
     case 'ERR_FORMULA_LIMIT':
       return formulaLimitText(detail.params.limit, shown(detail.params.maximum))
     case 'ERR_UNKNOWN_IDENTIFIER': {
-      const name = quoted(detail.params.identifier)
+      const name = namedItem(detail.params.identifier, nameOf)
       return t`A expressão usa ${name}, que não é uma entrada, uma variável nem um resultado anterior do método.`
     }
     case 'ERR_UNKNOWN_FUNCTION': {
@@ -301,6 +322,10 @@ export function authorEngineErrorText(
       const minimum = shown(detail.params.minimum)
       return t`São necessários ao menos ${minimum} itens aqui.`
     }
+    case 'ERR_SINGULAR_DESIGN': {
+      const parameters = shown(detail.params.parameters)
+      return t`Os pontos do cenário não determinam os ${parameters} parâmetros do ajuste: há menos valores distintos de x do que parâmetros. Use mais pontos distintos no cenário ou um grau menor.`
+    }
     case 'ERR_DEPENDENCY_FAILED':
     case 'ERR_DOMAIN':
     case 'ERR_DIVISION_BY_ZERO':
@@ -309,13 +334,14 @@ export function authorEngineErrorText(
     case 'ERR_WORK_EXCEEDED':
     case 'ERR_INVALID_COVARIANCE':
     case 'ERR_COVARIANCE_NOT_PSD':
+    case 'ERR_DEGREES_OF_FREEDOM_BELOW_ONE':
     case 'ERR_NOT_POSITIVE':
     case 'ERR_NEGATIVE_VALUE':
     case 'ERR_INVALID_LIMITS':
     case 'ERR_INVALID_CORRELATION':
     case 'ERR_COLLECTION_TOO_LARGE':
     case 'ERR_INTERNAL':
-      return operatorEngineErrorText(detail)
+      return operatorEngineErrorText(detail, nameOf)
     case 'ERR_REQUEST_TOO_LARGE':
     case 'ERR_JSON_SYNTAX':
     case 'ERR_INVALID_UTF8':
@@ -335,12 +361,52 @@ export function authorEngineErrorText(
     case 'ERR_NOT_AN_INTEGER':
     case 'ERR_OUT_OF_RANGE':
     case 'ERR_INVALID_PROBABILITY':
+    case 'ERR_DERIVED_QUANTITY':
       return null
     default: {
       const unhandled: never = detail
       return unhandled
     }
   }
+}
+
+function distributionText(
+  distribution: 'rectangular' | 'triangular' | 'uShaped',
+): string {
+  switch (distribution) {
+    case 'rectangular':
+      return t`distribuição retangular`
+    case 'triangular':
+      return t`distribuição triangular`
+    case 'uShaped':
+      return t`distribuição em U`
+    default: {
+      const unhandled: never = distribution
+      return unhandled
+    }
+  }
+}
+
+export function dominantDistributionText(
+  dominant: {
+    quantity: string
+    distribution: 'rectangular' | 'triangular' | 'uShaped'
+    share: string
+    studentT: { coverageFactor: string; expandedUncertainty: string }
+  },
+  coverageFactor: string,
+): string {
+  const quantity = quoted(dominant.quantity)
+  const distribution = distributionText(dominant.distribution)
+  const share = formatSharePercent(dominant.share) ?? shown(dominant.share)
+  const k = formatCoverageFactor(coverageFactor) ?? shown(coverageFactor)
+  const studentK =
+    formatCoverageFactor(dominant.studentT.coverageFactor) ??
+    shown(dominant.studentT.coverageFactor)
+  const studentU =
+    formatExpandedUncertainty(dominant.studentT.expandedUncertainty) ??
+    shown(dominant.studentT.expandedUncertainty)
+  return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²): a saída tem essa distribuição, e o método toma o fator dela, k = ${k}, como a EA e a EURAMET. O fator da distribuição t seria ${studentK}, com U = ${studentU}.`
 }
 
 export function modelDiagnosticText(diagnostic: Diagnostic): string {
@@ -373,6 +439,19 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
       const quantity = quoted(diagnostic.params.quantity)
       return t`${quantity} usa a estimativa informada, não a média das observações.`
     }
+    case 'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION': {
+      const quantity = quoted(diagnostic.params.quantity)
+      const share =
+        formatSharePercent(diagnostic.params.share) ??
+        shown(diagnostic.params.share)
+      const distribution = distributionText(diagnostic.params.distribution)
+      const factor = diagnostic.params.coverageFactor
+      if (factor === undefined) {
+        return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade.`
+      }
+      const k = formatCoverageFactor(factor) ?? shown(factor)
+      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = ${k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada.`
+    }
     case 'DIAG_SECOND_ORDER_SIGNIFICANT': {
       const increase = shown(diagnostic.params.relativeIncrease)
       return t`Os termos de segunda ordem aumentariam a incerteza combinada em ${increase} (relativo); a aproximação de primeira ordem pode não bastar.`
@@ -383,7 +462,11 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
     }
     case 'DIAG_SECOND_ORDER_CORRELATED_INPUTS': {
       const count = shown(diagnostic.params.count)
-      return t`Há relações declaradas entre grandezas (${count}); a avaliação de segunda ordem não se aplica e não foi feita.`
+      if (diagnostic.params.quantities.length === 0) {
+        return t`Há relações declaradas entre grandezas (${count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais.`
+      }
+      const list = names(diagnostic.params.quantities)
+      return t`Há relações declaradas entre grandezas (${count}); a avaliação de segunda ordem tomou as grandezas relacionadas como conjuntamente normais, inclusive ${list}, que têm outra distribuição declarada.`
     }
     case 'DIAG_SECOND_ORDER_KURTOSIS_ASSUMED': {
       const list = names(diagnostic.params.quantities)
@@ -411,6 +494,12 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
         ? t`O Monte Carlo não validou o intervalo da propagação de primeira ordem (tolerância ${delta}).`
         : t`O Monte Carlo não validou o intervalo da avaliação de segunda ordem (tolerância ${delta}).`
     }
+    case 'DIAG_MONTE_CARLO_VALIDATION_INCONCLUSIVE': {
+      const delta = shown(diagnostic.params.delta)
+      return diagnostic.params.against === 'gum'
+        ? t`O Monte Carlo não pôde decidir se valida o intervalo da propagação de primeira ordem (tolerância ${delta}): a diferença está dentro do erro da própria simulação.`
+        : t`O Monte Carlo não pôde decidir se valida o intervalo da avaliação de segunda ordem (tolerância ${delta}): a diferença está dentro do erro da própria simulação.`
+    }
     case 'DIAG_MONTE_CARLO_NOT_STABILIZED': {
       const trials = shown(diagnostic.params.trials)
       return diagnostic.params.reason === 'work'
@@ -426,6 +515,19 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
       const count = shown(diagnostic.params.count)
       const trials = shown(diagnostic.params.trials)
       return t`Ensaios do Monte Carlo com valor indefinido: ${count} de ${trials}.`
+    }
+    case 'DIAG_MONTE_CARLO_NORMAL_MARGINALS': {
+      const list = names(diagnostic.params.quantities)
+      return t`O Monte Carlo sorteou ${list} com distribuição normal, porque estão relacionadas a outras grandezas; a distribuição declarada delas não foi reproduzida na simulação.`
+    }
+    case 'DIAG_FIT_SHARED_DEGREES_OF_FREEDOM': {
+      const nu = shown(diagnostic.params.degreesOfFreedom)
+      return t`As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com ${nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos.`
+    }
+    case 'DIAG_FIT_QUANTITIES_OMITTED': {
+      const points = shown(diagnostic.params.points)
+      const maximum = shown(diagnostic.params.maximum)
+      return t`O ajuste tem ${points} pontos, mais que os ${maximum} cujas observações e parâmetros cabem como grandezas de uma avaliação posterior; essas grandezas não foram fornecidas.`
     }
     case 'DIAG_MONTE_CARLO_UNAVAILABLE':
       return diagnostic.params.reason === 'undefined'
@@ -446,16 +548,21 @@ function isEngineDetail(
   return isErrorCode(detail.code)
 }
 
+function unexplainedEngineErrorText(): string {
+  return t`O motor de cálculo não conseguiu concluir este cálculo. Confira as leituras e as fórmulas; se persistir, avise quem administra o sistema.`
+}
+
 export function engineErrorText(
   detail: MathEngineErrorDetail & { readonly message?: string },
   audience: EngineAudience,
+  nameOf?: MethodNameOf,
 ): string {
-  if (!isEngineDetail(detail)) return detail.message ?? detail.code
+  if (!isEngineDetail(detail)) return unexplainedEngineErrorText()
   const text =
     audience === 'operator'
-      ? operatorEngineErrorText(detail)
-      : authorEngineErrorText(detail)
-  return text ?? detail.message ?? detail.code
+      ? operatorEngineErrorText(detail, nameOf)
+      : authorEngineErrorText(detail, nameOf)
+  return text ?? unexplainedEngineErrorText()
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

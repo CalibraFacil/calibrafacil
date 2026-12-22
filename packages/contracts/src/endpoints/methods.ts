@@ -3,6 +3,8 @@ import { z } from "zod";
 import {
   CreateMethodSchema,
   FromTemplateSchema,
+  JobStatusSchema,
+  LaboratoryMethodValidationSchema,
   ListMethodsQuerySchema,
   MethodTemplateLanguageSchema,
   MethodTemplatesQuerySchema,
@@ -11,7 +13,9 @@ import {
 } from "@calibra-facil/schemas";
 
 import { nullableNumber, nullableString, paginationSchema } from "../common";
+import { PRIVACY_DOCUMENT_LANGUAGES } from "./privacy";
 import { endpoint, type EndpointGroup } from "./define";
+import { METHOD_MONTE_CARLO_RUN_STATUSES } from "@calibra-facil/schemas/machines";
 
 const methodSchema = z.object({
   id: z.number(),
@@ -48,6 +52,7 @@ export const methodDetailSchema = methodSchema.extend({
   uncertaintyParams: z.array(z.unknown()),
   compiledMethod: z.unknown(),
   publicationEvidence: z.unknown(),
+  monteCarloValidation: z.unknown().optional(),
   technicalReviewedBy: nullableString.optional(),
   approvedBy: nullableString.optional(),
   createdByName: nullableString.optional(),
@@ -56,6 +61,20 @@ export const methodDetailSchema = methodSchema.extend({
   archivedAt: nullableString.optional(),
 });
 export type MethodDetail = z.infer<typeof methodDetailSchema>;
+
+const monteCarloRunSchema = z.object({
+  id: z.number(),
+  status: z.enum(METHOD_MONTE_CARLO_RUN_STATUSES),
+  slots: z.number().nullable(),
+  slotsDone: z.number(),
+  verdict: z.string().nullable(),
+  failure: z.string().nullable(),
+  requestedAt: z.string(),
+  startedAt: z.string().nullable(),
+  deadlineAt: z.string().nullable(),
+  finishedAt: z.string().nullable(),
+});
+export type MethodMonteCarloRun = z.infer<typeof monteCarloRunSchema>;
 
 const storedMethodSchema = z.object({
   id: z.number(),
@@ -70,6 +89,8 @@ const storedMethodSchema = z.object({
   formulas: z.array(z.unknown()),
   measurementModels: z.array(z.unknown()),
   coverage: z.unknown().optional(),
+  pooledRepeatabilities: z.array(z.unknown()),
+  curveFits: z.array(z.unknown()),
   validations: z.array(z.unknown()),
   uncertaintyParams: z.array(z.unknown()),
   certificateContent: z.unknown().optional(),
@@ -78,6 +99,7 @@ const storedMethodSchema = z.object({
   methodEngine: z.unknown().optional(),
   methodCompiledAt: nullableString.optional(),
   publicationEvidence: z.unknown().optional(),
+  monteCarloValidation: z.unknown().optional(),
   createdAt: z.string(),
   publishedAt: nullableString,
   parentId: nullableNumber,
@@ -152,7 +174,6 @@ const methodTemplateEntrySchema = z.object({
   language: MethodTemplateLanguageSchema,
   discipline: z.string(),
   defaultName: z.string(),
-  defaultAccreditedScope: z.boolean(),
   assetTypeSlug: z.string().optional(),
   description: z.string(),
   model: z.enum(["formulas", "gum_measurement_model"]),
@@ -187,6 +208,7 @@ const BuilderRequestSchema = z.looseObject({
 const WorkflowRequestSchema = z.looseObject({
   sampleData: z.record(z.string(), z.unknown()).optional(),
   reasonForChange: z.string().optional(),
+  confirmsMonteCarloFinding: z.boolean().optional(),
 });
 
 export const methodEndpoints = {
@@ -206,6 +228,28 @@ export const methodEndpoints = {
     failure: uiText("Falha ao carregar método"),
     policy: "local-first-read-through-sync",
     permission: { template: ["read"] },
+  }),
+  validationRecord: endpoint({
+    method: "get",
+    path: "/api/methods/:id/validation-record",
+    query: z.object({ language: z.enum(PRIVACY_DOCUMENT_LANGUAGES) }),
+    response: z.object({
+      fileName: z.string(),
+      language: z.enum(PRIVACY_DOCUMENT_LANGUAGES),
+      html: z.string(),
+    }),
+    failure: uiText("Falha ao gerar o registro de validação"),
+    policy: "cloud-only",
+    permission: { template: ["read"] },
+  }),
+  recordLaboratoryValidation: endpoint({
+    method: "post",
+    path: "/api/methods/:id/laboratory-validation",
+    body: LaboratoryMethodValidationSchema,
+    response: z.object({ recordedAt: z.string() }),
+    failure: uiText("Falha ao registrar a validação do laboratório"),
+    policy: "cloud-only",
+    permission: { template: ["publish"] },
   }),
   audit: endpoint({
     method: "get",
@@ -303,6 +347,48 @@ export const methodEndpoints = {
     failure: uiText("Erro ao publicar método"),
     policy: "cloud-only",
     permission: { template: ["publish"] },
+  }),
+  validateMonteCarlo: endpoint({
+    method: "post",
+    path: "/api/methods/:id/monte-carlo-validation",
+    body: WorkflowRequestSchema,
+    response: monteCarloRunSchema,
+    failure: uiText("Erro ao validar o método por Monte Carlo"),
+    policy: "cloud-only",
+    permission: { template: ["update"] },
+  }),
+  monteCarloRun: endpoint({
+    method: "get",
+    path: "/api/methods/:id/monte-carlo-run",
+    response: monteCarloRunSchema.nullable(),
+    failure: uiText("Erro ao ler a validação por Monte Carlo"),
+    policy: "cloud-only",
+    permission: { template: ["read"] },
+  }),
+  unexaminedDoubtCalibrations: endpoint({
+    method: "get",
+    path: "/api/methods/:id/unexamined-doubt-calibrations",
+    response: z.array(
+      z.object({
+        publicId: z.string(),
+        code: z.string(),
+        status: JobStatusSchema,
+        doubts: z.array(z.string()),
+      }),
+    ),
+    failure: uiText(
+      "Erro ao ler as calibrações com dúvidas que a validação não examinou",
+    ),
+    policy: "cloud-only",
+    permission: { template: ["read"] },
+  }),
+  cancelMonteCarlo: endpoint({
+    method: "post",
+    path: "/api/methods/:id/monte-carlo-run/cancel",
+    response: monteCarloRunSchema,
+    failure: uiText("Erro ao cancelar a validação por Monte Carlo"),
+    policy: "cloud-only",
+    permission: { template: ["update"] },
   }),
   requestApproval: endpoint({
     method: "post",

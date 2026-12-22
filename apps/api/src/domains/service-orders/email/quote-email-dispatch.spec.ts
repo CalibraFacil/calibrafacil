@@ -80,7 +80,7 @@ const BASE_ORDER = {
     string,
     unknown
   >,
-} satisfies import("./quote-email-dispatch").QuoteEmailOrderContext;
+} satisfies Parameters<typeof dispatchApprovedQuoteEmailOnce>[0]["order"];
 
 async function flushAsync() {
   await new Promise((resolve) => setTimeout(resolve, 0));

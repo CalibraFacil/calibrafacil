@@ -505,7 +505,6 @@ describe("the frozen input carries the C1/C2 decisions", () => {
         methodId: 1,
         methodName: "M",
         methodVersion: 1,
-        accreditedScope: false,
       },
       standardsSnapshot: [
         {

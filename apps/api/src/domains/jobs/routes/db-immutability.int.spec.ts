@@ -183,7 +183,9 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
     await truncateAll();
   });
 
-  const frozenEdits = [
+  const frozenEdits: ReadonlyArray<
+    readonly [string, Partial<typeof calibrationJob.$inferInsert>]
+  > = [
     ["results", { results: { value: 99 } }],
     ["data", { data: { indication: "99" } }],
     ["performed_at", { performedAt: new Date("2026-03-01T00:00:00.000Z") }],
@@ -194,7 +196,7 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
     ["certificate_name", { certificateName: "other" }],
     ["verification_token", { verificationToken: "not-the-token" }],
     ["scope_override_justification", { scopeOverrideJustification: "x" }],
-    ["scope_compliance_status", { scopeComplianceStatus: "WITHIN_SCOPE" }],
+    ["scope_compliance_status", { scopeComplianceStatus: "PASS" }],
     [
       "method_snapshot",
       { methodSnapshot: { ...MINIMAL_METHOD_SNAPSHOT, methodVersion: 2 } },
@@ -203,8 +205,8 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
     ["standards_snapshot", { standardsSnapshot: [] }],
     ["method_deviations", { methodDeviations: "desvio" }],
     ["created_by", { createdBy: "someone-else" }],
-    ["status", { status: "CANCELED" as const }],
-  ] as const;
+    ["status", { status: "CANCELED" }],
+  ];
 
   it.each(frozenEdits)(
     "REQ-DBIMM-001 [HIGH RISK]: an APPROVED job rejects an edit of %s, naming the job and the column",
@@ -216,8 +218,14 @@ describe("calibration_job immutability trigger (migration 0115)", () => {
       const id = await seedJob(fixture, "APPROVED", {
         jobId: "CAL-FROZEN-1",
         environmentalSnapshot: {
+          temperature: "20",
+          humidity: "50",
+          pressure: null,
           recordedAt: "2026-02-01T10:00:00.000Z",
+          recordedBy: "someone-else",
+          limits: null,
           withinLimits: true,
+          outOfLimitsJustification: null,
         },
       });
 

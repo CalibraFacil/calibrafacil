@@ -47,6 +47,7 @@ mod tests;
 
 pub use error::{Fail, Function, NumberLimit, RealError, Step};
 pub use exact::{Exact, MAX_EXACT_BITS};
+pub(crate) use functions::sqrt_rn34;
 pub use functions::{Evaluation, acos, asin, atan, cos, exp, log, log10, pi, pow, sin, sqrt, tan};
 pub use parse::{NumberLimits, parse_decimal, parse_json_number};
 pub use rn34::{Decimal34, round_exact, to_text};

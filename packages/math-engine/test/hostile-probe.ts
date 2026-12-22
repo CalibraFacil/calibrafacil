@@ -20,7 +20,9 @@
 //   literal whose result is near the range limit, a Monte Carlo run whose every
 //   trial reduces a huge argument (and one binary64 cannot hold, which is
 //   withheld), and the Welch-Satterthwaite combination of
-//   256 terms with every pair correlated.
+//   256 terms with every pair correlated;
+// - the largest fits: the most points at the highest degree, and at the most
+//   regressors, each with the most predictions.
 //
 // Nothing here is compared with an expected answer: the oracle does that. The
 // output is the table of section "Robustness" of the dossier; the response's
@@ -106,15 +108,15 @@ function largest(): Request[] {
   return [
     {
       name: "model, 256 quantities with metadata up to the request limit",
-      text: JSON.stringify({ op: "model.evaluate", options: { secondOrder: false }, input: { formula: sum, quantities: quantities(true), coverageProbability: "0.95" } }),
+      text: JSON.stringify({ op: "model.evaluate", options: { secondOrder: false }, input: { formula: sum, quantities: quantities(true), coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }),
     },
     {
       name: "model, 256 quantities, all 32 640 pairs correlated",
-      text: JSON.stringify({ op: "model.evaluate", input: { formula: sum, quantities: quantities(false), relationships, coverageProbability: "0.95" } }),
+      text: JSON.stringify({ op: "model.evaluate", input: { formula: sum, quantities: quantities(false), relationships, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }),
     },
     {
       name: "model, 10 Type A series of 10 000 observations",
-      text: JSON.stringify({ op: "model.evaluate", input: { formula: symbols.slice(0, 10).join(" + "), quantities: series, coverageProbability: "0.95" } }),
+      text: JSON.stringify({ op: "model.evaluate", input: { formula: symbols.slice(0, 10).join(" + "), quantities: series, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" } }),
     },
     { name: "worksheet, 4 096 steps over 16 384 values", text: JSON.stringify({ op: "formula.evaluateSteps", input: { values, steps } }) },
     {
@@ -122,14 +124,79 @@ function largest(): Request[] {
       text: JSON.stringify({
         op: "model.evaluate",
         options: { secondOrder: false, monteCarlo: { kind: "fixed", trials: 8_928_571, seed: 7 } },
-        input: { formula: "a", quantities: { a: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, coverageProbability: "0.95" },
+        input: { formula: "a", quantities: { a: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
       }),
     },
     {
       name: "Welch-Satterthwaite, 256 terms, every pair correlated",
       text: JSON.stringify({ op: "statistics.welchSatterthwaite", input: { terms, correlations } }),
     },
+    {
+      name: `joint, ${BOUNDARY_LIMITS.measurands} measurands in a chain over 256 quantities, all pairs correlated`,
+      text: JSON.stringify({ op: "model.evaluateJoint", input: { quantities: quantities(false), relationships, measurands: jointChain(symbols), coverageFactor: "2" } }),
+    },
+    {
+      name: `joint, ${BOUNDARY_LIMITS.measurands} measurands in a chain over 256 independent quantities`,
+      text: JSON.stringify({ op: "model.evaluateJoint", input: { quantities: quantities(false), measurands: jointChain(symbols), coverageFactor: "2" } }),
+    },
+    {
+      name: `joint, ${BOUNDARY_LIMITS.measurands} measurands in a chain over 256 independent quantities, no second order`,
+      text: JSON.stringify({ op: "model.evaluateJoint", options: { secondOrder: false }, input: { quantities: quantities(false), measurands: jointChain(symbols), coverageFactor: "2" } }),
+    },
+    doublingChain(15),
+    doublingChain(16),
+    ...largestFits(),
   ];
+}
+
+/** The largest fits the limits allow: the most points, the highest degree or the most regressors, the most predictions. */
+function largestFits(): Request[] {
+  const count = BOUNDARY_LIMITS.fitPoints;
+  const reading = (index: number, scale: number): string => `${(index * scale) % 997}.${String((index * 7919) % 1_000_000).padStart(6, "0")}`;
+  const polynomial = Array.from({ length: count }, (_, index) => ({ x: reading(index + 1, 1), y: reading(index + 3, 13), standardUncertainty: `0.0${(index % 9) + 1}` }));
+  const linear = Array.from({ length: count }, (_, index) => ({
+    regressors: Array.from({ length: BOUNDARY_LIMITS.fitRegressors }, (_, at) => reading(index + at * 31 + 1, at + 2)),
+    y: reading(index + 5, 17),
+  }));
+  const at = Array.from({ length: BOUNDARY_LIMITS.fitEvaluations }, (_, index) => reading(index * 15 + 2, 1));
+  const atRegressors = Array.from({ length: BOUNDARY_LIMITS.fitEvaluations }, (_, index) =>
+    Array.from({ length: BOUNDARY_LIMITS.fitRegressors }, (_, position) => reading(index * 11 + position + 2, position + 3)),
+  );
+  return [
+    {
+      name: `fit, ${count} points, a polynomial of degree ${BOUNDARY_LIMITS.fitDegree}, ${BOUNDARY_LIMITS.fitEvaluations} predictions`,
+      text: JSON.stringify({
+        op: "curve.fit",
+        input: { model: { kind: "polynomial", degree: BOUNDARY_LIMITS.fitDegree, center: "500" }, points: polynomial, evaluateAt: at, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
+      }),
+    },
+    {
+      name: `fit, ${count} points, ${BOUNDARY_LIMITS.fitRegressors} regressors and an intercept, ${BOUNDARY_LIMITS.fitEvaluations} predictions`,
+      text: JSON.stringify({ op: "curve.fit", input: { model: { kind: "linear", regressors: BOUNDARY_LIMITS.fitRegressors }, points: linear, evaluateAtRegressors: atRegressors, coverageFactor: "2" } }),
+    },
+  ];
+}
+
+/** Measurand i sums four quantities and measurand i − 1, so the last one is the sum of all of them. */
+function jointChain(symbols: readonly string[]): unknown[] {
+  const per = symbols.length / BOUNDARY_LIMITS.measurands;
+  return Array.from({ length: BOUNDARY_LIMITS.measurands }, (_, index) => {
+    const own = symbols.slice(index * per, (index + 1) * per).join(" + ");
+    return { name: `m${index}`, formula: index === 0 ? own : `m${index - 1} + ${own}` };
+  });
+}
+
+/** Each measurand is the previous one twice: measurand n composes to 2^(n+1) − 1 nodes. */
+function doublingChain(last: number): Request {
+  const measurands = Array.from({ length: last + 1 }, (_, index) => ({ name: `m${index}`, formula: index === 0 ? "x" : `m${index - 1} + m${index - 1}` }));
+  const nodes = 2 ** (last + 1) - 1;
+  return {
+    name: `joint, a doubling chain composed to ${nodes} nodes (the limit is ${BOUNDARY_LIMITS.composedNodes})`,
+    text: JSON.stringify({
+      op: "model.evaluateJoint",
+      input: { quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.1" } } }, measurands, coverageFactor: "2" },
+    }),
+  };
 }
 
 /** A deterministic string of the most significant digits a literal may have. */
@@ -177,7 +244,7 @@ function hostileNumbers(): Request[] {
       text: JSON.stringify({
         op: "model.evaluate",
         options: { secondOrder: false, monteCarlo: { kind: "fixed", trials: 1_000_000, seed: 3 } },
-        input: { formula: "sin(x)", quantities: { x: { estimate: "1e9", uncertainty: { kind: "standard", standardUncertainty: "0.5" } } }, coverageProbability: "0.95" },
+        input: { formula: "sin(x)", quantities: { x: { estimate: "1e9", uncertainty: { kind: "standard", standardUncertainty: "0.5" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
       }),
     },
     {
@@ -185,7 +252,7 @@ function hostileNumbers(): Request[] {
       text: JSON.stringify({
         op: "model.evaluate",
         options: { secondOrder: false, monteCarlo: { kind: "fixed", trials: 100_000, seed: 3 }, formulaLimits: { maxExponentMagnitude: 300 } },
-        input: { formula: "sin(x * 1e300)", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.001" } } }, coverageProbability: "0.95" },
+        input: { formula: "sin(x * 1e300)", quantities: { x: { estimate: "1", uncertainty: { kind: "standard", standardUncertainty: "0.001" } } }, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
       }),
     },
   ];

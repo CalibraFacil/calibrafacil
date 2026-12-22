@@ -1,6 +1,15 @@
 import type { OrgExecutor } from "@calibra-facil/db/for-org";
 import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditation";
-import { member, type calibrationJob } from "@calibra-facil/db/schema";
+import {
+  calibrationMethod,
+  member,
+  type calibrationJob,
+} from "@calibra-facil/db/schema";
+import {
+  recordedFirstOrderDoubtCodes,
+  unexaminedFirstOrderDoubtCodes,
+  type FirstOrderDoubtCode,
+} from "@calibra-facil/method-definition";
 import { CALIBRATION_APPROVER_ROLES } from "@calibra-facil/auth/access";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import {
@@ -86,4 +95,21 @@ export async function standardsRefusalAtApproval(
     reader,
   );
   return judgement.ok ? null : judgement;
+}
+
+export async function unexaminedDoubtsAtApproval(
+  job: Pick<JobRow, "results" | "methodSnapshot">,
+  o: Reader,
+): Promise<FirstOrderDoubtCode[]> {
+  const recorded = recordedFirstOrderDoubtCodes(job.results);
+  if (recorded.length === 0) return [];
+  const [method] = await o
+    .select({ publicationEvidence: calibrationMethod.publicationEvidence })
+    .from(calibrationMethod)
+    .where(eq(calibrationMethod.id, job.methodSnapshot.methodId))
+    .limit(1);
+  return unexaminedFirstOrderDoubtCodes(
+    job.results,
+    method?.publicationEvidence ?? null,
+  );
 }

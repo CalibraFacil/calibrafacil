@@ -122,7 +122,7 @@ function emptyCounters(): Counters {
 }
 
 type GuardHandle = {
-  runAsApp: <T>(fn: () => Promise<T>) => Promise<T>;
+  runAsApp: <T>(fn: () => T | Promise<T>) => Promise<T>;
   drain: () => Violation[];
 };
 

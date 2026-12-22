@@ -17,11 +17,16 @@ MAX_OBSERVATIONS = 10000
 MAX_LITERAL_DIGITS = 400
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
-CASE_FIELDS = {"_limits", "id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor"}
+CASE_FIELDS = {"_limits", "_ast", "_path", "id", "formula", "quantities", "correlations", "covariances", "coverageProbability", "coverageFactor", "degreesOfFreedomRule"}
 QUANTITY_FIELDS = {"estimate", "source", "degreesOfFreedom", "sensitivity"}
 SOURCE_FIELDS = {
     "standardUncertainty": {"kind", "u"},
-    "typeA": {"kind", "observations"},
+    "standardVariance": {"kind", "variance"},
+    "typeA": {"kind", "observations", "averagedReadings"},
+    "typeASummary": {"kind", "standardDeviation", "variance", "averagedReadings"},
+    "trapezoidal": {"kind", "halfWidth", "lower", "upper", "beta"},
+    "curvilinearTrapezoid": {"kind", "halfWidth", "lower", "upper", "limitHalfWidth"},
+    "influences": {"kind", "sensitivities"},
     "normal": {"kind", "expandedUncertainty", "coverageFactor"},
     "rectangular": {"kind", "halfWidth", "lower", "upper"},
     "triangular": {"kind", "halfWidth", "lower", "upper"},
@@ -70,6 +75,8 @@ class Quantity:
         self.dof = None
         self.sensitivity = None
         self.kind = None
+        self.sensitivities = None
+        self.shape = None
 
 
 def read_quantity(symbol, spec, path):
@@ -94,8 +101,48 @@ def read_quantity(symbol, spec, path):
 
     estimate = number(spec["estimate"], f"{path}.estimate") if "estimate" in spec else None
     dof = None
+    if kind == "influences":
+        # A stated result (SPEC 4.1): its variance and degrees of freedom are
+        # its influences'; the caller writes it into the formula.
+        raw_c = src.get("sensitivities")
+        if not isinstance(raw_c, dict) or not raw_c:
+            raise OracleError("ERR_MISSING_FIELD", f"{sp}.sensitivities")
+        q.sensitivities = {k: number(v, f"{sp}.sensitivities.{k}") for k, v in raw_c.items()}
+        if estimate is None:
+            raise OracleError("ERR_MISSING_FIELD", f"{path}.estimate")
+        q.estimate = estimate
+        q.variance = None
+        return q
     if kind == "standardUncertainty":
         q.variance = nonneg(req("u"), f"{sp}.u") ** 2
+    elif kind == "standardVariance":
+        q.variance = nonneg(req("variance"), f"{sp}.variance")
+    elif kind == "typeASummary":
+        if "standardDeviation" in src:
+            s = nonneg(req("standardDeviation"), f"{sp}.standardDeviation")
+            one = s * s
+        else:
+            one = nonneg(req("variance"), f"{sp}.variance")
+        m = int(req("averagedReadings"))
+        q.variance = rn34.check_size(one / m, path)
+        if "degreesOfFreedom" not in spec:
+            raise OracleError("ERR_MISSING_FIELD", f"{path}.degreesOfFreedom")
+    elif kind in ("trapezoidal", "curvilinearTrapezoid"):
+        if "halfWidth" in src:
+            a = nonneg(req("halfWidth"), f"{sp}.halfWidth")
+        else:
+            lo, hi = req("lower"), req("upper")
+            a = rn34.check_size((hi - lo) / 2, f"{sp}")
+        if kind == "trapezoidal":
+            beta = req("beta")
+            # GUM 4.3.9 Eq. (9a); JCGM 101 6.4.4.3.
+            q.variance = a * a * (1 + beta * beta) / 6
+            q.shape = {"beta": beta}
+        else:
+            d = nonneg(req("limitHalfWidth"), f"{sp}.limitHalfWidth")
+            # JCGM 101 6.4.3.3: (b − a)²/12 + d²/9.
+            q.variance = a * a / 3 + d * d / 9
+            q.shape = {"a": a, "d": d}
     elif kind == "typeA":
         obs = src.get("observations")
         if not isinstance(obs, list):
@@ -109,9 +156,10 @@ def read_quantity(symbol, spec, path):
         series = f"{path}.uncertainty.observations"
         mean = rn34.check_size(sum(xs) / n, series)
         s2 = rn34.check_size(sum((x - mean) ** 2 for x in xs) / (n - 1), series)
-        q.variance = rn34.check_size(s2 / n, series)
+        m = int(number(src["averagedReadings"], f"{sp}.averagedReadings")) if "averagedReadings" in src else n
+        q.variance = rn34.check_size(s2 / m, series)
         dof = Fraction(n - 1)
-        if estimate is None:
+        if estimate is None and m == n:
             estimate = mean
     elif kind == "normal":
         U = nonneg(req("expandedUncertainty"), f"{sp}.expandedUncertainty")
@@ -398,6 +446,183 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude, kurtosis
     return out
 
 
+def second_order_correlated(ast, names, estimates, V, idx, uc2, y, exclude, kurtosis):
+    """The second-order pair for inputs joined by relationships (contract 1.3,
+    SPEC 6), derived here from the fourth moments, not from a factor of V.
+
+    With d = X - x of zero mean and covariance V, B = (1/2) sum H_ij d_i d_j
+    and C = (1/6) sum T_ijk d_i d_j d_k:
+
+        y2 - y = (1/2) sum_ij H_ij V_ij                               (GUM H.10)
+        u2^2 - u_c^2 = Var B + 2 E[A C]
+                     = (1/4) sum H_ij H_kl (M4_ijkl - V_ij V_kl) + (1/3) sum g_a T_bcd M4_abcd
+
+    with M4 the fourth moment E[d_a d_b d_c d_d]. The correlated inputs are
+    jointly normal (the engine's reading), so by Isserlis' theorem M4 = V_ab
+    V_cd + V_ac V_bd + V_ad V_bc, except for an independent input i, whose
+    fourth moment is k_i V_ii^2. Expanding the symmetric sums over the
+    non-zero entries of V:
+
+        Var B   = (1/2) sum_(i,k) sum_(j,l) H_ij H_kl V_ik V_jl + (1/4) sum_i (k_i - 3) V_ii^2 H_ii^2
+        2E[A C] = sum_(a,b) sum_(c,d) g_a V_ab T_bcd V_cd + (1/3) sum_i (k_i - 3) V_ii^2 g_i T_iii
+
+    (the sums over pairs (i,k), (j,l), (a,b), (c,d) run over the entries of V
+    that are not zero, both orders). With V diagonal this is the independent
+    formula of second_order(), which the oracle keeps for that case.
+
+    The inputs are the binary64 numbers the engine reads: estimates, the
+    covariances of the correlated inputs (their variances on the diagonal)
+    and the squares of the standard uncertainties of the others."""
+    import sympy
+
+    try:
+        est_r = {n: Fraction(float(estimates[n])) for n in names}
+    except OverflowError:
+        return {"available": False, "reason": "overflow"}
+    grouped = {n for n in names if any(V[idx[n]][idx[m]] != 0 for m in names if m != n)}
+    constants = set(exclude) | {v for _, v in F.explicit_requirements(ast)}
+    active = [n for n in names if V[idx[n]][idx[n]] != 0 and n not in constants]
+    Vr = {}
+    try:
+        for a in active:
+            for b in active:
+                value = V[idx[a]][idx[b]]
+                if value == 0:
+                    continue
+                if a in grouped or b in grouped:
+                    Vr[(a, b)] = Fraction(float(value))
+                else:
+                    Vr[(a, b)] = Fraction(float(rn34.f_sqrt(value))) ** 2
+    except OverflowError:
+        return {"available": False, "reason": "overflow"}
+    syms = {n: sympy.Symbol(n) for n in names}
+    expr = F.to_sympy(ast, syms, constants, est_r)
+    order = [syms[n] for n in names]
+    cache = {}
+
+    def deriv(*vs):
+        key = tuple(sorted(vs))
+        if key not in cache:
+            e = expr
+            for v in key:
+                e = sympy.diff(e, syms[v])
+            cache[key] = (e, sympy.lambdify(order, e, modules="mpmath"), None)
+        return cache[key]
+
+    pairs = list(Vr)
+
+    def evaluate(dps):
+        with mp.workdps(dps):
+            args = [mpf(est_r[n].numerator) / est_r[n].denominator for n in names]
+            v = {k: mpf(x.numerator) / x.denominator for k, x in Vr.items()}
+            values = {}
+
+            def val(*vs):
+                key = tuple(sorted(vs))
+                if key in values:
+                    return values[key]
+                e, fn, _ = deriv(*vs)
+                if e == 0:
+                    r = mpf(0)
+                else:
+                    r = fn(*args)
+                    if isinstance(r, mpmath.mpc):
+                        if abs(r.imag) > 0:
+                            raise ValueError("complex")
+                        r = r.real
+                    if not mpmath.isfinite(r):
+                        raise ValueError("not finite")
+                    r = mpf(r)
+                values[key] = r
+                return r
+
+            shift = shift_abs = mpf(0)
+            for (i, j) in pairs:
+                t = val(i, j) * v[(i, j)] / 2
+                shift += t
+                shift_abs += abs(t)
+            excess = excess_abs = mpf(0)
+            for (i, k) in pairs:
+                for (j, l) in pairs:
+                    t = val(i, j) * val(k, l) * v[(i, k)] * v[(j, l)] / 2
+                    excess += t
+                    excess_abs += abs(t)
+            for (a, b) in pairs:
+                ga = val(a)
+                if ga == 0:
+                    continue
+                for (c, d) in pairs:
+                    t = ga * v[(a, b)] * val(b, c, d) * v[(c, d)]
+                    excess += t
+                    excess_abs += abs(t)
+            for i in active:
+                if i in grouped:
+                    continue
+                kappa = mpf(kurtosis[i].numerator) / kurtosis[i].denominator
+                vii = v[(i, i)]
+                t = (kappa - 3) * vii * vii * (val(i, i) ** 2 / 4 + val(i) * val(i, i, i) / 3)
+                excess += t
+                excess_abs += abs(t)
+            return shift, excess, shift_abs, excess_abs
+
+    def zeroish(x, absum, dps):
+        return abs(x) <= mpf(10) ** -(dps - 20) * absum
+
+    previous = None
+    result = None
+    try:
+        for dps in [60, 120, 240, 480, 960]:
+            cur = evaluate(dps)
+            if previous is not None:
+                good = True
+                for k in (0, 1):
+                    x, z = previous[0][k], cur[k]
+                    scale = max(abs(x), abs(z))
+                    zero_both = zeroish(x, previous[0][k + 2], previous[1]) and zeroish(z, cur[k + 2], dps)
+                    if not zero_both and abs(x - z) > mpf(10) ** -32 * scale:
+                        good = False
+                if good:
+                    result = [mpf(0) if zeroish(cur[k], cur[k + 2], dps) else cur[k] for k in (0, 1)] + [dps]
+                    break
+            previous = (cur, dps)
+    except (ValueError, ZeroDivisionError, TypeError) as exc:
+        return {"available": False, "reason": f"undefined: {exc}"}
+    if result is None:
+        return {"available": False, "reason": "undefined: working precision exhausted"}
+    shift, excess, dps = result
+    with mp.workdps(dps + 20):
+        uc2w = mpf(uc2.numerator) / uc2.denominator
+        u2sq = uc2w + excess
+        full = {"estimateShift": shift, "variance": u2sq, "varianceIncrement": excess}
+        if u2sq < 0:
+            full["standardUncertainty"] = None
+            full["relativeIncrease"] = None
+        else:
+            u2 = mpmath.sqrt(u2sq)
+            full["standardUncertainty"] = u2
+            full["relativeIncrease"] = None if uc2 == 0 else excess / (mpmath.sqrt(uc2w) * (u2 + mpmath.sqrt(uc2w)))
+        ymp = mpf(y.numerator) / y.denominator
+        out = dict(figures(full))
+        out["available"] = True
+        out["estimate"] = digits15(ymp + shift)
+        out["exact30"] = {
+            "estimateShift": thirty(full["estimateShift"]),
+            "variance": thirty(full["variance"]),
+            "standardUncertainty": None if full["standardUncertainty"] is None else thirty(full["standardUncertainty"]),
+            "relativeIncrease": None if full["relativeIncrease"] is None else thirty(full["relativeIncrease"]),
+            "varianceIncrement": thirty(full["varianceIncrement"]),
+            "combinedVariance": rn34.text(uc2),
+        }
+        out["leftOut"] = sorted(constants)
+    # Neither the stability check of second_order() (which moves the inputs
+    # one ulp) nor its refusal check is made for correlated inputs: the
+    # engine's bounds decide, and the comparison is at the engine's quantum.
+    out["binary64Stable"] = True
+    out["precisionRefusal"] = None
+    out["correlated"] = True
+    return out
+
+
 def fdual(node, env, var, constants, exact_env):
     k = node[0]
     if k == "num":
@@ -510,7 +735,24 @@ def kurtosis_of(q):
     bounded = {"rectangular": Fraction(9, 5), "triangular": Fraction(12, 5), "uShaped": Fraction(3, 2)}
     if q.kind in bounded:
         return bounded[q.kind]
-    if q.kind in ("standardUncertainty", "normal", "typeA") and q.dof is not None and q.dof > 4:
+    if q.kind == "trapezoidal" and q.variance:
+        # The sum of two rectangular variables of half-widths a(1 ± β)/2
+        # (GUM 4.3.9 Note 2): fourth cumulants −2a_i⁴/15 add.
+        beta = q.shape["beta"]
+        a = Fraction(1)
+        h1, h2 = a * (1 + beta) / 2, a * (1 - beta) / 2
+        var = (h1 * h1 + h2 * h2) / 3
+        k4 = -Fraction(2, 15) * (h1**4 + h2**4)
+        return 3 + k4 / (var * var)
+    if q.kind == "curvilinearTrapezoid" and q.variance:
+        # JCGM 101 6.4.3.4: x + H·U, H uniform on [a − d, a + d], U on [−1, 1].
+        a, d = q.shape["a"], q.shape["d"]
+        if d == 0:
+            return Fraction(9, 5)
+        eh4 = ((a + d) ** 5 - (a - d) ** 5) / (10 * d)
+        eh2 = ((a + d) ** 3 - (a - d) ** 3) / (6 * d)
+        return (eh4 / 5) / ((eh2 / 3) ** 2)
+    if q.kind in ("standardUncertainty", "standardVariance", "normal", "typeA", "typeASummary") and q.dof is not None and q.dof > 4:
         return 3 + Fraction(6) / (q.dof - 4)
     return Fraction(3)
 
@@ -642,14 +884,25 @@ def evaluate_staged(case, stage):
         if not IDENT.match(nm):
             raise OracleError("ERR_IDENTIFIER", f"input.quantities.{nm}")
     quantities = {nm: read_quantity(nm, raw[nm], f"input.quantities.{nm}") for nm in names}
-    ast = F.parse(case["formula"], case.get("_limits"))
+    formula_path = case.get("_path", "input.formula")
+    ast = case["_ast"] if "_ast" in case else F.parse(case["formula"], case.get("_limits"))
     unknown = sorted({v for v in F.variables(ast) if v not in quantities}, key=utf16_key)
     if unknown:
-        raise OracleError("ERR_MISSING_QUANTITY", "input.formula", symbol=unknown[0], identifier=unknown[0], identifiers=unknown)
+        raise OracleError("ERR_MISSING_QUANTITY", formula_path, symbol=unknown[0], identifier=unknown[0], identifiers=unknown)
     used = set(F.variables(ast))
+    stated = [nm for nm in names if quantities[nm].kind == "influences"]
+    for nm in stated:
+        if nm in used:
+            used |= set(quantities[nm].sensitivities)
     for nm in names:
         if nm not in used and quantities[nm].sensitivity is None:
             raise OracleError("ERR_UNUSED_QUANTITY", f"input.quantities.{nm}", symbol=nm)
+    if stated:
+        # A stated result is y + Σ c_i·(X_i − x_i) (SPEC 4.1), written into
+        # the formula; the budget is over the elementary quantities.
+        ast = substitute(ast, {nm: linear_ast(quantities[nm], quantities) for nm in stated})
+        names = [nm for nm in names if nm not in stated]
+        quantities = {nm: quantities[nm] for nm in names}
     for fname, v in F.explicit_requirements(ast):
         if quantities[v].sensitivity is None:
             raise OracleError("ERR_NONSMOOTH", f"input.quantities.{v}", function=fname, quantity=v)
@@ -698,6 +951,9 @@ def evaluate_staged(case, stage):
         p = number(case["coverageProbability"], "input.coverageProbability")
         if not (0 < p < 1):
             raise OracleError("ERR_RANGE", "input.coverageProbability")
+    rule = case.get("degreesOfFreedomRule")
+    if p is not None and rule not in ("truncated", "fractional"):
+        raise OracleError("ERR_MISSING_FIELD", "input.degreesOfFreedomRule", field="degreesOfFreedomRule")
 
     est = {nm: quantities[nm].estimate for nm in names}
     explicit = {nm: quantities[nm].sensitivity for nm in names if quantities[nm].sensitivity is not None}
@@ -732,13 +988,14 @@ def evaluate_staged(case, stage):
     nu_rounded = None if nu_eff is None else rn34.round34(nu_eff)
     if nu_rounded is not None and nu_rounded < 1:
         diagnostics.append({"code": "EFFECTIVE_DEGREES_OF_FREEDOM_BELOW_ONE", "severity": "warning"})
+    coverage_nu = coverage_degrees_of_freedom(nu_rounded, rule) if k_fixed is None else None
     stage[0] = "input.coverageFactor" if k_fixed is not None else "input.coverageProbability"
     if k_fixed is not None:
         k = k_fixed
         kind = "fixed"
     else:
-        k = rn34.quantile_rn34(p, nu_rounded)
-        kind = "normal" if nu_rounded is None else "student"
+        k = rn34.quantile_rn34(p, coverage_nu)
+        kind = "normal" if coverage_nu is None else "student"
     U = rn34.round34(k * uc)
     stage[0] = "input"
 
@@ -762,10 +1019,13 @@ def evaluate_staged(case, stage):
         )
     variances = {nm: V[idx[nm]][idx[nm]] for nm in names}
     independent = not correlated
-    if independent and SECOND_ORDER[0]:
-        so = second_order(ast, names, est, variances, uc2, y, uc, set(explicit), {nm: kurtosis_of(quantities[nm]) for nm in names})
+    kurtoses = {nm: kurtosis_of(quantities[nm]) for nm in names}
+    if not SECOND_ORDER[0]:
+        so = {"available": False, "reason": "not asked"}
+    elif independent:
+        so = second_order(ast, names, est, variances, uc2, y, uc, set(explicit), kurtoses)
     else:
-        so = {"available": False, "reason": "relationships declared"}
+        so = second_order_correlated(ast, names, est, V, idx, uc2, y, set(explicit), kurtoses)
     so["independent"] = independent
 
     result = {
@@ -777,7 +1037,9 @@ def evaluate_staged(case, stage):
             "kind": kind,
             "probability": None if p is None else rn34.text(p),
             "factor": rn34.text(k),
+            "degreesOfFreedom": None if k_fixed is not None else ("Infinity" if coverage_nu is None else rn34.text(coverage_nu)),
         },
+        "dominant": dominant_contribution(names, quantities, c, V, uc2, p),
         "expandedUncertainty": rn34.text(U),
         "budget": budget,
         "secondOrder": so,
@@ -789,7 +1051,91 @@ def evaluate_staged(case, stage):
     }
     if len(exact["combinedVariance"]) + len(exact["effectiveDegreesOfFreedom"] or "") < 300:
         result["exact"] = exact
+    # What a joint evaluation needs: the exact sensitivities and variances.
+    result["_c"] = dict(zip(names, c))
+    result["_uc2"] = uc2
     return result
+
+
+def substitute(node, mapping):
+    """The tree with each variable in `mapping` replaced by its tree."""
+    k = node[0]
+    if k == "var":
+        return mapping.get(node[1], node)
+    if k == "num":
+        return node
+    if k == "neg":
+        return ("neg", substitute(node[1], mapping))
+    if k == "bin":
+        return ("bin", node[1], substitute(node[2], mapping), substitute(node[3], mapping))
+    return ("call", node[1], tuple(substitute(a, mapping) for a in node[2]))
+
+
+def linear_ast(q, quantities):
+    """y + Σ c_i·(X_i − x_i) for a quantity stated by its influences, the
+    terms in UTF-16 order of their symbols, summed from the left."""
+    terms = None
+    for name in sorted(q.sensitivities, key=utf16_key):
+        x = quantities[name].estimate
+        term = ("bin", "*", ("num", q.sensitivities[name]), ("bin", "-", ("var", name), ("num", x)))
+        terms = term if terms is None else ("bin", "+", terms, term)
+    return ("bin", "+", ("num", q.estimate), terms)
+
+
+def coverage_degrees_of_freedom(nu_rounded, rule):
+    """The degrees of freedom k is taken at (SPEC 4.3): the reported nu_eff
+    (RN34, None for infinite) under `fractional`; its integer part under
+    `truncated` (EA-4/02 M:2022 E2 c), which no table has below 1, so that is
+    refused, as the engine's contract states."""
+    if rule == "fractional" or nu_rounded is None:
+        return nu_rounded
+    whole = Fraction(nu_rounded.numerator // nu_rounded.denominator)
+    if whole < 1:
+        raise OracleError("ERR_DEGREES_OF_FREEDOM_BELOW_ONE", "input.degreesOfFreedomRule", degreesOfFreedom=rn34.text(nu_rounded))
+    return whole
+
+
+BOUNDED = {"rectangular": "rectangular", "triangular": "triangular", "uShaped": "uShaped"}
+
+
+def dominant_contribution(names, quantities, c, V, uc2, p):
+    """EA-4/02 M:2022 S9.14 and EURAMET cg-18 B4, read for correlated terms
+    (contract 1.3, SPEC 5): the dominant term is the input whose u_1^2 =
+    g_i^2/v_i is the largest (g_i = c_i sum_j c_j V_ij its contribution, v_i =
+    c_i^2 V_ii; with no relationship u_1^2 = v_i), the rest u_R^2 = u_c^2 -
+    u_1^2 (at least zero), and it is named when its source is rectangular,
+    triangular or U-shaped and u_R^2 <= (0.3 u_1)^2. Returns the parameters
+    of DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION or None."""
+    if uc2 <= 0:
+        return None
+    n = len(names)
+    best = None
+    for i, nm in enumerate(names):
+        v = c[i] * c[i] * V[i][i]
+        if v <= 0:
+            continue
+        g = c[i] * sum(V[i][j] * c[j] for j in range(n))
+        explained = g * g / v
+        if best is None or explained > best[1]:
+            best = (i, explained, g)
+    if best is None:
+        return None
+    i, explained, g = best
+    nm = names[i]
+    if quantities[nm].kind not in BOUNDED:
+        return None
+    rest = max(uc2 - explained, Fraction(0))
+    if 100 * rest > 9 * explained:
+        return None
+    out = {
+        "quantity": nm,
+        "distribution": BOUNDED[quantities[nm].kind],
+        "share": rn34.text(g / uc2),
+        "ratio": rn34.text(rn34.f_sqrt(rest / explained)),
+    }
+    if p is not None:
+        out["coverageFactor"] = rn34.text(rn34.bounded_coverage_factor(quantities[nm].kind, p))
+    return out
 
 
 def run_case(case):

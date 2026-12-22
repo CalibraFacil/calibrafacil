@@ -190,7 +190,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Python with mpmath, pinned by hash, for the sweep references
+      - name: Python with mpmath and python-flint, pinned by hash, for the sweep references
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r packages/math-engine/rust/oracle/requirements-sweeps.txt
@@ -220,6 +220,23 @@ jobs:
         working-directory: packages/math-engine/rust
         run: STATS_ORACLE_DIR="$WORK/stats" cargo test --locked --release -p calibra-math-engine --lib stats::tests::oracle::sweep -- --ignored --nocapture
 
+      - name: The statistics references checked by a second, rigorous reference (Arb, through python-flint); what mpmath left undecided, decided by Arb, against the engine
+        working-directory: packages/math-engine/rust
+        run: |
+          python oracle/arb_reference.py check "$WORK/stats" "$WORK/stats-arb"
+          STATS_ORACLE_DIR="$WORK/stats-arb" cargo test --locked --release -p calibra-math-engine --lib stats::tests::oracle::sweep -- --ignored --nocapture
+
+      - name: No NaN sign or payload reaches an answer (a million NaNs per binary64 function, this week's seed)
+        working-directory: packages/math-engine/rust
+        run: NAN_CASES=1000000 NAN_SEED="$SEED" cargo test --locked --release -p calibra-math-engine --lib binary64::nan -- --nocapture
+
+      - name: No item of the engine is unused (the tools' modules made private, dead code an error)
+        working-directory: packages/math-engine/rust
+        env:
+          RUSTFLAGS: --cfg engine_dead_code -D dead_code
+          CARGO_TARGET_DIR: ${{ runner.temp }}/target-dead-code
+        run: cargo check --locked --lib --profile test -p calibra-math-engine
+
       - name: The other long runs of the engine's suite (differentials, hardest arguments, hostile shapes)
         working-directory: packages/math-engine/rust
         run: |
@@ -228,6 +245,16 @@ jobs:
             sha256::tests real::tests::oracle::hardest_legal_arguments real::tests::properties::every_stored_bit \
             mc::student::tests::dense_against_the_exact_layer formula::tests::oracle::function_tables \
             gum::tests::hostile gum::tests::shapes::psd_on_hard_shapes_against_exact_references_long
+
+      - name: The big integers at 16- and 8-bit limbs (the whole library suite and the full differential against two big-integer libraries, where the rare branches of division happen every few operations)
+        working-directory: packages/math-engine/rust
+        run: |
+          for width in 16 8; do
+            RUSTFLAGS="--cfg calibra_limb=\"$width\"" CARGO_TARGET_DIR="$RUNNER_TEMP/target-limb$width" \
+              cargo test --locked --release -p calibra-math-engine --lib
+            RUSTFLAGS="--cfg calibra_limb=\"$width\"" CARGO_TARGET_DIR="$RUNNER_TEMP/target-limb$width" \
+              cargo test --locked --release -p calibra-math-engine --lib bigint::differential -- --ignored --nocapture
+          done
 
       - name: Fuzzers (a million requests, a million formulas, a million second-order cases, 20 000 requests through the engine at this week's seed)
         working-directory: packages/math-engine/rust
@@ -249,6 +276,17 @@ jobs:
           cargo build --locked --release -p calibra-math-engine-module
           DENO=deno REQUIRE_ALL_RUNTIMES=1 oracle/e2e_identity.sh "$CARGO_TARGET_DIR/release/calibra-math-engine-module" ../wasm/calibra_math_engine.wasm "$WORK/identity"
 
+      - name: The General Decimal Arithmetic test cases (decTest 2.62, fetched and checked against their digest, not committed)
+        working-directory: packages/math-engine/rust
+        run: oracle/conformance/dectest.sh "$WORK/dectest" "$CARGO_TARGET_DIR/release/calibra-math-engine-module"
+
+      - name: The engine against GTC, an implementation the project did not write (u_c, ν_eff, k, the covariance of joint results; no difference without its cause, the counts of the recorded run)
+        working-directory: packages/math-engine
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gtc"
+          "$RUNNER_TEMP/gtc/bin/pip" install --require-hashes -r test/differential/requirements-gtc.txt
+          "$RUNNER_TEMP/gtc/bin/python" test/differential/gtc_compare.py "$CARGO_TARGET_DIR/release/calibra-math-engine-module" --out "$WORK/gtc-report.json" --check test/differential/gtc-report.json
+
       - name: Worst-case requests, timed through the module and natively
         working-directory: packages/math-engine
         run: node test/hostile-probe.ts --native "$CARGO_TARGET_DIR/release/calibra-math-engine-module"
@@ -261,3 +299,69 @@ jobs:
         run: |
           node rust/build-wasm.mjs --max-memory 33554432 --out-dir "$WORK/small-wasm"
           MATH_ENGINE_SMALL_WASM="$WORK/small-wasm/calibra_math_engine.wasm" node --test test/hostile.test.ts
+
+  coverage-and-mutants:
+    name: Engine coverage and mutation testing
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.long)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Cargo home and target directory of this job
+        run: |
+          {
+            echo "CARGO_HOME=$RUNNER_TEMP/cargo"
+            echo "CARGO_TARGET_DIR=$RUNNER_TEMP/target"
+          } >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Install the toolchain pinned in rust-toolchain.toml, its LLVM tools, cargo-llvm-cov and cargo-mutants (pinned)
+        working-directory: packages/math-engine/rust
+        run: |
+          rustup toolchain install
+          rustup component add llvm-tools
+          cargo install --locked cargo-llvm-cov --version 0.9.4
+          cargo install --locked cargo-mutants --version 27.1.0
+
+      - name: Line and region coverage of the engine's own code, against the floor in coverage-floor.json
+        working-directory: packages/math-engine/rust
+        run: |
+          cargo llvm-cov --locked --release -p calibra-math-engine --lib \
+            --ignore-filename-regex "$(python3 -c 'import json; print(json.load(open("coverage-floor.json"))["ignoreFilenameRegex"])')" \
+            --summary-only --json --output-path "$RUNNER_TEMP/coverage.json"
+          python3 - "$RUNNER_TEMP/coverage.json" coverage-floor.json <<'PY'
+          import json, sys
+          totals = json.load(open(sys.argv[1]))["data"][0]["totals"]
+          floor = json.load(open(sys.argv[2]))
+          failed = False
+          for kind in ("lines", "regions"):
+              got = totals[kind]["percent"]
+              print(f"{kind}: {got:.2f} % (floor {floor[kind]} %)")
+              failed |= got < floor[kind]
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Mutation testing of the ball arithmetic, the kernels, Ziv's loop, the positive-semidefinite decision, the sources, composition, joint evaluation, the fit and its decoder, and the second order's certificates and whitening; every survivor must be one that mutants-expected.txt classifies (each job builds in its own copy, so no CARGO_TARGET_DIR is shared)
+        working-directory: packages/math-engine/rust
+        run: |
+          env -u CARGO_TARGET_DIR cargo mutants --profile mutants -j 2 --timeout 300 \
+            -f crates/engine/src/real/ball.rs -f crates/engine/src/real/kernel.rs \
+            -f crates/engine/src/real/ziv.rs -f crates/engine/src/gum/psd.rs \
+            -f crates/engine/src/formula/compose.rs -f crates/engine/src/calc/joint.rs \
+            -f crates/engine/src/gum/source.rs \
+            -f crates/engine/src/calc/fit.rs -f crates/engine/src/protocol/decode/fit.rs \
+            -f crates/engine/src/second_order/certify.rs -f crates/engine/src/second_order/whiten.rs \
+            -o "$RUNNER_TEMP/mutants" -- -p calibra-math-engine --lib || true
+          sort "$RUNNER_TEMP/mutants/mutants.out/missed.txt" > "$RUNNER_TEMP/missed.txt"
+          grep -v '^#' mutants-expected.txt | cut -f1 | sort > "$RUNNER_TEMP/expected.txt"
+          comm -13 "$RUNNER_TEMP/expected.txt" "$RUNNER_TEMP/missed.txt" > "$RUNNER_TEMP/unclassified.txt"
+          if [ -s "$RUNNER_TEMP/unclassified.txt" ]; then
+            echo "surviving mutants that mutants-expected.txt does not classify:"
+            cat "$RUNNER_TEMP/unclassified.txt"
+            exit 1
+          fi
+          echo "$(wc -l < "$RUNNER_TEMP/missed.txt") survivors, each classified in mutants-expected.txt"

@@ -28,13 +28,13 @@
    "id": "gum-h2-R-published-r",
    "title": "Simultaneous resistance and reactance, approach 1, output R, published correlation coefficients",
    "source": "JCGM 100:2008 (GUM) H.2.3, Tables H.2 and H.3, pp. 86-87",
-   "note": null
+   "note": "nu_eff is below 1, where no table has a value: the fractional rule"
   },
   {
    "id": "gum-h2-R-sample-covariances",
    "title": "Simultaneous resistance and reactance, approach 1, output R, exact sample covariances of the means",
    "source": "JCGM 100:2008 (GUM) H.2.3 (Equation (17) in 5.2.3), p. 86",
-   "note": null
+   "note": "nu_eff is below 1, where no table has a value: the fractional rule"
   },
   {
    "id": "gum-h2-R-uncorrelated",
@@ -511,14 +511,14 @@
   {
    "example": "gum-h1",
    "source": "JCGM 100:2008 (GUM) H.1, pp. 79-85, with JCGM 100:2008 (GUM) Amd.1:2026 H.1.7",
-   "label": "U99 (nm), k from the t quantile at the real nu_eff",
+   "label": "U99 (nm)",
    "published": "93",
    "oracle": "92",
-   "oracleFull": "91.92852793153258703375216066173585",
+   "oracleFull": "92.46688860321895594471057145248276",
    "scale": null,
    "tolerance": null,
    "status": "difference",
-   "explanation": "the GUM multiplies the rounded u_c = 32 nm by t99(16) = 2,92 after truncating nu_eff = 16,7 to 16; the oracle multiplies u_c = 31,66 nm by the quantile at the real nu_eff = 16,74 (k = 2,90): 91,9 nm",
+   "explanation": "the GUM multiplies the rounded u_c = 32 nm by t99(16) = 2,92 after truncating nu_eff = 16,7 to 16; the oracle takes the same k = t99(16) (truncated rule) but multiplies the unrounded u_c = 31,66 nm by it: 92,5 nm",
    "note": null
   },
   {
@@ -578,26 +578,26 @@
    "source": "JCGM 101:2008 9.5, Table 11, p. 55",
    "label": "99 % interval low (nm)",
    "published": "745",
-   "oracle": "746",
-   "oracleFull": "745.88460247340241950566229660781507",
+   "oracle": "745",
+   "oracleFull": "745.18248449212849901334303435319249",
    "scale": null,
    "tolerance": null,
-   "status": "difference",
-   "explanation": "JCGM 101 rounds nu_eff towards zero (k = 2,92) and uses the rounded u = 32 nm: 838 -/+ 93; the oracle uses the real nu_eff = 16,74 (k = 2,90) and u = 31,66 nm: 838 -/+ 92,1",
-   "note": null
+   "status": "match",
+   "explanation": null,
+   "note": "JCGM 101 rounds nu_eff towards zero (k = 2,92), as the truncated rule does; it then uses the rounded u = 32 nm (838 -/+ 93), the oracle u = 31,66 nm (838 -/+ 92,8), and both round to the published integers"
   },
   {
    "example": "j101-table11-gauge-block",
    "source": "JCGM 101:2008 9.5, Table 11, p. 55",
    "label": "99 % interval high (nm)",
    "published": "931",
-   "oracle": "930",
-   "oracleFull": "930.11539752659758049433770339218493",
+   "oracle": "931",
+   "oracleFull": "930.81751550787150098665696564680751",
    "scale": null,
    "tolerance": null,
-   "status": "difference",
-   "explanation": "same: 838 +/- 93 in the standard (rounded u and nu_eff truncated), 838 +/- 92,1 here",
-   "note": null
+   "status": "match",
+   "explanation": null,
+   "note": "as the low end"
   },
   {
    "example": "gum-h2-R-published-r",
@@ -3958,13 +3958,13 @@
    "source": "EA-4/02 M:2022 Supplement 2, S12, pp. 67-72",
    "label": "k",
    "published": "2.28",
-   "oracle": "2.27",
-   "oracleFull": "2.272626449660022200056389804643907",
+   "oracle": "2.28",
+   "oracleFull": "2.283681613299641607510213403531336",
    "scale": null,
    "tolerance": null,
-   "status": "difference",
-   "explanation": "EA-4/02 E2(c) truncates nu_eff (10,36) to 10 before entering Table E.1; the oracle takes the quantile at the real nu_eff, k = 2,273",
-   "note": null
+   "status": "match",
+   "explanation": null,
+   "note": "EA-4/02 E2(c) truncates nu_eff (10,36) to 10 before entering Table E.1, and so does the truncated rule: k = t(10) = 2,284 (the quantile at the real nu_eff would be 2,273)"
   },
   {
    "example": "ea402-s12c",
@@ -3972,7 +3972,7 @@
    "label": "U",
    "published": "2e-3",
    "oracle": "0.002",
-   "oracleFull": "0.002066569118636095903647720967859897",
+   "oracleFull": "0.002076621918902731813803906736984553",
    "scale": null,
    "tolerance": null,
    "status": "match",

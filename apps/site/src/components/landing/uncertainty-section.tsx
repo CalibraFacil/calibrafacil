@@ -99,17 +99,15 @@ const DIVISION_MARKS = Array.from(
 );
 
 function Reading({
-  point,
   number,
   divisions,
   onChange,
 }: {
-  point: ExamplePoint;
   number: number;
   divisions: number;
   onChange: (divisions: number) => void;
 }) {
-  const value = localDecimal(readingText(point, divisions).replace(".", ","));
+  const value = localDecimal(readingText(divisions).replace(".", ","));
   return (
     <label className="grid lg:py-2.5 grid-cols-[1.25rem_minmax(0,1fr)_6.25rem] items-center gap-3">
       <span className="text-[0.8125rem] text-tx-2 tabular-nums">{number}</span>
@@ -340,13 +338,14 @@ function preloadEngine() {
 }
 
 function Calculator({ point }: { point: ExamplePoint }) {
-  const recorded = recordedDivisions(point);
+  const recorded = recordedDivisions();
   const [divisions, setDivisions] = useState(recorded);
   const [result, setResult] = useState(() => recordedResult(point));
   const [engineState, setEngineState] = useState<EngineState>("recorded");
   const division = localDecimal(
     String(EXAMPLE_INPUTS.resolution).replace(".", ","),
   );
+  const load = EXAMPLE_INPUTS.repeatabilityLoad;
   const latest = useRef(divisions);
   const changed = divisions.some((value, index) => value !== recorded[index]);
 
@@ -388,12 +387,14 @@ function Calculator({ point }: { point: ExamplePoint }) {
             <Trans>As cinco leituras da balança</Trans>
           </legend>
           <p className="mb-3 text-[0.8125rem] leading-[1.6] text-tx-2">
-            <Trans>Cada marca é uma divisão da balança, {division} g.</Trans>
+            <Trans>
+              O ensaio de repetibilidade, com {load} g no prato, vale para os
+              cinco pontos. Cada marca é uma divisão da balança, {division} g.
+            </Trans>
           </p>
           {divisions.map((value, index) => (
             <Reading
               key={DIVISION_MARKS[index]}
-              point={point}
               number={index + 1}
               divisions={value}
               onChange={(next) => change(index, next)}

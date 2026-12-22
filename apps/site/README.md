@@ -145,8 +145,9 @@ node apps/site/scripts/capture-certificate.mjs --input /tmp/certificate-input.js
   --gotenberg http://localhost:3001
 ```
 
-The calculation truncates ν_eff (141) to show where k comes from, while the certificate prints it
-as >100.
+The calculation truncates ν_eff (34.7) to show where k comes from, as the certificate prints it. The
+figures are the record's own: after a new seed run, take them from the calibration's data and results
+(each point's measurement-model result and budget, in grams; the page shows milligrams).
 
 ## The hero picture
 

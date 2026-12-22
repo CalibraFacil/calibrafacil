@@ -76,6 +76,9 @@ pub enum SecondOrderError {
     NonSmooth { function: &'static str },
     /// The work the assessment needs exceeds the limit, so it was not started.
     WorkExceeded { needed: u64, limit: u64 },
+    /// The certification of the elementary functions' calls spent the work
+    /// budget of the request (`certify.rs`).
+    BudgetSpent,
     /// A defect of the module itself; never reached by a valid request.
     Internal { what: &'static str },
 }
@@ -118,6 +121,10 @@ impl fmt::Display for SecondOrderError {
                     "the assessment needs {needed} units of work, the limit is {limit}"
                 )
             }
+            SecondOrderError::BudgetSpent => write!(
+                formatter,
+                "certifying the elementary functions spent the work budget"
+            ),
             SecondOrderError::Internal { what } => write!(formatter, "internal error: {what}"),
         }
     }
@@ -133,9 +140,12 @@ impl From<McError> for SecondOrderError {
 
 /// What stops a pass: the model cannot be assessed here, or a defect.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Fail {
+pub enum Fail {
     Unavailable(Reason),
     Internal(&'static str),
+    /// The certification of an elementary function's call spent the work
+    /// budget of the request (`certify.rs`).
+    WorkSpent,
 }
 
 impl From<Reason> for Fail {

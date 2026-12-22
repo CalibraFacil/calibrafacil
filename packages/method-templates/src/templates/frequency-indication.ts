@@ -25,7 +25,7 @@ const tachometerColumns = [
         value: "valor_referencia",
         expandedUncertainty: "incerteza_referencia",
         coverageFactor: "k_referencia",
-        drift: "u_deriva_padrao",
+        drift: "deriva_padrao",
       },
     },
   },
@@ -50,8 +50,8 @@ const tachometerColumns = [
     quantityKind: "resolution",
   },
   {
-    key: "u_deriva_padrao",
-    label: "Incerteza de deriva/envelhecimento do padrão",
+    key: "deriva_padrao",
+    label: "Limite de deriva/envelhecimento do padrão (± variação máxima)",
     type: "number",
     unit: "rpm",
     quantityKind: "uncertainty",
@@ -65,6 +65,7 @@ const tachometerColumns = [
   },
   {
     key: "leitura_1",
+    role: "reading",
     label: "Leitura 1",
     type: "number",
     unit: "rpm",
@@ -72,6 +73,7 @@ const tachometerColumns = [
   },
   {
     key: "leitura_2",
+    role: "reading",
     label: "Leitura 2",
     type: "number",
     unit: "rpm",
@@ -79,6 +81,7 @@ const tachometerColumns = [
   },
   {
     key: "leitura_3",
+    role: "reading",
     label: "Leitura 3",
     type: "number",
     unit: "rpm",
@@ -89,6 +92,7 @@ const tachometerColumns = [
 const dataFields = [
   {
     key: "pontos_rotacao",
+    tableRole: "calibration_points",
     pointColumn: "valor_referencia",
     label: "Pontos de calibração de rotação",
     type: "table",
@@ -97,123 +101,75 @@ const dataFields = [
   },
 ];
 
-const formulas = [
+const TABLE = "pontos_rotacao";
+
+const fromColumn = (columnKey: string) => ({
+  kind: "table_column",
+  tableKey: TABLE,
+  columnKey,
+});
+
+const measurementModels = [
   {
-    outputKey: "media",
-    label: "Indicação média",
-    expression: "(leitura_1 + leitura_2 + leitura_3) / 3",
-    scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "erro",
+    key: "erro_rotacao",
     label: "Erro de indicação (E)",
-    expression: "media - valor_referencia",
     scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: {
-      includeInCertificate: true,
-      role: "primary_result",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "desvio_padrao",
-    label: "Desvio-padrão experimental",
-    expression:
-      "sqrt(((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 2)",
-    scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_repetibilidade",
-    label: "Incerteza de repetibilidade (Tipo A)",
-    expression: "desvio_padrao / sqrt(3)",
-    scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_resolucao",
-    label: "Incerteza da resolução",
-    expression: "(resolucao / 2) / sqrt(3)",
-    scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "u_referencia",
-    label: "Incerteza do padrão de referência",
-    expression: "incerteza_referencia / k_referencia",
-    scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: { role: "uncertainty_component", group: "uncertainty_budget" },
-  },
-  {
-    outputKey: "var_repetibilidade",
-    label: "Variância de repetibilidade (Tipo A)",
-    expression:
-      "((leitura_1 - media) ^ 2 + (leitura_2 - media) ^ 2 + (leitura_3 - media) ^ 2) / 6",
-    scope: ROW_SCOPE,
-    unit: "rpm²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "var_combinada",
-    label: "Variância combinada",
-    expression:
-      "var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2",
-    scope: ROW_SCOPE,
-    unit: "rpm²",
-    reporting: { role: "auxiliary", group: "raw_calculation" },
-  },
-  {
-    outputKey: "u_combinada",
-    label: "Incerteza-padrão combinada",
-    expression: "sqrt(var_combinada)",
-    scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: {
-      role: "combined_standard_uncertainty",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "veff",
-    label: "Graus de liberdade efetivos (Welch–Satterthwaite)",
-    expression:
-      "if_zero(var_repetibilidade, 1000000000, (var_combinada ^ 2) / ((var_repetibilidade ^ 2) / 2))",
-    scope: ROW_SCOPE,
-    reporting: {
-      role: "effective_degrees_of_freedom",
-      group: "uncertainty_budget",
-    },
-  },
-  {
-    outputKey: "fator_k",
-    label: "Fator de abrangência (k)",
-    expression:
-      "if_zero(var_repetibilidade, normal_coverage_factor, student_t_inverse_2t(1 - coverage_probability, veff))",
-    scope: ROW_SCOPE,
-    reporting: {
-      includeInCertificate: true,
-      role: "coverage_factor",
-      group: "calibration_result",
-    },
-  },
-  {
-    outputKey: "u_expandida",
-    label: "Incerteza expandida (U)",
-    expression: "fator_k * u_combinada",
-    scope: ROW_SCOPE,
-    unit: "rpm",
-    reporting: {
-      includeInCertificate: true,
-      role: "expanded_uncertainty",
-      group: "calibration_result",
-    },
+    measurand: "E",
+    expression: "n_i - n_ref + dn_res + dn_deriva + dn_res_ref",
+    outputUnit: "rpm",
+    coverageProbability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+    dominantContributionCoverage: "distribution_factor",
+    reporting: { includeInCertificate: true, role: "primary_result" },
+    quantities: [
+      {
+        symbol: "n_i",
+        label: "Indicação média do tacômetro",
+        unit: "rpm",
+        uncertainty: {
+          kind: "typeA",
+          observations: {
+            kind: "values",
+            sources: ["leitura_1", "leitura_2", "leitura_3"].map(fromColumn),
+          },
+        },
+      },
+      {
+        symbol: "n_ref",
+        label: "Rotação de referência",
+        unit: "rpm",
+        source: fromColumn("valor_referencia"),
+        uncertainty: {
+          kind: "normal",
+          expandedUncertainty: "incerteza_referencia",
+          coverageFactor: "k_referencia",
+        },
+      },
+      {
+        symbol: "dn_res",
+        label: "Resolução do tacômetro",
+        unit: "rpm",
+        source: { kind: "constant", value: 0 },
+        uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
+      },
+      {
+        symbol: "dn_deriva",
+        label: "Deriva e envelhecimento do padrão de referência",
+        unit: "rpm",
+        source: { kind: "constant", value: 0 },
+        uncertainty: { kind: "rectangular", halfWidth: "deriva_padrao" },
+      },
+      {
+        symbol: "dn_res_ref",
+        label: "Resolução de leitura do padrão de referência",
+        unit: "rpm",
+        source: { kind: "constant", value: 0 },
+        uncertainty: {
+          kind: "standard",
+          standardUncertainty: "u_resolucao_referencia",
+        },
+      },
+    ],
   },
 ];
 
@@ -256,7 +212,7 @@ const certificateContent = {
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
         "A incerteza-padrão combinada foi determinada conforme a EA-4/02 (§4.1), combinando por soma quadrática as contribuições de repetibilidade (Tipo A), resolução do instrumento, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão.",
-        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (EA-4/02 Apêndice E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina.",
+        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45% (EA-4/02 Apêndice E). Como o ensaio usa 3 leituras (menos de 10 observações), um k = 2 fixo não é aplicável (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14). O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
         "Rastreabilidade: a rotação de referência é rastreável ao SI (segundo / hertz) pela cadeia de calibração do padrão de referência declarada no seu certificado; este método não adiciona padrão de tempo/frequência próprio. Não há guia de disciplina dedicado para rotação/frequência — aplica-se a EA-4/02 genérica, que pode precisar de complemento específico do campo (§1.1).",
         "Contribuições de disciplina não modeladas (reprodutibilidade entre montagem/ângulo, base de tempo/gate-time, quantização de estroboscópio para captação óptica vs. contato) são incluídas pelo laboratório quando aplicáveis — ver a lista “Componentes omitidos” do método, que indica onde e quando cada uma se aplica.",
       ],
@@ -282,7 +238,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           incerteza_referencia: 1.0,
           k_referencia: 2,
           resolucao: 1,
-          u_deriva_padrao: 0,
+          deriva_padrao: 0,
           u_resolucao_referencia: 0,
           leitura_1: 1502,
           leitura_2: 1501,
@@ -291,15 +247,14 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       ],
     },
     expected: {
-      formulas: {
-        erro: [2],
-        u_repetibilidade: [0.5773502691896258],
-        u_resolucao: [0.2886751345948129],
-        u_referencia: [0.5],
-        u_combinada: [0.816496580927726],
-        veff: ["8"],
-        fator_k: ["2.366419499743068"],
-        u_expandida: ["1.932173430580915"],
+      measurementModels: {
+        erro_rotacao: {
+          estimate: [2],
+          standardUncertainty: [0.816496580927726],
+          effectiveDegreesOfFreedom: ["8"],
+          coverageFactor: ["2.366419499743068"],
+          expandedUncertainty: ["1.932173430580915"],
+        },
       },
     },
   },
@@ -313,7 +268,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           incerteza_referencia: 0.02,
           k_referencia: 2,
           resolucao: 0.02,
-          u_deriva_padrao: 0,
+          deriva_padrao: 0,
           u_resolucao_referencia: 0,
           leitura_1: 1502,
           leitura_2: 1501,
@@ -322,15 +277,14 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       ],
     },
     expected: {
-      formulas: {
-        erro: [2],
-        u_repetibilidade: [0.5773502691896258],
-        u_resolucao: [0.005773502691896258],
-        u_referencia: [0.01],
-        u_combinada: [0.5774657276987671],
-        veff: ["2.00160032"],
-        fator_k: ["4.526550760081991"],
-        u_expandida: ["2.613927928636154"],
+      measurementModels: {
+        erro_rotacao: {
+          estimate: [2],
+          standardUncertainty: [0.5774657276987671],
+          effectiveDegreesOfFreedom: ["2.00160032"],
+          coverageFactor: ["4.526550760081991"],
+          expandedUncertainty: ["2.613927928636154"],
+        },
       },
     },
   },
@@ -340,7 +294,7 @@ const governance: MetrologyGovernance = {
   summary:
     "Calibração de tacômetro por erro de indicação (rpm) por comparação direta contra uma rotação de referência. RASCUNHO pendente de revisão metrológica: modela repetibilidade, resolução, padrão de referência, deriva/envelhecimento do padrão e resolução de leitura do padrão; contribuições de disciplina (reprodutibilidade, base de tempo, quantização de estroboscópio) são situacionais (ver Componentes omitidos). Não há guia de disciplina dedicado — apenas a EA-4/02 genérica.",
   measurand: "E = leitura média − valor de referência (rpm)",
-  model: "formulas",
+  model: "gum_measurement_model",
   sources: [
     {
       title: "EA-4/02",
@@ -370,6 +324,14 @@ const governance: MetrologyGovernance = {
       ref: "EA-4/02 M:2022 (rastreabilidade)",
       note: "A rotação de referência é rastreável ao SI (segundo / hertz) pela cadeia de calibração do padrão, declarada no certificado do padrão; este método não adiciona padrão de tempo/frequência próprio. Não há guia de disciplina dedicado para rotação/frequência: aplica-se a EA-4/02 genérica, que pode precisar de complemento específico do campo.",
     },
+    {
+      ref: "EA-4/02 e NIT-DICLA-021 (graus de liberdade de k)",
+      note: "Regra declarada para os graus de liberdade do fator de abrangência: truncada. O k da distribuição t é tomado nos graus de liberdade efetivos truncados para o inteiro imediatamente inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem para a leitura da sua tabela de fatores de abrangência e como o GUM admite; o certificado imprime esse inteiro. Este método foi escrito para laboratórios acreditados sob as regras da EA ou da Cgcre; fora delas, o GUM também admite a regra fracionária, que o laboratório pode declarar no método.",
+    },
+    {
+      ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
+      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra. O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
+    },
   ],
   verificarItems: [
     {
@@ -380,33 +342,33 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "EA-4/02 M:2022 (deriva do padrão)",
-      item: "A incerteza-padrão da deriva/envelhecimento do padrão de referência (u_deriva_padrao), retangular ± a variação máxima dividida por √3, é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara deriva (editável); 0 na falta de histórico — confira contra o certificado.",
+      item: "O limite de deriva/envelhecimento do padrão de referência (deriva_padrao), a maior variação ± esperada entre calibrações, entra como retangular, u = limite/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); 0 na falta de histórico — confira contra o certificado.",
       severity: "action",
-      fieldKeys: ["u_deriva_padrao"],
+      fieldKeys: ["deriva_padrao", "dn_deriva"],
     },
     {
       ref: "EA-4/02 M:2022 (resolução de leitura do padrão)",
       item: "VALOR a informar: incerteza-padrão da resolução de LEITURA do padrão (u_resolucao_referencia), quando a referência é LIDA (estroboscópio/contador) em vez de um valor convencional certificado. Use 0 quando a referência for um set-point certificado; do contrário informe a casa decimal do seu padrão.",
       severity: "action",
-      fieldKeys: ["u_resolucao_referencia"],
+      fieldKeys: ["u_resolucao_referencia", "dn_res_ref"],
     },
     {
       ref: "EA-4/02 M:2022 (repetibilidade)",
       item: "Repetibilidade (Tipo A) usa a incerteza-padrão da MÉDIA = s/√n (n=3). Se o resultado se aplicar a uma leitura única em vez da média, usa-se s diretamente — ponto de decisão para revisão.",
       severity: "info",
-      fieldKeys: ["u_repetibilidade", "desvio_padrao"],
+      fieldKeys: ["n_i"],
     },
     {
       ref: "EA-4/02 M:2022 (sem guia de disciplina)",
       item: "Não há EURAMET cg específico para rotação/frequência — apenas a EA-4/02 genérica. O procedimento de calibração, o método de captação (óptico vs. contato) e a rastreabilidade ao SI (segundo/hertz) devem ser confirmados pelo metrologista; informe o código de procedimento real do laboratório.",
       severity: "action",
-      fieldKeys: ["u_combinada"],
+      fieldKeys: ["erro_rotacao"],
     },
     {
       ref: "EA-4/02 M:2022 (contribuições de disciplina)",
       item: "As contribuições de disciplina (reprodutibilidade entre montagem/ângulo, base de tempo/gate-time, quantização de estroboscópio) NÃO estão no modelo; some-as quando o uso se enquadrar no caso indicado em Componentes omitidos.",
       severity: "action",
-      fieldKeys: ["u_combinada"],
+      fieldKeys: ["erro_rotacao"],
     },
   ],
   omittedComponents: [
@@ -438,11 +400,11 @@ const governance: MetrologyGovernance = {
     source:
       "Recalculado de forma independente: packages/method-templates/reference/independent-reference.py (frações exatas e mpmath, sem código do produto) a partir das fórmulas e das entradas do exemplo; o teste confere cada número declarado com ele",
     expected: {
-      erro: "2",
-      u_combinada: "0.816496580927726",
-      veff: "8",
-      fator_k: "2.366419499743068",
-      u_expandida: "1.932173430580915",
+      "erro_rotacao.estimate": "2",
+      "erro_rotacao.standardUncertainty": "0.816496580927726",
+      "erro_rotacao.effectiveDegreesOfFreedom": "8",
+      "erro_rotacao.coverageFactor": "2.366419499743068",
+      "erro_rotacao.expandedUncertainty": "1.932173430580915",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -450,17 +412,16 @@ const governance: MetrologyGovernance = {
 
 export const frequencyIndicationTemplate = defineTemplate({
   key: "frequency-indication",
-  templateVersion: 4,
+  templateVersion: 7,
   discipline: "frequency",
-  defaultAccreditedScope: false,
   citations: ["EA-4/02 M:2022"],
   assetTypeSlug: TACHOMETER_ASSET_TYPE_SLUG,
   source: {
     name: METHOD_NAME,
     description: methodDescription,
     dataFields,
-    formulas,
-    coverage: { kind: "probability", probability: "0.9545" },
+    formulas: [],
+    measurementModels,
     certificateContent,
     previewScenarios,
     governance,
