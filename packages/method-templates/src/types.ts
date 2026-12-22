@@ -89,6 +89,7 @@ export type TemplateSource = {
   formulas: readonly JsonRecord[];
   measurementModels?: readonly JsonRecord[];
   curveFits?: readonly JsonRecord[];
+  validations?: readonly JsonRecord[];
   coverage?: MethodCoverage;
   certificateContent?: JsonRecord;
   previewScenarios?: readonly MethodPreviewScenario[];

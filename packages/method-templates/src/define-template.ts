@@ -9,6 +9,7 @@ import {
   MethodInputFieldSchema,
   MethodMeasurementModelSchema,
   type MethodTemplateLanguage,
+  normalizeMethodValidationsInput,
 } from "@calibra-facil/schemas";
 
 import {
@@ -59,7 +60,7 @@ export function buildTemplateSourceDraft(
         : {}),
       ...(source.curveFits ? { curveFits: source.curveFits } : {}),
       coverage: source.coverage ?? null,
-      validations: [],
+      validations: source.validations ?? [],
       metadata: {
         validationStatus: "pending_revalidation",
         source: metadataSource,
@@ -112,7 +113,7 @@ function templateInLanguage(
         MethodMeasurementModelSchema.array().parse(measurementModels),
       curveFits: MethodCurveFitSchema.array().parse(localized.curveFits ?? []),
       coverage: localized.coverage ?? null,
-      validations: [],
+      validations: normalizeMethodValidationsInput(localized.validations ?? []),
       uncertaintyParams: [],
       certificateContent: MethodCertificateContentSchema.parse(
         localized.certificateContent ?? {},

@@ -281,6 +281,18 @@ function visitTemplateSource(
           ),
         }
       : {}),
+    ...(source.validations
+      ? {
+          validations: source.validations.map((validation, index) =>
+            withText(
+              validation,
+              "message",
+              `validation.${idOf(validation, "key", index)}.message`,
+              visit,
+            ),
+          ),
+        }
+      : {}),
     ...(source.certificateContent
       ? {
           certificateContent: visitCertificateContent(
