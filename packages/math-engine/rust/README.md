@@ -1,8 +1,8 @@
 # The math engine
 
-The measurement-uncertainty engine of Calibra Fácil, version 1.2.0: Rust compiled to one WebAssembly module, which every application runs through the typed client of the package ([`../README.md`](../README.md)). What it computes is [`SPEC.md`](./SPEC.md); the requests it answers and the responses it writes are [`PROTOCOL.md`](./PROTOCOL.md), whose tables the engine's tests and the client's tests read, so that code and document cannot differ.
+The measurement-uncertainty engine of Calibra Fácil, version 1.3.0: Rust compiled to one WebAssembly module, which every application runs through the typed client of the package ([`../README.md`](../README.md)). What it computes is [`SPEC.md`](./SPEC.md); the requests it answers and the responses it writes are [`PROTOCOL.md`](./PROTOCOL.md), whose tables the engine's tests and the client's tests read, so that code and document cannot differ.
 
-Every result is exact, or correctly rounded to 34 significant digits (RN34), or refused (`ERR_ROUNDING_UNDECIDED`, SPEC 2.2, where the precision cap is reached first): never a wrong digit. Two assessments are computed in binary64 and labelled so: the second-order terms of GUM Amendment 1 (SPEC 6) and Monte Carlo (SPEC 7). Both run on the engine's own elementary functions, so they too give the same bits on every runtime.
+Every result is exact, or correctly rounded to 34 significant digits (RN34), or refused (`ERR_ROUNDING_UNDECIDED`, SPEC 2.2, where the precision cap is reached first): never a wrong digit. Two assessments are computed in binary64 and labelled so: the second-order terms of GUM Amendment 1 (SPEC 6), correlated inputs included, and Monte Carlo (SPEC 7). Both run on the engine's own elementary functions, so they too give the same bits on every runtime; the second-order figures carry proved bounds (the error of every call of an elementary function is certified by the exact layer). A calibration curve is fitted by least squares in exact arithmetic (SPEC 4.5).
 
 ## Layout
 
@@ -19,11 +19,11 @@ rust/
   crates/
     engine/               the engine: a library with no dependency, no unsafe, no I/O, no clock
       src/protocol/       the request read and typed, the response written, the fingerprints
-      src/calc/           one request through the layers below, under one work budget
+      src/calc/           one request through the layers below, under one work budget; the fit of a curve (calc/fit.rs)
       src/formula/        the formula: grammar, normal form, exact evaluation, exact derivatives
       src/gum/            variances, relationships and their positive-semidefinite decision, u_c, ν_eff, the budget
       src/stats/          the normal and Student's t distributions, exact and correctly rounded
-      src/second_order/   the binary64 assessment of the second-order terms
+      src/second_order/   the binary64 assessment of the second-order terms, its certified bounds, correlated inputs whitened
       src/mc/             Monte Carlo in binary64: Philox, the samplers, the adaptive procedure
       src/real/           exact values, the correctly rounded functions (Ziv), RN34, the work budget
       src/tree.rs         the formula tree the exact and binary64 layers share
@@ -85,7 +85,7 @@ A release that changes the module (any change to the crates, the toolchain or th
 
 ## The oracle
 
-`oracle/` is an independent implementation in Python (exact fractions, mpmath, symbolic derivatives) that wrote the expected answers of 37 179 requests: every function on thousands of arguments with the hard cases, the statistics, formulas, worksheets, generated models, the published worked examples (GUM Annex H, EA-4/02, JCGM 101) and conformance data of other projects (Boost.Math, Intel). The cases and the expected answers are committed ([`oracle/README.md`](./oracle/README.md) says how they are made). Three runs hold the engine to them:
+`oracle/` is an independent implementation in Python (exact fractions, mpmath, symbolic derivatives) that wrote the expected answers of 38 651 requests: every function on thousands of arguments with the hard cases, the statistics, formulas, worksheets, generated models, the published worked examples (GUM Annex H, EA-4/02, JCGM 101), least-squares fits (NIST StRD, GUM H.3, 400 generated) and conformance data of other projects (Boost.Math, Intel). The cases and the expected answers are committed ([`oracle/README.md`](./oracle/README.md) says how they are made). Three runs hold the engine to them:
 
 ```bash
 BOUNDS_WRITE=<quanta.jsonl> cargo test --release -p calibra-math-engine -- --ignored every_second_order_figure

@@ -43,11 +43,11 @@ const MODEL = {
 
 test("the identity and info of the loaded module", async () => {
   const engine = await testEngine();
-  assert.equal(engine.identity.contractVersion, "1.2");
+  assert.equal(engine.identity.contractVersion, "1.3");
   assert.equal(engine.identity.moduleSha256, moduleSha256());
   assert.equal(engine.identity.verified, true);
-  assert.match(engine.identity.engineVersion, /^1\.2\.0/);
-  assert.equal(engine.info().operations.length, 13);
+  assert.match(engine.identity.engineVersion, /^1\.3\.0/);
+  assert.equal(engine.info().operations.length, 14);
   assert.equal(engine.info().limits.requestBytes, "16777216");
 });
 
@@ -169,7 +169,7 @@ test("a batch answers every request in order and throws for none of their refusa
   assert.ok(!zero.ok && zero.error.code === "ERR_DIVISION_BY_ZERO");
   assert.ok(!nan.ok && nan.error.code === "CLIENT_NOT_FINITE" && nan.error.path === "input.observations[1]");
   assert.ok(half.ok && half.result.quantile === "0");
-  assert.ok(info.ok && info.result.contractVersion === "1.2");
+  assert.ok(info.ok && info.result.contractVersion === "1.3");
   assert.deepEqual(engine.batch([]), []);
 });
 
