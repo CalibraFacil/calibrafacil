@@ -360,3 +360,25 @@ describe("the words of certificates frozen before layout 1.7.0", () => {
   });
 });
 
+describe("the German coverage sentences", () => {
+  it("put the probability in the dative after entspricht, never after für", () => {
+    const m = certificateMessages("de");
+    const probability = fillMessage(m.coverageProbabilityApproximate, {
+      percent: "95",
+    });
+    for (const key of [
+      "coverageDominantDistribution",
+      "coverageDominantPerPoint",
+    ] as const) {
+      const sentence = fillMessage(m[key], {
+        k: "1,65",
+        distribution: m.distributionRectangular,
+        probability,
+      });
+      expect(sentence).not.toContain("für einer");
+      expect(sentence).toContain(
+        "und einer Überdeckungswahrscheinlichkeit von etwa 95 % entspricht.",
+      );
+    }
+  });
+});
