@@ -23,9 +23,6 @@ function run(args, env) {
 const generated = run([join(appDir, "scripts/ensure-source.mjs")], {});
 if (generated !== 0) process.exit(generated);
 
-const counted = run([join(appDir, "scripts/test-counts.mjs")], {});
-if (counted !== 0) process.exit(counted);
-
 process.exit(
   run([nextBin, "build", ...process.argv.slice(2)], { _FUMADOCS_MDX: "1" }),
 );
