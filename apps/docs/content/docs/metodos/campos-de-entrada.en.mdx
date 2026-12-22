@@ -58,7 +58,16 @@ publishing is refused). Under **Columns**, each column has:
     $k$, drift). The columns stay editable;
   - **Composition of the standard weights**: the column builds the point's reference mass from
     the standard weights, by their certified values or by
-    [composition profiles](../conceitos/rastreabilidade.mdx#composition-profiles);
+    [composition profiles](../conceitos/rastreabilidade.mdx#composition-profiles). The method
+    declares the basis of the reference mass, one or the other, as EURAMET cg-18 (7.1.2.1) gives
+    them: **Each weight's certificate value, with U/k** (the sum of the conventional values and
+    the arithmetic sum of the standard uncertainties; the maximum error does not enter) or
+    **Each weight's nominal value, with the maximum permissible error as a rectangular limit**
+    (the sum of the nominals and the sum of the maximum errors; the certificate's uncertainty
+    does not enter). The two are never added together. A weight whose expanded uncertainty, for
+    $k = 2$, exceeds one third of its class's maximum error (OIML R 111-1, 5.2) is flagged in
+    the composition and in the review: used at its nominal value, the maximum error is not a
+    valid limit for it;
   - **Reading**: a reading of the instrument; a table's readings are numbered in column order;
   - **Position of the load**: the position of each row of the eccentricity test (only in that
     table);

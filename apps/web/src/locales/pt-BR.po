@@ -2584,6 +2584,10 @@ msgstr "{sent}; {failed} falhou e segue selecionada: {firstError}"
 msgid "{sent}; {failed} falhou e segue selecionada."
 msgstr "{sent}; {failed} falhou e segue selecionada."
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "{sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele."
+msgstr "{sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
 msgstr "{serverMessage}. Atualize a página para ver o estado atual da OS."
@@ -30383,6 +30387,14 @@ msgstr "O perfil de assinatura do laboratório exige carimbo do tempo: configure
 msgid "o perfil de numeração"
 msgstr "o perfil de numeração"
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg)."
+msgstr "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg)."
+
+#: apps/web/src/features/standards/warnings.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
+msgstr "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "O ponto verificado. Cada ponto do padrão tem a própria carta."
@@ -30919,6 +30931,10 @@ msgstr "O valor esperado em {field} não é um número decimal."
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
 msgstr "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada."
+msgstr "O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor passa do que ainda resta na linha."
@@ -43476,6 +43492,10 @@ msgstr "Valor de referência {referenceValueText}"
 msgid "Valor de referência é obrigatório"
 msgstr "Valor de referência é obrigatório"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor do certificado de cada peso, com U/k"
+msgstr "Valor do certificado de cada peso, com U/k"
+
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "valor do laboratório"
 msgstr "valor do laboratório"
@@ -43521,6 +43541,10 @@ msgstr "Valor não lido na coluna \"{columnLabel}\": {refusal}."
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."
 msgstr "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor nominal de cada peso, com o erro máximo como limite retangular"
+msgstr "Valor nominal de cada peso, com o erro máximo como limite retangular"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial aceito no cadastro fiscal."

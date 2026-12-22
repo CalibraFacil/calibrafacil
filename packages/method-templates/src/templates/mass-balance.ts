@@ -197,6 +197,7 @@ const dataFields = [
           },
           uncertaintyMode: "standard_arithmetic",
           quantityMode: "profile_linear",
+          referenceBasis: "certificate",
         },
       },
       {

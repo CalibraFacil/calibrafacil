@@ -11,6 +11,7 @@ import {
   REPORTING_PHASES,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
@@ -98,6 +99,7 @@ const methodTableColumnSchema = z.object({
         .optional(),
       uncertaintyMode: z.enum(MASS_COMPOSITION_UNCERTAINTY_MODES).optional(),
       quantityMode: z.enum(MASS_COMPOSITION_QUANTITY_MODES).optional(),
+      referenceBasis: z.enum(MASS_COMPOSITION_REFERENCE_BASES).optional(),
     })
     .optional(),
   standardValue: z

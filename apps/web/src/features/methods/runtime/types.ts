@@ -7,6 +7,7 @@ import type {
   FORMULA_REPORTING_GROUPS,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
@@ -63,6 +64,7 @@ interface MassCompositionConfig {
   }
   uncertaintyMode?: (typeof MASS_COMPOSITION_UNCERTAINTY_MODES)[number]
   quantityMode?: (typeof MASS_COMPOSITION_QUANTITY_MODES)[number]
+  referenceBasis?: (typeof MASS_COMPOSITION_REFERENCE_BASES)[number]
 }
 
 interface StandardValueConfig {

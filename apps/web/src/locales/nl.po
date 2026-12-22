@@ -2584,6 +2584,10 @@ msgstr "{sent}; {failed} mislukt en blijft geselecteerd: {firstError}"
 msgid "{sent}; {failed} falhou e segue selecionada."
 msgstr "{sent}; {failed} mislukt en blijft geselecteerd."
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "{sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele."
+msgstr "{sentence} Gebruikt bij de nominale waarde met de maximale fout als grens, geldt die grens er niet voor."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
 msgstr "{serverMessage}. Ververs de pagina om de huidige status van de WO te zien."
@@ -30383,6 +30387,14 @@ msgstr "Het ondertekeningsprofiel van het laboratorium vereist een tijdstempel: 
 msgid "o perfil de numeração"
 msgstr "het nummeringsprofiel"
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg)."
+msgstr "Het gewicht van {nominal} (klasse {weightClass}) heeft een uitgebreide onzekerheid van {uncertainty} mg voor k = 2, boven een derde van de maximaal toelaatbare fout van de klasse ({limit} mg)."
+
+#: apps/web/src/features/standards/warnings.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
+msgstr "Het gewicht van {nominal} (klasse {weightClass}) heeft een uitgebreide onzekerheid van {uncertainty} mg voor k = 2, boven een derde van de maximaal toelaatbare fout van de klasse ({limit} mg). Gebruikt bij de nominale waarde met de maximale fout als grens, geldt die grens er niet voor; gebruik de certificaatwaarde met haar onzekerheid."
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Het gecontroleerde punt. Elk punt van het normaal heeft een eigen regelkaart."
@@ -30919,6 +30931,10 @@ msgstr "De verwachte waarde in {field} is geen decimaal getal."
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
 msgstr "Het volledige bedrag staat al op een creditnota, waarvan één nog een concept is. Geef het concept uit of verwerp het."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada."
+msgstr "De nominale waarde van een gewicht in de samenstelling kon niet worden gelezen: de som van de nominale waarden is niet berekend."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor passa do que ainda resta na linha."
@@ -43476,6 +43492,10 @@ msgstr "Referentiewaarde {referenceValueText}"
 msgid "Valor de referência é obrigatório"
 msgstr "Referentiewaarde is verplicht"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor do certificado de cada peso, com U/k"
+msgstr "Certificaatwaarde van elk gewicht, met U/k"
+
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "valor do laboratório"
 msgstr "waarde van het laboratorium"
@@ -43521,6 +43541,10 @@ msgstr "Waarde niet gelezen in kolom “{columnLabel}”: {refusal}."
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."
 msgstr "Niet-numerieke waarde in kolom “{columnLabel}”: “{trimmed}”."
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor nominal de cada peso, com o erro máximo como limite retangular"
+msgstr "Nominale waarde van elk gewicht, met de maximaal toelaatbare fout als rechthoekige grens"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial aceito no cadastro fiscal."

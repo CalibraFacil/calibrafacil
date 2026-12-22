@@ -25,6 +25,7 @@ import {
   type FORMULA_REPORTING_ROLES,
   type MASS_COMPOSITION_OPTION_SOURCES,
   type MASS_COMPOSITION_QUANTITY_MODES,
+  type MASS_COMPOSITION_REFERENCE_BASES,
   type MASS_COMPOSITION_UNCERTAINTY_MODES,
   type MASS_UNITS,
   type METHOD_INPUT_FIELD_SOURCES,
@@ -77,6 +78,7 @@ export type MethodDraftTableColumn = {
     }
     uncertaintyMode?: (typeof MASS_COMPOSITION_UNCERTAINTY_MODES)[number]
     quantityMode?: (typeof MASS_COMPOSITION_QUANTITY_MODES)[number]
+    referenceBasis?: (typeof MASS_COMPOSITION_REFERENCE_BASES)[number]
   }
 }
 

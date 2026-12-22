@@ -2584,6 +2584,10 @@ msgstr "{sent}; błąd: {failed}, pozostaje zaznaczone: {firstError}"
 msgid "{sent}; {failed} falhou e segue selecionada."
 msgstr "{sent}; błąd: {failed}, pozostaje zaznaczone."
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "{sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele."
+msgstr "{sentence} Gdy używa się go w wartości nominalnej z błędem granicznym jako granicą, ta granica go nie obejmuje."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
 msgstr "{serverMessage}. Odśwież stronę, aby zobaczyć aktualny stan ZL."
@@ -30383,6 +30387,14 @@ msgstr "Profil podpisu laboratorium wymaga znacznika czasu: skonfiguruj usługę
 msgid "o perfil de numeração"
 msgstr "profil numeracji"
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg)."
+msgstr "Odważnik {nominal} (klasa {weightClass}) ma niepewność rozszerzoną {uncertainty} mg dla k = 2, powyżej jednej trzeciej błędu granicznego dopuszczalnego klasy ({limit} mg)."
+
+#: apps/web/src/features/standards/warnings.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
+msgstr "Odważnik {nominal} (klasa {weightClass}) ma niepewność rozszerzoną {uncertainty} mg dla k = 2, powyżej jednej trzeciej błędu granicznego dopuszczalnego klasy ({limit} mg). Gdy używa się go w wartości nominalnej z błędem granicznym jako granicą, ta granica go nie obejmuje; użyj wartości ze świadectwa z jej niepewnością."
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Sprawdzany punkt. Każdy punkt wzorca ma własną kartę."
@@ -30919,6 +30931,10 @@ msgstr "Wartość oczekiwana w {field} nie jest liczbą dziesiętną."
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
 msgstr "Cała kwota jest już na fakturze korygującej, z czego jedna jest wciąż wersją roboczą. Wystaw lub odrzuć wersję roboczą."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada."
+msgstr "Nie odczytano wartości nominalnej odważnika w zestawie: suma wartości nominalnych nie została obliczona."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor passa do que ainda resta na linha."
@@ -43476,6 +43492,10 @@ msgstr "Wartość odniesienia {referenceValueText}"
 msgid "Valor de referência é obrigatório"
 msgstr "Wartość odniesienia jest wymagana"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor do certificado de cada peso, com U/k"
+msgstr "Wartość ze świadectwa każdego odważnika, z U/k"
+
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "valor do laboratório"
 msgstr "wartość laboratorium"
@@ -43521,6 +43541,10 @@ msgstr "Nie odczytano wartości w kolumnie „{columnLabel}”: {refusal}."
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."
 msgstr "Wartość nienumeryczna w kolumnie „{columnLabel}”: „{trimmed}”."
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor nominal de cada peso, com o erro máximo como limite retangular"
+msgstr "Wartość nominalna każdego odważnika, z błędem granicznym dopuszczalnym jako granicą prostokątną"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial aceito no cadastro fiscal."

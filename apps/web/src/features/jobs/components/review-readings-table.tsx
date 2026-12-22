@@ -16,7 +16,12 @@ import {
   TooltipTrigger,
 } from '@calibra-facil/ui/tooltip'
 
-import { isMassCompositionValue } from '@/features/methods/runtime/mass-composition-utils'
+import { STATUS_TONE } from '@calibra-facil/ui/status-tone'
+
+import {
+  isMassCompositionValue,
+  weightFitnessWarnings,
+} from '@/features/methods/runtime/mass-composition-utils'
 import {
   formatCapturedReviewValue,
   reviewColumnDisplayLabel,
@@ -119,6 +124,7 @@ export function ReviewReadingsTable({
                 )
               }
               if (isMassCompositionValue(cellValue)) {
+                const unfit = weightFitnessWarnings(cellValue.items)
                 return (
                   <TableCell
                     key={column.key}
@@ -126,6 +132,17 @@ export function ReviewReadingsTable({
                     className="min-w-44 max-w-72"
                   >
                     {formatCapturedReviewValue(cellValue)}
+                    {unfit.map((warning) => (
+                      <span
+                        key={warning}
+                        className={cn(
+                          'mt-1 block text-xs',
+                          STATUS_TONE.warning.text,
+                        )}
+                      >
+                        {warning}
+                      </span>
+                    ))}
                   </TableCell>
                 )
               }

@@ -14,6 +14,7 @@ function form(
     distribution: 'normal' as const,
     uncertaintyUnit: 'g',
     certifiedValues: [],
+    compositionProfiles: [],
     ...overrides,
   }
 }
@@ -128,6 +129,40 @@ describe('describeStandardWarnings', () => {
   it('ignores a partially typed date instead of warning mid-keystroke', () => {
     expect(
       describeStandardWarnings(form({ nextCalibrationDate: '2026-0' }), NOW),
+    ).toEqual([])
+  })
+})
+
+describe('a weight that is not fit for its class', () => {
+  const weight = (uncertainty: string) => ({
+    nominal: '100 g',
+    authentication: '',
+    value: '100.00002',
+    uncertainty,
+    unit: 'g',
+    maxError: '0.0005',
+    drift: '',
+    buoyancy: '',
+    coverageFactor: '2',
+  })
+
+  it('is flagged when its U at k = 2 exceeds one third of the class maximum permissible error (OIML R 111-1 5.2)', () => {
+    const warnings = describeStandardWarnings(
+      form({ certifiedValues: [weight('0.00017')] }),
+      NOW,
+    )
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.field).toBe('certifiedValues')
+    expect(warnings[0]?.message).toContain('100 g')
+    expect(warnings[0]?.message).toContain('F1')
+  })
+
+  it('is not flagged within one third', () => {
+    expect(
+      describeStandardWarnings(
+        form({ certifiedValues: [weight('0.00015')] }),
+        NOW,
+      ),
     ).toEqual([])
   })
 })

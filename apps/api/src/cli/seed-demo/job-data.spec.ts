@@ -27,11 +27,11 @@ describe("number helpers", () => {
 });
 
 describe("physics helpers", () => {
-  it("interpolates the E2 tolerance table", () => {
-    expect(e2MpeMg(100)).toBeCloseTo(0.16, 6);
-    const between = e2MpeMg(150);
-    expect(between).toBeGreaterThan(0.16);
-    expect(between).toBeLessThan(0.3);
+  it("reads the class E2 maximum permissible error from OIML R 111-1 Table 1", () => {
+    expect(e2MpeMg(1)).toBe(0.03);
+    expect(e2MpeMg(100)).toBe(0.16);
+    expect(e2MpeMg(20000)).toBe(30);
+    expect(() => e2MpeMg(150)).toThrow();
   });
 
   it("picks the five largest ladder loads below the capacity", () => {

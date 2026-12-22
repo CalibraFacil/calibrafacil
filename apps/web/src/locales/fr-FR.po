@@ -2584,6 +2584,10 @@ msgstr "{sent} ; {failed} a échoué et reste sélectionné : {firstError}"
 msgid "{sent}; {failed} falhou e segue selecionada."
 msgstr "{sent} ; {failed} a échoué et reste sélectionné."
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "{sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele."
+msgstr "{sentence} Utilisé à sa valeur nominale avec l’erreur maximale comme limite, cette limite ne vaut pas pour lui."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
 msgstr "{serverMessage}. Actualisez la page pour voir l’état actuel de l’OT."
@@ -30383,6 +30387,14 @@ msgstr "Le profil de signature du laboratoire exige un horodatage : configurez 
 msgid "o perfil de numeração"
 msgstr "le profil de numérotation"
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg)."
+msgstr "Le poids de {nominal} (classe {weightClass}) a une incertitude élargie de {uncertainty} mg pour k = 2, au-dessus du tiers de l’erreur maximale tolérée de la classe ({limit} mg)."
+
+#: apps/web/src/features/standards/warnings.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
+msgstr "Le poids de {nominal} (classe {weightClass}) a une incertitude élargie de {uncertainty} mg pour k = 2, au-dessus du tiers de l’erreur maximale tolérée de la classe ({limit} mg). Utilisé à sa valeur nominale avec l’erreur maximale comme limite, cette limite ne vaut pas pour lui ; utilisez la valeur du certificat avec son incertitude."
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Le point vérifié. Chaque point de l’étalon a sa propre carte."
@@ -30919,6 +30931,10 @@ msgstr "La valeur attendue dans {field} n’est pas un nombre décimal."
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
 msgstr "Le montant entier est déjà sur un avoir, dont un encore en brouillon. Émettez ou supprimez le brouillon."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada."
+msgstr "La valeur nominale d’un poids de la composition n’a pas pu être lue : la somme des valeurs nominales n’a pas été calculée."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor passa do que ainda resta na linha."
@@ -43476,6 +43492,10 @@ msgstr "Valeur de référence {referenceValueText}"
 msgid "Valor de referência é obrigatório"
 msgstr "La valeur de référence est obligatoire"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor do certificado de cada peso, com U/k"
+msgstr "Valeur du certificat de chaque poids, avec U/k"
+
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "valor do laboratório"
 msgstr "valeur du laboratoire"
@@ -43521,6 +43541,10 @@ msgstr "Valeur non lue dans la colonne « {columnLabel} » : {refusal}."
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."
 msgstr "Valeur non numérique dans la colonne « {columnLabel} » : « {trimmed} »."
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor nominal de cada peso, com o erro máximo como limite retangular"
+msgstr "Valeur nominale de chaque poids, avec l’erreur maximale tolérée comme limite rectangulaire"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial aceito no cadastro fiscal."

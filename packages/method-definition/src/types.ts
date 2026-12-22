@@ -131,6 +131,7 @@ type TableColumn = {
     };
     uncertaintyMode?: "expanded_arithmetic" | "standard_arithmetic";
     quantityMode?: "linear_per_item_then_rss" | "profile_linear";
+    referenceBasis?: "certificate" | "nominal_tolerance";
   };
   standardValue?: {
     matchBy?: "nominal";

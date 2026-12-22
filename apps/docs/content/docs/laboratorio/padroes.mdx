@@ -91,7 +91,13 @@ A **Grandeza** define quais campos aparecem em **Dados metrológicos**: **Peso i
 - Um padrão de **valor único** tem **Valor de referência**, **Incerteza**, **Unidade**,
   **Fator de abrangência (k)**, **Distribuição** (**Normal** ou **Retangular**) e **Deriva geral**.
 - Os de **massa** têm uma tabela de **Valores certificados de massa**, com o nominal, o valor, a
-  incerteza e, quando o certificado traz, erro máximo, deriva e empuxo.
+  incerteza e, quando o certificado traz, erro máximo, deriva e empuxo. A OIML R 111-1 (5.2)
+  exige que a incerteza expandida da massa convencional de um peso, para $k = 2$, seja no
+  máximo um terço do erro máximo admissível da sua classe. O formulário confere cada peso com a
+  Tabela 1 da R 111: a classe vem do perfil ou é a cujo erro máximo é o informado, e a incerteza
+  do certificado é levada a $k = 2$. Um peso acima do terço aparece em **Confira antes de
+  salvar**, com a classe, a incerteza e o limite: ele não pode ser usado no valor nominal com o
+  erro máximo como limite, só pelo valor do certificado com a sua incerteza.
 - Os demais têm **canais metrológicos**: cada canal (por exemplo, temperatura e umidade)
   tem os próprios **pontos calibrados**, com referência, indicação, média, tendência,
   incerteza U, k e graus de liberdade.

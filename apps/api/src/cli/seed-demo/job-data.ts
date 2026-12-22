@@ -1,3 +1,9 @@
+import { plainDecimalText } from "@calibra-facil/shared/decimal";
+import {
+  nominalMassInMilligrams,
+  oimlR111MaximumPermissibleErrorMg,
+} from "@calibra-facil/shared/oiml-r111";
+
 import type { DemoTemplateKey } from "./methods";
 import type { StandardKey } from "./standards";
 import type { Rng } from "./prng";
@@ -82,41 +88,16 @@ const LOAD_LADDER_G = [
   1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000,
 ];
 
-const E2_MPE_MG: ReadonlyArray<readonly [number, number]> = [
-  [1, 0.04],
-  [2, 0.05],
-  [5, 0.06],
-  [10, 0.08],
-  [20, 0.1],
-  [50, 0.12],
-  [100, 0.16],
-  [200, 0.3],
-  [500, 0.8],
-  [1000, 1.6],
-  [2000, 3.2],
-  [5000, 8],
-  [10000, 16],
-  [20000, 32],
-];
-
 export function e2MpeMg(nominalG: number): number {
-  const first = E2_MPE_MG[0];
-  const last = E2_MPE_MG[E2_MPE_MG.length - 1];
-  if (!first || !last) return 0;
-  if (nominalG <= first[0]) return first[1];
-  if (nominalG >= last[0]) return last[1];
-  for (let i = 1; i < E2_MPE_MG.length; i += 1) {
-    const lower = E2_MPE_MG[i - 1];
-    const upper = E2_MPE_MG[i];
-    if (!lower || !upper || nominalG > upper[0]) continue;
-    const t =
-      (Math.log(nominalG) - Math.log(lower[0])) /
-      (Math.log(upper[0]) - Math.log(lower[0]));
-    return Math.exp(
-      Math.log(lower[1]) + t * (Math.log(upper[1]) - Math.log(lower[1])),
-    );
+  const nominalMg = nominalMassInMilligrams(nominalG, "g");
+  const mpe =
+    nominalMg === null
+      ? null
+      : oimlR111MaximumPermissibleErrorMg(nominalMg, "E2");
+  if (mpe === null) {
+    throw new Error(`${nominalG} g has no OIML R 111 class E2 error`);
   }
-  return last[1];
+  return Number(plainDecimalText(mpe));
 }
 
 export function weighingLoads(capacityG: number): number[] {

@@ -46,6 +46,11 @@ export const MASS_COMPOSITION_UNCERTAINTY_MODES = [
   "standard_arithmetic",
 ] as const;
 
+export const MASS_COMPOSITION_REFERENCE_BASES = [
+  "certificate",
+  "nominal_tolerance",
+] as const;
+
 export const MASS_COMPOSITION_QUANTITY_MODES = [
   "linear_per_item_then_rss",
   "profile_linear",

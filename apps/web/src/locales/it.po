@@ -2584,6 +2584,10 @@ msgstr "{sent}; {failed} non riuscita resta selezionata: {firstError}"
 msgid "{sent}; {failed} falhou e segue selecionada."
 msgstr "{sent}; {failed} non riuscita resta selezionata."
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "{sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele."
+msgstr "{sentence} Usato al valore nominale con l’errore massimo come limite, tale limite non vale per esso."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
 msgstr "{serverMessage}. Aggiorna la pagina per vedere lo stato attuale dell’OdL."
@@ -30383,6 +30387,14 @@ msgstr "Il profilo di firma del laboratorio richiede la marca temporale: configu
 msgid "o perfil de numeração"
 msgstr "il profilo di numerazione"
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg)."
+msgstr "Il peso da {nominal} (classe {weightClass}) ha un’incertezza estesa di {uncertainty} mg per k = 2, oltre un terzo dell’errore massimo tollerato della classe ({limit} mg)."
+
+#: apps/web/src/features/standards/warnings.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
+msgstr "Il peso da {nominal} (classe {weightClass}) ha un’incertezza estesa di {uncertainty} mg per k = 2, oltre un terzo dell’errore massimo tollerato della classe ({limit} mg). Usato al valore nominale con l’errore massimo come limite, tale limite non vale per esso; usate il valore del certificato con la sua incertezza."
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Il punto verificato. Ogni punto del campione ha la propria carta."
@@ -30919,6 +30931,10 @@ msgstr "Il valore atteso in {field} non è un numero decimale."
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
 msgstr "L’intero importo è già in una nota di credito, una delle quali ancora in bozza. Emetti o scarta la bozza."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada."
+msgstr "Il valore nominale di un peso della composizione non è stato letto: la somma dei valori nominali non è stata calcolata."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor passa do que ainda resta na linha."
@@ -43476,6 +43492,10 @@ msgstr "Valore di riferimento {referenceValueText}"
 msgid "Valor de referência é obrigatório"
 msgstr "Il valore di riferimento è obbligatorio"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor do certificado de cada peso, com U/k"
+msgstr "Valore del certificato di ciascun peso, con U/k"
+
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "valor do laboratório"
 msgstr "valore del laboratorio"
@@ -43521,6 +43541,10 @@ msgstr "Valore non letto nella colonna «{columnLabel}»: {refusal}."
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."
 msgstr "Valore non numerico nella colonna «{columnLabel}»: «{trimmed}»."
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor nominal de cada peso, com o erro máximo como limite retangular"
+msgstr "Valore nominale di ciascun peso, con l’errore massimo tollerato come limite rettangolare"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial aceito no cadastro fiscal."

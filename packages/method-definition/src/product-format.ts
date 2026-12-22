@@ -316,6 +316,9 @@ function methodTableColumnMassCompositionToDefinition(
     ...(isMassCompositionQuantityMode(record.quantityMode)
       ? { quantityMode: record.quantityMode }
       : {}),
+    ...(isMassCompositionReferenceBasis(record.referenceBasis)
+      ? { referenceBasis: record.referenceBasis }
+      : {}),
   };
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }
@@ -362,6 +365,12 @@ function isMassCompositionUncertaintyMode(
   value: unknown,
 ): value is "expanded_arithmetic" | "standard_arithmetic" {
   return value === "expanded_arithmetic" || value === "standard_arithmetic";
+}
+
+function isMassCompositionReferenceBasis(
+  value: unknown,
+): value is "certificate" | "nominal_tolerance" {
+  return value === "certificate" || value === "nominal_tolerance";
 }
 
 function isMassCompositionQuantityMode(

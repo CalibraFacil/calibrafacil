@@ -179,22 +179,72 @@ describe('mass composition utils', () => {
     expect(result.totals.standardUncertainty).toBe('0.125')
   })
 
-  it('calculates max error as a linear absolute sum when all items have metadata', () => {
+  it('at the nominal value, sums the maximum errors linearly and the nominal values, and leaves the certificate uncertainty out (EURAMET cg-18 7.1.2-3)', () => {
     const result = buildMassCompositionValue(
       [
         item({ quantity: 2, maxError: '-0.01' }),
         item({ standardId: 2, maxError: '0.02' }),
       ],
       'kg',
+      { referenceBasis: 'nominal_tolerance' },
     )
 
     expect(result.totals.maxError).toBe('0.04')
+    expect(result.totals.certifiedValue).toBe('60')
+    expect(result.totals.standardUncertainty).toBeNull()
+    expect(result.totals.expandedUncertainty).toBeNull()
+  })
+
+  it("with the certificate's value, sums U/k and leaves the maximum error out, so the two are never counted together (EURAMET cg-18 7.1.2-2)", () => {
+    const result = buildMassCompositionValue(
+      [item({ quantity: 2 }), item({ standardId: 2 })],
+      'kg',
+      { referenceBasis: 'certificate' },
+    )
+
+    expect(result.totals.maxError).toBeNull()
+    expect(result.totals.certifiedValue).toBe('60')
+    expect(result.totals.standardUncertainty).toBe('0.003')
+  })
+
+  it('flags a weight whose U at k = 2 exceeds one third of its class maximum permissible error (OIML R 111-1 5.2)', () => {
+    const fit = buildMassCompositionValue(
+      [
+        item({
+          nominal: '100 g',
+          unit: 'g',
+          value: '100',
+          uncertainty: '0.00015',
+          maxError: '0.0005',
+        }),
+      ],
+      'g',
+    )
+    const unfit = buildMassCompositionValue(
+      [
+        item({
+          nominal: '100 g',
+          unit: 'g',
+          value: '100',
+          uncertainty: '0.00017',
+          maxError: '0.0005',
+        }),
+      ],
+      'g',
+      { referenceBasis: 'nominal_tolerance' },
+    )
+
+    expect(fit.warnings).toEqual([])
+    expect(unfit.warnings).toHaveLength(1)
+    expect(unfit.warnings[0]).toContain('100 g')
+    expect(unfit.warnings[0]).toContain('F1')
   })
 
   it('leaves max error null when one item lacks metadata', () => {
     const result = buildMassCompositionValue(
       [item(), item({ standardId: 2, maxError: null })],
       'kg',
+      { referenceBasis: 'nominal_tolerance' },
     )
 
     expect(result.totals.maxError).toBeNull()

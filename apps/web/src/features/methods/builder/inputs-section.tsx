@@ -20,6 +20,7 @@ import { Field } from '@calibra-facil/ui/field'
 import {
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   METHOD_COLUMN_PHASES,
@@ -102,6 +103,13 @@ type MassCompositionOptionSource = (typeof massCompositionOptionSources)[number]
 type MassCompositionQuantityMode = (typeof massCompositionQuantityModes)[number]
 type MassCompositionUncertaintyMode =
   (typeof massCompositionUncertaintyModes)[number]
+type MassCompositionReferenceBasis =
+  (typeof MASS_COMPOSITION_REFERENCE_BASES)[number]
+
+const REFERENCE_BASIS_LABELS = {
+  certificate: msg`Valor do certificado de cada peso, com U/k`,
+  nominal_tolerance: msg`Valor nominal de cada peso, com o erro máximo como limite retangular`,
+} as const satisfies Record<MassCompositionReferenceBasis, MessageDescriptor>
 
 const UNCERTAINTY_MODE_LABELS = {
   expanded_arithmetic: msg`Soma aritmética das incertezas expandidas`,
@@ -906,6 +914,34 @@ function MassCompositionColumnEditor({
           ))}
         </SelectContent>
       </Select>
+      <Select
+        value={column.massComposition?.referenceBasis ?? 'certificate'}
+        onValueChange={(referenceBasis) =>
+          onChange({
+            massComposition: {
+              ...column.massComposition,
+              referenceBasis: toMassCompositionReferenceBasis(referenceBasis),
+            },
+          })
+        }
+      >
+        <SelectTrigger>
+          <span>
+            {i18n._(
+              REFERENCE_BASIS_LABELS[
+                column.massComposition?.referenceBasis ?? 'certificate'
+              ],
+            )}
+          </span>
+        </SelectTrigger>
+        <SelectContent>
+          {MASS_COMPOSITION_REFERENCE_BASES.map((basis) => (
+            <SelectItem key={basis} value={basis}>
+              {i18n._(REFERENCE_BASIS_LABELS[basis])}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {massCompositionTargetFields.map(([targetName, label]) => (
         <Input
           key={targetName}
@@ -1033,6 +1069,12 @@ function toMassCompositionQuantityMode(
     default:
       return 'linear_per_item_then_rss'
   }
+}
+
+function toMassCompositionReferenceBasis(
+  value: unknown,
+): MassCompositionReferenceBasis {
+  return value === 'nominal_tolerance' ? 'nominal_tolerance' : 'certificate'
 }
 
 function toMassCompositionUncertaintyMode(

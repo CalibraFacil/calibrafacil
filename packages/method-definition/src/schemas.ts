@@ -8,6 +8,7 @@ import {
   isPositiveDecimal,
   MASS_COMPOSITION_OPTION_SOURCES,
   MASS_COMPOSITION_QUANTITY_MODES,
+  MASS_COMPOSITION_REFERENCE_BASES,
   MASS_COMPOSITION_UNCERTAINTY_MODES,
   MASS_UNITS,
   DEGREES_OF_FREEDOM_RULES,
@@ -123,6 +124,7 @@ const TableColumnSchema = z
           .optional(),
         uncertaintyMode: z.enum(MASS_COMPOSITION_UNCERTAINTY_MODES).optional(),
         quantityMode: z.enum(MASS_COMPOSITION_QUANTITY_MODES).optional(),
+        referenceBasis: z.enum(MASS_COMPOSITION_REFERENCE_BASES).optional(),
       })
       .strict()
       .optional(),

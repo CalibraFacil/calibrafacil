@@ -21,6 +21,10 @@ import {
   type ExactDecimal,
   type ExactRational,
 } from '@calibra-facil/shared/decimal'
+import {
+  nominalMassInMilligrams,
+  weightFitness,
+} from '@calibra-facil/shared/oiml-r111'
 import { toRecord } from '@calibra-facil/shared/record'
 
 export { convertMassValue, isMassUnit, normalizeMassUnit, type MassUnit }
@@ -41,6 +45,7 @@ export interface MassCompositionConfig {
   targetColumns?: MassCompositionTargetColumns
   uncertaintyMode?: 'expanded_arithmetic' | 'standard_arithmetic'
   quantityMode?: 'linear_per_item_then_rss' | 'profile_linear'
+  referenceBasis?: 'certificate' | 'nominal_tolerance'
 }
 
 export interface MassCompositionItem {
@@ -124,7 +129,10 @@ function exactInTarget(
 export function buildMassCompositionValue(
   items: MassCompositionItem[],
   targetUnit: MassUnit = 'g',
-  config: Pick<MassCompositionConfig, 'quantityMode' | 'uncertaintyMode'> = {},
+  config: Pick<
+    MassCompositionConfig,
+    'quantityMode' | 'uncertaintyMode' | 'referenceBasis'
+  > = {},
 ): MassCompositionValue {
   const warnings: string[] = []
   let certifiedValue: ExactDecimal = DECIMAL_ZERO
@@ -134,6 +142,8 @@ export function buildMassCompositionValue(
   let hasConversionWarning = false
   const quantityMode = config.quantityMode ?? 'linear_per_item_then_rss'
   const uncertaintyMode = config.uncertaintyMode ?? 'standard_arithmetic'
+  const atNominal = config.referenceBasis === 'nominal_tolerance'
+  let nominalSum: ExactDecimal | null = DECIMAL_ZERO
 
   const unsupportedUnits = new Set<string>()
 
@@ -152,6 +162,15 @@ export function buildMassCompositionValue(
     }
 
     const count = exactDecimal(false, BigInt(item.quantity), 0)
+    const nominalMg = nominalMassInMilligrams(item.nominal, item.unit)
+    const nominalInTarget =
+      nominalMg === null
+        ? null
+        : exactInTarget(canonicalDecimalText(nominalMg), 'mg', targetUnit)
+    nominalSum =
+      nominalSum === null || nominalInTarget === null
+        ? null
+        : addDecimals(nominalSum, multiplyDecimals(count, nominalInTarget))
     certifiedValue = addDecimals(
       certifiedValue,
       multiplyDecimals(count, convertedValue),
@@ -233,20 +252,31 @@ export function buildMassCompositionValue(
     return canonicalDecimalText(total)
   }
 
-  const standard = uncertaintyMode === 'standard_arithmetic'
+  warnings.push(...weightFitnessWarnings(items, atNominal))
+  if (atNominal && nominalSum === null && items.length > 0) {
+    warnings.push(
+      t`O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada.`,
+    )
+  }
+
+  const standard = uncertaintyMode === 'standard_arithmetic' && !atNominal
   if (standard && !standardComplete && items.length > 0) {
     warnings.push(
       t`Um peso da composição não tem o fator de abrangência do certificado: a soma das incertezas-padrão não foi calculada.`,
     )
   }
-  const arithmetic = uncertaintyMode === 'expanded_arithmetic'
+  const arithmetic = uncertaintyMode === 'expanded_arithmetic' && !atNominal
   return {
     kind: 'mass_standard_composition',
     targetUnit,
     label: formatMassCompositionLabel(items),
     items,
     totals: {
-      certifiedValue: canonicalDecimalText(certifiedValue),
+      certifiedValue: atNominal
+        ? nominalSum === null
+          ? ''
+          : canonicalDecimalText(nominalSum)
+        : canonicalDecimalText(certifiedValue),
       expandedUncertainty:
         hasConversionWarning || !arithmetic
           ? null
@@ -257,12 +287,39 @@ export function buildMassCompositionValue(
           : canonicalDecimalText(
               decimalOfRational(standardSum, ENGINE_WORKING_PRECISION),
             ),
-      maxError: totalOptional('maxError', t`Erro máximo`),
+      maxError: atNominal ? totalOptional('maxError', t`Erro máximo`) : null,
       drift: totalOptional('drift', t`Deriva`),
       buoyancy: totalOptional('buoyancy', t`Empuxo`),
     },
     warnings,
   }
+}
+
+export function weightFitnessWarnings(
+  items: readonly MassCompositionItem[],
+  atNominal = false,
+): string[] {
+  return items.flatMap((item) => {
+    const fitness = weightFitness({
+      nominal: item.nominal,
+      unit: item.unit,
+      uncertainty: item.uncertainty,
+      coverageFactor: item.coverageFactor,
+      maxError: item.maxError,
+      weightClass: item.profileClass,
+    })
+    if (fitness.kind !== 'exceeds') return []
+    const nominal = item.nominal
+    const weightClass = fitness.weightClass ?? '—'
+    const uncertainty = fitness.uncertaintyAtTwoMg
+    const limit = fitness.limitMg
+    const sentence = t`O peso ${nominal} (classe ${weightClass}) tem incerteza expandida ${uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe (${limit} mg).`
+    return [
+      atNominal
+        ? t`${sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele.`
+        : sentence,
+    ]
+  })
 }
 
 export function collectMassCompositionStandardIds(

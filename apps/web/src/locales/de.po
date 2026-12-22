@@ -2584,6 +2584,10 @@ msgstr "{sent}; {failed} fehlgeschlagen und weiterhin ausgewählt: {firstError}"
 msgid "{sent}; {failed} falhou e segue selecionada."
 msgstr "{sent}; {failed} fehlgeschlagen und weiterhin ausgewählt."
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "{sentence} Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele."
+msgstr "{sentence} Beim Nennwert mit der Fehlergrenze als Grenze verwendet, gilt diese Grenze für es nicht."
+
 #: apps/web/src/features/service-orders/detail-model.tsx
 msgid "{serverMessage}. Atualize a página para ver o estado atual da OS."
 msgstr "{serverMessage}. Laden Sie die Seite neu, um den aktuellen Stand des SA zu sehen."
@@ -30383,6 +30387,14 @@ msgstr "Das Signaturprofil des Labors verlangt einen Zeitstempel: Richten Sie de
 msgid "o perfil de numeração"
 msgstr "am Nummerierungsprofil"
 
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg)."
+msgstr "Das Gewichtsstück {nominal} (Klasse {weightClass}) hat eine erweiterte Messunsicherheit von {uncertainty} mg für k = 2, mehr als ein Drittel der Fehlergrenze der Klasse ({limit} mg)."
+
+#: apps/web/src/features/standards/warnings.ts
+msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
+msgstr "Das Gewichtsstück {nominal} (Klasse {weightClass}) hat eine erweiterte Messunsicherheit von {uncertainty} mg für k = 2, mehr als ein Drittel der Fehlergrenze der Klasse ({limit} mg). Beim Nennwert mit der Fehlergrenze als Grenze verwendet, gilt diese Grenze für es nicht; verwenden Sie den Wert aus dem Kalibrierschein mit seiner Unsicherheit."
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Der geprüfte Punkt. Jeder Punkt des Normals hat eine eigene Regelkarte."
@@ -30919,6 +30931,10 @@ msgstr "Der erwartete Wert in {field} ist keine Dezimalzahl."
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor inteiro já está numa nota de crédito, uma delas ainda em rascunho. Emita ou descarte o rascunho."
 msgstr "Der gesamte Betrag steht bereits in einer Rechnungskorrektur, eine davon noch als Entwurf. Stellen Sie den Entwurf aus oder verwerfen Sie ihn."
+
+#: apps/web/src/features/methods/runtime/mass-composition-utils.ts
+msgid "O valor nominal de um peso da composição não foi lido: a soma dos valores nominais não foi calculada."
+msgstr "Der Nennwert eines Gewichtsstücks der Zusammenstellung konnte nicht gelesen werden: die Summe der Nennwerte wurde nicht berechnet."
 
 #: apps/web/src/features/finance/credit-notes/credit-note-display.ts
 msgid "O valor passa do que ainda resta na linha."
@@ -43476,6 +43492,10 @@ msgstr "Referenzwert {referenceValueText}"
 msgid "Valor de referência é obrigatório"
 msgstr "Referenzwert ist erforderlich"
 
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor do certificado de cada peso, com U/k"
+msgstr "Wert aus dem Kalibrierschein jedes Gewichtsstücks, mit U/k"
+
 #: apps/web/src/features/proficiency-tests/forms.ts
 msgid "valor do laboratório"
 msgstr "Wert des Labors"
@@ -43521,6 +43541,10 @@ msgstr "Wert in Spalte „{columnLabel}“ nicht gelesen: {refusal}."
 #: apps/web/src/features/methods/runtime/paste.ts
 msgid "Valor não numérico na coluna \"{columnLabel}\": \"{trimmed}\"."
 msgstr "Nicht numerischer Wert in Spalte „{columnLabel}“: „{trimmed}“."
+
+#: apps/web/src/features/methods/builder/inputs-section.tsx
+msgid "Valor nominal de cada peso, com o erro máximo como limite retangular"
+msgstr "Nennwert jedes Gewichtsstücks, mit der Fehlergrenze als rechteckige Grenze"
 
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Valor oficial aceito no cadastro fiscal."
