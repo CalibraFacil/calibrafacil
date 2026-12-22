@@ -395,6 +395,7 @@ function methodRecord(product) {
     description: "",
     variableBindings: [],
     pooledRepeatabilities: [],
+    curveFits: [],
     validations: [],
     uncertaintyParams: [],
     certificateContent: { referenceStandards: [], sections: [] },
