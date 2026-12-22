@@ -54,7 +54,6 @@ function publishedVersion(
     status: "PUBLISHED",
     templateKey: template.key,
     templateVersion: template.templateVersion,
-    accreditedScope: false,
     dataFields: definition.dataFields,
     variableBindings: [],
     formulas: definition.formulas,
@@ -126,6 +125,12 @@ function source(
   return {
     labName: "Laboratório Exemplo",
     timeZone: "America/Sao_Paulo",
+    scope: {
+      at: "2026-12-03T12:00:00.000Z",
+      inside: true,
+      reason: "inside",
+      lines: 2,
+    },
     method: VERSION_2,
     previous: VERSION_1,
     previousVersion: 1,
@@ -276,6 +281,48 @@ describe("the validation record of a method version", () => {
     expect(
       renderMethodValidationRecordHtml(other, { language: "en" }),
     ).toContain("The laboratory has not recorded its validation");
+  });
+
+  it("states whether the version is inside the accredited scope as a statement at the time it is generated, from the scope lines and the laboratory's validation", () => {
+    const inside = renderMethodValidationRecordHtml(recordOf(source()), {
+      language: "pt-BR",
+    });
+    expect(inside).toContain(
+      "linhas do escopo vigente que cobrem este método: 2",
+    );
+    expect(inside).toContain("É uma declaração naquele momento");
+    const notValidated = renderMethodValidationRecordHtml(
+      recordOf(
+        source({
+          scope: {
+            at: "2026-12-03T12:00:00.000Z",
+            inside: false,
+            reason: "not_validated",
+            lines: 2,
+          },
+        }),
+      ),
+      { language: "en" },
+    );
+    expect(notValidated).toContain(
+      "validation of this version is not recorded",
+    );
+    for (const language of PRIVACY_DOCUMENT_LANGUAGES) {
+      const html = renderMethodValidationRecordHtml(
+        recordOf(
+          source({
+            scope: {
+              at: "2026-12-03T12:00:00.000Z",
+              inside: false,
+              reason: "no_scope_line",
+              lines: 0,
+            },
+          }),
+        ),
+        { language },
+      );
+      expect(html).not.toContain("no_scope_line");
+    }
   });
 
   it("refuses a version with no review or publication evidence", () => {

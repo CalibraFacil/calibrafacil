@@ -52,7 +52,6 @@ import {
   fillBodyStatement,
   fillMarkLegend,
   markLegendLinesFor,
-  isAccreditationSealEligible,
   resolveAccreditationScheme,
   resolveLabTimeZone,
 } from "@calibra-facil/shared";
@@ -751,14 +750,7 @@ function buildLayoutDataIn(
 
   if (reasons.length > 0 || !coverage.ok) return { ok: false, reasons };
 
-  const accredited =
-    options.accredited ??
-    isAccreditationSealEligible({
-      lab: job.lab,
-      methodAccreditedScope: job.methodSnapshot?.accreditedScope,
-      scopeOverrideJustification: job.scopeOverrideJustification,
-      atDate: new Date(),
-    });
+  const accredited = options.accredited ?? false;
 
   const statesEvaluationGuide =
     accredited &&

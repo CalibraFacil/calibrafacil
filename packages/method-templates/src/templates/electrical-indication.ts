@@ -421,7 +421,6 @@ export const electricalIndicationTemplate = defineTemplate({
   key: "electrical-indication",
   templateVersion: 6,
   discipline: "voltage",
-  defaultAccreditedScope: false,
   citations: ["EURAMET cg-15 v3.0", "EA-4/02 M:2022"],
   assetTypeSlug: DMM_ASSET_TYPE_SLUG,
   source: {

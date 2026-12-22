@@ -233,7 +233,6 @@ async function seedReviewJob(
       methodId: 1,
       methodName: "Calibração de balança",
       methodVersion: 2,
-      accreditedScope: true,
       engineVersion: "1.4.0",
       dataFields: certifiableMethodSnapshot().dataFields,
       variableBindings: [],

@@ -78,7 +78,6 @@ async function seedSnapshot(orgId: string, userId: string, unitId: number) {
       methodId: 0,
       methodName: "M",
       methodVersion: 1,
-      accreditedScope: false,
       dataFields: [],
       variableBindings: [],
       formulas: [],

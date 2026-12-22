@@ -17955,10 +17955,6 @@ msgstr "Scope"
 msgid "escopo acreditado"
 msgstr "accredited scope"
 
-#: apps/web/src/features/methods/record-model.ts
-msgid "Escopo acreditado"
-msgstr "Accredited scope"
-
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Escopo afetado: {unitName}."
 msgstr "Scope affected: {unitName}."

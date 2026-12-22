@@ -355,7 +355,6 @@ export const jobMethodSnapshotSchema = z.object({
   validations: z.array(methodValidationSchema),
   uncertaintyParams: z.array(methodTypeBComponentSchema),
   certificateContent: methodCertificateContentSchema.nullable().optional(),
-  accreditedScope: z.boolean().optional(),
 });
 
 export const certifiedValueSchema = z.object({

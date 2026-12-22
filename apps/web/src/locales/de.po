@@ -17955,10 +17955,6 @@ msgstr "Geltungsbereich"
 msgid "escopo acreditado"
 msgstr "Akkreditierungsumfang"
 
-#: apps/web/src/features/methods/record-model.ts
-msgid "Escopo acreditado"
-msgstr "Akkreditierungsumfang"
-
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Escopo afetado: {unitName}."
 msgstr "Betroffener Bereich: {unitName}."

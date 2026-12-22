@@ -49,7 +49,6 @@ function job(lab: Partial<CertificateJobData["lab"]> = {}): CertificateJobData {
       methodId: 6,
       methodName: "Massa — balança",
       methodVersion: 1,
-      accreditedScope: true,
       dataFields: [
         {
           key: "pontos",

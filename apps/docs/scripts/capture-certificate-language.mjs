@@ -138,7 +138,6 @@ function certificateJob(text) {
       methodId: 6,
       methodName: text.method,
       methodVersion: 4,
-      accreditedScope: true,
       engineVersion: "2.4.0",
       certificateContent: {
         procedureCode: "PC-012",

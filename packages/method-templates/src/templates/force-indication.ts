@@ -466,7 +466,6 @@ export const forceIndicationTemplate = defineTemplate({
   key: "force-indication",
   templateVersion: 6,
   discipline: "force",
-  defaultAccreditedScope: false,
   citations: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],
   assetTypeSlug: FORCE_ASSET_TYPE_SLUG,
   source: {

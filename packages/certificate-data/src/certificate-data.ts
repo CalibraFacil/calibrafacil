@@ -1,7 +1,6 @@
 import {
   accreditationBodyName,
   accreditationNumberText,
-  isAccreditationSealEligible,
   resolveAccreditationScheme,
   resolveLabTimeZone,
   type CalibrationPhaseMode,
@@ -278,7 +277,6 @@ export type MethodSnapshot = {
   formulas?: MethodFormula[];
   measurementModels?: MethodMeasurementModelSnapshot[];
   certificateContent?: MethodCertificateContent | null;
-  accreditedScope?: boolean;
   engineVersion?: string | null;
   methodFingerprint?: string | null;
 };
@@ -360,6 +358,7 @@ export type AssetSnapshot = {
 };
 
 export type BuildCertificateDataOptions = {
+  accredited?: boolean;
   renderAccreditationSeal?: (
     accreditationNumber: string | null | undefined,
   ) => string;
@@ -746,12 +745,7 @@ export function buildCertificateData(
   const calibrationResults = resultRows.filter(
     (row) => row.group === "calibration_result",
   );
-  const certificateAccredited = isAccreditationSealEligible({
-    lab: job.lab,
-    methodAccreditedScope: job.methodSnapshot?.accreditedScope,
-    scopeOverrideJustification: job.scopeOverrideJustification,
-    atDate: new Date(),
-  });
+  const certificateAccredited = options.accredited ?? false;
   const accreditationScheme = resolveAccreditationScheme(job.lab);
   const accreditationNumberFormatted = accreditationNumberText(job.lab);
   const lab = {
@@ -801,7 +795,6 @@ export function buildCertificateData(
     accreditation: {
       accredited: certificateAccredited,
       labActive: job.lab.accreditationActive ?? false,
-      methodAccreditedScope: job.methodSnapshot?.accreditedScope ?? false,
       number: job.lab.accreditationNumber,
       numberFormatted: accreditationNumberFormatted,
       body: job.lab.accreditationBody,

@@ -18,6 +18,16 @@ export const es: MethodValidationRecordMessages = {
     "La plantilla es un borrador escrito y revisado por agentes de IA, sin revisión de un metrólogo; espera la validación del propio laboratorio.",
   noTemplate: "Ninguna: método escrito por el laboratorio",
   accredited: "Dentro del alcance acreditado",
+  scopeStatement: {
+    inside: (at, lines) =>
+      `Sí, el ${at}: líneas del alcance vigente que cubren este método: ${lines}; la validación de esta versión por el laboratorio está registrada. Es una declaración en ese momento; cada calibración se comprueba punto por punto frente al alcance en la emisión.`,
+    lab_not_accredited: (at) =>
+      `No, el ${at}: el laboratorio no tenía acreditación vigente. Es una declaración en ese momento.`,
+    not_validated: (at) =>
+      `No, el ${at}: la validación de esta versión por el laboratorio no está registrada. Es una declaración en ese momento.`,
+    no_scope_line: (at) =>
+      `No, el ${at}: ninguna línea del alcance vigente cubre este método. Es una declaración en ese momento.`,
+  },
   yes: "Sí",
   no: "No",
   basis: "Evidencia registrada",

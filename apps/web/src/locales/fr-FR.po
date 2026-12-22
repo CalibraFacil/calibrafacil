@@ -17955,10 +17955,6 @@ msgstr "Portée"
 msgid "escopo acreditado"
 msgstr "portée accréditée"
 
-#: apps/web/src/features/methods/record-model.ts
-msgid "Escopo acreditado"
-msgstr "Portée d’accréditation"
-
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Escopo afetado: {unitName}."
 msgstr "Portée touchée : {unitName}."

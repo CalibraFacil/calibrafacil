@@ -54,7 +54,6 @@ function job(overrides: Partial<CertificateJobData> = {}): CertificateJobData {
       methodId: 6,
       methodName: "Massa",
       methodVersion: 1,
-      accreditedScope: true,
       dataFields: [
         {
           key: "pontos",

@@ -18,6 +18,16 @@ export const it: MethodValidationRecordMessages = {
     "Il modello è una bozza scritta e revisionata da agenti di IA, senza revisione di un metrologo; attende la validazione del laboratorio stesso.",
   noTemplate: "Nessuno: metodo scritto dal laboratorio",
   accredited: "Nel campo di accreditamento",
+  scopeStatement: {
+    inside: (at, lines) =>
+      `Sì, il ${at}: righe del campo vigente che coprono questo metodo: ${lines}; la validazione di questa versione da parte del laboratorio è registrata. È una dichiarazione in quel momento; ogni taratura è verificata punto per punto rispetto al campo all’emissione.`,
+    lab_not_accredited: (at) =>
+      `No, il ${at}: il laboratorio non aveva un accreditamento vigente. È una dichiarazione in quel momento.`,
+    not_validated: (at) =>
+      `No, il ${at}: la validazione di questa versione da parte del laboratorio non è registrata. È una dichiarazione in quel momento.`,
+    no_scope_line: (at) =>
+      `No, il ${at}: nessuna riga del campo vigente copre questo metodo. È una dichiarazione in quel momento.`,
+  },
   yes: "Sì",
   no: "No",
   basis: "Evidenza registrata",

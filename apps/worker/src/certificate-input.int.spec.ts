@@ -159,9 +159,7 @@ async function seedApprovedJob(
   });
   await db.execute(
     sql`UPDATE calibration_job
-        SET method_snapshot = jsonb_set(method_snapshot, '{accreditedScope}', 'true'),
-            -- Q42: the seal rests on the scope verdict frozen at approval
-            scope_compliance_status = 'PASS',
+        SET scope_compliance_status = 'PASS',
             scope_compliance_findings = '[]'::jsonb
         WHERE id = ${job.jobId}`,
   );
@@ -935,8 +933,7 @@ describe("REQ-CIN-1: parity of the frozen document with the legacy live assembly
     });
     await db.execute(
       sql`UPDATE calibration_job
-          SET method_snapshot = jsonb_set(method_snapshot, '{accreditedScope}', 'true'),
-              scope_compliance_status = 'PASS',
+          SET scope_compliance_status = 'PASS',
               scope_compliance_findings = '[]'::jsonb,
               supersedes_id = ${original.jobId},
               amendment_number = 1,

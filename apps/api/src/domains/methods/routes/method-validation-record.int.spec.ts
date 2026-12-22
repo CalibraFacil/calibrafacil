@@ -36,7 +36,6 @@ async function seedPublishedWeighing(withEvidence: boolean): Promise<{
     status: "PUBLISHED",
     templateKey: template.key,
     templateVersion: template.templateVersion,
-    accreditedScope: false,
     dataFields: definition.dataFields,
     variableBindings: [],
     formulas: definition.formulas,

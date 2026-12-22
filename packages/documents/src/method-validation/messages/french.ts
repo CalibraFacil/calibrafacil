@@ -27,6 +27,16 @@ export function frenchMessages(
       ),
     noTemplate: `Aucun${colon} méthode écrite par le laboratoire`,
     accredited: "Dans la portée d’accréditation",
+    scopeStatement: {
+      inside: (at, lines) =>
+        `Oui, le ${at}${colon} lignes de la portée en vigueur qui couvrent cette méthode${colon} ${lines}${semicolon} la validation de cette version par le laboratoire est enregistrée. C’est une déclaration à ce moment-là${semicolon} chaque étalonnage est vérifié point par point par rapport à la portée à l’émission.`,
+      lab_not_accredited: (at) =>
+        `Non, le ${at}${colon} le laboratoire n’avait pas d’accréditation en vigueur. C’est une déclaration à ce moment-là.`,
+      not_validated: (at) =>
+        `Non, le ${at}${colon} la validation de cette version par le laboratoire n’est pas enregistrée. C’est une déclaration à ce moment-là.`,
+      no_scope_line: (at) =>
+        `Non, le ${at}${colon} aucune ligne de la portée en vigueur ne couvre cette méthode. C’est une déclaration à ce moment-là.`,
+    },
     yes: "Oui",
     no: "Non",
     basis: "Preuve enregistrée",

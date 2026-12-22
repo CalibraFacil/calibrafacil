@@ -77,7 +77,7 @@ async function seedWorld() {
     customerId: ctx.customerId,
     assetId: ast.id,
     serviceId,
-    methodSnapshot: { ...minimalMethodSnapshot(), accreditedScope: false },
+    methodSnapshot: minimalMethodSnapshot(),
     createdBy: ctx.portalUserId,
     performedAt: APPROVED_AT,
     approvedAt: APPROVED_AT,

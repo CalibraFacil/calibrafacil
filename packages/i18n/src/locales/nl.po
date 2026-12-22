@@ -4777,10 +4777,6 @@ msgid "O limite de membros da organização foi atingido."
 msgstr "De limiet voor leden van de organisatie is bereikt."
 
 #: packages/i18n/src/ui-text.generated.ts
-msgid "O método estava marcado como fora do escopo da acreditação."
-msgstr "De methode was gemarkeerd als buiten de accreditatiescope."
-
-#: packages/i18n/src/ui-text.generated.ts
 msgid "O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio"
 msgstr "Reden 01 vraagt de folio fiscal (UUID) van de vervangende CFDI; de andere redenen hebben er geen"
 

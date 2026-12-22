@@ -39,7 +39,6 @@ function source(
       methodId: 3,
       methodName: "Calibração de balança",
       methodVersion: 2,
-      accreditedScope: true,
       engineVersion: "1.4.0",
       methodFingerprint: "fp-123",
       certificateContent: {
@@ -48,7 +47,6 @@ function source(
       },
       formulas: [],
     },
-    methodAccreditedScopeCurrent: null,
     assetSnapshot: null,
     standardsSnapshot: [
       {
@@ -205,13 +203,9 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
     ).toBe(false);
   });
 
-  it("the registered scope decides: a per-method switch or a note no longer changes the seal", () => {
-    const base = source();
+  it("the registered scope decides: a reviewer's note does not change the seal", () => {
     expect(
-      frozen({
-        methodSnapshot: { ...base.methodSnapshot, accreditedScope: false },
-        scopeOverrideJustification: "nota do revisor",
-      }).seal,
+      frozen({ scopeOverrideJustification: "nota do revisor" }).seal,
     ).toMatchObject({ accredited: true, verdict: "inside" });
   });
 
@@ -273,23 +267,6 @@ describe("REQ-CIN-1: the frozen certificate input carries everything the rendere
         frozen({}, { status: "NOT_EVALUATED", findings: [] }),
       ),
     );
-  });
-
-  it("REQ-CIN-1: an old snapshot without the accredited flag falls back to the method's current flag", () => {
-    const { accreditedScope: _flag, ...legacySnapshot } =
-      source().methodSnapshot;
-    expect(
-      frozen({
-        methodSnapshot: legacySnapshot,
-        methodAccreditedScopeCurrent: true,
-      }).job.methodSnapshot.accreditedScope,
-    ).toBe(true);
-    expect(
-      frozen({
-        methodSnapshot: legacySnapshot,
-        methodAccreditedScopeCurrent: null,
-      }).job.methodSnapshot.accreditedScope,
-    ).toBe(false);
   });
 
   it("REQ-CIN-1: a job without an approval instant cannot be frozen", () => {

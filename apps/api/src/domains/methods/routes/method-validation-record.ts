@@ -21,6 +21,7 @@ import {
 } from "../../../middleware/permission";
 import { requestActor } from "../../../middleware/request-actor";
 import type { createRouter } from "../../../server/router";
+import { methodScopeStatement } from "../../quality";
 import { requireLabMethod } from "../method-access";
 import {
   methodValidationRecordData,
@@ -41,7 +42,6 @@ function storedVersion(
     status: row.status,
     templateKey: row.templateKey,
     templateVersion: row.templateVersion,
-    accreditedScope: row.accreditedScope,
     dataFields: row.dataFields,
     variableBindings: row.variableBindings,
     formulas: row.formulas,
@@ -128,6 +128,12 @@ export function mountMethodValidationRecord(
           const template = listTemplates().find(
             (entry) => entry.key === method.templateKey,
           );
+          const scope = await methodScopeStatement(
+            ctx.o,
+            member.organizationId,
+            method.id,
+            new Date(),
+          );
           const outcome = methodValidationRecordData(
             {
               labName: lab?.name ?? "",
@@ -142,6 +148,7 @@ export function mountMethodValidationRecord(
               templateAwaitsValidation:
                 template?.governance?.reviewStatus ===
                 "draft_pending_revalidation",
+              scope,
             },
             methodEngine(),
             (userId) =>

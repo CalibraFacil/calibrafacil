@@ -2130,7 +2130,6 @@ INSERT INTO environmental_limits (
         engineModuleSha256: compiledMethod.engine.moduleSha256,
         publicationEvidence: {},
         ...normalizedMethod,
-        accreditedScope: false,
       }),
       assetSnapshotJson: JSON.stringify({
         assetId: 789,

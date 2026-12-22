@@ -18,6 +18,16 @@ export const ptPT: MethodValidationRecordMessages = {
     "O modelo é um rascunho escrito e revisado por agentes de IA, sem revisão de um metrologista; ele aguarda a validação do próprio laboratório.",
   noTemplate: "Nenhum: método escrito pelo laboratório",
   accredited: "Dentro do escopo acreditado",
+  scopeStatement: {
+    inside: (at, lines) =>
+      `Sim, em ${at}: linhas do escopo em vigor que cobrem este método: ${lines}; a validação desta versão pelo laboratório está registada. É uma declaração nesse momento; cada calibração é verificada ponto a ponto contra o escopo na emissão.`,
+    lab_not_accredited: (at) =>
+      `Não, em ${at}: o laboratório não tinha acreditação em vigor. É uma declaração nesse momento.`,
+    not_validated: (at) =>
+      `Não, em ${at}: a validação desta versão pelo laboratório não está registada. É uma declaração nesse momento.`,
+    no_scope_line: (at) =>
+      `Não, em ${at}: nenhuma linha do escopo em vigor cobre este método. É uma declaração nesse momento.`,
+  },
   yes: "Sim",
   no: "Não",
   basis: "Evidência registada",

@@ -34,7 +34,6 @@ export type TemplateDefinition = {
   key: TemplateKey;
   templateVersion: number;
   discipline: string;
-  defaultAccreditedScope: boolean;
   citations: readonly string[];
   assetTypeSlug: string;
   source: GovernedTemplateSource;
@@ -92,7 +91,6 @@ function templateInLanguage(
     templateVersion: definition.templateVersion,
     discipline: definition.discipline,
     defaultName: localized.name,
-    defaultAccreditedScope: definition.defaultAccreditedScope,
     citations: definition.citations,
     buildDraft: (args) =>
       buildTemplateSourceDraft(

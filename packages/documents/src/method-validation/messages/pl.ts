@@ -18,6 +18,16 @@ export const pl: MethodValidationRecordMessages = {
     "Szablon jest projektem napisanym i sprawdzonym przez agentów AI, bez przeglądu metrologa; czeka na walidację przez samo laboratorium.",
   noTemplate: "Brak: metoda napisana przez laboratorium",
   accredited: "W zakresie akredytacji",
+  scopeStatement: {
+    inside: (at, lines) =>
+      `Tak, ${at}: obowiązujące pozycje zakresu, które obejmują tę metodę: ${lines}; walidacja tej wersji przez laboratorium jest zarejestrowana. To stwierdzenie na ten moment; każde wzorcowanie jest sprawdzane punkt po punkcie względem zakresu przy wystawieniu.`,
+    lab_not_accredited: (at) =>
+      `Nie, ${at}: laboratorium nie miało obowiązującej akredytacji. To stwierdzenie na ten moment.`,
+    not_validated: (at) =>
+      `Nie, ${at}: walidacja tej wersji przez laboratorium nie jest zarejestrowana. To stwierdzenie na ten moment.`,
+    no_scope_line: (at) =>
+      `Nie, ${at}: żadna obowiązująca pozycja zakresu nie obejmuje tej metody. To stwierdzenie na ten moment.`,
+  },
   yes: "Tak",
   no: "Nie",
   basis: "Zapisany dowód",

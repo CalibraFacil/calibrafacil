@@ -114,7 +114,6 @@ async function seedLab(params: {
       methodId: 0,
       methodName: "Metodo",
       methodVersion: 1,
-      accreditedScope: false,
       dataFields: [],
       variableBindings: [],
       formulas: [],

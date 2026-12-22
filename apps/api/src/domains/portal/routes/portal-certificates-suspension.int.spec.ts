@@ -101,7 +101,7 @@ async function seedApprovedCertificate(params: {
     customerId: params.customerId,
     assetId: params.assetId,
     serviceId: params.serviceId,
-    methodSnapshot: { ...minimalMethodSnapshot(), accreditedScope: false },
+    methodSnapshot: minimalMethodSnapshot(),
     status: "APPROVED",
     createdBy: params.createdBy,
     performedAt: now,

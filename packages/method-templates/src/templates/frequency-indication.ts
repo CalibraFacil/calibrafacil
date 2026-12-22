@@ -417,7 +417,6 @@ export const frequencyIndicationTemplate = defineTemplate({
   key: "frequency-indication",
   templateVersion: 5,
   discipline: "frequency",
-  defaultAccreditedScope: false,
   citations: ["EA-4/02 M:2022"],
   assetTypeSlug: TACHOMETER_ASSET_TYPE_SLUG,
   source: {

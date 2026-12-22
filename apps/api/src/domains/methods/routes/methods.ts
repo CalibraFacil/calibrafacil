@@ -702,7 +702,6 @@ mount(
           language: template.language,
           discipline: template.discipline,
           defaultName: template.defaultName,
-          defaultAccreditedScope: template.defaultAccreditedScope,
           assetTypeSlug: def.assetTypeSlug,
           description: def.description ?? "",
           model: governance.model,

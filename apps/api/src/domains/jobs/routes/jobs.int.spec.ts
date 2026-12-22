@@ -816,7 +816,6 @@ function scopeGuardMethodSnapshot(
   options: {
     methodId?: number;
     unresolvableSecondTable?: boolean;
-    accreditedScope?: boolean;
   } = {},
 ): MethodSnapshot {
   const secondTable = options.unresolvableSecondTable === true;
@@ -953,7 +952,6 @@ function scopeGuardMethodSnapshot(
     measurementModels: [],
     validations: [],
     uncertaintyParams: [],
-    accreditedScope: options.accreditedScope ?? true,
   } satisfies Record<string, unknown>;
 }
 
@@ -964,7 +962,6 @@ async function seedScopeGuardWorld(params: {
   reportedU: number;
   point?: number;
   secondPoint?: number;
-  methodAccreditedScope?: boolean;
   lineMethodRootIds?: number[] | null;
   withScopeLines?: boolean;
   rowWithoutUncertainty?: boolean;
@@ -1039,7 +1036,6 @@ async function seedScopeGuardWorld(params: {
     methodSnapshot: scopeGuardMethodSnapshot({
       methodId: method.id,
       unresolvableSecondTable: params.unresolvableSecondTable === true,
-      accreditedScope: params.methodAccreditedScope ?? true,
     }),
     certificateName: `JOB-${params.tagSuffix}`,
     data: {
@@ -1213,13 +1209,12 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
     expect(row?.note).toContain("capacidade declarada");
   });
 
-  it("[HIGH RISK] every point inside the scope is sealed with no confirmation, whatever the old per-method switch said", async () => {
+  it("[HIGH RISK] every point inside the scope is sealed with no confirmation", async () => {
     const world = await seedScopeGuardWorld({
       orgId: "org-seal-pass",
       userId: "user-seal-pass",
       tagSuffix: "seal-pass",
       reportedU: 0.02,
-      methodAccreditedScope: false,
     });
 
     const res = await approveAs("user-seal-pass", "org-seal-pass", world.jobId);

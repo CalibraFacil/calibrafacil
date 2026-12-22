@@ -256,7 +256,6 @@ export type CertificateJobSource = {
   performedAt: Date | string | null;
   approvedAt: Date | string | null;
   methodSnapshot: MethodSnapshot;
-  methodAccreditedScopeCurrent: boolean | null;
   assetSnapshot: AssetSnapshot | null;
   standardsSnapshot: StandardSnapshot[] | null;
   environmentalSnapshot: EnvironmentalSnapshot | null;
@@ -394,13 +393,7 @@ export function assembleCertificateJobData(
       model: source.asset.model,
       manufacturer: source.asset.manufacturer,
     },
-    methodSnapshot: {
-      ...source.methodSnapshot,
-      accreditedScope:
-        source.methodSnapshot.accreditedScope ??
-        source.methodAccreditedScopeCurrent ??
-        false,
-    },
+    methodSnapshot: source.methodSnapshot,
     assetSnapshot: source.assetSnapshot,
     scopeOverrideJustification: source.scopeOverrideJustification,
     standardsSnapshot: source.standardsSnapshot,

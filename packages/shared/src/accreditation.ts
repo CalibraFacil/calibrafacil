@@ -371,20 +371,6 @@ export function getAccreditationStatus(
   return "active";
 }
 
-export type AccreditationSealEligibilityParams = {
-  lab: AccreditationProfile;
-  methodAccreditedScope: boolean | null | undefined;
-  atDate?: Date;
-  scopeOverrideJustification?: string | null;
-  hasExternalProviderResults?: boolean;
-};
-
-export function isAccreditationSealEligible(
-  params: AccreditationSealEligibilityParams,
-): boolean {
-  return eligibilityWithheldReason(params) === null;
-}
-
 export type AccreditationSealScopeEvaluation = {
   status: string;
   findings?: ReadonlyArray<{ kind: string }> | null;
@@ -396,7 +382,6 @@ export type AccreditationSealWithheldReason =
   | "lab_accreditation_inactive"
   | "lab_accreditation_incomplete"
   | "lab_accreditation_expired"
-  | "method_not_in_scope"
   | "method_not_validated"
   | "scope_override"
   | "scope_out_of_scope"
@@ -422,19 +407,6 @@ export type AccreditationSealDecision =
       verdict: ScopeVerdict;
       outsidePointsMarked: false;
     };
-
-function eligibilityWithheldReason(
-  params: AccreditationSealEligibilityParams,
-): AccreditationSealWithheldReason | null {
-  if (params.hasExternalProviderResults === true) {
-    return "external_provider_results";
-  }
-  const labReason = labWithheldReason(params.lab, params.atDate);
-  if (labReason) return labReason;
-  if (params.methodAccreditedScope !== true) return "method_not_in_scope";
-  if (params.scopeOverrideJustification?.trim()) return "scope_override";
-  return null;
-}
 
 function labWithheldReason(
   lab: AccreditationProfile,
@@ -583,9 +555,6 @@ export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
   lab_accreditation_expired: uiText(
     "Sem acreditação: a data de emissão está fora da vigência da acreditação do laboratório.",
   ),
-  method_not_in_scope: uiText(
-    "O método estava marcado como fora do escopo da acreditação.",
-  ),
   method_not_validated: uiText(
     "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação.",
   ),
@@ -651,12 +620,13 @@ export function resolveIssuedAccreditationSeal(params: {
     | { accredited?: unknown; withheldReason?: unknown; verdict?: unknown }
     | null
     | undefined;
-  legacy: AccreditationSealEligibilityParams;
+  lab: AccreditationProfile;
+  atDate?: Date;
 }): {
   accredited: boolean;
   withheldReason: string | null;
   verdict: ScopeVerdict;
-  source: "frozen" | "legacy";
+  source: "frozen" | "unfrozen";
 } {
   const frozen = params.frozenSeal;
   if (frozen && typeof frozen.accredited === "boolean") {
@@ -675,14 +645,12 @@ export function resolveIssuedAccreditationSeal(params: {
       source: "frozen",
     };
   }
-  const legacyReason = eligibilityWithheldReason(params.legacy);
+  const withheldReason =
+    labWithheldReason(params.lab, params.atDate) ?? "scope_not_assessed";
   return {
-    accredited: legacyReason === null,
-    withheldReason: null,
-    verdict: issuedScopeVerdict({
-      accredited: legacyReason === null,
-      withheldReason: legacyReason,
-    }),
-    source: "legacy",
+    accredited: false,
+    withheldReason,
+    verdict: issuedScopeVerdict({ accredited: false, withheldReason }),
+    source: "unfrozen",
   };
 }

@@ -355,7 +355,13 @@ function RecordDocument({
                 ? m.noTemplate
                 : `${method.templateName} · v${method.templateVersion ?? "—"}`,
             ],
-            [m.accredited, method.accreditedScope ? m.yes : m.no],
+            [
+              m.accredited,
+              m.scopeStatement[method.scope.reason](
+                at(method.scope.at),
+                String(method.scope.lines),
+              ),
+            ],
             [
               m.basis,
               `${m.bases[data.evidence.kind]} · ${at(data.evidence.compiledAt)}`,

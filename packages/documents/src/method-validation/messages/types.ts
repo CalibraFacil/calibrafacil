@@ -4,6 +4,7 @@ import type {
   RecordEvaluationKind,
   RecordEvaluationParameter,
   RecordPhase,
+  RecordScopeReason,
 } from "../types.js";
 
 export type MethodValidationRecordMessages = {
@@ -17,6 +18,10 @@ export type MethodValidationRecordMessages = {
   templateAwaits: string;
   noTemplate: string;
   accredited: string;
+  scopeStatement: Record<
+    RecordScopeReason,
+    (at: string, lines: string) => string
+  >;
   yes: string;
   no: string;
   basis: string;

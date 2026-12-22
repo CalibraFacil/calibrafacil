@@ -204,6 +204,12 @@ export type RecordLaboratoryValidation = {
   recordedAt: string;
 };
 
+export type RecordScopeReason =
+  | "inside"
+  | "lab_not_accredited"
+  | "not_validated"
+  | "no_scope_line";
+
 export type MethodValidationRecordData = {
   lab: { name: string };
   timeZone: string;
@@ -214,7 +220,12 @@ export type MethodValidationRecordData = {
     templateName: string | null;
     templateVersion: number | null;
     templateAwaitsValidation: boolean;
-    accreditedScope: boolean;
+    scope: {
+      at: string;
+      inside: boolean;
+      reason: RecordScopeReason;
+      lines: number;
+    };
   };
   evidence: { kind: "publication" | "technical_review"; compiledAt: string };
   identity: {

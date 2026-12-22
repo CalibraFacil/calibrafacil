@@ -4,7 +4,6 @@ import { readPrimaryAccreditation } from "@calibra-facil/db/primary-accreditatio
 import {
   asset,
   calibrationJob,
-  calibrationMethod,
   customer,
   issuedCertificateSnapshot,
   organization,
@@ -42,14 +41,12 @@ export async function findCertificateByVerificationToken(token: string) {
       labName: organization.name,
       methodSnapshot: calibrationJob.methodSnapshot,
       scopeOverrideJustification: calibrationJob.scopeOverrideJustification,
-      serviceMethodAccreditedScope: calibrationMethod.accreditedScope,
     })
     .from(calibrationJob)
     .innerJoin(customer, eq(calibrationJob.customerId, customer.id))
     .innerJoin(asset, eq(calibrationJob.assetId, asset.id))
     .innerJoin(service, eq(calibrationJob.serviceId, service.id))
     .innerJoin(organization, eq(calibrationJob.organizationId, organization.id))
-    .leftJoin(calibrationMethod, eq(service.methodId, calibrationMethod.id))
     .where(
       and(
         eq(calibrationJob.verificationToken, token),

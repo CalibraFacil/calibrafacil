@@ -530,7 +530,6 @@ export const volumeGlasswareTemplate = defineTemplate({
   key: "volume-glassware",
   templateVersion: 5,
   discipline: "volume",
-  defaultAccreditedScope: false,
   citations: ["EURAMET cg-19 v4.1", "ISO 4787:2010", "EA-4/02 M:2022"],
   assetTypeSlug: VOLUME_ASSET_TYPE_SLUG,
   source: {

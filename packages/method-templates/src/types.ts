@@ -111,7 +111,6 @@ export type TemplateModule = {
   templateVersion: number;
   discipline: string;
   defaultName: string;
-  defaultAccreditedScope: boolean;
   citations: readonly string[];
   buildDraft(args?: BuildDraftArgs): MethodDraft;
   productDefinition: TemplateProductDefinition;

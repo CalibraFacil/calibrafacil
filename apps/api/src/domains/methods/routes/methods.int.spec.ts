@@ -207,7 +207,6 @@ async function seedMethod(params: {
         measurementModels: params.measurementModels ?? [],
         coverage: params.coverage ?? null,
         validations: [],
-        accreditedScope: false,
         createdBy: params.createdBy,
         technicalReviewedBy: params.technicalReviewedBy ?? null,
       })
@@ -464,7 +463,6 @@ describe("methodsRouter — GUM method workflow (ISO/IEC 17025)", () => {
         dataFields: MINIMAL_DATA_FIELDS,
         formulas: [],
         validations: [],
-        accreditedScope: false,
       }),
     });
 

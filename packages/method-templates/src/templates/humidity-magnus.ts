@@ -926,7 +926,6 @@ export const humidityMagnusTemplate = defineTemplate({
   key: "humidity-magnus",
   templateVersion: 4,
   discipline: "humidity",
-  defaultAccreditedScope: false,
   citations: [
     "DKD-R 5-8:2019",
     "DOQ-CGCRE-009 rev. 07",

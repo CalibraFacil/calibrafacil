@@ -40,7 +40,6 @@ export type StoredMethodVersion = {
   status: string;
   templateKey: string | null;
   templateVersion: number | null;
-  accreditedScope: boolean;
   dataFields: unknown;
   variableBindings: unknown;
   formulas: unknown;
@@ -71,6 +70,7 @@ export type ValidationRecordSource = {
   events: readonly StoredMethodEvent[];
   templateAwaitsValidation: boolean;
   templateName: string | null;
+  scope: MethodValidationRecordData["method"]["scope"];
 };
 
 const RESULT_FIELDS = [
@@ -778,7 +778,7 @@ export function methodValidationRecordData(
         templateName: source.templateName,
         templateVersion: method.templateVersion,
         templateAwaitsValidation: source.templateAwaitsValidation,
-        accreditedScope: method.accreditedScope,
+        scope: source.scope,
       },
       evidence: {
         kind: evidence.kind,

@@ -15,7 +15,6 @@ import {
   pgTable,
   text,
   timestamp,
-  boolean,
   index,
   uniqueIndex,
   serial,
@@ -41,7 +40,6 @@ export const calibrationMethod = pgTable(
     description: text("description"),
     version: integer("version").default(1).notNull(),
     status: text("status").$type<MethodStatus>().default("DRAFT").notNull(),
-    accreditedScope: boolean("accredited_scope").default(false).notNull(),
     dataFields: jsonb("data_fields").$type<MethodInputField[]>().notNull(),
     variableBindings: jsonb("variable_bindings")
       .$type<MethodVariableBinding[]>()

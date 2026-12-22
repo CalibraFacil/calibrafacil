@@ -59,7 +59,7 @@ async function seedCertificate(options: {
     customerId: ctx.customerId,
     assetId: ast.id,
     serviceId,
-    methodSnapshot: { ...minimalMethodSnapshot(), accreditedScope: true },
+    methodSnapshot: minimalMethodSnapshot(),
     status: "APPROVED",
     createdBy: ctx.portalUserId,
     performedAt: APPROVED_AT,

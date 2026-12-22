@@ -274,7 +274,6 @@ export type MethodSnapshot = {
   validations: MethodValidation[];
   uncertaintyParams: MethodTypeBComponent[];
   certificateContent?: MethodCertificateContent | null;
-  accreditedScope?: boolean;
 };
 
 export type AssetSnapshot = {

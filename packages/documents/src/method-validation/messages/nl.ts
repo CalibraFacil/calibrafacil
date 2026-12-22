@@ -18,6 +18,16 @@ export const nl: MethodValidationRecordMessages = {
     "De sjabloon is een concept, geschreven en beoordeeld door AI-agents, zonder beoordeling door een metroloog; ze wacht op de validatie door het laboratorium zelf.",
   noTemplate: "Geen: door het laboratorium geschreven methode",
   accredited: "Binnen de geaccrediteerde scope",
+  scopeStatement: {
+    inside: (at, lines) =>
+      `Ja, op ${at}: geldende scoperegels die deze methode dekken: ${lines}; de validatie van deze versie door het laboratorium is vastgelegd. Het is een verklaring op dat moment; elke kalibratie wordt bij uitgifte punt voor punt aan de scope getoetst.`,
+    lab_not_accredited: (at) =>
+      `Nee, op ${at}: het laboratorium had geen geldende accreditatie. Het is een verklaring op dat moment.`,
+    not_validated: (at) =>
+      `Nee, op ${at}: de validatie van deze versie door het laboratorium is niet vastgelegd. Het is een verklaring op dat moment.`,
+    no_scope_line: (at) =>
+      `Nee, op ${at}: geen geldende scoperegel dekt deze methode. Het is een verklaring op dat moment.`,
+  },
   yes: "Ja",
   no: "Nee",
   basis: "Vastgelegd bewijs",

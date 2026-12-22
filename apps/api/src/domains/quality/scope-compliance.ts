@@ -11,6 +11,7 @@ import {
   evaluateScopeComplianceWithLines,
   extractScopeEvaluationPoints,
   getAccreditationStatus,
+  isLabDayWithinBounds,
   scopeVerdictOf,
   type ScopeComplianceResult,
   type ScopeVerdict,
@@ -167,4 +168,60 @@ export async function classifyJobScopeCompliance(
       scopeEvaluation: compliance,
     }),
   };
+}
+
+export type MethodScopeStatement = {
+  at: string;
+  inside: boolean;
+  reason: "inside" | "lab_not_accredited" | "not_validated" | "no_scope_line";
+  lines: number;
+};
+
+export async function methodScopeStatement(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+  methodId: number,
+  atDate: Date,
+): Promise<MethodScopeStatement> {
+  const at = atDate.toISOString();
+  const accreditation = await readPrimaryAccreditation(
+    executor,
+    organizationId,
+  );
+  const [lab] = await executor
+    .select({ timeZone: organization.timeZone })
+    .from(organization)
+    .where(eq(organization.id, organizationId))
+    .limit(1);
+  const profile = { ...accreditation, timeZone: lab?.timeZone };
+  if (getAccreditationStatus(profile, atDate) !== "active") {
+    return { at, inside: false, reason: "lab_not_accredited", lines: 0 };
+  }
+  const rootId = await methodRootIdOf(executor, organizationId, methodId);
+  const lines = (
+    await executor
+      .select({
+        methodRootIds: accreditedScopeLine.methodRootIds,
+        validFrom: accreditedScopeLine.validFrom,
+        validUntil: accreditedScopeLine.validUntil,
+      })
+      .from(accreditedScopeLine)
+      .where(eq(accreditedScopeLine.organizationId, organizationId))
+  ).filter(
+    (line) =>
+      isLabDayWithinBounds(
+        line.validFrom,
+        line.validUntil,
+        atDate,
+        lab?.timeZone,
+      ) &&
+      (line.methodRootIds == null ||
+        (rootId !== null && line.methodRootIds.includes(rootId))),
+  ).length;
+  const validated = (
+    await laboratoryValidatedMethodIds(executor, organizationId, [methodId])
+  ).has(methodId);
+  if (!validated) return { at, inside: false, reason: "not_validated", lines };
+  if (lines === 0) return { at, inside: false, reason: "no_scope_line", lines };
+  return { at, inside: true, reason: "inside", lines };
 }

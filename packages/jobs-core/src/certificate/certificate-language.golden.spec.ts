@@ -164,7 +164,6 @@ function goldenJob(
       methodId: 6,
       methodName: "Massa — balança",
       methodVersion: 3,
-      accreditedScope: true,
       engineVersion: "2.4.0",
       methodFingerprint: "mfp-1234",
       certificateContent: {

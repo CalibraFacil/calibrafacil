@@ -1,5 +1,9 @@
 export { createNonConformanceRecord } from "./non-conformances";
-export { classifyJobScopeCompliance } from "./scope-compliance";
+export {
+  classifyJobScopeCompliance,
+  methodScopeStatement,
+  type MethodScopeStatement,
+} from "./scope-compliance";
 export { checkApproverIsAuthorizedSignatory } from "./signatory";
 export {
   capaListCondition,

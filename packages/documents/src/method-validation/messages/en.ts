@@ -18,6 +18,16 @@ export const en: MethodValidationRecordMessages = {
     "The template is a draft written and reviewed by AI agents, with no review by a metrologist; it awaits the laboratory's own validation.",
   noTemplate: "None: a method written by the laboratory",
   accredited: "Within the accredited scope",
+  scopeStatement: {
+    inside: (at, lines) =>
+      `Yes, at ${at}: scope lines in force that cover this method: ${lines}; the laboratory's validation of this version is recorded. It is a statement at that time; each calibration is checked point by point against the scope at issuance.`,
+    lab_not_accredited: (at) =>
+      `No, at ${at}: the laboratory had no accreditation in force. It is a statement at that time.`,
+    not_validated: (at) =>
+      `No, at ${at}: the laboratory's validation of this version is not recorded. It is a statement at that time.`,
+    no_scope_line: (at) =>
+      `No, at ${at}: no scope line in force covers this method. It is a statement at that time.`,
+  },
   yes: "Yes",
   no: "No",
   basis: "Recorded evidence",

@@ -42,7 +42,6 @@ async function seedMethod(params: {
         ]),
         formulas: [],
         validations: [],
-        accreditedScope: false,
         createdBy: params.createdBy,
       })
       .returning({ id: calibrationMethod.id }),
@@ -154,7 +153,6 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
     const [row] = await db
       .select({
         status: calibrationMethod.status,
-        accreditedScope: calibrationMethod.accreditedScope,
         templateKey: calibrationMethod.templateKey,
         templateVersion: calibrationMethod.templateVersion,
       })
@@ -162,7 +160,6 @@ describe("methods router: lifecycle handlers (P2-18d)", () => {
       .where(eq(calibrationMethod.id, created.id));
     expect(row).toEqual({
       status: "DRAFT",
-      accreditedScope: false,
       templateKey: template.key,
       templateVersion: template.templateVersion,
     });

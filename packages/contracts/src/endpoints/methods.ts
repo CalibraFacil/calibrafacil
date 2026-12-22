@@ -157,7 +157,6 @@ const methodTemplateEntrySchema = z.object({
   language: MethodTemplateLanguageSchema,
   discipline: z.string(),
   defaultName: z.string(),
-  defaultAccreditedScope: z.boolean(),
   assetTypeSlug: z.string().optional(),
   description: z.string(),
   model: z.enum(["formulas", "gum_measurement_model"]),

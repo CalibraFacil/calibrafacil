@@ -18,6 +18,16 @@ export const de: MethodValidationRecordMessages = {
     "Die Vorlage ist ein Entwurf, von KI-Agenten geschrieben und geprüft, ohne Prüfung durch einen Metrologen; sie wartet auf die Validierung durch das Laboratorium selbst.",
   noTemplate: "Keine: vom Laboratorium geschriebene Methode",
   accredited: "Im akkreditierten Bereich",
+  scopeStatement: {
+    inside: (at, lines) =>
+      `Ja, am ${at}: geltende Zeilen des Akkreditierungsumfangs, die diese Methode abdecken: ${lines}; die Validierung dieser Version durch das Labor ist erfasst. Es ist eine Aussage zu diesem Zeitpunkt; jede Kalibrierung wird bei der Ausstellung Punkt für Punkt gegen den Umfang geprüft.`,
+    lab_not_accredited: (at) =>
+      `Nein, am ${at}: das Labor hatte keine geltende Akkreditierung. Es ist eine Aussage zu diesem Zeitpunkt.`,
+    not_validated: (at) =>
+      `Nein, am ${at}: die Validierung dieser Version durch das Labor ist nicht erfasst. Es ist eine Aussage zu diesem Zeitpunkt.`,
+    no_scope_line: (at) =>
+      `Nein, am ${at}: keine geltende Zeile des Akkreditierungsumfangs deckt diese Methode ab. Es ist eine Aussage zu diesem Zeitpunkt.`,
+  },
   yes: "Ja",
   no: "Nein",
   basis: "Aufgezeichneter Nachweis",

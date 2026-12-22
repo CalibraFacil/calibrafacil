@@ -96,7 +96,6 @@ function brazilianJob(
       methodId: 6,
       methodName: "Massa — balança",
       methodVersion: 3,
-      accreditedScope: true,
       dataFields: [
         {
           key: "pontos",

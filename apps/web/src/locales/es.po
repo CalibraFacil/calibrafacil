@@ -17955,10 +17955,6 @@ msgstr "Ámbito"
 msgid "escopo acreditado"
 msgstr "alcance acreditado"
 
-#: apps/web/src/features/methods/record-model.ts
-msgid "Escopo acreditado"
-msgstr "Alcance de acreditación"
-
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Escopo afetado: {unitName}."
 msgstr "Alcance afectado: {unitName}."

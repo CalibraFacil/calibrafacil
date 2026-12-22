@@ -99,7 +99,6 @@ async function seedJob(
       methodId: 0,
       methodName: "M",
       methodVersion: 1,
-      accreditedScope: false,
       dataFields: [],
       variableBindings: [],
       formulas: [],

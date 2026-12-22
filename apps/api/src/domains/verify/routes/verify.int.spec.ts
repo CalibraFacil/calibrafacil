@@ -172,7 +172,6 @@ async function seedVerifiableCert(params: {
   status?: JobStatus;
   accreditationActive?: boolean;
   accreditationNumber?: string | null;
-  methodAccreditedScope?: boolean;
   accreditationValidUntil?: Date;
   approvedAt?: Date;
   signatureMetadata?: typeof calibrationJob.$inferInsert.signatureMetadata;
@@ -188,7 +187,6 @@ async function seedVerifiableCert(params: {
     status = "APPROVED",
     accreditationActive = false,
     accreditationNumber = null,
-    methodAccreditedScope = false,
   } = params;
 
   const lab =
@@ -209,10 +207,7 @@ async function seedVerifiableCert(params: {
     customerId: lab.customerId,
     assetId: lab.assetId,
     serviceId: lab.serviceId,
-    methodSnapshot: {
-      ...minimalMethodSnapshot(),
-      accreditedScope: methodAccreditedScope,
-    },
+    methodSnapshot: minimalMethodSnapshot(),
     status,
     verificationToken: token,
     createdBy: userId,
@@ -512,7 +507,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-A-FULL",
       accreditationActive: true,
       accreditationNumber: "9999",
-      methodAccreditedScope: true,
       signatureMetadata: {
         signedAt: "2026-01-02T03:00:00.000Z",
         signerCertificateSerial: "DEADBEEF",
@@ -527,6 +521,7 @@ describe("verifyRouter — real DB, public certificate verification", () => {
         ltvEnabled: true,
       },
     });
+    await freezeSeal(cert, { accredited: true });
 
     const res = await verifyRouter.request(`/${cert.token}`);
     expect(res.status).toBe(200);
@@ -569,7 +564,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-A-NOACC",
       accreditationActive: false,
       accreditationNumber: "9999",
-      methodAccreditedScope: true,
     });
 
     const res = await verifyRouter.request(`/${cert.token}`);
@@ -620,7 +614,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-A-FROZEN-NO",
       accreditationActive: true,
       accreditationNumber: "9999",
-      methodAccreditedScope: true,
     });
     await freezeSeal(cert, {
       accredited: false,
@@ -640,7 +633,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-A-FROZEN-YES",
       accreditationActive: false,
       accreditationNumber: "9999",
-      methodAccreditedScope: false,
     });
     await freezeSeal(cert, { accredited: true });
 
@@ -657,7 +649,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-A-FROZEN-NUM",
       accreditationActive: true,
       accreditationNumber: "9999",
-      methodAccreditedScope: true,
     });
     await freezeSeal(cert, { accredited: true }, "0123");
 
@@ -679,7 +670,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-A-A2LA",
       accreditationActive: true,
       accreditationNumber: "9999",
-      methodAccreditedScope: true,
     });
     await freezeSeal(cert, { accredited: true }, "7486.01", {
       accreditationBodyCode: "a2la",
@@ -701,7 +691,6 @@ describe("verifyRouter — real DB, public certificate verification", () => {
       jobId: "CAL-A-OTHER",
       accreditationActive: true,
       accreditationNumber: "9999",
-      methodAccreditedScope: true,
     });
     await freezeSeal(cert, { accredited: true }, "OEA-17025/12", {
       accreditationBodyCode: "other",
@@ -717,71 +706,18 @@ describe("verifyRouter — real DB, public certificate verification", () => {
     });
   });
 
-  it("Q42: a certificate approved before the decision was frozen keeps the rule it was issued under", async () => {
+  it("a certificate with no decision frozen at issuance carries no seal, whatever the laboratory's accreditation", async () => {
     const cert = await seedVerifiableCert({
       orgId: "org-a",
       token: VALID_UUID_A,
-      jobId: "CAL-A-LEGACY",
+      jobId: "CAL-A-UNFROZEN",
       accreditationActive: true,
       accreditationNumber: "9999",
-      methodAccreditedScope: true,
     });
 
-    expect((await accreditationOf(cert.token)).accredited).toBe(true);
-  });
+    const accreditation = await accreditationOf(cert.token);
 
-  describe.each([
-    {
-      shape: "lab-day anchored end (23:59:59.999 -03:00)",
-      validUntil: new Date("2026-03-06T02:59:59.999Z"),
-    },
-    {
-      shape: "legacy UTC end (23:59:59.999Z)",
-      validUntil: new Date("2026-03-05T23:59:59.999Z"),
-    },
-  ])("accreditation window ending 2026-03-05, $shape", ({ validUntil }) => {
-    it("REQ-CMP-VIG-002: approved at 23:30 -03:00 on the last day keeps the seal", async () => {
-      const cert = await seedVerifiableCert({
-        orgId: "org-a",
-        token: VALID_UUID_A,
-        jobId: "CAL-A-VIG-IN",
-        accreditationActive: true,
-        accreditationNumber: "9999",
-        methodAccreditedScope: true,
-        accreditationValidUntil: validUntil,
-        approvedAt: new Date("2026-03-05T23:30:00-03:00"),
-      });
-
-      const res = await verifyRouter.request(`/${cert.token}`);
-      expect(res.status).toBe(200);
-      const body: unknown = await res.json();
-      if (!isRecord(body) || !isRecord(body.accreditation)) {
-        throw new Error("unexpected body shape");
-      }
-      expect(body.accreditation.accredited).toBe(true);
-      expect(body.accreditation.number).toBe("9999");
-    });
-
-    it("REQ-CMP-VIG-002: approved at 00:30 -03:00 the next day loses the seal", async () => {
-      const cert = await seedVerifiableCert({
-        orgId: "org-a",
-        token: VALID_UUID_A,
-        jobId: "CAL-A-VIG-OUT",
-        accreditationActive: true,
-        accreditationNumber: "9999",
-        methodAccreditedScope: true,
-        accreditationValidUntil: validUntil,
-        approvedAt: new Date("2026-03-06T00:30:00-03:00"),
-      });
-
-      const res = await verifyRouter.request(`/${cert.token}`);
-      expect(res.status).toBe(200);
-      const body: unknown = await res.json();
-      if (!isRecord(body) || !isRecord(body.accreditation)) {
-        throw new Error("unexpected body shape");
-      }
-      expect(body.accreditation.accredited).toBe(false);
-      expect(body.accreditation.number).toBeNull();
-    });
+    expect(accreditation.accredited).toBe(false);
+    expect(accreditation.number).toBeNull();
   });
 });

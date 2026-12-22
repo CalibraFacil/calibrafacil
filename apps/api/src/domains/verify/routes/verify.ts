@@ -130,20 +130,13 @@ export const verifyRouter = createRouter<{ Bindings: R2Env }>()
       frozenSeal: job.frozenSeal,
       frozenAccreditationNumber: job.frozenAccreditationNumber,
       frozenAccreditationBody: job.frozenAccreditationBody,
-      legacy: {
-        lab: {
-          accreditationActive: job.labAccreditationActive,
-          accreditationNumber: job.labAccreditationNumber,
-          accreditationValidFrom: job.labAccreditationValidFrom,
-          accreditationValidUntil: job.labAccreditationValidUntil,
-        },
-        methodAccreditedScope:
-          job.methodSnapshot?.accreditedScope ??
-          job.serviceMethodAccreditedScope ??
-          false,
-        scopeOverrideJustification: job.scopeOverrideJustification,
-        ...(job.approvedAt ? { atDate: job.approvedAt } : {}),
+      lab: {
+        accreditationActive: job.labAccreditationActive,
+        accreditationNumber: job.labAccreditationNumber,
+        accreditationValidFrom: job.labAccreditationValidFrom,
+        accreditationValidUntil: job.labAccreditationValidUntil,
       },
+      ...(job.approvedAt ? { atDate: job.approvedAt } : {}),
     });
 
     return c.json({

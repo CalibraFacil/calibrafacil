@@ -998,7 +998,6 @@ export const UI_TEXT_MESSAGES = [
   msg`O limite de membros da organização foi atingido.`,
   msg`O motivo 01 pede o folio fiscal (UUID) do CFDI que substitui este; os outros motivos não levam folio`,
   msg`O multiplicador da banda de guarda não está entre os valores da ILAC-G8 para esta regra`,
-  msg`O método estava marcado como fora do escopo da acreditação.`,
   msg`O número de acreditação aceita letras, números, espaços e os separadores . , - / ( ) # :`,
   msg`O orçamento precisa de ao menos um item que não seja opcional.`,
   msg`O ponto é o número da linha na tabela do cenário, a partir de 1`,

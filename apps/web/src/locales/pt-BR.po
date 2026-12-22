@@ -17955,10 +17955,6 @@ msgstr "Escopo"
 msgid "escopo acreditado"
 msgstr "escopo acreditado"
 
-#: apps/web/src/features/methods/record-model.ts
-msgid "Escopo acreditado"
-msgstr "Escopo acreditado"
-
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Escopo afetado: {unitName}."
 msgstr "Escopo afetado: {unitName}."

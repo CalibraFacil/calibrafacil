@@ -23,7 +23,6 @@ function issuableMethodSnapshot(methodId: number): MethodSnapshot {
     methodId,
     methodName: "Método de Teste",
     methodVersion: 1,
-    accreditedScope: false,
     dataFields: MethodInputFieldSchema.array().parse([
       {
         key: `${POINTS_TABLE_KEY}_carga_nominal`,
@@ -206,7 +205,6 @@ export async function seedIssuableJob(params: {
         name: `Método ${jobNumber}`,
         version: 1,
         status: "PUBLISHED",
-        accreditedScope: false,
         dataFields: [],
         createdBy: params.userId,
         publishedAt: EPOCH,

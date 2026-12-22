@@ -17955,10 +17955,6 @@ msgstr "Zakres"
 msgid "escopo acreditado"
 msgstr "zakres akredytacji"
 
-#: apps/web/src/features/methods/record-model.ts
-msgid "Escopo acreditado"
-msgstr "Zakres akredytacji"
-
 #: apps/web/src/features/settings/organization-model.ts
 msgid "Escopo afetado: {unitName}."
 msgstr "Dotknięty zakres: {unitName}."

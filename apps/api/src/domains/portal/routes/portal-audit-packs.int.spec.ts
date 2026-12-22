@@ -54,7 +54,6 @@ function minimalMethodSnapshot(): MethodSnapshot {
     methodId: 0,
     methodName: "Método de Teste",
     methodVersion: 1,
-    accreditedScope: false,
     dataFields: [],
     variableBindings: [],
     formulas: [],

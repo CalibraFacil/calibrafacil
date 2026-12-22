@@ -60,7 +60,6 @@ export type ReviewMethodSnapshot = {
   formulas?: ReviewFormula[] | null
   measurementModels?: unknown[] | null
   validations?: unknown[] | null
-  accreditedScope?: boolean | null
 }
 
 export type ReviewStandardSnapshot = {
