@@ -67,7 +67,7 @@ export function mountMethodValidationRecord(
     methodEndpoints.validationRecord,
     async (c, { params, query }) => {
       const member = c.get("member");
-      return await withOrg(
+      const loaded = await withOrg(
         member.organizationId,
         requestActor(c),
         async (ctx) => {
@@ -135,42 +135,43 @@ export function mountMethodValidationRecord(
             method.id,
             new Date(),
           );
-          const outcome = methodValidationRecordData(
-            {
-              labName: lab?.name ?? "",
-              timeZone: memberTimeZone(member),
-              method: storedVersion(method),
-              previous: parent ? storedVersion(parent) : null,
-              previousVersion:
-                parent?.version ??
-                (method.parentId === null ? null : method.version - 1),
-              events,
-              templateName: template?.defaultName ?? method.templateKey ?? null,
-              templateAwaitsValidation:
-                template?.governance?.reviewStatus ===
-                "draft_pending_revalidation",
-              scope,
-            },
-            methodEngine(),
-            (userId) =>
-              people.find((person) => person.id === userId)?.name ?? userId,
-          );
-          if (!outcome.ok) {
-            throw conflict(
-              "method_validation_record_no_evidence",
-              "Esta versão do método ainda não tem evidência de revisão técnica ou de publicação: envie-a para aprovação antes de gerar o registro de validação",
-            );
-          }
-          return {
-            fileName: `validacao-metodo-${method.id}-v${method.version}-${query.language}.html`,
-            language: query.language,
-            html: renderMethodValidationRecordHtml(outcome.data, {
-              language: query.language,
-              labCountry: lab?.country ?? null,
-            }),
-          };
+          return { method, parent, events, lab, people, template, scope };
         },
       );
+      const { method, parent, events, lab, people, template, scope } = loaded;
+      const outcome = methodValidationRecordData(
+        {
+          labName: lab?.name ?? "",
+          timeZone: memberTimeZone(member),
+          method: storedVersion(method),
+          previous: parent ? storedVersion(parent) : null,
+          previousVersion:
+            parent?.version ??
+            (method.parentId === null ? null : method.version - 1),
+          events,
+          templateName: template?.defaultName ?? method.templateKey ?? null,
+          templateAwaitsValidation:
+            template?.governance?.reviewStatus === "draft_pending_revalidation",
+          scope,
+        },
+        methodEngine(),
+        (userId) =>
+          people.find((person) => person.id === userId)?.name ?? userId,
+      );
+      if (!outcome.ok) {
+        throw conflict(
+          "method_validation_record_no_evidence",
+          "Esta versão do método ainda não tem evidência de revisão técnica ou de publicação: envie-a para aprovação antes de gerar o registro de validação",
+        );
+      }
+      return {
+        fileName: `validacao-metodo-${method.id}-v${method.version}-${query.language}.html`,
+        language: query.language,
+        html: renderMethodValidationRecordHtml(outcome.data, {
+          language: query.language,
+          labCountry: lab?.country ?? null,
+        }),
+      };
     },
   );
 
