@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { loadMathEngine, MathEngineError } from "../src/index.ts";
 import type { MathEngine, MathEngineRequest } from "../src/index.ts";
 import { caseRequest } from "./support/case-requests.ts";
-import { comparable, compareError, compareValues, secondOrderRefusal } from "./support/compare.ts";
+import { comparable, compareError, compareValues, convolutionWithheld, secondOrderRefusal } from "./support/compare.ts";
 import type { Difference, SecondOrderContext, Stability } from "./support/compare.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -147,6 +147,7 @@ async function main(): Promise<void> {
   const report: FileReport[] = [];
   const rawReasons = new Map<string, number>();
   const refusalIds: string[] = [];
+  const convolutionIds: string[] = [];
   const started = performance.now();
   let total = 0;
   for (const file of caseFiles()) {
@@ -183,6 +184,9 @@ async function main(): Promise<void> {
         const uc = oracle.result.combinedStandardUncertainty;
         const context: SecondOrderContext = { checked: 0, zeros: 0, ...(exact30 === undefined ? {} : { exact30 }), ...(typeof uc === "string" ? { combinedStandardUncertainty: uc } : {}) };
         compareValues(comparable(got.answer.result), oracle.result, found, "result", context);
+        const convolution = convolutionWithheld(found, oracle.result);
+        found = convolution.rest;
+        for (const where of convolution.withheld) convolutionIds.push(where === "result" ? id : `${id} ${where}`);
         entry.figuresChecked += context.checked;
         entry.figuresZero += context.zeros;
         const reason = secondOrderRefusal(got.answer.diagnostics);
@@ -215,6 +219,7 @@ async function main(): Promise<void> {
     answersDigest: stream.digest("hex"),
     rawReasons: Object.fromEntries(rawReasons),
     refusalIds,
+    convolutionWithheld: convolutionIds,
     files: report.map(({ differing, ...counts }) => ({ ...counts, differing: differing.length })),
     differing: report.flatMap((entry) => entry.differing.map((item) => ({ file: entry.file, ...item }))),
   };
