@@ -5,12 +5,14 @@ use crate::protocol::error::{ErrorCode, Outcome, Params, ProtocolError};
 use crate::protocol::limits::{MAX_RELATIONSHIPS, MAX_TERMS};
 use crate::protocol::reader::Reader;
 use crate::protocol::request::{
-    CoverageFactorRequest, Dof, NormalQuantileRequest, Request, StudentTCdfRequest,
-    StudentTQuantileRequest, TypeARequest, TypeBRequest, WelchSatterthwaiteRequest, WelchTerm,
+    CoverageFactorRequest, Dof, DominantCoverageFactorRequest, DominantDistribution,
+    NormalQuantileRequest, Request, StudentTCdfRequest, StudentTQuantileRequest, TypeARequest,
+    TypeBRequest, WelchSatterthwaiteRequest, WelchTerm,
 };
 
 use super::common::{
-    Budget, check_symbol, dof, dof_rule, open_probability, relationships, required, symbol_path,
+    Budget, check_symbol, dof, dof_rule, non_negative, open_probability, relationships, required,
+    symbol_path,
 };
 use super::model::{observation_series, uncertainty};
 
@@ -71,6 +73,43 @@ pub(super) fn coverage_factor(reader: &mut Reader<'_>) -> Outcome<Request> {
         degrees_of_freedom: degrees_of_freedom.unwrap_or(Dof::Infinite),
         rule: required(reader, rule, "degreesOfFreedomRule")?,
     }))
+}
+
+/// `statistics.dominantCoverageFactor`.
+pub(super) fn dominant_coverage_factor(reader: &mut Reader<'_>) -> Outcome<Request> {
+    let mut distribution = None;
+    let mut probability = None;
+    let mut ratio = None;
+    reader.object(
+        &["distribution", "coverageProbability", "ratio"],
+        |reader, name| {
+            match name {
+                "distribution" => {
+                    let value = reader.string(crate::protocol::limits::MAX_TAG_BYTES)?;
+                    let Some(shape) = DominantDistribution::from_name(&value) else {
+                        return Err(reader.error(
+                            ErrorCode::UnknownVariant,
+                            Params::new()
+                                .text("value", value)
+                                .list("allowed", DominantDistribution::NAMES.iter().copied()),
+                        ));
+                    };
+                    distribution = Some(shape);
+                }
+                "coverageProbability" => probability = Some(open_probability(reader)?),
+                "ratio" => ratio = Some(non_negative(reader)?),
+                _ => return Err(reader.internal("decode.dominantCoverageFactor")),
+            }
+            Ok(())
+        },
+    )?;
+    Ok(Request::StatisticsDominantCoverageFactor(
+        DominantCoverageFactorRequest {
+            distribution: required(reader, distribution, "distribution")?,
+            coverage_probability: required(reader, probability, "coverageProbability")?,
+            ratio: required(reader, ratio, "ratio")?,
+        },
+    ))
 }
 
 /// `statistics.studentTQuantile`.

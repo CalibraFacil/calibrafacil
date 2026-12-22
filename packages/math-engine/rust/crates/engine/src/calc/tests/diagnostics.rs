@@ -159,7 +159,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::DominantNonNormalContribution,
-            r#"{"quantity":"a","distribution":"rectangular","share":"0.9708737864077669902912621359223301","ratio":"0.1732050807568877293527446341505872","coverageFactor":"1.645448267190433428851074024430579"}"#,
+            r#"{"quantity":"a","distribution":"rectangular","share":"0.9708737864077669902912621359223301","ratio":"0.1732050807568877293527446341505872","coverageFactor":"1.645448267190433428851074024430579","convolutionCoverageFactor":"1.674547126064326115734579251373317","distributionFactorCoverage":"0.9396408392826259685566981500586043"}"#,
         ),
         (
             request(

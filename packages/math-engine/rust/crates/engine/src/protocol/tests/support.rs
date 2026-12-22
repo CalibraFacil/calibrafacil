@@ -488,6 +488,14 @@ impl Calculator for Mock {
                     effective_degrees_of_freedom: s("12.5"),
                 }),
             ),
+            Request::StatisticsDominantCoverageFactor(_) => (
+                None,
+                ResultBody::DominantCoverageFactor(crate::protocol::DominantCoverageFactorResult {
+                    convolution_coverage_factor: s("1.75"),
+                    distribution_coverage_factor: s("1.65"),
+                    distribution_factor_coverage: s("0.93"),
+                }),
+            ),
         };
         Ok(Evaluated {
             normal_form,
@@ -639,6 +647,10 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         (
             "curve.fit",
             r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":"2.1"},{"x":2,"y":"3.9"},{"x":3,"y":"6.2"}],"evaluateAt":["2.5"]}}"#.into(),
+        ),
+        (
+            "statistics.dominantCoverageFactor",
+            r#"{"op":"statistics.dominantCoverageFactor","input":{"distribution":"rectangular","coverageProbability":"0.95","ratio":"0.2"}}"#.into(),
         ),
     ]
 }

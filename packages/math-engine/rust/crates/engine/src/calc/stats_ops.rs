@@ -3,7 +3,8 @@
 
 use crate::gum::{self, Site, Term, TermCorrelation, TypeBSource};
 use crate::protocol::{
-    CdfResult, CoverageFactorRequest, CoverageFactorResult, Deviation, Dof, DofRule, Evaluated,
+    CdfResult, CoverageFactorRequest, CoverageFactorResult, Deviation, Dof, DofRule,
+    DominantCoverageFactorRequest, DominantCoverageFactorResult, DominantDistribution, Evaluated,
     NormalQuantileRequest, Outcome, QuantileResult, ResultBody, StudentTCdfRequest,
     StudentTQuantileRequest, TypeARequest, TypeAResult, TypeBRequest, TypeBResult, Uncertainty,
     WelchSatterthwaiteRequest, WelchSatterthwaiteResult, field_path, index_path, internal_error,
@@ -200,6 +201,51 @@ pub fn coverage_factor(request: &CoverageFactorRequest, work: &mut Work) -> Outc
         CoverageFactorResult {
             coverage_factor: text_at(&k.value, path, work)?,
             coverage_degrees_of_freedom,
+        },
+    )))
+}
+
+/// The statistics layer's shape of a dominant distribution.
+#[must_use]
+pub fn shape_of(distribution: DominantDistribution) -> stats::Shape {
+    match distribution {
+        DominantDistribution::Rectangular => stats::Shape::Rectangular,
+        DominantDistribution::Triangular => stats::Shape::Triangular,
+        DominantDistribution::UShaped => stats::Shape::UShaped,
+    }
+}
+
+/// The convolution's coverage factor, the distribution's own and the
+/// coverage the own factor (as written) gives under the convolution, at the
+/// exact ratio `u_R/u_1` (SPEC.md 5).
+pub fn dominant_figures(
+    shape: stats::Shape,
+    p: &Exact,
+    ratio: &Exact,
+    work: &mut Work,
+) -> Result<(Exact, Exact, Exact), crate::real::RealError> {
+    let convolution = stats::convolution_coverage_factor(shape, p, ratio, work)?.value;
+    let own = stats::bounded_coverage_factor(shape, p, work)?.value;
+    let coverage = stats::convolution_coverage(shape, &own, ratio, work)?.value;
+    Ok((convolution, own, coverage))
+}
+
+/// `statistics.dominantCoverageFactor`.
+pub fn dominant_coverage_factor(
+    request: &DominantCoverageFactorRequest,
+    work: &mut Work,
+) -> Outcome<Evaluated> {
+    let path = "input.coverageProbability";
+    let p = exact_at(&request.coverage_probability, path, work)?;
+    let ratio = exact_at(&request.ratio, "input.ratio", work)?;
+    let (convolution, own, coverage) =
+        dominant_figures(shape_of(request.distribution), &p, &ratio, work)
+            .map_err(|error| real_error(&error, path))?;
+    Ok(evaluated(ResultBody::DominantCoverageFactor(
+        DominantCoverageFactorResult {
+            convolution_coverage_factor: text_at(&convolution, path, work)?,
+            distribution_coverage_factor: text_at(&own, path, work)?,
+            distribution_factor_coverage: text_at(&coverage, path, work)?,
         },
     )))
 }

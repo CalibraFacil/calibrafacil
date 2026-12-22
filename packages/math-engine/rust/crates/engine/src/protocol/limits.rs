@@ -4,7 +4,12 @@
 //! step.
 
 /// The version of the contract of SPEC.md that these requests and responses follow.
-pub const CONTRACT_VERSION: &str = "1.3";
+pub const CONTRACT_VERSION: &str = "1.4";
+
+/// The contract an input fingerprint names when its canonical document holds
+/// something contract 1.3 added or changed and nothing whose computation
+/// contract 1.4 changed or added (SPEC.md 9).
+pub const CONTRACT_VERSION_1_3: &str = "1.3";
 
 /// The contract an input fingerprint names when its canonical document holds
 /// something contract 1.2 added to 1.1 and nothing whose computation contract

@@ -98,7 +98,7 @@ pub(super) struct Solved {
 
 /// A 34-digit candidate.
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Candidate {
+pub(super) struct Candidate {
     coef: BigInt,
     exp: i64,
 }
@@ -108,7 +108,15 @@ fn ten_pow(n: usize, work: &mut Work) -> Result<BigInt, RealError> {
 }
 
 impl Candidate {
-    fn up(&self, work: &mut Work) -> Result<Candidate, RealError> {
+    /// A positive rounded value as a candidate.
+    pub(super) fn of(rounded: &rn34::Decimal34) -> Candidate {
+        Candidate {
+            coef: rounded.coefficient().clone(),
+            exp: rounded.exponent(),
+        }
+    }
+
+    pub(super) fn up(&self, work: &mut Work) -> Result<Candidate, RealError> {
         let coef = int::add(&self.coef, &BigInt::one(), work)?;
         if coef == ten_pow(34, work)? {
             return Ok(Candidate {
@@ -122,7 +130,7 @@ impl Candidate {
         })
     }
 
-    fn down(&self, work: &mut Work) -> Result<Candidate, RealError> {
+    pub(super) fn down(&self, work: &mut Work) -> Result<Candidate, RealError> {
         if self.coef == ten_pow(33, work)? {
             return Ok(Candidate {
                 coef: int::sub(&ten_pow(34, work)?, &BigInt::one(), work)?,
@@ -148,14 +156,14 @@ impl Candidate {
     }
 
     /// The boundary above: `(2c + 1)·10^e / 2`.
-    fn upper_boundary(&self, work: &mut Work) -> Result<Pos, RealError> {
+    pub(super) fn upper_boundary(&self, work: &mut Work) -> Result<Pos, RealError> {
         let m = int::add(&int::shl(&self.coef, 1, work)?, &BigInt::one(), work)?;
         Candidate::half(&m, self.exp, work)
     }
 
     /// The boundary below: `(2c − 1)·10^e / 2`, or `(2·10^34 − 1)·10^(e−1)/2`
     /// for `c = 10^33`.
-    fn lower_boundary(&self, work: &mut Work) -> Result<Pos, RealError> {
+    pub(super) fn lower_boundary(&self, work: &mut Work) -> Result<Pos, RealError> {
         if self.coef == ten_pow(33, work)? {
             let m = int::sub(
                 &int::shl(&ten_pow(34, work)?, 1, work)?,
@@ -168,7 +176,7 @@ impl Candidate {
         Candidate::half(&m, self.exp, work)
     }
 
-    fn value(&self, work: &mut Work) -> Result<Exact, RealError> {
+    pub(super) fn value(&self, work: &mut Work) -> Result<Exact, RealError> {
         let scale =
             usize::try_from(self.exp.unsigned_abs()).map_err(|_| internal("a decimal exponent"))?;
         let power = ten_pow(scale, work)?;

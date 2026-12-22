@@ -237,7 +237,7 @@ fn the_operation() {
     let error = crate::protocol::decode_request(br#"{"op":"nope"}"#).unwrap_err();
     assert_eq!(error.params.get_text("value"), Some("nope"));
     assert!(
-        matches!(error.params.get("allowed"), Some(crate::protocol::Param::List(items)) if items.len() == 14)
+        matches!(error.params.get("allowed"), Some(crate::protocol::Param::List(items)) if items.len() == crate::protocol::Operation::ALL.len())
     );
     assert!(
         accepted(r#"{"input":{"observations":[1,2]},"op":"uncertainty.typeA"}"#)

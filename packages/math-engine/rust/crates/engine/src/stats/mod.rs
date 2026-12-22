@@ -98,6 +98,7 @@
 //! `ERR_ROUNDING_UNDECIDED`, `ERR_WORK_EXCEEDED`, `ERR_INTERNAL`.
 
 mod bounded;
+mod convolution;
 mod error;
 mod estimate;
 mod exact;
@@ -119,6 +120,7 @@ use crate::real::ziv::{self, START_BITS};
 use crate::real::{Evaluation, Exact, Function, RealError, Work};
 
 pub use bounded::{Shape, bounded_coverage_factor};
+pub use convolution::{convolution_coverage, convolution_coverage_factor};
 use quantile::{Solved, Target};
 use rounding::{Attempt, End};
 use tail::{Dist, Enclosure, Side};
