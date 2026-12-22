@@ -378,11 +378,13 @@ export const CreateAssetSchema = z.object({
 
 export type CreateAssetInput = z.infer<typeof CreateAssetSchema>;
 
-export const UpdateAssetSchema = CreateAssetSchema.partial().omit({
-  customerId: true,
-  assetTypeId: true,
-  baseMeasurementUnit: true,
-});
+export const UpdateAssetSchema = CreateAssetSchema.partial()
+  .omit({
+    customerId: true,
+    assetTypeId: true,
+    baseMeasurementUnit: true,
+  })
+  .extend({ status: AssetStatusSchema.optional() });
 
 export type UpdateAssetInput = z.infer<typeof UpdateAssetSchema>;
 
@@ -1310,7 +1312,15 @@ export const CreateMethodSchema = z.object({
   certificateContent: MethodCertificateContentSchema.nullable().optional(),
 });
 
-export const UpdateMethodSchema = CreateMethodSchema.partial();
+export const UpdateMethodSchema = CreateMethodSchema.partial().extend({
+  variableBindings: z.array(MethodVariableBindingSchema).optional(),
+  formulas: z.array(MethodFormulaSchema).optional(),
+  measurementModels: z.array(MethodMeasurementModelSchema).optional(),
+  pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).optional(),
+  curveFits: z.array(MethodCurveFitSchema).optional(),
+  validations: z.array(MethodValidationSchema).optional(),
+  uncertaintyParams: z.array(MethodTypeBComponentSchema).optional(),
+});
 
 export const METHOD_TEMPLATE_LANGUAGES = [
   "pt-BR",
@@ -1472,7 +1482,9 @@ export const CreateServiceSchema = z.object({
 
 export type CreateServiceInput = z.infer<typeof CreateServiceSchema>;
 
-export const UpdateServiceSchema = CreateServiceSchema.partial();
+export const UpdateServiceSchema = CreateServiceSchema.partial().extend({
+  isActive: z.boolean().optional(),
+});
 
 export type UpdateServiceInput = z.infer<typeof UpdateServiceSchema>;
 
@@ -1514,7 +1526,11 @@ export const CreateMaterialSchema = z.object({
 
 export type CreateMaterialInput = z.infer<typeof CreateMaterialSchema>;
 
-export const UpdateMaterialSchema = CreateMaterialSchema.partial();
+export const UpdateMaterialSchema = CreateMaterialSchema.partial().extend({
+  unit: z.string().trim().min(1).max(32).optional(),
+  controlsStock: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+});
 
 export type UpdateMaterialInput = z.infer<typeof UpdateMaterialSchema>;
 
@@ -1634,7 +1650,9 @@ export const MassCompositionProfileCreateSchema = z.object({
 });
 
 export const MassCompositionProfileUpdateSchema =
-  MassCompositionProfileCreateSchema.partial();
+  MassCompositionProfileCreateSchema.partial().extend({
+    unit: z.string().trim().min(1, uiText("Unidade é obrigatória")).optional(),
+  });
 
 const ReferenceStandardMetrologyDataSchema = z
   .object({

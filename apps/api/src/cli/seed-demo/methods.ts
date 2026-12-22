@@ -63,8 +63,31 @@ async function setProcedureCode(
     .where(eq(calibrationMethod.id, methodId))
     .limit(1);
   if (!row) throw new Error(`Method ${methodId} vanished`);
-  const current = template.productDefinition.certificateContent;
-  await ctx.api.call("owner", "PUT", `/api/methods/${methodId}`, {
+  await ctx.api.call(
+    "owner",
+    "PUT",
+    `/api/methods/${methodId}`,
+    procedureCodeUpdate(row, key, template),
+  );
+}
+
+export function procedureCodeUpdate(
+  row: Pick<
+    typeof calibrationMethod.$inferSelect,
+    | "assetTypeId"
+    | "name"
+    | "description"
+    | "dataFields"
+    | "variableBindings"
+    | "formulas"
+    | "measurementModels"
+    | "validations"
+    | "uncertaintyParams"
+  >,
+  key: DemoTemplateKey,
+  template: TemplateModule,
+) {
+  return {
     assetTypeId: row.assetTypeId,
     name: row.name,
     description: row.description,
@@ -74,8 +97,11 @@ async function setProcedureCode(
     measurementModels: row.measurementModels,
     validations: row.validations,
     uncertaintyParams: row.uncertaintyParams,
-    certificateContent: { ...current, procedureCode: PROCEDURE_CODES[key] },
-  });
+    certificateContent: {
+      ...template.productDefinition.certificateContent,
+      procedureCode: PROCEDURE_CODES[key],
+    },
+  };
 }
 
 export type MethodIds = Map<DemoTemplateKey, number>;
