@@ -337,6 +337,8 @@ struct Collector {
     evaluated: u64,
     /// The static work of one trial ([`McModel::trial_cost`]).
     trial_cost: u64,
+    /// The most work one trial can do ([`McModel::trial_bound`]).
+    trial_bound: u64,
     /// The work limit of the run: the static work of the trials evaluated
     /// plus what they spent beyond it may not exceed it.
     work_limit: u64,
@@ -373,6 +375,7 @@ impl Collector {
             tally: FailureTally::default(),
             evaluated: 0,
             trial_cost: model.trial_cost(),
+            trial_bound: model.trial_bound(),
             work_limit,
             spent: 0,
             exhausted: false,
@@ -396,6 +399,20 @@ impl Collector {
             .checked_add(count)
             .ok_or(McError::OutOfMemory { trials: count })?;
         for trial in first..end {
+            // A trial starts only when it cannot take the work past the
+            // limit: the static work of the trials so far, what they spent
+            // beyond it, and the most this one can do (SPEC 7). So a run's
+            // work never exceeds its limit, whatever the draws.
+            let before = self
+                .trial_cost
+                .saturating_mul(trial)
+                .saturating_add(workspace.spent);
+            if before.saturating_add(self.trial_bound) > self.work_limit {
+                self.evaluated = trial;
+                self.spent = workspace.spent;
+                self.exhausted = true;
+                return Ok(());
+            }
             match model.trial(seed, trial, &mut workspace) {
                 Ok(value) => self.values.push(value),
                 Err(Fault::Trial(failure)) => self.tally.record(trial, failure),
@@ -404,20 +421,6 @@ impl Collector {
                         what: "the program read a register that does not exist",
                     });
                 }
-            }
-            // The work so far: the static work of the trials evaluated and
-            // what they spent beyond it, a function of the draws alone
-            // (SPEC 7). Past the limit the run stops after this trial.
-            let done = trial.saturating_add(1);
-            let total = self
-                .trial_cost
-                .saturating_mul(done)
-                .saturating_add(workspace.spent);
-            if total > self.work_limit {
-                self.evaluated = done;
-                self.spent = workspace.spent;
-                self.exhausted = true;
-                return Ok(());
             }
         }
         self.evaluated = end;

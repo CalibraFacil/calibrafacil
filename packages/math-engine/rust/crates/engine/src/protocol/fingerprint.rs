@@ -273,6 +273,9 @@ fn monte_carlo_canon(run: &MonteCarlo) -> Canon {
     if let Some(probability) = run.coverage_probability() {
         members.push(("coverageProbability", number(probability)));
     }
+    if let Some(limit) = run.max_work() {
+        members.push(("maxWork", whole(limit)));
+    }
     object(members)
 }
 
@@ -347,7 +350,7 @@ fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, Level) {
         Request::FormulaEvaluateSteps(worksheet) => {
             vec![("values", numbers_by_symbol(&worksheet.values))]
         }
-        Request::ModelEvaluate(model) => {
+        Request::ModelEvaluate(model) | Request::ModelEstimate(model) => {
             let (quantities, uses) = quantities_canon(&model.quantities);
             newer = uses;
             changed = model_changed(
@@ -449,6 +452,9 @@ fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, Level) {
             ]
         }
     };
+    if matches!(request, Request::ModelEstimate(_)) {
+        latest = true;
+    }
     let level = if latest {
         Level::Four
     } else if changed {
@@ -586,7 +592,7 @@ fn input_document(request: &Request, normal_form: Option<&str>) -> Outcome<Canon
         };
         members.push(("formula", Canon::str(normal_form)));
     }
-    if let Request::ModelEvaluate(model) = request {
+    if let Request::ModelEvaluate(model) | Request::ModelEstimate(model) = request {
         let mut options: Vec<(&'static str, Canon)> =
             vec![("secondOrder", Canon::Bool(model.options.second_order))];
         if let Some(run) = &model.options.monte_carlo {
@@ -753,6 +759,7 @@ fn body_matches(operation: Operation, body: &ResultBody) -> bool {
                 Operation::StatisticsDominantCoverageFactor,
                 ResultBody::DominantCoverageFactor(_)
             )
+            | (Operation::ModelEstimate, ResultBody::Estimate(_))
     )
 }
 

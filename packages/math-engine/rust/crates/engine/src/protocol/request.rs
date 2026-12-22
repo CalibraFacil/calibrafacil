@@ -25,17 +25,19 @@ pub enum Operation {
     ModelEvaluateJoint,
     CurveFit,
     StatisticsDominantCoverageFactor,
+    ModelEstimate,
 }
 
 impl Operation {
     /// Every operation, in the order of SPEC.md, section 8.
-    pub const ALL: [Operation; 15] = [
+    pub const ALL: [Operation; 16] = [
         Operation::Info,
         Operation::FormulaCheck,
         Operation::FormulaEvaluate,
         Operation::FormulaEvaluateSteps,
         Operation::ModelEvaluate,
         Operation::ModelEvaluateJoint,
+        Operation::ModelEstimate,
         Operation::CurveFit,
         Operation::UncertaintyTypeA,
         Operation::UncertaintyTypeB,
@@ -57,6 +59,7 @@ impl Operation {
             Operation::FormulaEvaluateSteps => "formula.evaluateSteps",
             Operation::ModelEvaluate => "model.evaluate",
             Operation::ModelEvaluateJoint => "model.evaluateJoint",
+            Operation::ModelEstimate => "model.estimate",
             Operation::CurveFit => "curve.fit",
             Operation::UncertaintyTypeA => "uncertainty.typeA",
             Operation::UncertaintyTypeB => "uncertainty.typeB",
@@ -86,7 +89,10 @@ impl Operation {
     pub const fn has_formula(self) -> bool {
         matches!(
             self,
-            Operation::FormulaCheck | Operation::FormulaEvaluate | Operation::ModelEvaluate
+            Operation::FormulaCheck
+                | Operation::FormulaEvaluate
+                | Operation::ModelEvaluate
+                | Operation::ModelEstimate
         )
     }
 }
@@ -446,6 +452,9 @@ pub enum MonteCarlo {
         trials: u64,
         seed: Option<u64>,
         coverage_probability: Option<Decimal>,
+        /// The run's work limit (`maxWork`), when the request states one
+        /// below `monteCarloWork` (contract 1.4).
+        max_work: Option<u64>,
     },
     /// The adaptive procedure of JCGM 101, 7.9, for `significant_digits` of u(y).
     Adaptive {
@@ -457,6 +466,7 @@ pub enum MonteCarlo {
         max_trials: Option<u64>,
         seed: Option<u64>,
         coverage_probability: Option<Decimal>,
+        max_work: Option<u64>,
     },
 }
 
@@ -466,6 +476,14 @@ impl MonteCarlo {
     pub fn seed(&self) -> Option<u64> {
         match self {
             MonteCarlo::Fixed { seed, .. } | MonteCarlo::Adaptive { seed, .. } => *seed,
+        }
+    }
+
+    /// The run's work limit, if the request states one.
+    #[must_use]
+    pub fn max_work(&self) -> Option<u64> {
+        match self {
+            MonteCarlo::Fixed { max_work, .. } | MonteCarlo::Adaptive { max_work, .. } => *max_work,
         }
     }
 
@@ -833,6 +851,9 @@ pub enum Request {
     ModelEvaluateJoint(Box<JointRequest>),
     CurveFit(Box<FitRequest>),
     StatisticsDominantCoverageFactor(DominantCoverageFactorRequest),
+    /// `model.estimate`: the price of the request's Monte Carlo run, which
+    /// it states as `model.evaluate` would, without running it.
+    ModelEstimate(Box<ModelRequest>),
 }
 
 impl Request {
@@ -857,6 +878,7 @@ impl Request {
             Request::StatisticsDominantCoverageFactor(_) => {
                 Operation::StatisticsDominantCoverageFactor
             }
+            Request::ModelEstimate(_) => Operation::ModelEstimate,
         }
     }
 }

@@ -165,6 +165,8 @@ fn monte_carlo(result: &MonteCarloResult) -> Canon {
         &result.achieved_tolerance,
     );
     members.push(member("seed", text(&result.seed)));
+    members.push(member("work", count(result.work)));
+    members.push(member("workLimit", count(result.work_limit)));
     push_opt(&mut members, "mean", &result.mean);
     push_opt(
         &mut members,
@@ -568,6 +570,22 @@ pub fn body_members(
         ],
         ResultBody::Joint(result) => joint(result, full),
         ResultBody::Fit(result) => fit(result),
+        ResultBody::Estimate(super::response::EstimateResult::Priced {
+            trial_work,
+            trial_work_bound,
+            trials,
+            work_limit,
+            maximum_work,
+        }) => vec![
+            member("trialWork", count(*trial_work)),
+            member("trialWorkBound", count(*trial_work_bound)),
+            member("trials", count(*trials)),
+            member("workLimit", count(*work_limit)),
+            member("maximumWork", count(*maximum_work)),
+        ],
+        ResultBody::Estimate(super::response::EstimateResult::Unavailable(reason)) => {
+            vec![member("unavailable", text(reason))]
+        }
         ResultBody::DominantCoverageFactor(result) => vec![
             member(
                 "convolutionCoverageFactor",

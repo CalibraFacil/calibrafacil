@@ -58,6 +58,7 @@ fn the_model_is_read_into_typed_data() {
             max_trials: Some(2_000_000),
             seed: Some(u64::MAX),
             coverage_probability: None,
+            max_work: None,
         })
     );
     assert!(
@@ -1091,6 +1092,7 @@ fn monte_carlo_options() {
             trials: 1_000_000,
             seed: None,
             coverage_probability: None,
+            max_work: None,
         })
     );
     let Request::ModelEvaluate(adaptive) =
@@ -1105,6 +1107,7 @@ fn monte_carlo_options() {
             max_trials: None,
             seed: None,
             coverage_probability: None,
+            max_work: None,
         })
     );
     expect(
@@ -1185,6 +1188,7 @@ fn monte_carlo_options() {
             trials: 1000,
             seed: Some(u64::MAX),
             coverage_probability: None,
+            max_work: None,
         })
     );
     let off = r#"{"op":"model.evaluate","options":{"secondOrder":false},"input":{"formula":"a","coverageFactor":2,"quantities":{"a":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":1}}}}}"#;

@@ -139,6 +139,7 @@ impl Engine {
             Request::StatisticsDominantCoverageFactor(dominant) => {
                 stats_ops::dominant_coverage_factor(dominant, work)
             }
+            Request::ModelEstimate(model) => model::evaluate(request, model, work),
         }
     }
 }

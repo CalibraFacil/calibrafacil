@@ -883,6 +883,145 @@ fn not_reported(
     None
 }
 
+/// A run built and priced, before its first draw (SPEC 7, PROTOCOL 4.4).
+pub struct Priced {
+    pub model: McModel,
+    terms: Vec<sampled::Term>,
+    normal_marginals: Vec<String>,
+    procedure: Procedure,
+    ndig: u32,
+    /// The cap on trials of an adaptive run (stated or the model's own).
+    trial_cap: Option<u64>,
+    /// The most trials the run can have: a fixed run's trials, an adaptive
+    /// run's cap.
+    pub trials: u64,
+    /// The run's work limit: the request's `maxWork`, else `monteCarloWork`.
+    pub limit: u64,
+}
+
+/// The run of `asked` built from the model and priced: its inputs, its
+/// compiled model (a model binary64 cannot build is `Err`, the run not
+/// reported), its work limit, and the trials it may have; a fixed run, or an
+/// adaptive run's stated cap, that the limit cannot afford is
+/// `ERR_WORK_EXCEEDED` with the most trials this model may have.
+pub fn price(
+    solved: &Solved<'_>,
+    asked: &MonteCarlo,
+    coverage: Probability,
+    work: &mut Work,
+) -> Outcome<Result<Priced, Unavailable>> {
+    let (specs, normal_marginals) = match inputs(solved, work)? {
+        Ok(found) => found,
+        Err(reason) => return Ok(Err(reason)),
+    };
+    let terms = linear_terms(solved)?;
+    let tree = sampled::Sampled::new(solved.formula, terms.clone());
+    let model = match McModel::new(&tree, &specs) {
+        Ok(model) => model,
+        Err(error) => return Ok(Err(mc_outcome(&error)?)),
+    };
+    // The run's work limit: the request's `maxWork`, else `monteCarloWork`.
+    let limit = asked.max_work().unwrap_or(WORK_LIMIT).min(WORK_LIMIT);
+    let within = model.trials_within(limit);
+    let too_dear = || {
+        ProtocolError::new(
+            ErrorCode::WorkExceeded,
+            "options.monteCarlo",
+            Params::new().big_int("maximumTrials", within),
+        )
+    };
+    let (procedure, ndig, trial_cap) = match asked {
+        MonteCarlo::Fixed { trials, .. } => {
+            if model.run_cost(*trials) > limit {
+                return Err(too_dear());
+            }
+            (Procedure::Fixed { trials: *trials }, FIXED_RUN_DIGITS, None)
+        }
+        MonteCarlo::Adaptive {
+            significant_digits,
+            max_trials,
+            ..
+        } => {
+            // A stated cap is the request's and is refused when the work
+            // limit cannot afford it; an absent one is the model's own:
+            // as many trials as the limit allows, at most 10 000 000, which
+            // must still hold the first ten batches.
+            let cap = match max_trials {
+                Some(cap) => {
+                    if model.run_cost(*cap) > limit {
+                        return Err(too_dear());
+                    }
+                    *cap
+                }
+                None => {
+                    let cap = within.min(MC_MAX_TRIALS);
+                    let batch = coverage
+                        .hundred_over_complement()
+                        .unwrap_or(u64::MAX)
+                        .max(crate::mc::MIN_BATCH_TRIALS);
+                    if cap < batch.saturating_mul(crate::mc::DEFAULT_MINIMUM_BATCHES) {
+                        return Err(too_dear());
+                    }
+                    cap
+                }
+            };
+            // JCGM 101 8.2: results that validate a GUM interval are
+            // obtained to δ/5, as far as the cap allows; δ is formed from the
+            // exact GUM u_c, known before the first draw, so that it cannot
+            // jump tenfold when the run's u(y) crosses a power of ten (SPEC
+            // 7). With u_c zero (a first order that vanishes) the run's own
+            // u(y) is the basis, as 7.9.2 has it.
+            let reference = nearest_f64(&solved.gum.combined.combined_standard_uncertainty);
+            let options = AdaptiveOptions {
+                ndig: u32::try_from(*significant_digits)
+                    .map_err(|_| internal_error("calc.mcDigits"))?,
+                max_trials: cap,
+                tolerance_divisor: VALIDATION_DIVISOR,
+                reference_uncertainty: (reference.is_finite() && reference > 0.0)
+                    .then_some(reference),
+                ..AdaptiveOptions::default()
+            };
+            (Procedure::Adaptive(options), options.ndig, Some(cap))
+        }
+    };
+    let trials = match &procedure {
+        Procedure::Fixed { trials } => *trials,
+        Procedure::Adaptive(options) => options.max_trials,
+    };
+    Ok(Ok(Priced {
+        model,
+        terms,
+        normal_marginals,
+        procedure,
+        ndig,
+        trial_cap,
+        trials,
+        limit,
+    }))
+}
+
+/// The price of a run without running it (`model.estimate`, contract 1.4):
+/// the work of one trial and the most one can do, the trials the run may
+/// have, its work limit and the most it can spend, `(trials − 1)` trials'
+/// static work and one trial at its worst; or why no run would be made.
+pub fn estimate(
+    solved: &Solved<'_>,
+    asked: &MonteCarlo,
+    work: &mut Work,
+) -> Outcome<crate::protocol::EstimateResult> {
+    let coverage = probability(solved, asked, work)?;
+    Ok(match price(solved, asked, coverage, work)? {
+        Ok(priced) => crate::protocol::EstimateResult::Priced {
+            trial_work: priced.model.trial_cost(),
+            trial_work_bound: priced.model.trial_bound(),
+            trials: priced.trials,
+            work_limit: priced.limit,
+            maximum_work: priced.model.run_cost(priced.trials),
+        },
+        Err(reason) => crate::protocol::EstimateResult::Unavailable(reason.as_str()),
+    })
+}
+
 /// The run, its diagnostics pushed onto `diagnostics`; `None` when it is not
 /// reported (`DIAG_MONTE_CARLO_UNAVAILABLE`, SPEC 7). In order: the model is
 /// built in binary64 (a literal or an input it cannot hold: `overflow`); the
@@ -946,77 +1085,18 @@ pub fn run(
         }
         None => None,
     };
-    let (specs, normal_marginals) = match inputs(solved, work)? {
-        Ok(found) => found,
+    let Priced {
+        model,
+        terms,
+        normal_marginals,
+        procedure,
+        ndig,
+        trial_cap,
+        limit,
+        ..
+    } = match price(solved, asked, coverage, work)? {
+        Ok(priced) => priced,
         Err(reason) => return Ok(not_reported(reason, diagnostics)),
-    };
-    let terms = linear_terms(solved)?;
-    let tree = sampled::Sampled::new(solved.formula, terms.clone());
-    let model = match McModel::new(&tree, &specs) {
-        Ok(model) => model,
-        Err(error) => return Ok(not_reported(mc_outcome(&error)?, diagnostics)),
-    };
-    let within = model.trials_within(WORK_LIMIT);
-    let too_dear = || {
-        ProtocolError::new(
-            ErrorCode::WorkExceeded,
-            "options.monteCarlo",
-            Params::new().big_int("maximumTrials", within),
-        )
-    };
-    let (procedure, ndig, trial_cap) = match asked {
-        MonteCarlo::Fixed { trials, .. } => {
-            if model.run_cost(*trials) > WORK_LIMIT {
-                return Err(too_dear());
-            }
-            (Procedure::Fixed { trials: *trials }, FIXED_RUN_DIGITS, None)
-        }
-        MonteCarlo::Adaptive {
-            significant_digits,
-            max_trials,
-            ..
-        } => {
-            // A stated cap is the request's and is refused when the work
-            // limit cannot afford it; an absent one is the model's own:
-            // as many trials as the limit allows, at most 10 000 000, which
-            // must still hold the first ten batches.
-            let cap = match max_trials {
-                Some(cap) => {
-                    if model.run_cost(*cap) > WORK_LIMIT {
-                        return Err(too_dear());
-                    }
-                    *cap
-                }
-                None => {
-                    let cap = within.min(MC_MAX_TRIALS);
-                    let batch = coverage
-                        .hundred_over_complement()
-                        .unwrap_or(u64::MAX)
-                        .max(crate::mc::MIN_BATCH_TRIALS);
-                    if cap < batch.saturating_mul(crate::mc::DEFAULT_MINIMUM_BATCHES) {
-                        return Err(too_dear());
-                    }
-                    cap
-                }
-            };
-            // JCGM 101 8.2: results that validate a GUM interval are
-            // obtained to δ/5, as far as the cap allows; δ is formed from the
-            // exact GUM u_c, known before the first draw, so that it cannot
-            // jump tenfold when the run's u(y) crosses a power of ten (SPEC
-            // 7). With u_c zero (a first order that vanishes) the run's own
-            // u(y) is the basis, as 7.9.2 has it.
-            let reference = nearest_f64(&solved.gum.combined.combined_standard_uncertainty);
-            let options = AdaptiveOptions {
-                ndig: u32::try_from(*significant_digits)
-                    .map_err(|_| internal_error("calc.mcDigits"))?,
-                max_trials: cap,
-                tolerance_divisor: VALIDATION_DIVISOR,
-                reference_uncertainty: (reference.is_finite() && reference > 0.0)
-                    .then_some(reference),
-                ..AdaptiveOptions::default()
-            };
-            (Procedure::Adaptive(options), options.ndig, Some(cap))
-        }
     };
     if let Some(reason) = binary64_holds(solved, &terms, ndig, work)? {
         return Ok(not_reported(reason, diagnostics));
@@ -1038,7 +1118,7 @@ pub fn run(
             }),
         }),
     };
-    let report = match model.run_within(&options, WORK_LIMIT) {
+    let report = match model.run_within(&options, limit) {
         Ok(report) => report,
         Err(error) => return Ok(not_reported(mc_outcome(&error)?, diagnostics)),
     };
@@ -1180,6 +1260,8 @@ pub fn run(
         tolerance,
         achieved_tolerance,
         seed: seed.to_string(),
+        work: report.work,
+        work_limit: limit,
         mean: optional(report.mean, "calc.mcMean")?,
         standard_deviation: optional(report.standard_uncertainty, "calc.mcDeviation")?,
         median: six_digits(report.median, "calc.mcMedian")?,

@@ -489,6 +489,16 @@ impl Calculator for Mock {
                     effective_degrees_of_freedom: s("12.5"),
                 }),
             ),
+            Request::ModelEstimate(model) => (
+                Some(model.formula.clone()),
+                ResultBody::Estimate(crate::protocol::EstimateResult::Priced {
+                    trial_work: 56,
+                    trial_work_bound: 56,
+                    trials: 100_000,
+                    work_limit: 500_000_000,
+                    maximum_work: 5_600_000,
+                }),
+            ),
             Request::StatisticsDominantCoverageFactor(_) => (
                 None,
                 ResultBody::DominantCoverageFactor(crate::protocol::DominantCoverageFactorResult {
@@ -648,6 +658,10 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         (
             "curve.fit",
             r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":"2.1"},{"x":2,"y":"3.9"},{"x":3,"y":"6.2"}],"evaluateAt":["2.5"]}}"#.into(),
+        ),
+        (
+            "model.estimate",
+            r#"{"op":"model.estimate","options":{"monteCarlo":{"kind":"fixed","trials":100000,"maxWork":10000000}},"input":{"formula":"a+b","quantities":{"a":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}},"b":{"estimate":"2","uncertainty":{"kind":"rectangular","halfWidth":"0.3"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#.into(),
         ),
         (
             "statistics.dominantCoverageFactor",

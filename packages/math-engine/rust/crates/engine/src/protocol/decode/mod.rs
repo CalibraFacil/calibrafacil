@@ -91,6 +91,7 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
         | Operation::FormulaEvaluate
         | Operation::FormulaEvaluateSteps
         | Operation::ModelEvaluate
+        | Operation::ModelEstimate
         | Operation::ModelEvaluateJoint => &["op", "options", "input"],
         _ => &["op", "input"],
     };
@@ -123,13 +124,28 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
         (Request::FormulaEvaluateSteps(worksheet), Some(Options::Limits(limits))) => {
             worksheet.limits = limits;
         }
-        (Request::ModelEvaluate(model), Some(Options::Model(options))) => model.options = options,
+        (Request::ModelEvaluate(model), Some(Options::Model(options)))
+        | (Request::ModelEstimate(model), Some(Options::Model(options))) => {
+            model.options = options;
+        }
         (Request::ModelEvaluateJoint(joint), Some(Options::Joint(options))) => {
             joint.options = options;
         }
         _ => {}
     }
     if let Request::ModelEvaluate(model) = &request {
+        monte_carlo::check(model)?;
+    }
+    if let Request::ModelEstimate(model) = &request {
+        // The price is of a run: the request states one (PROTOCOL 4.4.2),
+        // found where the request ends.
+        if model.options.monte_carlo.is_none() {
+            return Err(ProtocolError::new(
+                ErrorCode::MissingField,
+                "options.monteCarlo",
+                Params::new().text("field", "monteCarlo"),
+            ));
+        }
         monte_carlo::check(model)?;
     }
     Ok(request)
@@ -161,7 +177,7 @@ fn options_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Options>
             })?;
             Ok(Options::Limits(limits))
         }
-        Operation::ModelEvaluate => {
+        Operation::ModelEvaluate | Operation::ModelEstimate => {
             let mut options = ModelOptions::default();
             reader.object(
                 &["formulaLimits", "secondOrder", "monteCarlo"],
@@ -201,8 +217,9 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
     let mut max_trials = None;
     let mut seed = None;
     let mut probability = None;
+    let mut max_work = None;
     let fields: &'static [&'static str] = if kind == "fixed" {
-        &["kind", "trials", "seed", "coverageProbability"]
+        &["kind", "trials", "seed", "coverageProbability", "maxWork"]
     } else {
         &[
             "kind",
@@ -210,6 +227,7 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
             "maxTrials",
             "seed",
             "coverageProbability",
+            "maxWork",
         ]
     };
     reader.object(fields, |reader, name| {
@@ -221,6 +239,9 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
             "significantDigits" => digits = Some(reader.integer(1, MC_MAX_SIGNIFICANT_DIGITS)?),
             "maxTrials" => max_trials = Some(reader.integer(MC_MIN_TRIALS, MC_MAX_TRIALS)?),
             "seed" => seed = Some(reader.integer(0, u64::MAX)?),
+            "maxWork" => {
+                max_work = Some(reader.integer(1, crate::protocol::limits::MC_WORK_LIMIT)?);
+            }
             "coverageProbability" => {
                 let value = common::open_probability(reader)?;
                 if !monte_carlo::holds(&value) {
@@ -237,6 +258,7 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
             trials: required(reader, trials, "trials")?,
             seed,
             coverage_probability: probability,
+            max_work: max_work.filter(|limit| *limit != crate::protocol::limits::MC_WORK_LIMIT),
         })
     } else {
         Ok(MonteCarlo::Adaptive {
@@ -244,6 +266,7 @@ fn monte_carlo(reader: &mut Reader<'_>) -> Outcome<MonteCarlo> {
             max_trials,
             seed,
             coverage_probability: probability,
+            max_work: max_work.filter(|limit| *limit != crate::protocol::limits::MC_WORK_LIMIT),
         })
     }
 }
@@ -255,6 +278,10 @@ fn input_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Request> {
         Operation::FormulaEvaluate => formula_evaluate(reader),
         Operation::FormulaEvaluateSteps => steps::formula_evaluate_steps(reader),
         Operation::ModelEvaluate => model::model_input(reader),
+        Operation::ModelEstimate => match model::model_input(reader)? {
+            Request::ModelEvaluate(model) => Ok(Request::ModelEstimate(model)),
+            _ => Err(reader.internal("decode.estimate")),
+        },
         Operation::ModelEvaluateJoint => model::joint_input(reader),
         Operation::UncertaintyTypeA => stats::type_a(reader),
         Operation::UncertaintyTypeB => stats::type_b(reader),
