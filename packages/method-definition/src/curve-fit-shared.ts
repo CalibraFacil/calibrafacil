@@ -1,4 +1,7 @@
-import type { DecimalText, FormulaEvaluateStepsInput } from "@calibra-facil/math-engine";
+import type {
+  DecimalText,
+  FormulaEvaluateStepsInput,
+} from "@calibra-facil/math-engine";
 import {
   canonicalDecimalText,
   subtractDecimals,

@@ -199,9 +199,9 @@ describe("aggregates are exact, computed by the engine", () => {
       rows: "3",
       listed: "5",
     });
-    expect(String(execution.outputs.spread_of_mean).startsWith("0.00404145")).toBe(
-      true,
-    );
+    expect(
+      String(execution.outputs.spread_of_mean).startsWith("0.00404145"),
+    ).toBe(true);
   });
 
   it("does not move on to the second row when the first has no value", () => {

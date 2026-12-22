@@ -28,7 +28,5 @@ export function percentText(fraction: string, decimals: number): string | null {
 
 export function writtenText(text: string): string {
   const value = parseDecimal(text);
-  return value === null
-    ? text
-    : localizeDecimalText(plainDecimalText(value));
+  return value === null ? text : localizeDecimalText(plainDecimalText(value));
 }
