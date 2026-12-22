@@ -223,6 +223,8 @@ export const nl: MethodValidationRecordMessages = {
     validated: "gevalideerd",
     conservative: "conservatief (het GUM-interval is het bredere)",
     optimistic: "optimistisch (het GUM-interval is korter)",
+    optimisticTypeA:
+      "optimistisch alleen door de t-verdeling van een type A-evaluatie",
     inconclusive: "niet doorslaggevend",
     notComparable: "geen vergelijking mogelijk",
     incomplete: "onvolledig",
@@ -235,6 +237,39 @@ export const nl: MethodValidationRecordMessages = {
   gumInterval: "Interval y ± U",
   monteCarloInterval: "Monte-Carlo-interval",
   trials: "Trekkingen",
+  toleranceHeading: "Tolerantie δ",
+  endpointsHeading: "Grenzen van y ± U",
+  deltaBasis: {
+    gum: "uit u_c van het GUM-resultaat",
+    secondOrder: "uit u van de tweede-ordebeoordeling",
+    monteCarlo: "uit u(y) van de simulatie (u_c is nul)",
+  },
+  endpointText: (end, direction, difference, state) =>
+    `${end === "low" ? "Onder" : "Boven"}: ${
+      direction === "equal"
+        ? "gelijk"
+        : `${direction === "wider" ? "ruimer" : "krapper"} met ${difference}`
+    }, ${
+      state === "within"
+        ? "binnen δ"
+        : state === "beyond"
+          ? "voorbij δ"
+          : "niet beslist door de trekkingen"
+    }`,
+  typeAQuantity: (symbol, readings, degreesOfFreedom, series) =>
+    series === "observations"
+      ? `${symbol} (${readings} aflezingen, ${degreesOfFreedom} vrijheidsgraden)`
+      : readings === "1"
+        ? `${symbol} (de standaardafwijking van één aflezing, met ${degreesOfFreedom} vrijheidsgraden)`
+        : `${symbol} (een standaardafwijking met ${degreesOfFreedom} vrijheidsgraden, gemiddeld over ${readings} aflezingen)`,
+  typeAExplained: (point, quantities, asNormal) =>
+    `${point}: y ± U blijft alleen door de type A-evaluatie van ${quantities} achter bij het Monte-Carlo-interval. Met dezelfde standaardonzekerheid als normaal verdeelde invoer geeft de simulatie: ${asNormal}.`,
+  typeAReading:
+    "Voor een type A-evaluatie uit weinig aflezingen kent JCGM 101:2008 (6.4.9) een geschaalde en verschoven t-verdeling met n − 1 vrijheidsgraden toe: haar 95 %-interval is veel ruimer dan dat van een normale verdeling met standaardafwijking s/√n, en haar variantie, (n − 1)/(n − 3)·s²/n, bestaat niet bij drie aflezingen of minder. De GUM (4.2.3, G.4), EA-4/02 M:2022 en NIT-DICLA-021, de regels waartegen de accreditatie beoordeelt, nemen u = s/√n en dragen de weinige aflezingen via de effectieve vrijheidsgraden en de dekkingsfactor. De twee documenten verschillen hier bewust, en het certificaat volgt de GUM. Meer aflezingen, of een samengevoegde herhaalbaarheid uit de eigen geschiedenis van het laboratorium met meer vrijheidsgraden (GUM 4.2.4; EA-4/02 M:2022 3.2.2 b), verkleinen het verschil.",
+  typeAConfirmed: (by, at) =>
+    `${by} heeft dit verschil bij de goedkeuring bevestigd, op ${at}.`,
+  typeAUnconfirmed:
+    "Nog niemand heeft dit verschil bij de goedkeuring bevestigd; de goedkeuring vraagt erom.",
   changesTitle:
     "6. Wat er sinds de vorige versie veranderde (ISO/IEC 17025 7.2.2.2 en 7.11.2)",
   firstVersion: "Dit is de eerste versie van de methode.",

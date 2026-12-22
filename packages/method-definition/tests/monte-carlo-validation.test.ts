@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   isDecimalText,
   type DecimalText,
-  type ModelInput,
   type MonteCarloResult,
 } from "@calibra-facil/math-engine";
 
@@ -237,7 +236,7 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
     }
   }, 120_000);
 
-  it("approval: a doubted method needs a current validation; a conservative, inconclusive or not comparable one passes, and an optimistic one is refused", () => {
+  it("approval: a doubted method needs a current validation; a conservative, inconclusive or not comparable one passes, an optimistic one is refused, and one optimistic only by the t distribution of its Type A inputs asks for the confirmation of the approver", () => {
     const draft = method(
       "table_4",
       "x1 + x2 + x3 + x4",
@@ -266,6 +265,9 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
     expect(ask({ ...record, verdict: "inconclusive" })).toBeNull();
     expect(ask({ ...record, verdict: "notComparable" })).toBeNull();
     expect(ask({ ...record, verdict: "optimistic" })).toBe("optimistic");
+    expect(ask({ ...record, verdict: "optimisticTypeA" })).toBe(
+      "type_a_confirmation_required",
+    );
     expect(ask({ ...record, verdict: "incomplete" })).toBe(
       "validation_required",
     );
@@ -373,13 +375,6 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
   });
 });
 
-const QUANTITIES: ModelInput["quantities"] = {
-  x: {
-    estimate: "0",
-    uncertainty: { kind: "standard", standardUncertainty: "1" },
-  },
-};
-
 type Figures<T> = { [K in keyof T]?: T[K] extends DecimalText ? string : T[K] };
 
 function decimal(text: string): DecimalText {
@@ -388,40 +383,24 @@ function decimal(text: string): DecimalText {
 }
 
 function block(
-  interval: { low: string; high: string },
   against?: Figures<NonNullable<MonteCarloResult["againstGum"]>>,
-  spread: { standardDeviation?: string } = { standardDeviation: "1" },
 ): MonteCarloResult {
-  const validation = {
-    dLow: "0",
-    dHigh: "0",
-    delta: "0.05",
-    standardErrorLow: "0.001",
-    standardErrorHigh: "0.001",
-    ...against,
-  };
-  const symmetric = {
-    low: decimal(interval.low),
-    high: decimal(interval.high),
-  };
+  const symmetric = { low: decimal("-2"), high: decimal("2") };
   return {
     trials: decimal("1000000"),
     seed: decimal("1"),
     median: decimal("0"),
     symmetricInterval: symmetric,
     shortestInterval: symmetric,
-    ...(spread.standardDeviation === undefined
-      ? {}
-      : { standardDeviation: decimal(spread.standardDeviation) }),
     ...(against === undefined
       ? {}
       : {
           againstGum: {
-            dLow: decimal(validation.dLow),
-            dHigh: decimal(validation.dHigh),
-            delta: decimal(validation.delta),
-            standardErrorLow: decimal(validation.standardErrorLow),
-            standardErrorHigh: decimal(validation.standardErrorHigh),
+            dLow: decimal(against.dLow ?? "0"),
+            dHigh: decimal(against.dHigh ?? "0"),
+            delta: decimal(against.delta ?? "0.05"),
+            standardErrorLow: decimal(against.standardErrorLow ?? "0.001"),
+            standardErrorHigh: decimal(against.standardErrorHigh ?? "0.001"),
             deltaBasis: against.deltaBasis ?? "gum",
             sideLow: against.sideLow ?? "equal",
             sideHigh: against.sideHigh ?? "equal",
@@ -433,37 +412,23 @@ function block(
   };
 }
 
-function assess(
-  gumInterval: { low: string; high: string },
-  monteCarlo: MonteCarloResult,
-  quantities: ModelInput["quantities"] = QUANTITIES,
-) {
-  return assessMonteCarloRun({
-    request: {
-      formula: "x",
-      quantities,
-      coverageProbability: "0.95",
-      degreesOfFreedomRule: "fractional",
-    },
-    gumInterval,
-    monteCarlo,
-  });
-}
-
-describe("the direction of a Monte Carlo validation, read from the two intervals of the record", () => {
-  const gum = { low: "-2", high: "2" };
-
+describe("the outcome of a Monte Carlo validation, read from the engine's side and state of each endpoint", () => {
   it("a GUM interval that contains the Monte Carlo one beyond δ is conservative", () => {
     expect(
-      assess(
-        gum,
-        block(
-          { low: "-1.9", high: "1.9" },
-          { dLow: "0.1", dHigh: "0.1", verdict: "notValidated" },
-        ),
+      assessMonteCarloRun(
+        block({
+          dLow: "0.1",
+          dHigh: "0.1",
+          sideLow: "outside",
+          sideHigh: "outside",
+          stateLow: "beyond",
+          stateHigh: "beyond",
+          verdict: "notValidated",
+        }),
       ),
     ).toEqual({
       outcome: "conservative",
+      deltaBasis: "gum",
       low: { direction: "wider", difference: "0.1", state: "beyond" },
       high: { direction: "wider", difference: "0.1", state: "beyond" },
     });
@@ -471,12 +436,16 @@ describe("the direction of a Monte Carlo validation, read from the two intervals
 
   it("a GUM interval shorter at one end beyond δ is optimistic, whatever the other end does", () => {
     expect(
-      assess(
-        gum,
-        block(
-          { low: "-1.9", high: "2.1" },
-          { dLow: "0.1", dHigh: "0.1", verdict: "notValidated" },
-        ),
+      assessMonteCarloRun(
+        block({
+          dLow: "0.1",
+          dHigh: "0.1",
+          sideLow: "outside",
+          sideHigh: "inside",
+          stateLow: "beyond",
+          stateHigh: "beyond",
+          verdict: "notValidated",
+        }),
       ),
     ).toMatchObject({
       outcome: "optimistic",
@@ -487,17 +456,16 @@ describe("the direction of a Monte Carlo validation, read from the two intervals
 
   it("wider at one end beyond δ and shorter at the other within the run's own error is inconclusive", () => {
     expect(
-      assess(
-        gum,
-        block(
-          { low: "-1.9", high: "2.04" },
-          {
-            dLow: "0.1",
-            dHigh: "0.04",
-            standardErrorHigh: "0.01",
-            verdict: "notValidated",
-          },
-        ),
+      assessMonteCarloRun(
+        block({
+          dLow: "0.1",
+          dHigh: "0.04",
+          sideLow: "outside",
+          sideHigh: "inside",
+          stateLow: "beyond",
+          stateHigh: "undecided",
+          verdict: "notValidated",
+        }),
       ),
     ).toMatchObject({
       outcome: "inconclusive",
@@ -507,17 +475,14 @@ describe("the direction of a Monte Carlo validation, read from the two intervals
 
   it("wider at one end beyond δ and wider within the run's own error at the other stays conservative", () => {
     expect(
-      assess(
-        gum,
-        block(
-          { low: "-1.9", high: "1.96" },
-          {
-            dLow: "0.1",
-            dHigh: "0.04",
-            standardErrorHigh: "0.01",
-            verdict: "notValidated",
-          },
-        ),
+      assessMonteCarloRun(
+        block({
+          sideLow: "outside",
+          sideHigh: "outside",
+          stateLow: "beyond",
+          stateHigh: "undecided",
+          verdict: "notValidated",
+        }),
       ),
     ).toMatchObject({
       outcome: "conservative",
@@ -525,84 +490,36 @@ describe("the direction of a Monte Carlo validation, read from the two intervals
     });
   });
 
-  it("the engine's verdict decides each endpoint's state where the record's six digits would not", () => {
+  it("shorter at both ends within the run's own error of δ is inconclusive, and the engine's states are kept as they are", () => {
     expect(
-      assess(
-        gum,
-        block(
-          { low: "-2.05", high: "2.05" },
-          { dLow: "0.05", dHigh: "0.05", verdict: "notValidated" },
-        ),
+      assessMonteCarloRun(
+        block({
+          sideLow: "inside",
+          sideHigh: "inside",
+          stateLow: "undecided",
+          stateHigh: "undecided",
+          verdict: "inconclusive",
+        }),
       ),
     ).toMatchObject({
-      outcome: "optimistic",
-      low: { state: "beyond" },
-      high: { state: "beyond" },
+      outcome: "inconclusive",
+      low: { direction: "shorter", state: "undecided" },
+      high: { direction: "shorter", state: "undecided" },
     });
-    expect(
-      assess(
-        gum,
-        block(
-          { low: "-2.1", high: "2.1" },
-          { dLow: "0.1", dHigh: "0.1", verdict: "inconclusive" },
-        ),
-      ),
-    ).toMatchObject({ outcome: "inconclusive" });
   });
 
-  it("a difference the record's digits cannot place on either side is not comparable", () => {
+  it("states the basis the engine formed δ from", () => {
     expect(
-      assess(
-        { low: "100000.004", high: "100000.012" },
-        block(
-          { low: "100000", high: "100000" },
-          {
-            dLow: "0.004",
-            dHigh: "0.004",
-            delta: "0.0005",
-            standardErrorLow: "0",
-            standardErrorHigh: "0",
-            verdict: "notValidated",
-          },
-        ),
-      ),
-    ).toMatchObject({
+      assessMonteCarloRun(block({ deltaBasis: "monteCarlo" })),
+    ).toMatchObject({ outcome: "validated", deltaBasis: "monteCarlo" });
+  });
+
+  it("only a run with no comparison at all, where neither the GUM result nor the run has a spread to form δ from, is not comparable", () => {
+    expect(assessMonteCarloRun(block())).toEqual({
       outcome: "notComparable",
-      reason: "directionUnresolved",
+      deltaBasis: null,
+      low: null,
+      high: null,
     });
-  });
-
-  it("a repeatability from three readings leaves the output with no standard deviation: not comparable, naming the quantity, with the endpoints measured but not judged", () => {
-    expect(
-      assess(gum, block({ low: "-2.5", high: "1.5" }, undefined, {}), {
-        ...QUANTITIES,
-        r: { uncertainty: { kind: "typeA", observations: ["1", "2", "3"] } },
-        s: {
-          estimate: "0",
-          degreesOfFreedom: "2",
-          uncertainty: { kind: "standard", standardUncertainty: "1" },
-        },
-        b: {
-          estimate: "0",
-          degreesOfFreedom: "1",
-          uncertainty: { kind: "rectangular", halfWidth: "1" },
-        },
-      }),
-    ).toEqual({
-      outcome: "notComparable",
-      reason: "noStandardDeviation",
-      quantities: ["r", "s"],
-      low: { direction: "shorter", difference: "0.5", state: null },
-      high: { direction: "wider", difference: "0.5", state: null },
-    });
-  });
-
-  it("an output with no spread is not comparable", () => {
-    expect(
-      assess(
-        gum,
-        block({ low: "0", high: "0" }, undefined, { standardDeviation: "0" }),
-      ),
-    ).toMatchObject({ outcome: "notComparable", reason: "zeroSpread" });
   });
 });

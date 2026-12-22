@@ -56,6 +56,7 @@ import {
 } from '@calibra-facil/ui/alert-dialog'
 import type { ActionPanelAction } from '@calibra-facil/ui/action-panel'
 import { Button } from '@calibra-facil/ui/button'
+import { Checkbox } from '@calibra-facil/ui/checkbox'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -84,6 +85,7 @@ import {
   normalTakenCorrelations,
   declaresMeasurementModels,
   firstOrderInDoubt,
+  typeAConfirmationNeeded,
   measurementModelLabels,
   readMonteCarloValidation,
 } from '@/features/methods/monte-carlo-model'
@@ -113,8 +115,11 @@ export function MethodDetailPage({ id }: { id: string }) {
     step: PendingSign
     open: boolean
   } | null>(null)
-  const closePendingSign = () =>
+  const [typeAConfirmed, setTypeAConfirmed] = useState(false)
+  const closePendingSign = () => {
+    setTypeAConfirmed(false)
     setPendingSign((current) => (current ? { ...current, open: false } : null))
+  }
   const [returnOpen, setReturnOpen] = useState(false)
   const [returnReason, setReturnReason] = useState('')
   const focusTitleOnClose = useRef(false)
@@ -168,11 +173,11 @@ export function MethodDetailPage({ id }: { id: string }) {
   })
 
   const qualityApproveMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (confirmsTypeADistribution: boolean) => {
       if (!method) throw new Error(t`Método não carregado`)
       return calibraApi.methods.qualityApprove({
         params: { id: method.id ?? id },
-        body: {},
+        body: confirmsTypeADistribution ? { confirmsTypeADistribution } : {},
       })
     },
     onSuccess: () => {
@@ -464,6 +469,11 @@ export function MethodDetailPage({ id }: { id: string }) {
     (method.status === 'PENDING_APPROVAL' ||
       method.status === 'TECHNICAL_REVIEWED')
   const normalTaken = normalTakenCorrelations(method.publicationEvidence)
+  const needsTypeAConfirmation = typeAConfirmationNeeded(
+    monteCarloValidation,
+    method.methodFingerprint,
+    firstOrderInDoubt(method.publicationEvidence),
+  )
   const correlatedModels = measurementModelLabels(
     method.compiledMethod,
     normalTaken.map(({ key }) => key),
@@ -629,8 +639,31 @@ export function MethodDetailPage({ id }: { id: string }) {
         description={t`A revisão v${version} é publicada e passa a ser oferecida em novas calibrações. Ela deixa de poder ser editada: mudanças exigem uma nova revisão. A aprovação fica registrada com o seu nome e a data.`}
         confirmLabel={t`Aprovar e publicar`}
         pending={qualityApproveMutation.isPending}
-        onConfirm={() => qualityApproveMutation.mutate()}
-      />
+        confirmDisabled={needsTypeAConfirmation && !typeAConfirmed}
+        onConfirm={() =>
+          qualityApproveMutation.mutate(
+            needsTypeAConfirmation && typeAConfirmed,
+          )
+        }
+      >
+        {needsTypeAConfirmation ? (
+          <label className="flex items-start gap-3 text-sm">
+            <Checkbox
+              className="mt-0.5"
+              checked={typeAConfirmed}
+              onCheckedChange={(checked) => setTypeAConfirmed(Boolean(checked))}
+            />
+            <span>
+              <span className="font-medium">
+                {t`Confirmo o intervalo do GUM onde a validação por Monte Carlo o achou mais curto só pela distribuição t de uma avaliação Tipo A`}
+              </span>
+              <span className="text-muted-foreground block">
+                {t`Li a diferença na seção Validação por Monte Carlo. O certificado segue o GUM, como pedem os guias de acreditação; a confirmação fica registrada com o seu nome e a data no registro de validação do método.`}
+              </span>
+            </span>
+          </label>
+        ) : null}
+      </ConfirmActionDialog>
       <ConfirmActionDialog
         open={pendingSign?.open === true && pendingSign.step === 'archive'}
         onOpenChange={(open) => {

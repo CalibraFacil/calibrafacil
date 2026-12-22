@@ -15,9 +15,11 @@ import { TableFrame } from '@calibra-facil/ui/table-frame'
 
 import { RecordSection } from '@/components/record/record-section'
 import {
+  deltaBasisText,
   monteCarloVerdictPresentation,
   runFigure,
   shareOfExpandedUncertainty,
+  typeAExplanation,
   type MonteCarloEndpointView,
   type MonteCarloRunView,
   type MonteCarloValidationView,
@@ -62,8 +64,6 @@ function directionText(run: MonteCarloRunView, end: MonteCarloEndpointView) {
   switch (end.direction) {
     case 'equal':
       return t`Iguais`
-    case 'unresolved':
-      return t`${amount}, sentido não legível`
     case 'wider':
       return share === null
         ? t`${amount} mais largo`
@@ -83,8 +83,6 @@ function stateText(state: MonteCarloEndpointView['state']) {
       return t`não decidido pelo sorteio`
     case 'beyond':
       return t`além de δ`
-    case null:
-      return t`sem tolerância: medido, não julgado`
   }
 }
 
@@ -92,7 +90,10 @@ function toleranceText(run: MonteCarloRunView) {
   if (run.delta === null) return null
   const delta = withUnit(runFigure(run, run.delta), run.unit)
   const share = shareOfExpandedUncertainty(run, run.delta)
-  return share === null ? delta : t`${delta} (${share} % de U)`
+  const figure = share === null ? delta : t`${delta} (${share} % de U)`
+  return run.deltaBasis === null
+    ? figure
+    : `${figure}, ${deltaBasisText(run.deltaBasis)}`
 }
 
 function EndpointLine({
@@ -234,7 +235,7 @@ export function MonteCarloValidationSection({
                 {presentation.meaning}
               </p>
               <p className="text-muted-foreground max-w-3xl text-pretty text-sm">
-                {t`Feita em ${formatInstant(validation.ranAt, 'date-time')}, com o motor ${validation.engineVersion}. A tolerância δ é meia unidade no último de ${validation.significantDigits} algarismos significativos de u(y), tantos quantos o certificado imprime para U; a tabela a mostra na unidade da grandeza e como fração de U, e diz em cada extremo para que lado y ± U difere.`}
+                {t`Feita em ${formatInstant(validation.ranAt, 'date-time')}, com o motor ${validation.engineVersion}. A tolerância δ é meia unidade no último de ${validation.significantDigits} algarismos significativos da incerteza-padrão do resultado comparado, tantos quantos o certificado imprime para U; a tabela a mostra na unidade da grandeza e como fração de U, diz de qual incerteza foi formada, e diz em cada extremo para que lado y ± U difere e se o sorteio decide a diferença.`}
               </p>
             </div>
           ) : null}
@@ -272,6 +273,11 @@ export function MonteCarloValidationSection({
                           {trialsText(run.trials)}
                         </span>
                       )}
+                      {run.typeA !== null && run.typeA.length > 0 ? (
+                        <span className="text-muted-foreground max-w-xs text-pretty text-xs">
+                          {typeAExplanation(run.typeA)}
+                        </span>
+                      ) : null}
                       {run.problem ? (
                         <span className="text-muted-foreground max-w-xs text-pretty text-xs">
                           {run.problem}

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  assessMonteCarloRun,
   compileMethodDraft,
   firstOrderDoubts,
   monteCarloApprovalProblem,
+  monteCarloRunOutcomeKind,
+  monteCarloSlots,
   runMonteCarloValidation,
   type MethodDraft,
   type MethodPreviewResult,
-  type MonteCarloRunAssessment,
+  type MonteCarloRunOutcomeKind,
+  type MonteCarloRunRecord,
 } from "@calibra-facil/method-definition";
 import { isDecimalText, loadMathEngine } from "@calibra-facil/math-engine";
 
@@ -83,20 +87,28 @@ function validate(draft: MethodDraft) {
     ranBy: "metrologist",
     ranAt: "2026-12-21T12:00:00.000Z",
   });
-  const approval = (previewResults: readonly MethodPreviewResult[]) =>
+  const approval = (
+    previewResults: readonly MethodPreviewResult[],
+    typeADistributionConfirmed = false,
+  ) =>
     monteCarloApprovalProblem({
       stored: record,
       methodFingerprint: compiled.method.methodFingerprint,
       previewResults,
       previewScenarios: draft.previewScenarios,
+      typeADistributionConfirmed,
     });
-  const assessments: MonteCarloRunAssessment[] = record.runs.map((run) => {
+  const runs = record.runs.map((run) => {
     if (run.outcome.kind !== "run") throw new Error(JSON.stringify(run));
-    return run.outcome.assessment;
+    return run.outcome;
   });
+  const outcomes: (MonteCarloRunOutcomeKind | null)[] = record.runs.map(
+    (run: MonteCarloRunRecord) => monteCarloRunOutcomeKind(run.outcome),
+  );
   return {
     record,
-    assessments,
+    runs,
+    outcomes,
     doubts: firstOrderDoubts(compiled.previewResults),
     undoubtedApproval: approval(
       compiled.previewResults.map((preview) => ({
@@ -112,91 +124,121 @@ function validate(draft: MethodDraft) {
       })),
     ),
     doubtedApproval: approval(doubted(compiled.previewResults)),
+    confirmedApproval: approval(doubted(compiled.previewResults), true),
   };
 }
 
 describe("the Monte Carlo validation of the shipped templates on their own preview scenarios, at two significant digits of u(y)", () => {
-  it.each([
-    ["force-indication", "F_i"],
-    ["frequency-indication", "n_i"],
-    ["electrical-indication", "V_i"],
-  ] as const)(
-    "%s: a repeatability from three readings has no standard deviation in the propagation of distributions, so the comparison cannot be made, and approval is not refused on that ground",
-    (key, repeatability) => {
-      const result = validate(templateDraft(key));
-      expect(result.doubts).toEqual([]);
-      expect(result.record.verdict).toBe("notComparable");
-      expect(result.assessments).toHaveLength(2);
-      for (const assessment of result.assessments) {
-        expect(assessment).toMatchObject({
-          outcome: "notComparable",
-          reason: "noStandardDeviation",
-          quantities: [repeatability],
-        });
-      }
-      expect(result.undoubtedApproval).toBeNull();
-      expect(result.doubtedApproval).toBeNull();
-    },
-    120_000,
-  );
-
-  it.each([
-    ["volume-glassware", 2],
-    ["weighing-instrument", 1],
-  ] as const)(
-    "%s: the GUM interval falls short of the Monte Carlo one at an endpoint beyond δ and the run's error; with no doubt in the diagnostics that is recorded, and a doubted method would be refused",
-    (key, points) => {
-      const result = validate(templateDraft(key));
-      expect(result.doubts).toEqual([]);
-      expect(result.record.verdict).toBe("optimistic");
-      expect(result.assessments).toHaveLength(points);
-      for (const assessment of result.assessments) {
-        expect(assessment.outcome).toBe("optimistic");
-        const short = [assessment.low, assessment.high].filter(
-          (endpoint) =>
-            endpoint?.direction === "shorter" && endpoint.state === "beyond",
-        );
-        expect(short.length).toBeGreaterThan(0);
-      }
-      expect(result.undoubtedApproval).toBeNull();
-      expect(result.doubtedApproval).toBe("optimistic");
-    },
-    120_000,
-  );
-
-  it("humidity (DKD-R 5-8 climatic chamber): the GUM interval is the wider one for each of the four linked models, and with three readings of the instrument its repeatability has no standard deviation, so the comparison cannot be made", () => {
-    const result = validate(templateDraft("humidity-magnus"));
+  it("force-indication (EURAMET cg-4 Annex B): with three readings the GUM interval is shorter at both ends by less than the run can tell from δ, inconclusive, and the repeatability-dominated point is the wider one", () => {
+    const result = validate(templateDraft("force-indication"));
     expect(result.doubts).toEqual([]);
-    expect(result.assessments).toHaveLength(8);
-    const [guide, threeReadings] = [
-      result.assessments.slice(0, 4),
-      result.assessments.slice(4),
-    ];
-    for (const assessment of guide) {
-      expect(assessment.outcome).toBe("conservative");
-    }
-    expect(threeReadings.slice(0, 3).map((item) => item.outcome)).toEqual([
-      "conservative",
-      "conservative",
-      "conservative",
-    ]);
-    expect(threeReadings[3]).toMatchObject({
-      outcome: "notComparable",
-      reason: "noStandardDeviation",
-      quantities: ["U_i"],
+    expect(result.outcomes).toEqual(["inconclusive", "conservative"]);
+    expect(result.runs[0]?.assessment).toMatchObject({
+      deltaBasis: "gum",
+      low: { direction: "shorter", state: "undecided" },
+      high: { direction: "shorter", state: "undecided" },
     });
-    expect(result.record.verdict).toBe("notComparable");
+    expect(result.record.verdict).toBe("inconclusive");
     expect(result.undoubtedApproval).toBeNull();
     expect(result.doubtedApproval).toBeNull();
   }, 120_000);
 
-  it("volume (EURAMET cg-19 Example 1): both endpoints short, by about 0.0012 mL against δ = 0.0005 mL", () => {
-    const [first] = validate(templateDraft("volume-glassware")).assessments;
-    expect(first).toMatchObject({
-      outcome: "optimistic",
-      low: { direction: "shorter", difference: "0.00121391", state: "beyond" },
-      high: { direction: "shorter", difference: "0.00120244", state: "beyond" },
+  it.each([
+    ["frequency-indication", "n_i", ["optimisticTypeA", "inconclusive"]],
+    ["electrical-indication", "V_i", ["optimisticTypeA", "conservative"]],
+  ] as const)(
+    "%s: with three readings the GUM interval is shorter at both ends, and stated as a normal input of the same u the repeatability validates it: the difference is the t distribution of two degrees of freedom, which approval asks the approver to confirm",
+    (key, repeatability, outcomes) => {
+      const result = validate(templateDraft(key));
+      expect(result.doubts).toEqual([]);
+      expect(result.outcomes).toEqual(outcomes);
+      const [first] = result.runs;
+      expect(first?.assessment).toMatchObject({
+        outcome: "optimistic",
+        low: { direction: "shorter", state: "beyond" },
+        high: { direction: "shorter", state: "beyond" },
+      });
+      expect(first?.typeA).toMatchObject({
+        quantities: [
+          {
+            symbol: repeatability,
+            readings: "3",
+            degreesOfFreedom: "2",
+            series: "observations",
+          },
+        ],
+        outcome: { kind: "run", assessment: { outcome: "validated" } },
+        explains: true,
+      });
+      expect(result.record.verdict).toBe("optimisticTypeA");
+      expect(result.undoubtedApproval).toBeNull();
+      expect(result.doubtedApproval).toBe("type_a_confirmation_required");
+      expect(result.confirmedApproval).toBeNull();
+    },
+    120_000,
+  );
+
+  it("volume-glassware (EURAMET cg-19 Example 1): both endpoints short beyond δ with no Type A input to explain it, optimistic: recorded undoubted, refused doubted even when confirmed", () => {
+    const result = validate(templateDraft("volume-glassware"));
+    expect(result.doubts).toEqual([]);
+    expect(result.outcomes).toEqual(["optimistic", "optimistic"]);
+    expect(result.runs[0]).toMatchObject({
+      assessment: {
+        low: {
+          direction: "shorter",
+          difference: "0.00121391",
+          state: "beyond",
+        },
+        high: {
+          direction: "shorter",
+          difference: "0.00120244",
+          state: "beyond",
+        },
+      },
+      typeA: null,
     });
+    expect(result.record.verdict).toBe("optimistic");
+    expect(result.undoubtedApproval).toBeNull();
+    expect(result.doubtedApproval).toBe("optimistic");
+    expect(result.confirmedApproval).toBe("optimistic");
+  }, 120_000);
+
+  it("weighing-instrument (EURAMET cg-18 H1): short at both ends by its repeatability of four degrees of freedom, which stated as normal validates the interval", () => {
+    const result = validate(templateDraft("weighing-instrument"));
+    expect(result.doubts).toEqual([]);
+    expect(result.outcomes).toEqual(["optimisticTypeA"]);
+    expect(result.runs[0]?.typeA).toMatchObject({
+      quantities: [
+        {
+          symbol: "dI_rep",
+          readings: "1",
+          degreesOfFreedom: "4",
+          series: "stated",
+        },
+      ],
+      explains: true,
+    });
+    expect(result.undoubtedApproval).toBeNull();
+    expect(result.doubtedApproval).toBe("type_a_confirmation_required");
+  }, 120_000);
+
+  it("humidity (DKD-R 5-8 climatic chamber): the GUM interval is the wider one for each of the four linked models with sixty readings; with three readings of the instrument the error is short by the t distribution of its repeatability", () => {
+    const result = validate(templateDraft("humidity-magnus"));
+    expect(result.doubts).toEqual([]);
+    expect(result.outcomes).toEqual([
+      ...Array(7).fill("conservative"),
+      "optimisticTypeA",
+    ]);
+    expect(result.runs[7]?.typeA?.explains).toBe(true);
+    expect(result.runs[7]?.typeA?.quantities).toContainEqual({
+      symbol: "U_i",
+      readings: "3",
+      degreesOfFreedom: "2",
+      series: "stated",
+    });
+    expect(result.record.verdict).toBe("optimisticTypeA");
+    expect(result.undoubtedApproval).toBeNull();
+    expect(result.doubtedApproval).toBe("type_a_confirmation_required");
   }, 120_000);
 
   it("the balance on cg-18 H1 data, k from its dominant rectangular contribution: doubted, and validated", () => {
@@ -213,8 +255,8 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
     const result = validate(balanceDraft("student_t"));
     expect(result.doubts.length).toBeGreaterThan(0);
     expect(result.record.verdict).toBe("conservative");
-    for (const assessment of result.assessments) {
-      expect(assessment).toMatchObject({
+    for (const run of result.runs) {
+      expect(run.assessment).toMatchObject({
         outcome: "conservative",
         low: { direction: "wider" },
         high: { direction: "wider" },
@@ -222,5 +264,66 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
     }
     expect(result.doubtedApproval).toBeNull();
     expect(result.undoubtedApproval).toBeNull();
+  }, 120_000);
+});
+
+describe("what a laboratory can do about a tachometer whose repeatability comes from three readings: the remedies of EA-4/02 M:2022 3.2.5 against δ at two digits", () => {
+  const draft = templateDraft("frequency-indication");
+  const compiled = compileMethodDraft(draft, { engine });
+  if (!compiled.ok) throw new Error("compile");
+  const [slot] = monteCarloSlots(
+    compiled.method,
+    draft.previewScenarios,
+    engine,
+  ).slots;
+  if (slot === undefined) throw new Error("no slot");
+  const [shipped] = engine.batch([slot.request]);
+  if (!shipped?.ok) throw new Error("shipped");
+  const mean = shipped.result.budget.find(
+    (entry) => entry.symbol === "n_i",
+  )?.estimate;
+  if (mean === undefined) throw new Error("n_i");
+  const s = "1";
+  const outcomeWith = (
+    uncertainty: Record<string, string | number>,
+    degreesOfFreedom: string,
+  ) => {
+    const [outcome] = engine.batch([
+      {
+        ...slot.request,
+        input: {
+          ...slot.request.input,
+          quantities: {
+            ...slot.request.input.quantities,
+            n_i: {
+              estimate: mean,
+              uncertainty: {
+                kind: "typeA",
+                standardDeviation: s,
+                averagedReadings: 3,
+                ...uncertainty,
+              },
+              degreesOfFreedom,
+            },
+          },
+        },
+      },
+    ]);
+    if (!outcome?.ok || outcome.result.monteCarlo === undefined) {
+      throw new Error(JSON.stringify(outcome));
+    }
+    return assessMonteCarloRun(outcome.result.monteCarlo).outcome;
+  };
+
+  it("ten readings, or a pooled repeatability of 9, 20 or 50 degrees of freedom, still leave the GUM interval short beyond δ: no realistic remedy reaches a validated interval, so approval cannot refuse on this ground", () => {
+    expect(outcomeWith({ averagedReadings: 10 }, "9")).toBe("optimistic");
+    expect(outcomeWith({}, "9")).toBe("optimistic");
+    expect(outcomeWith({}, "20")).toBe("optimistic");
+    expect(outcomeWith({}, "50")).toBe("optimistic");
+  }, 120_000);
+
+  it("thirty readings, or a pooled repeatability of 100 degrees of freedom, validate it", () => {
+    expect(outcomeWith({ averagedReadings: 30 }, "29")).toBe("validated");
+    expect(outcomeWith({}, "100")).toBe("validated");
   }, 120_000);
 });

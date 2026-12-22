@@ -224,6 +224,8 @@ export function frenchMessages(
       validated: "validé",
       conservative: "prudent (l’intervalle du GUM est le plus large)",
       optimistic: "optimiste (l’intervalle du GUM est plus court)",
+      optimisticTypeA:
+        "optimiste seulement par la loi t d’une évaluation de type A",
       inconclusive: "non concluant",
       notComparable: "aucune comparaison possible",
       incomplete: "incomplet",
@@ -236,6 +238,37 @@ export function frenchMessages(
     gumInterval: "Intervalle y ± U",
     monteCarloInterval: "Intervalle de Monte Carlo",
     trials: "Tirages",
+    toleranceHeading: "Tolérance δ",
+    endpointsHeading: "Bornes de y ± U",
+    deltaBasis: {
+      gum: "à partir de u_c du résultat GUM",
+      secondOrder: "à partir de u de l’évaluation du second ordre",
+      monteCarlo: "à partir de u(y) de la simulation (u_c est nulle)",
+    },
+    endpointText: (end, direction, difference, state) =>
+      `${end === "low" ? "Inférieure" : "Supérieure"}${colon} ${
+        direction === "equal"
+          ? "égale"
+          : `${direction === "wider" ? "plus large" : "plus courte"} de ${difference}`
+      }, ${
+        state === "within"
+          ? "dans δ"
+          : state === "beyond"
+            ? "au-delà de δ"
+            : "non tranchée par les tirages"
+      }`,
+    typeAQuantity: (symbol, readings, degreesOfFreedom, series) =>
+      series === "observations"
+        ? `${symbol} (${readings} lectures, ${degreesOfFreedom} degrés de liberté)`
+        : readings === "1"
+          ? `${symbol} (l’écart-type d’une lecture, à ${degreesOfFreedom} degrés de liberté)`
+          : `${symbol} (un écart-type à ${degreesOfFreedom} degrés de liberté, moyenné sur ${readings} lectures)`,
+    typeAExplained: (point, quantities, asNormal) =>
+      `${point}${colon} y ± U reste en deçà de l’intervalle de Monte-Carlo seulement par l’évaluation de type A de ${quantities}. Avec la même incertitude-type donnée comme entrée normale, la simulation donne${colon} ${asNormal}.`,
+    typeAReading: `Pour une évaluation de type A sur peu de lectures, le JCGM 101:2008 (6.4.9) attribue une loi t mise à l’échelle et décalée à n − 1 degrés de liberté${colon} son intervalle à 95 % est bien plus large que celui d’une loi normale d’écart-type s/√n, et sa variance, (n − 1)/(n − 3)·s²/n, n’existe pas pour trois lectures ou moins. Le GUM (4.2.3, G.4), l’EA-4/02 M:2022 et la NIT-DICLA-021, les règles selon lesquelles l’accréditation évalue, prennent u = s/√n et portent les rares lectures par les degrés de liberté effectifs et le facteur d’élargissement. Les deux documents diffèrent ici par conception, et le certificat suit le GUM. Davantage de lectures, ou une répétabilité regroupée tirée de l’historique du laboratoire avec plus de degrés de liberté (GUM 4.2.4${semicolon} EA-4/02 M:2022 3.2.2 b), réduisent l’écart.`,
+    typeAConfirmed: (by, at) =>
+      `${by} a confirmé cet écart à l’approbation, le ${at}.`,
+    typeAUnconfirmed: `Aucune personne n’a encore confirmé cet écart à l’approbation${semicolon} l’approbation le demande.`,
     changesTitle:
       "6. Ce qui a changé depuis la version précédente (ISO/IEC 17025 7.2.2.2 et 7.11.2)",
     firstVersion: "C’est la première version de la méthode.",

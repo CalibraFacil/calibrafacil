@@ -113,6 +113,7 @@ export const API_ERROR_CODES = [
   "method_tolerance_limits_undeclared",
   "method_monte_carlo_validation_required",
   "method_monte_carlo_optimistic",
+  "method_monte_carlo_type_a_unconfirmed",
   "method_monte_carlo_no_scenarios",
   "method_validation_record_no_evidence",
   "method_validation_no_evidence",

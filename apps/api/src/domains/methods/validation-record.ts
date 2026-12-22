@@ -9,6 +9,8 @@ import type {
   RecordLaboratoryValidation,
   RecordModel,
   RecordMonteCarlo,
+  RecordMonteCarloEndpoint,
+  RecordMonteCarloRun,
   RecordQuantity,
   RecordResult,
   RecordScenario,
@@ -531,9 +533,66 @@ function intervalEnd(value: unknown, end: "low" | "high"): string | null {
   return isRecord(value) ? text(value[end]) : null;
 }
 
+const DIRECTIONS = ["wider", "shorter", "equal"] as const;
+const STATES = ["within", "undecided", "beyond"] as const;
+const DELTA_BASES = ["gum", "secondOrder", "monteCarlo"] as const;
+const SERIES = ["observations", "stated"] as const;
+
+function oneOf<const T extends string>(
+  allowed: readonly T[],
+  value: unknown,
+): T | null {
+  return allowed.find((item) => item === value) ?? null;
+}
+
+function recordEndpoint(value: unknown): RecordMonteCarloEndpoint | null {
+  if (!isRecord(value)) return null;
+  const direction = oneOf(DIRECTIONS, value.direction);
+  const state = oneOf(STATES, value.state);
+  const difference = text(value.difference);
+  return direction === null || state === null || difference === null
+    ? null
+    : { direction, difference, state };
+}
+
+function recordTypeA(value: unknown): RecordMonteCarloRun["typeA"] {
+  if (!isRecord(value) || value.explains !== true) return null;
+  const outcome = isRecord(value.outcome) ? value.outcome : {};
+  const assessment = isRecord(outcome.assessment) ? outcome.assessment : {};
+  return {
+    quantities: records(value.quantities).flatMap((quantity) => {
+      const symbol = text(quantity.symbol);
+      const readings = text(quantity.readings);
+      const degreesOfFreedom = text(quantity.degreesOfFreedom);
+      const series = oneOf(SERIES, quantity.series);
+      return symbol === null ||
+        readings === null ||
+        degreesOfFreedom === null ||
+        series === null
+        ? []
+        : [{ symbol, readings, degreesOfFreedom, series }];
+    }),
+    asNormal: text(assessment.outcome) ?? "",
+  };
+}
+
+function typeAConfirmation(
+  evidence: unknown,
+  nameOf: (userId: string) => string,
+): RecordMonteCarlo["typeAConfirmation"] {
+  const confirmation = isRecord(evidence)
+    ? evidence.monteCarloTypeAConfirmation
+    : null;
+  if (!isRecord(confirmation)) return null;
+  const by = text(confirmation.confirmedBy);
+  const at = text(confirmation.confirmedAt);
+  return by === null || at === null ? null : { by: nameOf(by), at };
+}
+
 function recordMonteCarlo(
   stored: unknown,
   methodFingerprint: string,
+  publicationEvidence: unknown,
   nameOf: (userId: string) => string,
 ): RecordMonteCarlo | null {
   if (!isRecord(stored) || stored.methodFingerprint !== methodFingerprint) {
@@ -543,10 +602,16 @@ function recordMonteCarlo(
     verdict: text(stored.verdict) ?? "",
     ranBy: nameOf(text(stored.ranBy) ?? ""),
     ranAt: text(stored.ranAt) ?? "",
+    typeAConfirmation: typeAConfirmation(publicationEvidence, nameOf),
     runs: records(stored.runs).map((run) => {
       const outcome = isRecord(run.outcome) ? run.outcome : {};
       const assessment = isRecord(outcome.assessment) ? outcome.assessment : {};
       const monteCarlo = isRecord(outcome.monteCarlo) ? outcome.monteCarlo : {};
+      const againstGum = isRecord(monteCarlo.againstGum)
+        ? monteCarlo.againstGum
+        : {};
+      const typeA = recordTypeA(outcome.typeA);
+      const assessed = text(assessment.outcome) ?? "";
       const row = run.row;
       return {
         scenarioLabel: text(run.scenarioLabel) ?? "",
@@ -555,13 +620,20 @@ function recordMonteCarlo(
         unit: text(run.unit),
         outcome:
           outcome.kind === "run"
-            ? (text(assessment.outcome) ?? "")
+            ? assessed === "optimistic" && typeA !== null
+              ? "optimisticTypeA"
+              : assessed
             : (text(outcome.kind) ?? ""),
         gumLow: intervalEnd(outcome.gumInterval, "low"),
         gumHigh: intervalEnd(outcome.gumInterval, "high"),
         monteCarloLow: intervalEnd(monteCarlo.symmetricInterval, "low"),
         monteCarloHigh: intervalEnd(monteCarlo.symmetricInterval, "high"),
         trials: text(monteCarlo.trials),
+        delta: text(againstGum.delta),
+        deltaBasis: oneOf(DELTA_BASES, assessment.deltaBasis),
+        low: recordEndpoint(assessment.low),
+        high: recordEndpoint(assessment.high),
+        typeA,
       };
     }),
   };
@@ -834,6 +906,7 @@ export function methodValidationRecordData(
       monteCarlo: recordMonteCarlo(
         method.monteCarloValidation,
         method.methodFingerprint,
+        method.publicationEvidence,
         nameOf,
       ),
       transitions,

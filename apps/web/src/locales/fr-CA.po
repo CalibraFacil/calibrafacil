@@ -511,10 +511,6 @@ msgstr "{amount} plus large"
 msgid "{amount} mais largo ({share} % de U)"
 msgstr "{amount} plus large ({share} % de U)"
 
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "{amount}, sentido não legível"
-msgstr "{amount}, sens illisible"
-
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "{anonymised, plural, =0 {0 anonimizados} one {# anonimizado} other {# anonimizados}}"
 msgstr "{anonymised, plural, =0 {0 anonymisé} one {# anonymisé} other {# anonymisés}}"
@@ -1848,10 +1844,6 @@ msgstr "{linked}. Le statut de la compétence est indépendant du statut de chaq
 msgid "{linkedCount}/{localCount} clientes vinculados."
 msgstr "{linkedCount}/{localCount} clients liés."
 
-#: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "{list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível."
-msgstr "{list} provient de moins de quatre lectures : dans la propagation des distributions, la sortie n’a pas d’écart-type, et sans lui la tolérance δ n’existe pas. Avec quatre lectures ou plus, ou en prenant la répétabilité combinée de l’historique de la méthode (section Répétabilité de l’éditeur de la méthode, avec plus de deux degrés de liberté), la comparaison devient possible."
-
 #: apps/web/src/components/record/partial-pages.ts
 msgid "{listed} em andamento entre os {pageSize} registros mais recentes; pode haver mais"
 msgstr "{listed} en cours parmi les {pageSize} enregistrements les plus récents; il peut y en avoir d’autres"
@@ -2676,6 +2668,18 @@ msgstr "{statusLabel} : {technicianName}, {assetTypeName}"
 #: apps/web/src/features/certificates/register-page.tsx
 msgid "{supersededCount, plural, =0 {0 retificados} one {# retificado} other {# retificados}}"
 msgstr "{supersededCount, plural, =0 {0 modifié} one {# modifié} other {# modifiés}}"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "{symbol} ({readings} leituras, ν = {nu})"
+msgstr "{symbol} ({readings} lectures, ν = {nu})"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "{symbol} (desvio-padrão com ν = {nu}, na média de {readings} leituras)"
+msgstr "{symbol} (écart-type à ν = {nu}, moyenné sur {readings} lectures)"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "{symbol} (desvio-padrão de uma leitura, ν = {nu})"
+msgstr "{symbol} (écart-type d’une lecture, ν = {nu})"
 
 #: apps/web/src/features/settings/integrations/event-text.ts
 msgid "{target}: a sincronização falhou."
@@ -4261,10 +4265,6 @@ msgstr "La session connectée le {pendingWhen} sera fermée sur votre compte imm
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "A simulação não pôde ser feita."
 msgstr "La simulation n’a pas pu être faite."
-
-#: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "A simulação não tem dispersão: não há tolerância contra a qual comparar."
-msgstr "La simulation n’a pas de dispersion : il n’y a pas de tolérance à laquelle comparer."
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "A simulação parou no limite de ensaios antes de estabilizar."
@@ -6817,6 +6817,10 @@ msgstr "Approuvé et signé le {approvedDay}"
 #: apps/web/src/features/jobs/components/job-record-frame.tsx
 msgid "Aprovou em {approvedDay}"
 msgstr "Approuvé le {approvedDay}"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Aquém só pela avaliação Tipo A de {list}: com a mesma incerteza-padrão tomada como normal, o intervalo y ± U passa."
+msgstr "En deçà seulement par l’évaluation de type A de {list} : avec la même incertitude-type prise comme normale, l’intervalle y ± U passe."
 
 #: apps/web/src/features/settings/integrations/conta-azul-constants.ts
 msgid "Área própria da API a mapear por OpenAPI."
@@ -12217,6 +12221,10 @@ msgstr "Confirmez le pays du laboratoire"
 msgid "Confirme que foi você para concluir o acesso. Este link é de uso único e expira em alguns minutos."
 msgstr "Confirmez que c’est bien vous pour finaliser la connexion. Ce lien est à usage unique et expire dans quelques minutes."
 
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Confirmo o intervalo do GUM onde a validação por Monte Carlo o achou mais curto só pela distribuição t de uma avaliação Tipo A"
+msgstr "Je confirme l’intervalle du GUM là où la validation par Monte-Carlo l’a trouvé plus court seulement par la loi t d’une évaluation de type A"
+
 #: apps/web/src/runtime/sync-status-model.ts
 msgid "Conflitos"
 msgstr "Conflits"
@@ -15905,20 +15913,28 @@ msgid "Em aberto por técnico (parcial)"
 msgstr "En cours par technicien (partiel)"
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Em algum ponto a comparação com uma tolerância não pôde ser feita: a tabela diz por quê e o que a tornaria possível, e mostra a diferença medida em cada extremo, sem julgá-la. A aprovação não é recusada por isso."
-msgstr "En un point, la comparaison à une tolérance n’a pas pu être faite : le tableau dit pourquoi et ce qui la rendrait possible, et montre l’écart mesuré à chaque borne, sans le juger. L’approbation n’est pas refusée pour autant."
+msgid "Em algum ponto nem o resultado GUM nem a simulação têm dispersão, e não há tolerância contra a qual comparar. A aprovação não é recusada por isso."
+msgstr "En un point, ni le résultat GUM ni la simulation n’ont de dispersion, et il n’y a pas de tolérance à laquelle comparer. L’approbation n’est pas refusée pour cela."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Em algum ponto os extremos diferem além de δ, e o intervalo y ± U é o mais largo: contém o de Monte Carlo. O certificado vai declarar um U maior que o que a propagação de distribuições dá, na medida que a tabela mostra em cada extremo, como fração de U. Na JCGM 101 isto não é uma validação, mas não declara uma incerteza menor que a da medição: a aprovação não é recusada. Quem revisa decide se a folga é aceitável."
 msgstr "En un point, les bornes diffèrent au-delà de δ, et l’intervalle y ± U est le plus large : il contient celui de Monte-Carlo. Le certificat déclarera un U plus grand que celui que donne la propagation des distributions, de l’écart que le tableau montre à chaque borne, en part de U. Au sens de la JCGM 101 ce n’est pas une validation, mais cela ne déclare pas une incertitude plus petite que celle de la mesure : l’approbation n’est pas refusée. La personne qui révise décide si la marge est acceptable."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou tome a repetibilidade combinada do histórico do método; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo."
-msgstr "En un point, une extrémité de y ± U reste en deçà de celle de Monte-Carlo de plus de δ, au-delà de ce que le tirage explique : le certificat déclarerait une incertitude plus petite que celle de la mesure. La méthode ne peut pas être approuvée avec ce résultat. Révisez le modèle : avec une contribution non normale dominante, prenez k de la loi t, ce qui élargit l’intervalle; avec une répétabilité de peu de lectures, augmentez les lectures ou prenez la répétabilité combinée de l’historique de la méthode; avec une non-linéarité, réécrivez l’équation pour que le premier ordre suffise. Validez ensuite de nouveau."
+msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo além de δ, e só por uma avaliação Tipo A de poucos graus de liberdade: com a mesma incerteza-padrão tomada como normal, o intervalo passa. A propagação de distribuições dá à média de poucas leituras uma distribuição t de n − 1 graus de liberdade, de caudas muito mais largas que as da normal de desvio-padrão s/√n; o GUM e os guias de acreditação tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de abrangência. Os dois documentos diferem aqui por concepção, e o certificado segue o GUM. A aprovação pede que quem aprova confirme que leu esta diferença, e a confirmação fica no registro. Para reduzi-la, faça mais leituras, ou declare uma repetibilidade combinada do histórico do método com mais graus de liberdade, e valide de novo."
+msgstr "En un point, une extrémité de y ± U reste en deçà de celle de Monte-Carlo au-delà de δ, et seulement par une évaluation de type A à peu de degrés de liberté : avec la même incertitude-type prise comme normale, l’intervalle passe. La propagation des distributions donne à la moyenne de peu de lectures une loi t à n − 1 degrés de liberté, aux queues bien plus larges que celles de la loi normale d’écart-type s/√n; le GUM et les guides de l’accréditation prennent u = s/√n et portent les rares lectures par les degrés de liberté effectifs et le facteur d’élargissement. Les deux documents diffèrent ici par conception, et le certificat suit le GUM. L’approbation demande à la personne qui approuve de confirmer avoir lu cet écart, et la confirmation reste au registre. Pour le réduire, faites davantage de lectures, ou déclarez une répétabilité combinée de l’historique de la méthode avec plus de degrés de liberté, et validez de nouveau."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, aumente as leituras de uma repetibilidade de poucas leituras ou revise o modelo, e valide de novo."
-msgstr "En un point, une borne de y ± U reste en deçà de celle de Monte-Carlo de plus de δ, au-delà de ce que le tirage explique : le certificat déclarerait une incertitude un peu plus petite que celle que donne la propagation des distributions, de l’écart que montre le tableau. Les diagnostics de cette méthode ne mettent pas le premier ordre en doute : l’approbation ne dépend donc pas de cette validation et n’est pas refusée; le résultat reste dans l’enregistrement pour la revue. Si l’écart compte, augmentez les lectures d’une répétabilité de peu de lectures ou revoyez le modèle, et validez à nouveau."
+msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo além de δ, e só por uma avaliação Tipo A de poucos graus de liberdade: com a mesma incerteza-padrão tomada como normal, o intervalo passa. A propagação de distribuições dá à média de poucas leituras uma distribuição t de n − 1 graus de liberdade, de caudas muito mais largas que as da normal de desvio-padrão s/√n; o GUM e os guias de acreditação tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de abrangência. Os dois documentos diferem aqui por concepção, e o certificado segue o GUM. Os diagnósticos deste método não põem a primeira ordem em dúvida: a aprovação não depende desta validação, e o resultado fica no registro. Para reduzir a diferença, faça mais leituras, ou declare uma repetibilidade combinada do histórico do método com mais graus de liberdade."
+msgstr "En un point, une extrémité de y ± U reste en deçà de celle de Monte-Carlo au-delà de δ, et seulement par une évaluation de type A à peu de degrés de liberté : avec la même incertitude-type prise comme normale, l’intervalle passe. La propagation des distributions donne à la moyenne de peu de lectures une loi t à n − 1 degrés de liberté, aux queues bien plus larges que celles de la loi normale d’écart-type s/√n; le GUM et les guides de l’accréditation prennent u = s/√n et portent les rares lectures par les degrés de liberté effectifs et le facteur d’élargissement. Les deux documents diffèrent ici par conception, et le certificat suit le GUM. Les diagnostics de cette méthode ne mettent pas le premier ordre en doute : l’approbation ne dépend pas de cette validation, et le résultat reste au registre. Pour réduire l’écart, faites davantage de lectures, ou déclarez une répétabilité combinée de l’historique de la méthode avec plus de degrés de liberté."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica, e não só pela distribuição de uma avaliação Tipo A: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo."
+msgstr "En un point, une extrémité de y ± U reste en deçà de celle de Monte-Carlo de plus de δ, au-delà de ce que le tirage explique, et pas seulement par la loi d’une évaluation de type A : le certificat déclarerait une incertitude plus petite que celle de la mesure. La méthode ne peut pas être approuvée avec ce résultat. Révisez le modèle : avec une contribution non normale dominante, prenez k de la loi t, ce qui élargit l’intervalle; avec une non-linéarité, réécrivez l’équation pour que le premier ordre suffise. Validez ensuite de nouveau."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, revise o modelo e valide de novo."
+msgstr "En un point, une extrémité de y ± U reste en deçà de celle de Monte-Carlo de plus de δ, au-delà de ce que le tirage explique : le certificat déclarerait une incertitude un peu plus petite que celle que donne la propagation des distributions, dans la mesure que montre le tableau. Les diagnostics de cette méthode ne mettent pas le premier ordre en doute, donc l’approbation ne dépend pas de cette validation et n’est pas refusée; le résultat reste au registre pour la personne qui révise. Si l’écart compte, révisez le modèle et validez de nouveau."
 
 #: apps/web/src/features/intake/model.ts
 #: apps/web/src/features/requests/detail-page.tsx
@@ -20377,8 +20393,8 @@ msgstr "Faite jusqu’à un an après l’échéance, la nouvelle vérification 
 #. placeholder {1}: validation.engineVersion
 #. placeholder {2}: validation.significantDigits
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "Feita em {0}, com o motor {1}. A tolerância δ é meia unidade no último de {2} algarismos significativos de u(y), tantos quantos o certificado imprime para U; a tabela a mostra na unidade da grandeza e como fração de U, e diz em cada extremo para que lado y ± U difere."
-msgstr "Faite le {0}, avec le moteur {1}. La tolérance δ est une demi-unité sur le dernier des {2} chiffres significatifs de u(y), autant que le certificat en imprime pour U; le tableau la montre dans l’unité de la grandeur et en part de U, et dit à chaque borne de quel côté y ± U diffère."
+msgid "Feita em {0}, com o motor {1}. A tolerância δ é meia unidade no último de {2} algarismos significativos da incerteza-padrão do resultado comparado, tantos quantos o certificado imprime para U; a tabela a mostra na unidade da grandeza e como fração de U, diz de qual incerteza foi formada, e diz em cada extremo para que lado y ± U difere e se o sorteio decide a diferença."
+msgstr "Faite le {0}, avec le moteur {1}. La tolérance δ est une demi-unité sur le dernier des {2} chiffres significatifs de l’incertitude-type du résultat comparé, autant que le certificat en imprime pour U; le tableau la montre dans l’unité de la grandeur et en part de U, dit de quelle incertitude elle a été formée, et dit à chaque borne de quel côté y ± U diffère et si le tirage tranche l’écart."
 
 #: apps/web/src/features/quality/capa-detail-page.tsx
 msgid "Feita por um gerente técnico, independente de quem implementou."
@@ -23550,6 +23566,10 @@ msgstr "Lire le guide fiscal"
 msgid "Levar ao laboratório"
 msgstr "Apporter au laboratoire"
 
+#: apps/web/src/features/methods/detail-page.tsx
+msgid "Li a diferença na seção Validação por Monte Carlo. O certificado segue o GUM, como pedem os guias de acreditação; a confirmação fica registrada com o seu nome e a data no registro de validação do método."
+msgstr "J’ai lu l’écart dans la section Validation par Monte-Carlo. Le certificat suit le GUM, comme le demandent les guides de l’accréditation; la confirmation est enregistrée avec votre nom et la date dans le registre de validation de la méthode."
+
 #: apps/web/src/features/methods/from-template-page.tsx
 msgid "Li os itens a verificar e os componentes situacionais deste modelo."
 msgstr "J’ai lu les éléments à vérifier et les composantes situationnelles de ce modèle."
@@ -26547,6 +26567,10 @@ msgstr "NCM, CEST, unités, catégories et stock."
 #: apps/web/src/features/quality/chain-model.ts
 msgid "NCs ({linkedCount})"
 msgstr "NC ({linkedCount})"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Nem o resultado GUM nem a simulação têm dispersão: não há tolerância contra a qual comparar."
+msgstr "Ni le résultat GUM ni la simulation n’ont de dispersion : il n’y a pas de tolérance à laquelle comparer."
 
 #: apps/web/src/features/jobs/components/scope-assessment.tsx
 msgid "Nem todos os pontos puderam ser comparados ao escopo: o certificado sai sem o símbolo de acreditação."
@@ -30143,10 +30167,6 @@ msgstr "Le moteur de calcul a rencontré une erreur interne. Enregistrez les lec
 msgid "O motor de cálculo não conseguiu concluir este cálculo. Confira as leituras e as fórmulas; se persistir, avise quem administra o sistema."
 msgstr "Le moteur de calcul n’a pas pu terminer ce calcul. Vérifiez les lectures et les formules; si le problème persiste, avertissez la personne qui administre le système."
 
-#: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "O motor não fez a comparação deste ponto."
-msgstr "Le moteur n’a pas fait la comparaison de ce point."
-
 #. placeholder {0}: String(outcome.code)
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "O motor recusou a simulação ({0})."
@@ -31881,10 +31901,6 @@ msgid "os eventos"
 msgstr "les événements"
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Os extremos diferem além de δ, mas os algarismos gravados do intervalo de Monte Carlo não mostram para que lado: o sentido não pode ser lido deste registro."
-msgstr "Les bornes diffèrent au-delà de δ, mais les chiffres enregistrés de l’intervalle de Monte-Carlo ne montrent pas de quel côté : le sens ne peut pas être lu dans cet enregistrement."
-
-#: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Os extremos do intervalo y ± U coincidem com os do intervalo de Monte Carlo dentro da tolerância δ em todos os pontos: o cálculo de primeira ordem vale para este método, nestes cenários e em problemas parecidos."
 msgstr "Les bornes de l’intervalle y ± U coïncident avec celles de l’intervalle de Monte-Carlo à la tolérance δ près en tous les points : le calcul du premier ordre vaut pour cette méthode, dans ces scénarios et pour des problèmes semblables."
 
@@ -32075,6 +32091,10 @@ msgstr "Les valeurs saisies mènent à une division par zéro; vérifiez les lec
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Otimista"
 msgstr "Optimiste"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Otimista pelas poucas leituras"
+msgstr "Optimiste par le peu de lectures"
 
 #: apps/web/src/components/sign-in-form.tsx
 msgid "ou"
@@ -33146,6 +33166,18 @@ msgstr "Par l’incertitude-type"
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Pela portaria digitada"
 msgstr "Selon le numéro d’acte saisi"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "pela u da avaliação de segunda ordem"
+msgstr "à partir de u de l’évaluation du second ordre"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "pela u_c do resultado GUM"
+msgstr "à partir de u_c du résultat GUM"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "pela u(y) da simulação, porque u_c é nula"
+msgstr "à partir de u(y) de la simulation, car u_c est nulle"
 
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Pela variância"
@@ -39479,10 +39511,6 @@ msgstr "Aucune tolérance déclarée"
 msgid "Sem tolerância por ponto: nenhum ponto tem veredito próprio. Se o método define critérios de aceitação, eles valem para a calibração inteira; o erro e a incerteza de cada ponto estão nos resultados calculados."
 msgstr "Aucune tolérance par point : aucun point n’a son propre verdict. Si la méthode définit des critères d’acceptation, ils s’appliquent à l’étalonnage entier; l’erreur et l’incertitude de chaque point figurent dans les résultats calculés."
 
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "sem tolerância: medido, não julgado"
-msgstr "sans tolérance : mesuré, non jugé"
-
 #: apps/web/src/features/methods/components/method-spec-preview.tsx
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 #: apps/web/src/features/standards/composition-profiles-page.tsx
@@ -42651,10 +42679,6 @@ msgstr "Une grandeur du modèle {field} prend les degrés de liberté de la rép
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Uma grandeza própria deste modelo"
 msgstr "Une grandeur propre à ce modèle"
-
-#: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível."
-msgstr "Une grandeur provient de moins de quatre lectures : dans la propagation des distributions, la sortie n’a pas d’écart-type, et sans lui la tolérance δ n’existe pas. Avec quatre lectures ou plus, ou en prenant la répétabilité combinée de l’historique de la méthode (section Répétabilité de l’éditeur de la méthode, avec plus de deux degrés de liberté), la comparaison devient possible."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Uma incerteza informada é negativa; confira os valores do padrão."

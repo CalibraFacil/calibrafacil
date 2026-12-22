@@ -3,20 +3,17 @@ import type {
   ModelInput,
   ModelOptions,
   ModelResult,
+  MonteCarloDeltaBasis,
   MonteCarloResult,
+  MonteCarloSide,
   MonteCarloVerdict,
 } from "@calibra-facil/math-engine";
 import {
-  absoluteDecimal,
   addDecimals,
   canonicalDecimalText,
-  compareDecimals,
   isZeroDecimal,
-  leadingDigitExponent,
-  multiplyDecimals,
   subtractDecimals,
   toExactDecimal,
-  type ExactDecimal,
 } from "@calibra-facil/shared/decimal";
 import { isRecord } from "@calibra-facil/shared/record";
 
@@ -76,6 +73,57 @@ export type MonteCarloSlotFailure = {
   readonly reason: "evaluation_failed" | "no_coverage_probability";
 };
 
+export type MonteCarloEndpointDirection = "wider" | "shorter" | "equal";
+
+export type MonteCarloEndpointState = "within" | "undecided" | "beyond";
+
+export type MonteCarloEndpoint = {
+  readonly direction: MonteCarloEndpointDirection;
+  readonly difference: string;
+  readonly state: MonteCarloEndpointState;
+};
+
+export type MonteCarloJudgedOutcome =
+  | "validated"
+  | "conservative"
+  | "optimistic"
+  | "inconclusive";
+
+export type MonteCarloRunAssessment =
+  | {
+      readonly outcome: MonteCarloJudgedOutcome;
+      readonly deltaBasis: MonteCarloDeltaBasis;
+      readonly low: MonteCarloEndpoint;
+      readonly high: MonteCarloEndpoint;
+    }
+  | {
+      readonly outcome: "notComparable";
+      readonly deltaBasis: null;
+      readonly low: null;
+      readonly high: null;
+    };
+
+export type TypeAInput = {
+  readonly symbol: string;
+  readonly readings: string;
+  readonly degreesOfFreedom: string;
+  readonly series: "observations" | "stated";
+};
+
+export type TypeADistributionCheck = {
+  readonly quantities: readonly TypeAInput[];
+  readonly request: MonteCarloRequest;
+  readonly outcome:
+    | {
+        readonly kind: "run";
+        readonly inputFingerprint: string;
+        readonly resultFingerprint: string;
+        readonly assessment: MonteCarloRunAssessment;
+      }
+    | { readonly kind: "unavailable" | "refused"; readonly reason: string };
+  readonly explains: boolean;
+};
+
 export type MonteCarloRunOutcome =
   | {
       readonly kind: "run";
@@ -88,6 +136,7 @@ export type MonteCarloRunOutcome =
       readonly monteCarlo: MonteCarloResult;
       readonly verdict: MonteCarloVerdict | null;
       readonly assessment: MonteCarloRunAssessment;
+      readonly typeA: TypeADistributionCheck | null;
       readonly diagnostics: readonly string[];
     }
   | {
@@ -107,50 +156,13 @@ export type MonteCarloRunRecord = Omit<MonteCarloSlot, "request"> & {
   readonly outcome: MonteCarloRunOutcome;
 };
 
-export type MonteCarloEndpointDirection =
-  | "wider"
-  | "shorter"
-  | "equal"
-  | "unresolved";
-
-export type MonteCarloEndpointState = "within" | "undecided" | "beyond";
-
-export type MonteCarloEndpoint = {
-  readonly direction: MonteCarloEndpointDirection;
-  readonly difference: string;
-  readonly state: MonteCarloEndpointState | null;
-};
-
-export type MonteCarloNotComparableReason =
-  | "noStandardDeviation"
-  | "zeroSpread"
-  | "directionUnresolved"
-  | "unknown";
-
-export type MonteCarloRunAssessment =
-  | {
-      readonly outcome:
-        | "validated"
-        | "conservative"
-        | "optimistic"
-        | "inconclusive";
-      readonly low: MonteCarloEndpoint;
-      readonly high: MonteCarloEndpoint;
-    }
-  | {
-      readonly outcome: "notComparable";
-      readonly reason: MonteCarloNotComparableReason;
-      readonly quantities: readonly string[];
-      readonly low: MonteCarloEndpoint | null;
-      readonly high: MonteCarloEndpoint | null;
-    };
+export type MonteCarloRunOutcomeKind =
+  | MonteCarloJudgedOutcome
+  | "optimisticTypeA"
+  | "notComparable";
 
 export type MonteCarloValidationVerdict =
-  | "validated"
-  | "conservative"
-  | "optimistic"
-  | "inconclusive"
-  | "notComparable"
+  | MonteCarloRunOutcomeKind
   | "incomplete";
 
 export type MonteCarloValidationRecord = {
@@ -327,229 +339,53 @@ function unavailableReason(result: ModelResult): string | null {
   return null;
 }
 
-const TWO: ExactDecimal = { negative: false, coefficient: 2n, exponent: 0 };
+const DIRECTION_OF_SIDE: Readonly<
+  Record<MonteCarloSide, MonteCarloEndpointDirection>
+> = {
+  inside: "shorter",
+  outside: "wider",
+  equal: "equal",
+};
 
-function decimalOf(value: string | undefined): ExactDecimal | null {
-  return value === undefined ? null : toExactDecimal(value);
-}
-
-function sideDirection(
-  side: "low" | "high",
-  gum: ExactDecimal,
-  monteCarlo: ExactDecimal,
-  difference: ExactDecimal | null,
-): MonteCarloEndpointDirection {
-  const outward = (order: number): MonteCarloEndpointDirection =>
-    order === 0
-      ? "equal"
-      : (side === "low") === order < 0
-        ? "wider"
-        : "shorter";
-  if (difference === null || isZeroDecimal(difference)) {
-    return outward(compareDecimals(gum, monteCarlo));
-  }
-  const toBelow = absoluteDecimal(
-    subtractDecimals(monteCarlo, subtractDecimals(gum, difference)),
-  );
-  const toAbove = absoluteDecimal(
-    subtractDecimals(monteCarlo, addDecimals(gum, difference)),
-  );
-  const halfUnit = halfUnitOfReportedFigure(monteCarlo);
-  if (
-    compareDecimals(toBelow, halfUnit) <= 0 &&
-    compareDecimals(toAbove, halfUnit) <= 0
-  ) {
-    return "unresolved";
-  }
-  const order = compareDecimals(toBelow, toAbove);
-  if (order === 0) return "unresolved";
-  return outward(order < 0 ? 1 : -1);
-}
-
-const REPORTED_SIGNIFICANT_DIGITS = 6;
-
-function halfUnitOfReportedFigure(value: ExactDecimal): ExactDecimal {
-  if (isZeroDecimal(value)) return value;
-  return {
-    negative: false,
-    coefficient: 5n,
-    exponent: leadingDigitExponent(value) - REPORTED_SIGNIFICANT_DIGITS,
-  };
-}
-
-function endpointState(
-  difference: ExactDecimal,
-  standardError: ExactDecimal,
-  delta: ExactDecimal,
-): MonteCarloEndpointState {
-  const margin = multiplyDecimals(TWO, standardError);
-  if (compareDecimals(addDecimals(difference, margin), delta) <= 0) {
-    return "within";
-  }
-  return compareDecimals(subtractDecimals(difference, margin), delta) > 0
-    ? "beyond"
-    : "undecided";
-}
-
-function measuredEndpoint(
-  side: "low" | "high",
-  gum: ExactDecimal | null,
-  monteCarlo: ExactDecimal | null,
-): MonteCarloEndpoint | null {
-  if (gum === null || monteCarlo === null) return null;
-  const difference = absoluteDecimal(subtractDecimals(gum, monteCarlo));
-  return {
-    direction: sideDirection(side, gum, monteCarlo, null),
-    difference: canonicalDecimalText(difference),
-    state: null,
-  };
-}
-
-function quantitiesWithoutVariance(input: ModelInput): string[] {
-  return Object.entries(input.quantities).flatMap(([symbol, quantity]) => {
-    const source = quantity.uncertainty;
-    const tDistributed =
-      source.kind === "typeA" ||
-      source.kind === "standard" ||
-      source.kind === "normal";
-    if (!tDistributed) return [];
-    const stated =
-      quantity.degreesOfFreedom === undefined
-        ? null
-        : toExactDecimal(quantity.degreesOfFreedom);
-    const degrees =
-      stated ??
-      (source.kind === "typeA" && source.observations !== undefined
-        ? toExactDecimal(String(source.observations.length - 1))
-        : null);
-    return degrees !== null && compareDecimals(degrees, TWO) <= 0
-      ? [symbol]
-      : [];
-  });
-}
-
-function notComparable(
-  reason: MonteCarloNotComparableReason,
-  quantities: readonly string[],
-  gum: { readonly low: string; readonly high: string },
-  run: MonteCarloResult,
+export function assessMonteCarloRun(
+  monteCarlo: MonteCarloResult,
 ): MonteCarloRunAssessment {
-  return {
-    outcome: "notComparable",
-    reason,
-    quantities,
-    low: measuredEndpoint(
-      "low",
-      toExactDecimal(gum.low),
-      toExactDecimal(run.symmetricInterval.low),
-    ),
-    high: measuredEndpoint(
-      "high",
-      toExactDecimal(gum.high),
-      toExactDecimal(run.symmetricInterval.high),
-    ),
-  };
-}
-
-function strip({
-  direction,
-  difference,
-  state,
-}: MonteCarloEndpoint): MonteCarloEndpoint {
-  return { direction, difference, state };
-}
-
-export function assessMonteCarloRun(params: {
-  readonly request: ModelInput;
-  readonly gumInterval: { readonly low: string; readonly high: string };
-  readonly monteCarlo: MonteCarloResult;
-}): MonteCarloRunAssessment {
-  const run = params.monteCarlo;
-  const against = run.againstGum;
+  const against = monteCarlo.againstGum;
   if (against === undefined) {
-    if (run.standardDeviation === undefined) {
-      return notComparable(
-        "noStandardDeviation",
-        quantitiesWithoutVariance(params.request),
-        params.gumInterval,
-        run,
-      );
-    }
-    const spread = toExactDecimal(run.standardDeviation);
-    return notComparable(
-      spread !== null && isZeroDecimal(spread) ? "zeroSpread" : "unknown",
-      [],
-      params.gumInterval,
-      run,
-    );
-  }
-  const delta = decimalOf(against.delta);
-  const sides = (["low", "high"] as const).map((side) => {
-    const difference = decimalOf(side === "low" ? against.dLow : against.dHigh);
-    const standardError = decimalOf(
-      side === "low" ? against.standardErrorLow : against.standardErrorHigh,
-    );
-    const gum = decimalOf(params.gumInterval[side]);
-    const monteCarlo = decimalOf(run.symmetricInterval[side]);
-    if (
-      difference === null ||
-      standardError === null ||
-      delta === null ||
-      gum === null ||
-      monteCarlo === null
-    ) {
-      return null;
-    }
-    return {
-      direction: sideDirection(side, gum, monteCarlo, difference),
-      difference: canonicalDecimalText(difference),
-      state: endpointState(difference, standardError, delta),
-      excess: subtractDecimals(
-        subtractDecimals(difference, multiplyDecimals(TWO, standardError)),
-        delta,
-      ),
-    };
-  });
-  const [low, high] = sides;
-  if (!low || !high) {
-    return notComparable("unknown", [], params.gumInterval, run);
-  }
-  const endpoints = [low, high];
-  for (const endpoint of endpoints) {
-    if (against.verdict === "validated") endpoint.state = "within";
-    if (against.verdict === "inconclusive" && endpoint.state === "beyond") {
-      endpoint.state = "undecided";
-    }
-  }
-  if (
-    against.verdict === "notValidated" &&
-    low.state !== "beyond" &&
-    high.state !== "beyond"
-  ) {
-    const order = compareDecimals(low.excess, high.excess);
-    if (order >= 0) low.state = "beyond";
-    if (order <= 0) high.state = "beyond";
-  }
-  const beyond = endpoints.filter((endpoint) => endpoint.state === "beyond");
-  const judged = (
-    outcome: "validated" | "conservative" | "optimistic" | "inconclusive",
-  ): MonteCarloRunAssessment => ({
-    outcome,
-    low: strip(low),
-    high: strip(high),
-  });
-  if (against.verdict === "validated") return judged("validated");
-  if (beyond.some((endpoint) => endpoint.direction === "shorter")) {
-    return judged("optimistic");
-  }
-  if (beyond.some((endpoint) => endpoint.direction === "unresolved")) {
     return {
       outcome: "notComparable",
-      reason: "directionUnresolved",
-      quantities: [],
-      low: strip(low),
-      high: strip(high),
+      deltaBasis: null,
+      low: null,
+      high: null,
     };
+  }
+  const low: MonteCarloEndpoint = {
+    direction: DIRECTION_OF_SIDE[against.sideLow],
+    difference: against.dLow,
+    state: against.stateLow,
+  };
+  const high: MonteCarloEndpoint = {
+    direction: DIRECTION_OF_SIDE[against.sideHigh],
+    difference: against.dHigh,
+    state: against.stateHigh,
+  };
+  const judged = (
+    outcome: MonteCarloJudgedOutcome,
+  ): MonteCarloRunAssessment => ({
+    outcome,
+    deltaBasis: against.deltaBasis,
+    low,
+    high,
+  });
+  const endpoints = [low, high];
+  if (against.verdict === "validated") return judged("validated");
+  if (
+    endpoints.some(
+      (endpoint) =>
+        endpoint.state === "beyond" && endpoint.direction === "shorter",
+    )
+  ) {
+    return judged("optimistic");
   }
   if (against.verdict === "inconclusive") return judged("inconclusive");
   return endpoints.some(
@@ -558,6 +394,138 @@ export function assessMonteCarloRun(params: {
   )
     ? judged("inconclusive")
     : judged("conservative");
+}
+
+function typeAInputs(input: ModelInput, result: ModelResult): TypeAInput[] {
+  return result.budget.flatMap((entry) => {
+    if (entry.kind !== "typeA" || entry.degreesOfFreedom === "Infinity") {
+      return [];
+    }
+    const source = input.quantities[entry.symbol]?.uncertainty;
+    if (source?.kind !== "typeA") return [];
+    const observations =
+      "observations" in source && source.observations !== undefined
+        ? source.observations.length
+        : null;
+    return [
+      {
+        symbol: entry.symbol,
+        readings: String(source.averagedReadings ?? observations ?? ""),
+        degreesOfFreedom: entry.degreesOfFreedom,
+        series: observations === null ? "stated" : "observations",
+      },
+    ];
+  });
+}
+
+function asNormalRequest(
+  slot: MonteCarloSlot,
+  result: ModelResult,
+  quantities: readonly TypeAInput[],
+): MonteCarloRequest {
+  const replaced = { ...slot.request.input.quantities };
+  for (const { symbol } of quantities) {
+    const quantity = replaced[symbol];
+    const entry = result.budget.find((item) => item.symbol === symbol);
+    if (quantity === undefined || entry === undefined) continue;
+    const {
+      estimate: _estimate,
+      uncertainty: _uncertainty,
+      degreesOfFreedom: _degreesOfFreedom,
+      ...rest
+    } = quantity;
+    replaced[symbol] = {
+      ...rest,
+      estimate: entry.estimate,
+      uncertainty: { kind: "standard", variance: entry.variance },
+      degreesOfFreedom: "Infinity",
+    };
+  }
+  return {
+    ...slot.request,
+    input: { ...slot.request.input, quantities: replaced },
+  };
+}
+
+export type TypeADistributionProbe = {
+  readonly slotIndex: number;
+  readonly quantities: readonly TypeAInput[];
+  readonly request: MonteCarloRequest;
+};
+
+export function typeADistributionProbes(
+  slots: readonly MonteCarloSlot[],
+  outcomes: readonly (MonteCarloEngineOutcome | undefined)[],
+): TypeADistributionProbe[] {
+  return slots.flatMap((slot, slotIndex) => {
+    const outcome = outcomes[slotIndex];
+    if (!outcome?.ok || outcome.result.monteCarlo === undefined) return [];
+    if (
+      assessMonteCarloRun(outcome.result.monteCarlo).outcome !== "optimistic"
+    ) {
+      return [];
+    }
+    const quantities = typeAInputs(slot.request.input, outcome.result);
+    if (quantities.length === 0) return [];
+    return [
+      {
+        slotIndex,
+        quantities,
+        request: asNormalRequest(slot, outcome.result, quantities),
+      },
+    ];
+  });
+}
+
+function typeADistributionCheck(
+  probe: TypeADistributionProbe,
+  outcome: MonteCarloEngineOutcome | undefined,
+): TypeADistributionCheck {
+  const base = { quantities: probe.quantities, request: probe.request };
+  if (outcome === undefined || !outcome.ok) {
+    return {
+      ...base,
+      outcome: {
+        kind: "refused",
+        reason: outcome === undefined ? "ERR_INTERNAL" : outcome.error.code,
+      },
+      explains: false,
+    };
+  }
+  const run = outcome.result.monteCarlo;
+  if (run === undefined) {
+    return {
+      ...base,
+      outcome: {
+        kind: "unavailable",
+        reason: unavailableReason(outcome.result) ?? "unknown",
+      },
+      explains: false,
+    };
+  }
+  const assessment = assessMonteCarloRun(run);
+  return {
+    ...base,
+    outcome: {
+      kind: "run",
+      inputFingerprint: outcome.result.inputFingerprint,
+      resultFingerprint: outcome.result.resultFingerprint,
+      assessment,
+    },
+    explains:
+      assessment.outcome !== "optimistic" &&
+      assessment.outcome !== "notComparable",
+  };
+}
+
+export function monteCarloRunOutcomeKind(
+  outcome: MonteCarloRunOutcome,
+): MonteCarloRunOutcomeKind | null {
+  if (outcome.kind !== "run") return null;
+  if (outcome.assessment.outcome === "optimistic" && outcome.typeA?.explains) {
+    return "optimisticTypeA";
+  }
+  return outcome.assessment.outcome;
 }
 
 export function monteCarloRunOutcome(
@@ -571,6 +539,7 @@ export function monteCarloRunOutcome(
           readonly params: Readonly<Record<string, unknown>>;
         };
       },
+  typeA: TypeADistributionCheck | null = null,
 ): MonteCarloRunOutcome {
   if (!outcome.ok) {
     return {
@@ -594,7 +563,6 @@ export function monteCarloRunOutcome(
     (slot.request.options.monteCarlo?.coverageProbability !== undefined
       ? String(slot.request.options.monteCarlo.coverageProbability)
       : "");
-  const gumInterval = interval(result.value, result.expandedUncertainty);
   return {
     kind: "run",
     inputFingerprint: result.inputFingerprint,
@@ -602,41 +570,35 @@ export function monteCarloRunOutcome(
     value: result.value,
     expandedUncertainty: result.expandedUncertainty,
     coverageProbability: probability,
-    gumInterval,
+    gumInterval: interval(result.value, result.expandedUncertainty),
     monteCarlo: run,
     verdict: run.againstGum?.verdict ?? null,
-    assessment: assessMonteCarloRun({
-      request: slot.request.input,
-      gumInterval,
-      monteCarlo: run,
-    }),
+    assessment: assessMonteCarloRun(run),
+    typeA,
     diagnostics: result.diagnostics.map((diagnostic) => diagnostic.code),
   };
 }
 
-const NON_BLOCKING_ORDER = [
+const VERDICT_ORDER = [
+  "optimistic",
+  "incomplete",
+  "optimisticTypeA",
   "notComparable",
   "inconclusive",
   "conservative",
   "validated",
-] as const;
+] as const satisfies readonly MonteCarloValidationVerdict[];
 
 export function monteCarloValidationVerdict(
   runs: readonly Pick<MonteCarloRunRecord, "outcome">[],
   failures: readonly MonteCarloSlotFailure[],
 ): MonteCarloValidationVerdict {
-  const outcomes = new Set(
-    runs.map(({ outcome }) =>
-      outcome.kind === "run" ? outcome.assessment.outcome : null,
-    ),
+  const kinds = runs.map(({ outcome }) => monteCarloRunOutcomeKind(outcome));
+  const present = new Set<MonteCarloValidationVerdict>(
+    kinds.map((kind) => kind ?? "incomplete"),
   );
-  if (outcomes.has("optimistic")) return "optimistic";
-  if (runs.length === 0 || failures.length > 0 || outcomes.has(null)) {
-    return "incomplete";
-  }
-  return (
-    NON_BLOCKING_ORDER.find((outcome) => outcomes.has(outcome)) ?? "incomplete"
-  );
+  if (runs.length === 0 || failures.length > 0) present.add("incomplete");
+  return VERDICT_ORDER.find((verdict) => present.has(verdict)) ?? "incomplete";
 }
 
 export type MonteCarloEngineOutcome =
@@ -650,10 +612,19 @@ export function monteCarloValidationRecord(input: {
   readonly slots: readonly MonteCarloSlot[];
   readonly failures: readonly MonteCarloSlotFailure[];
   readonly outcomes: readonly (MonteCarloEngineOutcome | undefined)[];
+  readonly probes?: readonly TypeADistributionProbe[];
+  readonly probeOutcomes?: readonly (MonteCarloEngineOutcome | undefined)[];
   readonly significantDigits?: number;
   readonly ranBy: string;
   readonly ranAt: string;
 }): MonteCarloValidationRecord {
+  const checks = new Map<number, TypeADistributionCheck>();
+  (input.probes ?? []).forEach((probe, index) => {
+    checks.set(
+      probe.slotIndex,
+      typeADistributionCheck(probe, input.probeOutcomes?.[index]),
+    );
+  });
   const runs = input.slots.map((slot, index): MonteCarloRunRecord => {
     const outcome = input.outcomes[index];
     return {
@@ -672,6 +643,7 @@ export function monteCarloValidationRecord(input: {
                       params: outcome.error.params,
                     },
                   },
+              checks.get(index) ?? null,
             ),
     };
   });
@@ -703,16 +675,25 @@ export function runMonteCarloValidation(input: {
     input.engine,
     input.significantDigits,
   );
+  const outcomes = slots.map((slot) => input.engine.batch([slot.request])[0]);
+  const probes = typeADistributionProbes(slots, outcomes);
   return monteCarloValidationRecord({
     ...input,
     engine: methodEngineIdentity(input.engine),
     slots,
     failures,
-    outcomes: slots.map((slot) => input.engine.batch([slot.request])[0]),
+    outcomes,
+    probes,
+    probeOutcomes: probes.map(
+      (probe) => input.engine.batch([probe.request])[0],
+    ),
   });
 }
 
-export type MonteCarloApprovalProblem = "validation_required" | "optimistic";
+export type MonteCarloApprovalProblem =
+  | "validation_required"
+  | "optimistic"
+  | "type_a_confirmation_required";
 
 const APPROVABLE_VERDICTS: ReadonlySet<unknown> =
   new Set<MonteCarloValidationVerdict>([
@@ -727,6 +708,7 @@ export function monteCarloApprovalProblem(params: {
   readonly methodFingerprint: string;
   readonly previewResults: readonly MethodPreviewResult[];
   readonly previewScenarios: readonly MethodPreviewScenario[];
+  readonly typeADistributionConfirmed?: boolean;
 }): MonteCarloApprovalProblem | null {
   const record = isRecord(params.stored) ? params.stored : null;
   const current =
@@ -737,5 +719,10 @@ export function monteCarloApprovalProblem(params: {
   if (firstOrderDoubts(params.previewResults).length === 0) return null;
   if (!current) return "validation_required";
   if (record.verdict === "optimistic") return "optimistic";
+  if (record.verdict === "optimisticTypeA") {
+    return params.typeADistributionConfirmed === true
+      ? null
+      : "type_a_confirmation_required";
+  }
   return APPROVABLE_VERDICTS.has(record.verdict) ? null : "validation_required";
 }

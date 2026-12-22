@@ -11,6 +11,8 @@ import {
   readMonteCarloValidation,
   runFigure,
   shareOfExpandedUncertainty,
+  typeAConfirmationNeeded,
+  typeAExplanation,
 } from './monte-carlo-model'
 
 const record = {
@@ -43,13 +45,20 @@ const record = {
             dLow: '0.00124888',
             dHigh: '0.00124375',
             delta: '0.0005',
+            deltaBasis: 'gum',
             standardErrorLow: '0.000059438',
             standardErrorHigh: '0.0000537869',
+            sideLow: 'inside',
+            sideHigh: 'inside',
+            stateLow: 'beyond',
+            stateHigh: 'beyond',
             verdict: 'notValidated',
           },
         },
+        typeA: null,
         assessment: {
           outcome: 'optimistic',
+          deltaBasis: 'gum',
           low: {
             direction: 'shorter',
             difference: '0.00124888',
@@ -79,20 +88,51 @@ const record = {
           trials: '2680000',
           stabilized: true,
           symmetricInterval: { low: '-0.373213', high: '0.772215' },
+          againstGum: {
+            dLow: '0.0528038',
+            dHigh: '0.0518058',
+            delta: '0.005',
+            deltaBasis: 'gum',
+            standardErrorLow: '0.001',
+            standardErrorHigh: '0.001',
+            sideLow: 'inside',
+            sideHigh: 'inside',
+            stateLow: 'beyond',
+            stateHigh: 'beyond',
+            verdict: 'notValidated',
+          },
+        },
+        typeA: {
+          quantities: [
+            {
+              symbol: 'F_i',
+              readings: '3',
+              degreesOfFreedom: '2',
+              series: 'observations',
+            },
+            {
+              symbol: 's_rep',
+              readings: '1',
+              degreesOfFreedom: '4',
+              series: 'stated',
+            },
+          ],
+          request: {},
+          outcome: { kind: 'run', assessment: { outcome: 'validated' } },
+          explains: true,
         },
         assessment: {
-          outcome: 'notComparable',
-          reason: 'noStandardDeviation',
-          quantities: ['F_i'],
+          outcome: 'optimistic',
+          deltaBasis: 'gum',
           low: {
             direction: 'shorter',
-            difference: '0.0528038391941179',
-            state: null,
+            difference: '0.0528038',
+            state: 'beyond',
           },
           high: {
             direction: 'shorter',
-            difference: '0.0518058391941179',
-            state: null,
+            difference: '0.0518058',
+            state: 'beyond',
           },
         },
       },
@@ -135,16 +175,17 @@ describe('the stored Monte Carlo validation, as the method page shows it', () =>
       monteCarlo: { low: '999.585', high: '999.66' },
       low: { direction: 'shorter', state: 'beyond' },
       delta: '0.0005',
+      deltaBasis: 'gum',
+      typeA: null,
       outcome: 'optimistic',
       problem: null,
     })
     expect(view?.runs[1]).toMatchObject({
-      outcome: 'notComparable',
-      low: { direction: 'shorter', state: null },
+      outcome: 'optimisticTypeA',
+      low: { direction: 'shorter', state: 'beyond' },
     })
-    expect(view?.runs[1]?.problem).toContain('“F_i” vem de menos de quatro')
-    expect(view?.runs[1]?.problem).toContain(
-      'repetibilidade combinada do histórico do método',
+    expect(typeAExplanation(view?.runs[1]?.typeA ?? [])).toBe(
+      'Aquém só pela avaliação Tipo A de “F_i” (3 leituras, ν = 2), “s_rep” (desvio-padrão de uma leitura, ν = 4): com a mesma incerteza-padrão tomada como normal, o intervalo y ± U passa.',
     )
     expect(view?.runs[2]?.problem).toContain('120000 ensaios')
     expect(readMonteCarloValidation({ ...record, verdict: 'maybe' })).toBeNull()
@@ -160,6 +201,27 @@ describe('the stored Monte Carlo validation, as the method page shows it', () =>
     expect(shareOfExpandedUncertainty(volume, '0.00124888')).toBe('3,5')
     expect(runFigure(force, '-0.373213')).toBe('-0,3732')
     expect(shareOfExpandedUncertainty(force, '0')).toBe('0,0')
+  })
+
+  it('asks the approver to confirm only a doubted method of the same fingerprint whose validation is optimistic by the t distribution of a Type A input', () => {
+    const view = readMonteCarloValidation({
+      ...record,
+      verdict: 'optimisticTypeA',
+    })
+    expect(typeAConfirmationNeeded(view, 'abc', true)).toBe(true)
+    expect(typeAConfirmationNeeded(view, 'abc', false)).toBe(false)
+    expect(typeAConfirmationNeeded(view, 'other', true)).toBe(false)
+    expect(
+      typeAConfirmationNeeded(readMonteCarloValidation(record), 'abc', true),
+    ).toBe(false)
+    expect(
+      monteCarloVerdictPresentation('optimisticTypeA', true),
+    ).toMatchObject({
+      tone: 'warning',
+    })
+    expect(
+      monteCarloVerdictPresentation('optimisticTypeA', true).meaning,
+    ).toContain('confirme que leu esta diferença')
   })
 
   it('prints a negative endpoint with the minus sign of the locale', () => {

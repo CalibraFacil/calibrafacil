@@ -225,6 +225,8 @@ export const de: MethodValidationRecordMessages = {
     validated: "validiert",
     conservative: "konservativ (das GUM-Intervall ist das breitere)",
     optimistic: "optimistisch (das GUM-Intervall ist kürzer)",
+    optimisticTypeA:
+      "optimistisch nur durch die t-Verteilung einer Typ-A-Ermittlung",
     inconclusive: "nicht schlüssig",
     notComparable: "kein Vergleich möglich",
     incomplete: "unvollständig",
@@ -237,6 +239,39 @@ export const de: MethodValidationRecordMessages = {
   gumInterval: "Intervall y ± U",
   monteCarloInterval: "Monte-Carlo-Intervall",
   trials: "Durchläufe",
+  toleranceHeading: "Toleranz δ",
+  endpointsHeading: "Grenzen von y ± U",
+  deltaBasis: {
+    gum: "aus u_c des GUM-Ergebnisses",
+    secondOrder: "aus u der Bewertung zweiter Ordnung",
+    monteCarlo: "aus u(y) der Simulation (u_c ist null)",
+  },
+  endpointText: (end, direction, difference, state) =>
+    `${end === "low" ? "Untere" : "Obere"}: ${
+      direction === "equal"
+        ? "gleich"
+        : `${direction === "wider" ? "weiter" : "enger"} um ${difference}`
+    }, ${
+      state === "within"
+        ? "innerhalb von δ"
+        : state === "beyond"
+          ? "jenseits von δ"
+          : "durch die Ziehungen nicht entschieden"
+    }`,
+  typeAQuantity: (symbol, readings, degreesOfFreedom, series) =>
+    series === "observations"
+      ? `${symbol} (${readings} Ablesungen, ${degreesOfFreedom} Freiheitsgrade)`
+      : readings === "1"
+        ? `${symbol} (die Standardabweichung einer Ablesung, mit ${degreesOfFreedom} Freiheitsgraden)`
+        : `${symbol} (eine Standardabweichung mit ${degreesOfFreedom} Freiheitsgraden, gemittelt über ${readings} Ablesungen)`,
+  typeAExplained: (point, quantities, asNormal) =>
+    `${point}: y ± U bleibt nur durch die Typ-A-Ermittlung von ${quantities} hinter dem Monte-Carlo-Intervall zurück. Mit derselben Standardunsicherheit als normalverteilte Eingangsgröße ergibt die Simulation: ${asNormal}.`,
+  typeAReading:
+    "Einer Typ-A-Ermittlung aus wenigen Ablesungen ordnet JCGM 101:2008 (6.4.9) eine skalierte und verschobene t-Verteilung mit n − 1 Freiheitsgraden zu: Ihr 95-%-Intervall ist viel weiter als das einer Normalverteilung mit der Standardabweichung s/√n, und ihre Varianz, (n − 1)/(n − 3)·s²/n, existiert bei drei Ablesungen oder weniger nicht. Der GUM (4.2.3, G.4), EA-4/02 M:2022 und NIT-DICLA-021, nach denen die Akkreditierung begutachtet, nehmen u = s/√n und führen die wenigen Ablesungen über die effektiven Freiheitsgrade und den Erweiterungsfaktor. Die beiden Dokumente unterscheiden sich hier bewusst, und das Zertifikat folgt dem GUM. Mehr Ablesungen oder eine zusammengefasste Wiederholbarkeit aus der eigenen Historie des Labors mit mehr Freiheitsgraden (GUM 4.2.4; EA-4/02 M:2022 3.2.2 b) verringern den Unterschied.",
+  typeAConfirmed: (by, at) =>
+    `${by} hat diesen Unterschied bei der Freigabe am ${at} bestätigt.`,
+  typeAUnconfirmed:
+    "Noch hat niemand bei der Freigabe diesen Unterschied bestätigt; die Freigabe verlangt es.",
   changesTitle:
     "6. Was sich seit der vorigen Version geändert hat (ISO/IEC 17025 7.2.2.2 und 7.11.2)",
   firstVersion: "Dies ist die erste Version der Methode.",

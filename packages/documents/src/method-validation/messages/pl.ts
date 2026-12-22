@@ -222,6 +222,7 @@ export const pl: MethodValidationRecordMessages = {
     validated: "zwalidowany",
     conservative: "zachowawczy (przedział GUM jest szerszy)",
     optimistic: "optymistyczny (przedział GUM jest krótszy)",
+    optimisticTypeA: "optymistyczny tylko przez rozkład t oceny typu A",
     inconclusive: "nierozstrzygnięty",
     notComparable: "porównanie niemożliwe",
     incomplete: "niepełny",
@@ -234,6 +235,39 @@ export const pl: MethodValidationRecordMessages = {
   gumInterval: "Przedział y ± U",
   monteCarloInterval: "Przedział Monte Carlo",
   trials: "Losowania",
+  toleranceHeading: "Tolerancja δ",
+  endpointsHeading: "Granice y ± U",
+  deltaBasis: {
+    gum: "z u_c wyniku GUM",
+    secondOrder: "z u oceny drugiego rzędu",
+    monteCarlo: "z u(y) symulacji (u_c jest zerowa)",
+  },
+  endpointText: (end, direction, difference, state) =>
+    `${end === "low" ? "Dolna" : "Górna"}: ${
+      direction === "equal"
+        ? "równa"
+        : `${direction === "wider" ? "szersza" : "węższa"} o ${difference}`
+    }, ${
+      state === "within"
+        ? "w granicach δ"
+        : state === "beyond"
+          ? "poza δ"
+          : "nierozstrzygnięta przez losowania"
+    }`,
+  typeAQuantity: (symbol, readings, degreesOfFreedom, series) =>
+    series === "observations"
+      ? `${symbol} (odczyty: ${readings}, stopnie swobody: ${degreesOfFreedom})`
+      : readings === "1"
+        ? `${symbol} (odchylenie standardowe jednego odczytu, stopnie swobody: ${degreesOfFreedom})`
+        : `${symbol} (odchylenie standardowe o stopniach swobody: ${degreesOfFreedom}, uśrednione z odczytów: ${readings})`,
+  typeAExplained: (point, quantities, asNormal) =>
+    `${point}: y ± U nie sięga przedziału Monte Carlo tylko przez ocenę typu A wielkości ${quantities}. Z tą samą niepewnością standardową podaną jako wejście normalne symulacja daje: ${asNormal}.`,
+  typeAReading:
+    "Ocenie typu A z niewielu odczytów JCGM 101:2008 (6.4.9) przypisuje przeskalowany i przesunięty rozkład t o n − 1 stopniach swobody: jego przedział 95 % jest znacznie szerszy niż przedział rozkładu normalnego o odchyleniu standardowym s/√n, a jego wariancja, (n − 1)/(n − 3)·s²/n, nie istnieje przy trzech odczytach lub mniej. GUM (4.2.3, G.4), EA-4/02 M:2022 i NIT-DICLA-021, reguły, według których ocenia akredytacja, przyjmują u = s/√n i przenoszą niewiele odczytów przez efektywne stopnie swobody i współczynnik rozszerzenia. Oba dokumenty różnią się tu z założenia, a świadectwo idzie za GUM. Więcej odczytów albo połączona powtarzalność z historii samego laboratorium o większej liczbie stopni swobody (GUM 4.2.4; EA-4/02 M:2022 3.2.2 b) zmniejszają różnicę.",
+  typeAConfirmed: (by, at) =>
+    `Tę różnicę potwierdzono przy zatwierdzeniu (${by}, ${at}).`,
+  typeAUnconfirmed:
+    "Nikt jeszcze nie potwierdził tej różnicy przy zatwierdzeniu; zatwierdzenie tego wymaga.",
   changesTitle:
     "6. Co zmieniło się od poprzedniej wersji (ISO/IEC 17025 7.2.2.2 i 7.11.2)",
   firstVersion: "To pierwsza wersja metody.",

@@ -133,6 +133,19 @@ export type RecordScenario = {
   formulaResults: RecordFormulaResult[];
 };
 
+export type RecordMonteCarloEndpoint = {
+  direction: "wider" | "shorter" | "equal";
+  difference: string;
+  state: "within" | "undecided" | "beyond";
+};
+
+export type RecordTypeAQuantity = {
+  symbol: string;
+  readings: string;
+  degreesOfFreedom: string;
+  series: "observations" | "stated";
+};
+
 export type RecordMonteCarloRun = {
   scenarioLabel: string;
   modelLabel: string;
@@ -144,6 +157,14 @@ export type RecordMonteCarloRun = {
   monteCarloLow: string | null;
   monteCarloHigh: string | null;
   trials: string | null;
+  delta: string | null;
+  deltaBasis: "gum" | "secondOrder" | "monteCarlo" | null;
+  low: RecordMonteCarloEndpoint | null;
+  high: RecordMonteCarloEndpoint | null;
+  typeA: {
+    quantities: RecordTypeAQuantity[];
+    asNormal: string;
+  } | null;
 };
 
 export type RecordMonteCarlo = {
@@ -151,6 +172,7 @@ export type RecordMonteCarlo = {
   ranBy: string;
   ranAt: string;
   runs: RecordMonteCarloRun[];
+  typeAConfirmation: { by: string; at: string } | null;
 };
 
 export type RecordTransition = {

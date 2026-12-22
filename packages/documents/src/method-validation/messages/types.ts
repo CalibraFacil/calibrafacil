@@ -109,6 +109,29 @@ export type MethodValidationRecordMessages = {
   gumInterval: string;
   monteCarloInterval: string;
   trials: string;
+  toleranceHeading: string;
+  endpointsHeading: string;
+  deltaBasis: Record<"gum" | "secondOrder" | "monteCarlo", string>;
+  endpointText: (
+    end: "low" | "high",
+    direction: "wider" | "shorter" | "equal",
+    difference: string,
+    state: "within" | "undecided" | "beyond",
+  ) => string;
+  typeAQuantity: (
+    symbol: string,
+    readings: string,
+    degreesOfFreedom: string,
+    series: "observations" | "stated",
+  ) => string;
+  typeAExplained: (
+    point: string,
+    quantities: string,
+    asNormal: string,
+  ) => string;
+  typeAReading: string;
+  typeAConfirmed: (by: string, at: string) => string;
+  typeAUnconfirmed: string;
   changesTitle: string;
   firstVersion: string;
   parentUnavailable: (version: string) => string;

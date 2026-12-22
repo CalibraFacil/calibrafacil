@@ -106,52 +106,91 @@ alcançada, o intervalo de Monte Carlo ao lado de $y \pm U$, as diferenças dos 
 ($d_{low}$, $d_{high}$) contra $\delta$, o lado para o qual cada extremo de $y \pm U$ difere e a
 versão do motor. Uma requisição gravada repete, byte a byte, o resultado gravado.
 
-A tolerância $\delta$ é meia unidade no último de dois algarismos significativos de $u(y)$, tantos
-quantos o certificado imprime para $U$ (a JCGM 101 7.9.2 deixa o número ao que é "regarded as
-meaningful"). A tabela a mostra na unidade da grandeza e como fração de $U$, para que se veja o que
-uma diferença além de $\delta$ mede: nos modelos que seguem os guias ao pé da letra, a diferença
-entre o $k$ de Student sobre $u_c$ e a convolução verdadeira costuma ficar perto de 1 % de $U$.
+A tolerância $\delta$ é meia unidade no último de dois algarismos significativos da incerteza-padrão
+do resultado comparado, tantos quantos o certificado imprime para $U$ (a JCGM 101 7.9.2 deixa o
+número ao que é "regarded as meaningful"): a $u_c$ do resultado GUM, que o motor conhece antes do
+primeiro sorteio, e só onde ela é nula a $u(y)$ da simulação. A tabela mostra $\delta$ na unidade da
+grandeza e como fração de $U$, e diz de qual incerteza ela foi formada. O motor decide em aritmética
+exata, antes de arredondar qualquer número, o lado de cada extremo de $y \pm U$ (mais curto ou mais
+largo que o de Monte Carlo) e o estado dele: dentro de $\delta$, além de $\delta$, ou não decidido
+pelo sorteio (a diferença está a menos de dois erros-padrão do extremo de Monte Carlo de $\delta$).
+Nos modelos que seguem os guias ao pé da letra, a diferença entre o $k$ de Student sobre $u_c$ e a
+convolução verdadeira costuma ficar perto de 1 % de $U$.
 
 O que um certificado não pode fazer é declarar uma incerteza menor que a da medição. A JCGM 101
 chama "optimistic" um intervalo de primeira ordem mais curto que o de Monte Carlo (9.3.2.4) e
 "more conservative" um mais largo (9.2.4.5); nos dois casos ele não é validado no sentido de 8.1.3.
 Por isso cada extremo é lido com o seu lado, e cada ponto recebe um destes resultados:
 
-![A seção Validação por Monte Carlo de um método em aprovação cuja prévia tem uma contribuição retangular dominante e que toma k da distribuição t: o resultado Conservador e o que ele quer dizer, a data, a versão do motor e a tolerância, e a tabela com o ponto, y ± U [−0,001055; 0,003595] e o intervalo de Monte Carlo [−0,000673; 0,003214], o extremo inferior 0,000382 mais largo (16,4 % de U) e o superior 0,000380 mais largo (16,4 % de U), ambos além de δ = 0,000050 g (2,2 % de U), e 210.000 ensaios](./metodo-monte-carlo.webp)
+![A seção Validação por Monte Carlo de um método em aprovação cuja prévia tem uma contribuição retangular dominante e que toma k da distribuição t: o resultado Conservador e o que ele quer dizer, a data, a versão do motor e a tolerância, e a tabela com o ponto, os dois intervalos, cada extremo de y ± U mais largo, além de δ, a tolerância δ formada pela u_c do resultado GUM, e os ensaios](./metodo-monte-carlo.webp)
 
-| Resultado          | O que significa                                                                                                                                            | Com dúvida nos diagnósticos                                    | Sem dúvida                                       |
-| :----------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- | :----------------------------------------------- |
-| **Validado**       | Os extremos de $y \pm U$ coincidem com os de Monte Carlo dentro de $\delta$                                                                                | Aprovação permitida                                            | Aprovação permitida                              |
-| **Conservador**    | Os extremos que diferem além de $\delta$ são todos mais largos: $y \pm U$ contém o intervalo de Monte Carlo, e a tabela diz por quanto, como fração de $U$ | Aprovação permitida; quem revisa decide se a folga é aceitável | Aprovação permitida                              |
-| **Otimista**       | Um extremo de $y \pm U$ fica aquém do de Monte Carlo por mais de $\delta$ e de dois erros-padrão do sorteio: o certificado declararia uma incerteza menor  | **Aprovação recusada**: revise o modelo e valide de novo       | Aprovação permitida, com o resultado no registro |
-| **Inconclusivo**   | A diferença está a menos de dois erros-padrão de $\delta$, ou um extremo é mais largo e o outro mais curto dentro do erro do sorteio                       | Aprovação permitida                                            | Aprovação permitida                              |
-| **Sem comparação** | A tolerância não existe para o ponto; a tabela diz por quê, o que a tornaria possível, e mostra a diferença em cada extremo sem julgá-la                   | Aprovação permitida                                            | Aprovação permitida                              |
-| **Incompleto**     | Algum ponto não pôde ser simulado (limite de trabalho do motor, aritmética fora de alcance)                                                                | Não conta: valide de novo                                      | Aprovação permitida                              |
+| Resultado                          | O que significa                                                                                                                                                                          | Com dúvida nos diagnósticos                                                    | Sem dúvida                                       |
+| :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- | :----------------------------------------------- |
+| **Validado**                       | Os extremos de $y \pm U$ coincidem com os de Monte Carlo dentro de $\delta$                                                                                                              | Aprovação permitida                                                            | Aprovação permitida                              |
+| **Conservador**                    | Os extremos que diferem além de $\delta$ são todos mais largos: $y \pm U$ contém o intervalo de Monte Carlo, e a tabela diz por quanto, como fração de $U$                               | Aprovação permitida; quem revisa decide se a folga é aceitável                 | Aprovação permitida                              |
+| **Otimista**                       | Um extremo de $y \pm U$ fica aquém do de Monte Carlo além de $\delta$, e não só pela distribuição de uma avaliação Tipo A: o certificado declararia uma incerteza menor                  | **Aprovação recusada**: revise o modelo e valide de novo                       | Aprovação permitida, com o resultado no registro |
+| **Otimista pelas poucas leituras** | Um extremo fica aquém além de $\delta$, mas só pela distribuição t que a JCGM 101 dá a uma avaliação Tipo A de poucos graus de liberdade: tomada como normal, a mesma $u$ passa (abaixo) | Aprovação permitida com a **confirmação de quem aprova**, que fica no registro | Aprovação permitida, com o resultado no registro |
+| **Inconclusivo**                   | A diferença está a menos de dois erros-padrão de $\delta$, ou um extremo é mais largo e o outro mais curto dentro do erro do sorteio                                                     | Aprovação permitida                                                            | Aprovação permitida                              |
+| **Sem comparação**                 | Nem o resultado GUM nem a simulação têm dispersão: não há $\delta$                                                                                                                       | Aprovação permitida                                                            | Aprovação permitida                              |
+| **Incompleto**                     | Algum ponto não pôde ser simulado (limite de trabalho do motor, aritmética fora de alcance)                                                                                              | Não conta: valide de novo                                                      | Aprovação permitida                              |
 
-**Sem comparação** aparece sobretudo quando uma repetibilidade vem de três leituras: na propagação
-de distribuições a média de $n$ leituras tem variância só para $n > 3$ (JCGM 101 6.4.9.4), e sem
-desvio-padrão da saída a tolerância $\delta$ não pode ser formada. Com quatro leituras ou mais, ou
-tomando a [repetibilidade combinada](./modelo-de-medicao.mdx#repetibilidade-combinada) do histórico
-do método, com mais de dois graus de liberdade (JCGM 101 6.4.9.6), a comparação fica possível. Os modelos de força, rotação e
-multímetro que acompanham o produto estão nesse caso.
+### Uma repetibilidade de poucas leituras
 
-Para um método **otimista** e sem dúvida nos diagnósticos, a validação não foi pedida e não recusa a
-aprovação: os orçamentos de volume (cg-19, exemplo 1), umidade e balança (cg-18, H1) que acompanham
-o produto, que seguem os guias, dão um $y \pm U$ cerca de 1 % a 3,5 % de $U$ mais curto que o de
-Monte Carlo, e a página mostra isso a quem revisa. Um modelo que declara correlações passa pelos
-diagnósticos de contribuição dominante e de segunda ordem, mas a avaliação de segunda ordem toma as
-grandezas correlacionadas como conjuntamente normais, e a simulação também as sorteia como normais:
-quando uma delas tem outra distribuição declarada (retangular, Student t…), a seção nomeia o modelo e
-essas grandezas, e quem revisa julga o fator de abrangência pelo orçamento.
+Para a média de $n$ leituras, a JCGM 101 (6.4.9) atribui uma distribuição t escalada e deslocada,
+com $n - 1$ graus de liberdade e escala $s/\sqrt{n}$. Com três leituras ela tem dois graus de
+liberdade: o intervalo de 95 % dela é $\pm 4{,}30\,s/\sqrt{n}$, contra $\pm 1{,}96\,s/\sqrt{n}$ da
+normal, e a variância, $\tfrac{n-1}{n-3}\,s^2/n$, não existe. O GUM (4.2.3, G.4), e com ele o
+EA-4/02 M:2022, a NIT-DICLA-021 e a ILAC-P14, pelas quais a acreditação avalia, tomam
+$u = s/\sqrt{n}$ e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de
+abrangência. A própria JCGM 101 registra a diferença (nota 1 de 6.4.9.4), e o exemplo 2 do GUM-5
+(2026), com três leituras, conclui que seguir às cegas qualquer das duas abordagens seria perigoso.
+O certificado segue o GUM.
 
-A aprovação recusa um método com dúvida e sem validação atual (`method_monte_carlo_validation_required`)
-e um método com dúvida cuja validação é otimista (`method_monte_carlo_optimistic`). Uma edição do
-rascunho apaga o registro; uma validação de outra impressão digital aparece como de outra versão. Os
-exemplos da cláusula 9 da JCGM 101 montados como métodos dão os resultados publicados: 9.2 com
-entradas normais, validado; 9.2 com uma entrada retangular larga, conservador (o "more
-conservative" de 9.2.4.5); 9.3, a calibração de massa, otimista na primeira ordem e validado na
-segunda, no $\delta = 0{,}005$ mg publicado; 9.4, a perda por comparação em $x_1 = 0$, otimista e
-recusado.
+O motor compara um ponto assim desde a versão 1.3. Quando o resultado é otimista e o modelo tem
+entradas Tipo A com graus de liberdade finitos, o servidor roda o mesmo ponto mais uma vez, com
+essas entradas tomadas como normais, com a mesma incerteza-padrão. Se esse intervalo de Monte Carlo
+não deixa $y \pm U$ otimista, a diferença vem só da distribuição t, e o ponto fica **Otimista pelas
+poucas leituras**: a seção nomeia as grandezas, as leituras e os graus de liberdade, e diz o que a
+mesma $u$ como normal dá. Nos modelos que acompanham o produto, no primeiro cenário de cada um:
+
+| Modelo                      | Repetibilidade         | Com 3 leituras              | Tomada como normal | 10 leituras      | Combinada, $\nu$ = 9, 20, 50   | Combinada, $\nu = 100$ |
+| :-------------------------- | :--------------------- | :-------------------------- | :----------------- | :--------------- | :----------------------------- | :--------------------- |
+| Força (cg-4, anexo B, 2 kN) | 3 leituras, $\nu = 2$  | Inconclusivo (0,3 % de $U$) | Conservador        | Conservador      | Conservador                    | —                      |
+| Tacômetro                   | 3 leituras, $\nu = 2$  | Otimista (44 % de $U$)      | Validado           | Otimista (2,5 %) | Otimista (3,8 %, 1,4 %, 0,5 %) | Validado               |
+| Multímetro                  | 3 leituras, $\nu = 2$  | Otimista (10 % de $U$)      | Validado           | Validado         | Validado                       | —                      |
+| Balança (cg-18, H1)         | uma leitura, $\nu = 4$ | Otimista (0,8 % de $U$)     | Validado           | Inconclusivo     | Inconclusivo                   | —                      |
+
+![A seção Validação por Monte Carlo do método de tacômetro que acompanha o produto, no ponto de 1500 rpm: o resultado Otimista pelas poucas leituras e o que ele quer dizer; na tabela, y ± U [0,068; 3,932] e o intervalo de Monte Carlo [−0,789; 4,794], os dois extremos de y ± U mais curtos, 0,857 e 0,861 rpm (44 % de U), além de δ = 0,005 rpm, formada pela u_c do resultado GUM, e a frase que nomeia “n_i” (3 leituras, ν = 2) e diz que, com a mesma incerteza-padrão tomada como normal, o intervalo passa](./metodo-monte-carlo-leituras.webp)
+
+Mais leituras, ou uma [repetibilidade combinada](./modelo-de-medicao.mdx#repetibilidade-combinada)
+do histórico do próprio laboratório (GUM 4.2.4; EA-4/02 M:2022 3.2.2 b), reduzem a diferença, e
+para o multímetro a combinada de 9 graus de liberdade já valida o intervalo. Para o tacômetro, em
+que a repetibilidade é metade de $u_c^2$ e $\delta$ é 0,3 % de $U$, nem dez leituras nem uma
+combinada de 50 graus de liberdade bastam: são precisas umas 20 leituras ou uma combinada de cerca
+de 100 graus de liberdade. Como nenhum remédio realista leva sempre a um intervalo validado, a
+aprovação não recusa um método com dúvida por essa causa: pede a **confirmação** de quem aprova, uma
+caixa no diálogo de aprovação, e grava quem confirmou e quando na evidência de publicação e no
+registro de validação. Um resultado otimista que a distribuição t não explica (o volume da cg-19,
+sem entrada Tipo A; um modelo cujo $k$ vem de uma contribuição retangular dominante e cuja soma
+fica curta mesmo com a repetibilidade normal) continua recusando a aprovação.
+
+Para um método sem dúvida nos diagnósticos, a validação não foi pedida e não recusa a aprovação: o
+orçamento de volume (cg-19, exemplo 1) que acompanha o produto, que segue o guia, dá um $y \pm U$
+cerca de 3 % a 4 % de $U$ mais curto que o de Monte Carlo, e a página mostra isso a quem revisa.
+Um modelo que declara correlações passa pelos diagnósticos de contribuição dominante e de segunda
+ordem, mas a avaliação de segunda ordem toma as grandezas correlacionadas como conjuntamente
+normais, e a simulação também as sorteia como normais: quando uma delas tem outra distribuição
+declarada (retangular, Student t…), a seção nomeia o modelo e essas grandezas, e quem revisa julga
+o fator de abrangência pelo orçamento.
+
+A aprovação recusa um método com dúvida e sem validação atual (`method_monte_carlo_validation_required`),
+um método com dúvida cuja validação é otimista (`method_monte_carlo_optimistic`), e um otimista pelas
+poucas leituras sem a confirmação (`method_monte_carlo_type_a_unconfirmed`). Uma edição do rascunho
+apaga o registro; uma validação de outra impressão digital aparece como de outra versão. Os exemplos
+da cláusula 9 da JCGM 101 montados como métodos dão os resultados publicados: 9.2 com entradas
+normais, validado; 9.2 com uma entrada retangular larga, conservador (o "more conservative" de
+9.2.4.5); 9.3, a calibração de massa, otimista na primeira ordem e validado na segunda, no
+$\delta = 0{,}005$ mg publicado; 9.4, a perda por comparação em $x_1 = 0$, otimista e recusado.
 
 ## Retornar para rascunho
 

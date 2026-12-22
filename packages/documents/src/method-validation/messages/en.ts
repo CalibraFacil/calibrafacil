@@ -220,6 +220,8 @@ export const en: MethodValidationRecordMessages = {
     validated: "validated",
     conservative: "conservative (the GUM interval is the wider one)",
     optimistic: "optimistic (the GUM interval is shorter)",
+    optimisticTypeA:
+      "optimistic only through the t distribution of a Type A evaluation",
     inconclusive: "inconclusive",
     notComparable: "no comparison possible",
     incomplete: "incomplete",
@@ -232,6 +234,39 @@ export const en: MethodValidationRecordMessages = {
   gumInterval: "Interval y ± U",
   monteCarloInterval: "Monte Carlo interval",
   trials: "Trials",
+  toleranceHeading: "Tolerance δ",
+  endpointsHeading: "Endpoints of y ± U",
+  deltaBasis: {
+    gum: "from u_c of the GUM result",
+    secondOrder: "from u of the second-order assessment",
+    monteCarlo: "from u(y) of the run (u_c is zero)",
+  },
+  endpointText: (end, direction, difference, state) =>
+    `${end === "low" ? "Lower" : "Upper"}: ${
+      direction === "equal"
+        ? "equal"
+        : `${direction === "wider" ? "wider" : "shorter"} by ${difference}`
+    }, ${
+      state === "within"
+        ? "within δ"
+        : state === "beyond"
+          ? "beyond δ"
+          : "not decided by the draws"
+    }`,
+  typeAQuantity: (symbol, readings, degreesOfFreedom, series) =>
+    series === "observations"
+      ? `${symbol} (${readings} readings, ${degreesOfFreedom} degrees of freedom)`
+      : readings === "1"
+        ? `${symbol} (the standard deviation of one reading, with ${degreesOfFreedom} degrees of freedom)`
+        : `${symbol} (a standard deviation with ${degreesOfFreedom} degrees of freedom, averaged over ${readings} readings)`,
+  typeAExplained: (point, quantities, asNormal) =>
+    `${point}: y ± U falls short of the Monte Carlo interval only through the Type A evaluation of ${quantities}. With the same standard uncertainty stated as a normal input, the run gives: ${asNormal}.`,
+  typeAReading:
+    "For a Type A evaluation from a few readings, JCGM 101:2008 (6.4.9) assigns a scaled and shifted t distribution with n − 1 degrees of freedom: its 95 % interval is far wider than that of a normal distribution of standard deviation s/√n, and its variance, (n − 1)/(n − 3)·s²/n, does not exist for three readings or fewer. The GUM (4.2.3, G.4), EA-4/02 M:2022 and NIT-DICLA-021, the rules accreditation assesses against, take u = s/√n and carry the few readings through the effective degrees of freedom and the coverage factor. The two documents differ here by design, and the certificate follows the GUM. More readings, or a pooled repeatability from the laboratory's own history with more degrees of freedom (GUM 4.2.4; EA-4/02 M:2022 3.2.2 b), narrow the difference.",
+  typeAConfirmed: (by, at) =>
+    `${by} confirmed this difference at approval, on ${at}.`,
+  typeAUnconfirmed:
+    "No approver has confirmed this difference yet; approval asks for it.",
   changesTitle:
     "6. What changed since the previous version (ISO/IEC 17025 7.2.2.2 and 7.11.2)",
   firstVersion: "This is the first version of the method.",

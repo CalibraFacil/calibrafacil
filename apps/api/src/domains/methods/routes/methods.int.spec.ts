@@ -1233,4 +1233,69 @@ describe("approval of a method version whose first-order interval is in doubt", 
       );
     expect(audit?.changes).toMatchObject({ verdict: "optimistic", runs: 1 });
   });
+
+  it("a validation optimistic only through the t distribution of a Type A input is approved with the approver's confirmation, which the publication evidence and the audit record, and refused without it", async () => {
+    const { org, approverId, methodId } = await doubtedWorld("org-mc-typea");
+
+    loginAs({ userId: org.userId, organizationId: "org-mc-typea" });
+    const validated = await post(
+      methodId,
+      "monte-carlo-validation",
+      DOUBTED_SAMPLE,
+    );
+    expect(validated.status).toBe(200);
+    const record = (await stored(methodId))?.monteCarloValidation;
+    await db
+      .update(calibrationMethod)
+      .set({
+        monteCarloValidation: {
+          ...(typeof record === "object" && record !== null ? record : {}),
+          verdict: "optimisticTypeA",
+        },
+      })
+      .where(eq(calibrationMethod.id, methodId));
+
+    loginAs({ userId: approverId, organizationId: "org-mc-typea" });
+    const refused = await post(methodId, "quality-approve", DOUBTED_SAMPLE);
+    expect(refused.status).toBe(400);
+    expect((await refused.json()).code).toBe(
+      "method_monte_carlo_type_a_unconfirmed",
+    );
+
+    const approved = await methodsRouter.request(
+      `/${methodId}/quality-approve`,
+      {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          sampleData: DOUBTED_SAMPLE,
+          confirmsTypeADistribution: true,
+        }),
+      },
+    );
+    expect(approved.status).toBe(200);
+    const [row] = await db
+      .select({
+        status: calibrationMethod.status,
+        publicationEvidence: calibrationMethod.publicationEvidence,
+      })
+      .from(calibrationMethod)
+      .where(eq(calibrationMethod.id, methodId));
+    expect(row?.status).toBe("PUBLISHED");
+    expect(row?.publicationEvidence).toMatchObject({
+      monteCarloTypeAConfirmation: { confirmedBy: approverId },
+    });
+    const [audit] = await db
+      .select({ changes: methodAuditLog.changes })
+      .from(methodAuditLog)
+      .where(
+        and(
+          eq(methodAuditLog.methodId, methodId),
+          eq(methodAuditLog.action, "quality_approve"),
+        ),
+      );
+    expect(audit?.changes).toMatchObject({
+      monteCarloTypeADistribution: "confirmed",
+    });
+  });
 });

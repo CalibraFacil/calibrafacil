@@ -1056,6 +1056,50 @@ function validatedMethodRecord(product) {
   };
 }
 
+async function monteCarloSection(browser, locale, record) {
+  const { context, unmocked } = await newContext(browser, locale, [
+    [
+      new RegExp(
+        `/api/methods/(${METHOD_ID}|${fixtures.fixturePublicId(METHOD_ID)})$`,
+      ),
+      () => record,
+    ],
+    [/\/api\/methods\/[^/]+\/audit$/, () => ({ data: [] })],
+    [/\/api\/asset-types/, () => ({ data: [], total: 0 })],
+  ]);
+  const page = await context.newPage();
+  page.on("pageerror", (error) =>
+    console.error("  page error:", error.message),
+  );
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      console.error("  console:", message.text());
+    }
+  });
+  await page.goto(
+    `${args.web}/dashboard/methods/${fixtures.fixturePublicId(METHOD_ID)}`,
+    { waitUntil: "load" },
+  );
+  const title =
+    locale === "en"
+      ? "Monte Carlo validation"
+      : "Validação por Monte Carlo";
+  const heading = page.getByText(title, { exact: true }).first();
+  await heading.waitFor({ timeout: 60_000 }).catch(async (error) => {
+    await page.screenshot({
+      path: `${args.out ?? "./"}failed-monte-carlo.png`,
+      fullPage: true,
+    });
+    console.error("  unmocked:", [...unmocked]);
+    throw error;
+  });
+  await page.setViewportSize({ width: 1900, height: HEIGHT });
+  await sleep(1500);
+  const region = heading.locator("xpath=ancestor::section[1]");
+  await region.scrollIntoViewIfNeeded();
+  return { context, page, unmocked, png: await region.screenshot() };
+}
+
 function methodRoutes(product, { compile = true } = {}) {
   return [
     [
@@ -1507,50 +1551,28 @@ const SHOTS = [
     name: "metodo-monte-carlo",
     dir: OUT_METHODS,
     async run(browser, locale) {
-      const record = validatedMethodRecord(
-        dominatedBalance(locale, "student_t"),
+      return monteCarloSection(
+        browser,
+        locale,
+        validatedMethodRecord(dominatedBalance(locale, "student_t")),
       );
-      const { context, unmocked } = await newContext(browser, locale, [
-        [
-          new RegExp(
-            `/api/methods/(${METHOD_ID}|${fixtures.fixturePublicId(METHOD_ID)})$`,
-          ),
-          () => record,
-        ],
-        [/\/api\/methods\/[^/]+\/audit$/, () => ({ data: [] })],
-        [/\/api\/asset-types/, () => ({ data: [], total: 0 })],
-      ]);
-      const page = await context.newPage();
-      page.on("pageerror", (error) =>
-        console.error("  page error:", error.message),
+    },
+  },
+  {
+    name: "metodo-monte-carlo-leituras",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const template =
+        templates.TEMPLATE_REGISTRY["frequency-indication"].inLanguage(locale);
+      return monteCarloSection(
+        browser,
+        locale,
+        validatedMethodRecord({
+          ...template.productDefinition,
+          name: template.defaultName,
+          previewScenarios: template.previewScenarios.slice(0, 1),
+        }),
       );
-      page.on("console", (message) => {
-        if (message.type() === "error") {
-          console.error("  console:", message.text());
-        }
-      });
-      await page.goto(
-        `${args.web}/dashboard/methods/${fixtures.fixturePublicId(METHOD_ID)}`,
-        { waitUntil: "load" },
-      );
-      const title =
-        locale === "en"
-          ? "Monte Carlo validation"
-          : "Validação por Monte Carlo";
-      const heading = page.getByText(title, { exact: true }).first();
-      await heading.waitFor({ timeout: 60_000 }).catch(async (error) => {
-        await page.screenshot({
-          path: `${args.out ?? "./"}failed-monte-carlo.png`,
-          fullPage: true,
-        });
-        console.error("  unmocked:", [...unmocked]);
-        throw error;
-      });
-      await page.setViewportSize({ width: 1900, height: HEIGHT });
-      await sleep(1500);
-      const region = heading.locator("xpath=ancestor::section[1]");
-      await region.scrollIntoViewIfNeeded();
-      return { context, page, unmocked, png: await region.screenshot() };
     },
   },
   {

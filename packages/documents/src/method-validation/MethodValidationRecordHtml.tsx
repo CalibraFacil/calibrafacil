@@ -16,6 +16,8 @@ import type {
   MethodValidationRecordData,
   RecordCoverage,
   RecordModel,
+  RecordMonteCarloEndpoint,
+  RecordMonteCarloRun,
   RecordQuantity,
   RecordResult,
   RecordScenario,
@@ -51,6 +53,29 @@ function percent(text: string): string {
 
 function withUnit(value: string, unit: string | null): string {
   return unit && value !== "—" ? `${value} ${unit}` : value;
+}
+
+function runPoint(
+  run: RecordMonteCarloRun,
+  m: MethodValidationRecordMessages,
+): string {
+  return run.row === null
+    ? run.modelLabel
+    : `${run.modelLabel} · ${m.point(run.row + 1)}`;
+}
+
+function endpointLine(
+  end: "low" | "high",
+  endpoint: RecordMonteCarloEndpoint,
+  unit: string | null,
+  m: MethodValidationRecordMessages,
+): string {
+  return m.endpointText(
+    end,
+    endpoint.direction,
+    withUnit(number(endpoint.difference), unit),
+    endpoint.state,
+  );
 }
 
 function coverageText(
@@ -334,6 +359,9 @@ function RecordDocument({
   const identity = data.identity;
   const changes = data.changes;
   const lab = data.laboratoryValidation;
+  const typeARuns = (data.monteCarlo?.runs ?? []).filter(
+    (run) => run.typeA !== null,
+  );
   return (
     <html lang={language}>
       <head>
@@ -496,6 +524,8 @@ function RecordDocument({
                   <th>{m.outcome}</th>
                   <th>{m.gumInterval}</th>
                   <th>{m.monteCarloInterval}</th>
+                  <th>{m.endpointsHeading}</th>
+                  <th>{m.toleranceHeading}</th>
                   <th>{m.trials}</th>
                 </tr>
               </thead>
@@ -505,11 +535,7 @@ function RecordDocument({
                     key={`${run.scenarioLabel}:${run.modelLabel}:${run.row ?? ""}`}
                   >
                     <td>{run.scenarioLabel}</td>
-                    <td>
-                      {run.row === null
-                        ? run.modelLabel
-                        : `${run.modelLabel} · ${m.point(run.row + 1)}`}
-                    </td>
+                    <td>{runPoint(run, m)}</td>
                     <td>{m.verdicts[run.outcome] ?? run.outcome}</td>
                     <td className="num">
                       {run.gumLow === null
@@ -527,11 +553,70 @@ function RecordDocument({
                             run.unit,
                           )}
                     </td>
+                    <td>
+                      {run.low === null || run.high === null ? (
+                        "—"
+                      ) : (
+                        <>
+                          {endpointLine("low", run.low, run.unit, m)}
+                          <br />
+                          {endpointLine("high", run.high, run.unit, m)}
+                        </>
+                      )}
+                    </td>
+                    <td className="num">
+                      {run.delta === null
+                        ? "—"
+                        : withUnit(number(run.delta), run.unit)}
+                      {run.deltaBasis === null ? null : (
+                        <>
+                          <br />
+                          <span className="muted">
+                            {m.deltaBasis[run.deltaBasis]}
+                          </span>
+                        </>
+                      )}
+                    </td>
                     <td className="num">{number(run.trials)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {typeARuns.map((run) => (
+              <p
+                key={`type-a:${run.scenarioLabel}:${run.modelLabel}:${run.row ?? ""}`}
+              >
+                {m.typeAExplained(
+                  `${run.scenarioLabel}, ${runPoint(run, m)}`,
+                  (run.typeA?.quantities ?? [])
+                    .map((quantity) =>
+                      m.typeAQuantity(
+                        quantity.symbol,
+                        quantity.readings,
+                        quantity.degreesOfFreedom,
+                        quantity.series,
+                      ),
+                    )
+                    .join(", "),
+                  m.verdicts[run.typeA?.asNormal ?? ""] ??
+                    run.typeA?.asNormal ??
+                    "",
+                )}
+              </p>
+            ))}
+            {typeARuns.length > 0 ? (
+              <>
+                <p>{m.typeAReading}</p>
+                <p>
+                  {data.monteCarlo.typeAConfirmation === null
+                    ? m.typeAUnconfirmed
+                    : m.typeAConfirmed(
+                        data.monteCarlo.typeAConfirmation.by,
+                        at(data.monteCarlo.typeAConfirmation.at),
+                      )}
+                </p>
+              </>
+            ) : null}
           </>
         )}
 

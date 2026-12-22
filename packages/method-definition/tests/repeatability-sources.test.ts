@@ -8,6 +8,7 @@ import {
   type MethodDraft,
   type MethodMeasurementModel,
   type MethodPooledRepeatability,
+  type MonteCarloValidationRecord,
 } from "../src";
 import { engine, recordingEngine } from "./support";
 
@@ -275,7 +276,7 @@ describe("repeatability as data and the sources of contract 1.2", () => {
     ).toHaveLength(2);
   });
 
-  it("a pooled repeatability with enough degrees of freedom makes the Monte Carlo validation comparable where three readings of the calibration did not", () => {
+  it("three readings of the calibration leave the GUM interval short of the Monte Carlo one only by the t distribution JCGM 101 gives a Type A input of two degrees of freedom, and the pooled repeatability of nine degrees of freedom validates it", () => {
     const repeatability = (
       uncertainty: MethodMeasurementModel["quantities"][number]["uncertainty"],
     ): MethodMeasurementModel => ({
@@ -327,14 +328,34 @@ describe("repeatability as data and the sources of contract 1.2", () => {
         observations: { kind: "series", inputKey: "readings" },
       }),
     );
-    expect(fromThree.runs[0]?.outcome).toMatchObject({
-      kind: "run",
-      assessment: {
-        outcome: "notComparable",
-        reason: "noStandardDeviation",
-        quantities: ["r"],
-      },
+    const outcome = (record: MonteCarloValidationRecord) => {
+      const only = record.runs[0]?.outcome;
+      if (only?.kind !== "run") throw new Error(JSON.stringify(only));
+      return only;
+    };
+    const three = outcome(fromThree);
+    expect(three.assessment).toMatchObject({
+      outcome: "optimistic",
+      deltaBasis: "gum",
+      low: { direction: "shorter", state: "beyond" },
+      high: { direction: "shorter", state: "beyond" },
     });
+    expect(three.typeA).toMatchObject({
+      quantities: [
+        {
+          symbol: "r",
+          readings: "3",
+          degreesOfFreedom: "2",
+          series: "observations",
+        },
+      ],
+      explains: true,
+    });
+    expect(three.typeA?.request.input.quantities.r).toMatchObject({
+      uncertainty: { kind: "standard" },
+      degreesOfFreedom: "Infinity",
+    });
+    expect(fromThree.verdict).toBe("optimisticTypeA");
     const pooled = run(
       repeatability({
         kind: "typeA",
@@ -342,10 +363,10 @@ describe("repeatability as data and the sources of contract 1.2", () => {
         averagedReadings: 3,
       }),
     );
-    const outcome = pooled.runs[0]?.outcome;
-    expect(outcome?.kind).toBe("run");
-    if (outcome?.kind !== "run") return;
-    expect(outcome.assessment.outcome).not.toBe("notComparable");
-    expect(outcome.monteCarlo.againstGum).toBeDefined();
+    expect(outcome(pooled)).toMatchObject({
+      assessment: { outcome: "validated" },
+      typeA: null,
+    });
+    expect(pooled.verdict).toBe("validated");
   });
 });

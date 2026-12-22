@@ -18,6 +18,7 @@ export type MonteCarloVerdictKind =
   | 'validated'
   | 'conservative'
   | 'optimistic'
+  | 'optimisticTypeA'
   | 'inconclusive'
   | 'notComparable'
   | 'incomplete'
@@ -25,9 +26,18 @@ export type MonteCarloVerdictKind =
 type MonteCarloRunOutcomeKind = Exclude<MonteCarloVerdictKind, 'incomplete'>
 
 export type MonteCarloEndpointView = {
-  direction: 'wider' | 'shorter' | 'equal' | 'unresolved'
+  direction: 'wider' | 'shorter' | 'equal'
   difference: string
-  state: 'within' | 'undecided' | 'beyond' | null
+  state: 'within' | 'undecided' | 'beyond'
+}
+
+export type MonteCarloDeltaBasis = 'gum' | 'secondOrder' | 'monteCarlo'
+
+export type TypeAQuantityView = {
+  symbol: string
+  readings: string
+  degreesOfFreedom: string
+  series: 'observations' | 'stated'
 }
 
 export type MonteCarloRunView = {
@@ -43,6 +53,8 @@ export type MonteCarloRunView = {
   low: MonteCarloEndpointView | null
   high: MonteCarloEndpointView | null
   delta: string | null
+  deltaBasis: MonteCarloDeltaBasis | null
+  typeA: TypeAQuantityView[] | null
   trials: string | null
   stabilized: boolean | null
   outcome: MonteCarloRunOutcomeKind | null
@@ -63,12 +75,15 @@ const RUN_OUTCOMES = [
   'validated',
   'conservative',
   'optimistic',
+  'optimisticTypeA',
   'inconclusive',
   'notComparable',
 ] as const
 const RECORD_VERDICTS = [...RUN_OUTCOMES, 'incomplete'] as const
-const DIRECTIONS = ['wider', 'shorter', 'equal', 'unresolved'] as const
+const DIRECTIONS = ['wider', 'shorter', 'equal'] as const
 const STATES = ['within', 'undecided', 'beyond'] as const
+const DELTA_BASES = ['gum', 'secondOrder', 'monteCarlo'] as const
+const SERIES = ['observations', 'stated'] as const
 
 function text(value: unknown): string | null {
   return typeof value === 'string' ? value : null
@@ -84,38 +99,49 @@ function interval(value: unknown): { low: string; high: string } | null {
 function endpoint(value: unknown): MonteCarloEndpointView | null {
   if (!isRecord(value)) return null
   const direction = DIRECTIONS.find((item) => item === value.direction)
+  const state = STATES.find((item) => item === value.state)
   const difference = text(value.difference)
-  if (direction === undefined || difference === null) return null
-  return {
-    direction,
-    difference,
-    state: STATES.find((item) => item === value.state) ?? null,
+  if (direction === undefined || state === undefined || difference === null) {
+    return null
   }
+  return { direction, difference, state }
 }
 
-function quotedList(list: readonly string[]): string {
-  return list.map((name) => `“${name}”`).join(', ')
+function typeAOf(value: unknown): TypeAQuantityView[] | null {
+  if (!isRecord(value) || value.explains !== true) return null
+  const quantities = Array.isArray(value.quantities) ? value.quantities : []
+  return quantities.flatMap((quantity) => {
+    if (!isRecord(quantity)) return []
+    const symbol = text(quantity.symbol)
+    const readings = text(quantity.readings)
+    const degreesOfFreedom = text(quantity.degreesOfFreedom)
+    const series = SERIES.find((item) => item === quantity.series)
+    return symbol === null ||
+      readings === null ||
+      degreesOfFreedom === null ||
+      series === undefined
+      ? []
+      : [{ symbol, readings, degreesOfFreedom, series }]
+  })
 }
 
-function notComparableText(assessment: Record<string, unknown>): string {
-  const quantities = Array.isArray(assessment.quantities)
-    ? assessment.quantities.filter((item) => typeof item === 'string')
-    : []
-  switch (assessment.reason) {
-    case 'noStandardDeviation': {
-      if (quantities.length === 0) {
-        return t`Uma grandeza vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível.`
-      }
-      const list = quotedList(quantities)
-      return t`${list} vem de menos de quatro leituras: na propagação de distribuições a saída não tem desvio-padrão, e sem ele a tolerância δ não existe. Com quatro leituras ou mais, ou tomando a repetibilidade combinada do histórico do método (seção Repetibilidade do editor do método, com mais de dois graus de liberdade), a comparação fica possível.`
-    }
-    case 'zeroSpread':
-      return t`A simulação não tem dispersão: não há tolerância contra a qual comparar.`
-    case 'directionUnresolved':
-      return t`Os extremos diferem além de δ, mas os algarismos gravados do intervalo de Monte Carlo não mostram para que lado: o sentido não pode ser lido deste registro.`
-    default:
-      return t`O motor não fez a comparação deste ponto.`
+function typeAQuantityText(quantity: TypeAQuantityView): string {
+  const symbol = `“${quantity.symbol}”`
+  const nu = quantity.degreesOfFreedom
+  const readings = quantity.readings
+  if (quantity.series === 'observations') {
+    return t`${symbol} (${readings} leituras, ν = ${nu})`
   }
+  return readings === '1'
+    ? t`${symbol} (desvio-padrão de uma leitura, ν = ${nu})`
+    : t`${symbol} (desvio-padrão com ν = ${nu}, na média de ${readings} leituras)`
+}
+
+export function typeAExplanation(
+  quantities: readonly TypeAQuantityView[],
+): string {
+  const list = quantities.map(typeAQuantityText).join(', ')
+  return t`Aquém só pela avaliação Tipo A de ${list}: com a mesma incerteza-padrão tomada como normal, o intervalo y ± U passa.`
 }
 
 function problemOf(outcome: Record<string, unknown>): string | null {
@@ -142,7 +168,7 @@ function problemOf(outcome: Record<string, unknown>): string | null {
   }
   const assessment = isRecord(outcome.assessment) ? outcome.assessment : null
   return assessment?.outcome === 'notComparable'
-    ? notComparableText(assessment)
+    ? t`Nem o resultado GUM nem a simulação têm dispersão: não há tolerância contra a qual comparar.`
     : null
 }
 
@@ -159,6 +185,8 @@ function runOf(value: unknown, index: number): MonteCarloRunView | null {
   const run = isRecord(outcome.monteCarlo) ? outcome.monteCarlo : {}
   const againstGum = isRecord(run.againstGum) ? run.againstGum : {}
   const assessment = isRecord(outcome.assessment) ? outcome.assessment : {}
+  const typeA = typeAOf(outcome.typeA)
+  const assessed = RUN_OUTCOMES.find((item) => item === assessment.outcome)
   return {
     key: `${index}`,
     scenario: text(value.scenarioLabel) ?? text(value.scenarioKey) ?? '',
@@ -172,9 +200,15 @@ function runOf(value: unknown, index: number): MonteCarloRunView | null {
     low: endpoint(assessment.low),
     high: endpoint(assessment.high),
     delta: text(againstGum.delta),
+    deltaBasis:
+      DELTA_BASES.find((item) => item === assessment.deltaBasis) ?? null,
+    typeA,
     trials: text(run.trials),
     stabilized: typeof run.stabilized === 'boolean' ? run.stabilized : null,
-    outcome: RUN_OUTCOMES.find((item) => item === assessment.outcome) ?? null,
+    outcome:
+      assessed === 'optimistic' && typeA !== null
+        ? 'optimisticTypeA'
+        : (assessed ?? null),
     problem: problemOf(outcome),
   }
 }
@@ -343,13 +377,21 @@ export function monteCarloVerdictPresentation(
         ? {
             tone: 'critical',
             label: t`Otimista`,
-            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com uma repetibilidade de poucas leituras, aumente as leituras ou tome a repetibilidade combinada do histórico do método; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo.`,
+            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica, e não só pela distribuição de uma avaliação Tipo A: o certificado declararia uma incerteza menor que a da medição. O método não pode ser aprovado com este resultado. Revise o modelo: com uma contribuição não normal dominante, tome k da distribuição t, que alarga o intervalo; com não linearidade, reescreva a equação para que a primeira ordem baste. Depois valide de novo.`,
           }
         : {
             tone: 'warning',
             label: t`Otimista`,
-            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, aumente as leituras de uma repetibilidade de poucas leituras ou revise o modelo, e valide de novo.`,
+            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, revise o modelo e valide de novo.`,
           }
+    case 'optimisticTypeA':
+      return {
+        tone: 'warning',
+        label: t`Otimista pelas poucas leituras`,
+        meaning: required
+          ? t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo além de δ, e só por uma avaliação Tipo A de poucos graus de liberdade: com a mesma incerteza-padrão tomada como normal, o intervalo passa. A propagação de distribuições dá à média de poucas leituras uma distribuição t de n − 1 graus de liberdade, de caudas muito mais largas que as da normal de desvio-padrão s/√n; o GUM e os guias de acreditação tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de abrangência. Os dois documentos diferem aqui por concepção, e o certificado segue o GUM. A aprovação pede que quem aprova confirme que leu esta diferença, e a confirmação fica no registro. Para reduzi-la, faça mais leituras, ou declare uma repetibilidade combinada do histórico do método com mais graus de liberdade, e valide de novo.`
+          : t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo além de δ, e só por uma avaliação Tipo A de poucos graus de liberdade: com a mesma incerteza-padrão tomada como normal, o intervalo passa. A propagação de distribuições dá à média de poucas leituras uma distribuição t de n − 1 graus de liberdade, de caudas muito mais largas que as da normal de desvio-padrão s/√n; o GUM e os guias de acreditação tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de abrangência. Os dois documentos diferem aqui por concepção, e o certificado segue o GUM. Os diagnósticos deste método não põem a primeira ordem em dúvida: a aprovação não depende desta validação, e o resultado fica no registro. Para reduzir a diferença, faça mais leituras, ou declare uma repetibilidade combinada do histórico do método com mais graus de liberdade.`,
+      }
     case 'inconclusive':
       return {
         tone: 'warning',
@@ -360,7 +402,7 @@ export function monteCarloVerdictPresentation(
       return {
         tone: 'neutral',
         label: t`Sem comparação`,
-        meaning: t`Em algum ponto a comparação com uma tolerância não pôde ser feita: a tabela diz por quê e o que a tornaria possível, e mostra a diferença medida em cada extremo, sem julgá-la. A aprovação não é recusada por isso.`,
+        meaning: t`Em algum ponto nem o resultado GUM nem a simulação têm dispersão, e não há tolerância contra a qual comparar. A aprovação não é recusada por isso.`,
       }
     case 'incomplete':
       return {
@@ -368,6 +410,30 @@ export function monteCarloVerdictPresentation(
         label: t`Incompleto`,
         meaning: t`Algum ponto não pôde ser simulado: veja o motivo na tabela. Sem todos os pontos, a validação não conta para a aprovação.`,
       }
+  }
+}
+
+export function typeAConfirmationNeeded(
+  validation: MonteCarloValidationView | null,
+  methodFingerprint: string | null | undefined,
+  required: boolean,
+): boolean {
+  return (
+    required &&
+    validation !== null &&
+    validation.methodFingerprint === methodFingerprint &&
+    validation.verdict === 'optimisticTypeA'
+  )
+}
+
+export function deltaBasisText(basis: MonteCarloDeltaBasis): string {
+  switch (basis) {
+    case 'gum':
+      return t`pela u_c do resultado GUM`
+    case 'secondOrder':
+      return t`pela u da avaliação de segunda ordem`
+    case 'monteCarlo':
+      return t`pela u(y) da simulação, porque u_c é nula`
   }
 }
 

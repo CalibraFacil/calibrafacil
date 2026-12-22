@@ -44,6 +44,7 @@ export function ConfirmActionDialog({
   cancelLabel,
   destructive = false,
   pending = false,
+  confirmDisabled = false,
   onConfirm,
   finalFocus,
   error,
@@ -57,6 +58,7 @@ export function ConfirmActionDialog({
   cancelLabel?: string
   destructive?: boolean
   pending?: boolean
+  confirmDisabled?: boolean
   onConfirm: () => void
   finalFocus?: FinalFocus
   error?: ReactNode
@@ -111,6 +113,7 @@ export function ConfirmActionDialog({
           <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}
             loading={pending}
+            disabled={confirmDisabled}
             focusableWhenDisabled
             onClick={() => {
               confirmed.current = true

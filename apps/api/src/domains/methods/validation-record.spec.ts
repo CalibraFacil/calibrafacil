@@ -4,7 +4,10 @@ import {
   renderMethodValidationRecordHtml,
 } from "@calibra-facil/documents";
 import { DIAGNOSTIC_CODES } from "@calibra-facil/math-engine";
-import { compileMethodDraft } from "@calibra-facil/method-definition";
+import {
+  compileMethodDraft,
+  runMonteCarloValidation,
+} from "@calibra-facil/method-definition";
 import { TEMPLATE_REGISTRY } from "@calibra-facil/method-templates";
 import { PRIVACY_DOCUMENT_LANGUAGES } from "@calibra-facil/contracts";
 import { testMethodEngine } from "../../../test/method-engine";
@@ -334,6 +337,85 @@ describe("the validation record of a method version", () => {
       ),
     ).toEqual({ ok: false, reason: "no_evidence" });
   });
+
+  it("prints the Monte Carlo validation with each endpoint's side and state, the basis of δ, and, for a run short only by the t distribution of a Type A input, what the two documents do and who confirmed it, in every document language", () => {
+    const compiled = compileMethodDraft(storedDraft(VERSION_2), {
+      engine: testMethodEngine,
+      requirePublishable: true,
+      previewScenarios: SCENARIOS,
+      includePreviewScenariosInFingerprint: false,
+    });
+    if (!compiled.ok) throw new Error("compile");
+    const validation = runMonteCarloValidation({
+      method: compiled.method,
+      scenarios: SCENARIOS,
+      engine: testMethodEngine,
+      ranBy: "user-ana",
+      ranAt: "2026-12-02T10:00:00.000Z",
+    });
+    expect(validation.verdict).toBe("optimisticTypeA");
+    const stored = (confirmed: boolean) =>
+      recordOf(
+        source({
+          method: {
+            ...VERSION_2,
+            monteCarloValidation: JSON.parse(JSON.stringify(validation)),
+            publicationEvidence: {
+              ...(typeof VERSION_2.publicationEvidence === "object"
+                ? VERSION_2.publicationEvidence
+                : {}),
+              monteCarloTypeAConfirmation: confirmed
+                ? {
+                    confirmedBy: "user-bruno",
+                    confirmedAt: "2026-12-02T12:00:00.000Z",
+                  }
+                : null,
+            },
+          },
+        }),
+      );
+    const record = stored(true);
+    expect(record.monteCarlo?.runs[0]).toMatchObject({
+      outcome: "optimisticTypeA",
+      deltaBasis: "gum",
+      low: { direction: "shorter", state: "beyond" },
+      high: { direction: "shorter", state: "beyond" },
+      typeA: {
+        quantities: [
+          {
+            symbol: "dI_rep",
+            readings: "1",
+            degreesOfFreedom: "4",
+            series: "stated",
+          },
+        ],
+        asNormal: "validated",
+      },
+    });
+    expect(record.monteCarlo?.typeAConfirmation).toEqual({
+      by: "user-bruno",
+      at: "2026-12-02T12:00:00.000Z",
+    });
+    const english = renderMethodValidationRecordHtml(record, {
+      language: "en",
+    });
+    expect(english).toContain("from u_c of the GUM result");
+    expect(english).toContain("Lower: shorter by");
+    expect(english).toContain("beyond δ");
+    expect(english).toContain(
+      "y ± U falls short of the Monte Carlo interval only through the Type A evaluation of dI_rep (the standard deviation of one reading, with 4 degrees of freedom)",
+    );
+    expect(english).toContain("JCGM 101:2008 (6.4.9)");
+    expect(english).toContain("user-bruno confirmed this difference");
+    expect(
+      renderMethodValidationRecordHtml(stored(false), { language: "en" }),
+    ).toContain("No approver has confirmed this difference yet");
+    for (const language of PRIVACY_DOCUMENT_LANGUAGES) {
+      const html = renderMethodValidationRecordHtml(record, { language });
+      expect(html).not.toMatch(/optimisticTypeA|deltaBasis|undefined/);
+      expect(html).toContain("dI_rep");
+    }
+  }, 120_000);
 
   it("every diagnostic the engine can return has its sentence in the record, so none is printed as a code", () => {
     expect([...RECORD_DIAGNOSTIC_CODES].sort()).toEqual(

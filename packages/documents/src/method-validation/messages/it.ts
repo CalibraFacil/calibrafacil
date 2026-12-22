@@ -224,6 +224,8 @@ export const it: MethodValidationRecordMessages = {
     validated: "validato",
     conservative: "conservativo (l’intervallo della GUM è il più ampio)",
     optimistic: "ottimistico (l’intervallo della GUM è più corto)",
+    optimisticTypeA:
+      "ottimistico solo per la distribuzione t di una valutazione di tipo A",
     inconclusive: "non conclusivo",
     notComparable: "nessun confronto possibile",
     incomplete: "incompleto",
@@ -236,6 +238,39 @@ export const it: MethodValidationRecordMessages = {
   gumInterval: "Intervallo y ± U",
   monteCarloInterval: "Intervallo Monte Carlo",
   trials: "Prove",
+  toleranceHeading: "Tolleranza δ",
+  endpointsHeading: "Estremi di y ± U",
+  deltaBasis: {
+    gum: "dalla u_c del risultato GUM",
+    secondOrder: "dalla u della valutazione del secondo ordine",
+    monteCarlo: "dalla u(y) della simulazione (u_c è nulla)",
+  },
+  endpointText: (end, direction, difference, state) =>
+    `${end === "low" ? "Inferiore" : "Superiore"}: ${
+      direction === "equal"
+        ? "uguale"
+        : `${direction === "wider" ? "più largo" : "più corto"} di ${difference}`
+    }, ${
+      state === "within"
+        ? "entro δ"
+        : state === "beyond"
+          ? "oltre δ"
+          : "non deciso dalle estrazioni"
+    }`,
+  typeAQuantity: (symbol, readings, degreesOfFreedom, series) =>
+    series === "observations"
+      ? `${symbol} (${readings} letture, ${degreesOfFreedom} gradi di libertà)`
+      : readings === "1"
+        ? `${symbol} (la deviazione standard di una lettura, con ${degreesOfFreedom} gradi di libertà)`
+        : `${symbol} (una deviazione standard con ${degreesOfFreedom} gradi di libertà, mediata su ${readings} letture)`,
+  typeAExplained: (point, quantities, asNormal) =>
+    `${point}: y ± U resta al di sotto dell’intervallo Monte Carlo solo per la valutazione di tipo A di ${quantities}. Con la stessa incertezza tipo data come ingresso normale, la simulazione dà: ${asNormal}.`,
+  typeAReading:
+    "Per una valutazione di tipo A da poche letture, la JCGM 101:2008 (6.4.9) assegna una distribuzione t scalata e traslata con n − 1 gradi di libertà: il suo intervallo al 95 % è molto più largo di quello di una distribuzione normale di deviazione standard s/√n, e la sua varianza, (n − 1)/(n − 3)·s²/n, non esiste con tre letture o meno. La GUM (4.2.3, G.4), l’EA-4/02 M:2022 e la NIT-DICLA-021, le regole con cui valuta l’accreditamento, prendono u = s/√n e portano le poche letture attraverso i gradi di libertà effettivi e il fattore di copertura. I due documenti differiscono qui per impostazione, e il certificato segue la GUM. Più letture, o una ripetibilità combinata dallo storico del laboratorio con più gradi di libertà (GUM 4.2.4; EA-4/02 M:2022 3.2.2 b), riducono la differenza.",
+  typeAConfirmed: (by, at) =>
+    `${by} ha confermato questa differenza all’approvazione, il ${at}.`,
+  typeAUnconfirmed:
+    "Nessuno ha ancora confermato questa differenza all’approvazione; l’approvazione la richiede.",
   changesTitle:
     "6. Che cosa è cambiato dalla versione precedente (ISO/IEC 17025 7.2.2.2 e 7.11.2)",
   firstVersion: "Questa è la prima versione del metodo.",

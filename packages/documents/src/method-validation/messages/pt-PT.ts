@@ -222,6 +222,8 @@ export const ptPT: MethodValidationRecordMessages = {
     validated: "validado",
     conservative: "conservador (o intervalo do GUM é o mais largo)",
     optimistic: "otimista (o intervalo do GUM é mais curto)",
+    optimisticTypeA:
+      "otimista apenas pela distribuição t de uma avaliação de tipo A",
     inconclusive: "inconclusivo",
     notComparable: "sem comparação possível",
     incomplete: "incompleto",
@@ -234,6 +236,39 @@ export const ptPT: MethodValidationRecordMessages = {
   gumInterval: "Intervalo y ± U",
   monteCarloInterval: "Intervalo de Monte Carlo",
   trials: "Tiragens",
+  toleranceHeading: "Tolerância δ",
+  endpointsHeading: "Extremos de y ± U",
+  deltaBasis: {
+    gum: "pela u_c do resultado GUM",
+    secondOrder: "pela u da avaliação de segunda ordem",
+    monteCarlo: "pela u(y) da simulação (u_c é nula)",
+  },
+  endpointText: (end, direction, difference, state) =>
+    `${end === "low" ? "Inferior" : "Superior"}: ${
+      direction === "equal"
+        ? "igual"
+        : `${direction === "wider" ? "mais largo" : "mais curto"} em ${difference}`
+    }, ${
+      state === "within"
+        ? "dentro de δ"
+        : state === "beyond"
+          ? "além de δ"
+          : "não decidido pela amostragem"
+    }`,
+  typeAQuantity: (symbol, readings, degreesOfFreedom, series) =>
+    series === "observations"
+      ? `${symbol} (${readings} leituras, ${degreesOfFreedom} graus de liberdade)`
+      : readings === "1"
+        ? `${symbol} (o desvio-padrão de uma leitura, com ${degreesOfFreedom} graus de liberdade)`
+        : `${symbol} (um desvio-padrão com ${degreesOfFreedom} graus de liberdade, na média de ${readings} leituras)`,
+  typeAExplained: (point, quantities, asNormal) =>
+    `${point}: y ± U fica aquém do intervalo de Monte Carlo apenas pela avaliação de tipo A de ${quantities}. Com a mesma incerteza-padrão dada como entrada normal, a simulação dá: ${asNormal}.`,
+  typeAReading:
+    "Para uma avaliação de tipo A de poucas leituras, a JCGM 101:2008 (6.4.9) atribui uma distribuição t escalada e deslocada com n − 1 graus de liberdade: o seu intervalo de 95 % é muito mais largo do que o de uma distribuição normal de desvio-padrão s/√n, e a sua variância, (n − 1)/(n − 3)·s²/n, não existe com três leituras ou menos. O GUM (4.2.3, G.4), o EA-4/02 M:2022 e a NIT-DICLA-021, as regras pelas quais a acreditação avalia, tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de expansão. Os dois documentos diferem aqui por conceção, e o certificado segue o GUM. Mais leituras, ou uma repetibilidade combinada do histórico do próprio laboratório com mais graus de liberdade (GUM 4.2.4; EA-4/02 M:2022 3.2.2 b), reduzem a diferença.",
+  typeAConfirmed: (by, at) =>
+    `${by} confirmou esta diferença na aprovação, em ${at}.`,
+  typeAUnconfirmed:
+    "Nenhum aprovador confirmou ainda esta diferença; a aprovação pede a confirmação.",
   changesTitle:
     "6. O que mudou desde a versão anterior (ISO/IEC 17025 7.2.2.2 e 7.11.2)",
   firstVersion: "Esta é a primeira versão do método.",
