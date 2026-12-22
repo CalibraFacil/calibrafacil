@@ -11,6 +11,7 @@ const loaded = await loadMathEngine();
 
 type Printed = {
   kilonewtons: number;
+  seriesErrors: readonly [string, string, string];
   meanError: string;
   wRep: string;
   wRes: string;
@@ -22,6 +23,7 @@ type Printed = {
 const ANNEX_B: readonly Printed[] = [
   {
     kilonewtons: 2,
+    seriesErrors: ["0.43", "0.41", "0.49"],
     meanError: "0.44",
     wRep: "0.024",
     wRes: "0.204",
@@ -31,6 +33,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 3,
+    seriesErrors: ["0.76", "0.56", "0.33"],
     meanError: "0.55",
     wRep: "0.125",
     wRes: "0.136",
@@ -40,6 +43,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 4,
+    seriesErrors: ["0.88", "0.64", "0.47"],
     meanError: "0.67",
     wRep: "0.119",
     wRes: "0.102",
@@ -49,6 +53,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 5,
+    seriesErrors: ["0.81", "0.42", "0.29"],
     meanError: "0.51",
     wRep: "0.155",
     wRes: "0.082",
@@ -58,6 +63,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 6,
+    seriesErrors: ["0.68", "0.41", "0.21"],
     meanError: "0.44",
     wRep: "0.137",
     wRes: "0.068",
@@ -67,6 +73,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 7,
+    seriesErrors: ["0.59", "0.52", "0.55"],
     meanError: "0.55",
     wRep: "0.019",
     wRes: "0.058",
@@ -76,6 +83,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 8,
+    seriesErrors: ["0.69", "0.43", "0.42"],
     meanError: "0.51",
     wRep: "0.088",
     wRes: "0.051",
@@ -85,6 +93,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 9,
+    seriesErrors: ["0.59", "0.60", "0.45"],
     meanError: "0.54",
     wRep: "0.048",
     wRes: "0.045",
@@ -94,6 +103,7 @@ const ANNEX_B: readonly Printed[] = [
   },
   {
     kilonewtons: 10,
+    seriesErrors: ["0.59", "0.41", "0.56"],
     meanError: "0.52",
     wRep: "0.057",
     wRes: "0.041",
@@ -115,10 +125,18 @@ function reading(newtons: number, percent: number): number {
   return Number((newtons * (1 + percent / 100)).toFixed(10));
 }
 
+function seriesStatistics(point: Printed) {
+  const errors = point.seriesErrors.map(Number);
+  const mean = errors.reduce((sum, error) => sum + error, 0) / errors.length;
+  const variance =
+    errors.reduce((sum, error) => sum + (error - mean) ** 2, 0) /
+    (errors.length - 1);
+  return { mean, repeatability: Math.sqrt(variance / errors.length) };
+}
+
 function rowOf(point: Printed) {
   const newtons = point.kilonewtons * 1000;
-  const mean = Number(point.meanError);
-  const spread = Number(point.wRep);
+  const [first, second, third] = point.seriesErrors.map(Number);
   return {
     valor_referencia: newtons,
     incerteza_referencia: referenceUncertainty(point.kilonewtons),
@@ -126,9 +144,9 @@ function rowOf(point: Printed) {
     resolucao_zero: 10,
     resolucao: 10,
     u_aproximacao: 0,
-    leitura_1: reading(newtons, mean + spread),
-    leitura_2: reading(newtons, mean + spread),
-    leitura_3: reading(newtons, mean - 2 * spread),
+    leitura_1: reading(newtons, first ?? 0),
+    leitura_2: reading(newtons, second ?? 0),
+    leitura_3: reading(newtons, third ?? 0),
   };
 }
 
@@ -178,12 +196,21 @@ describe("the force budget on EURAMET cg-4 v3.0 Annex B, the testing machine ver
 
   ANNEX_B.forEach((point, index) => {
     describe(`${point.kilonewtons} kN`, () => {
-      it("carries the guide's mean error and repeatability", () => {
+      it("takes the three series errors the guide prints, so its mean error and repeatability are theirs, within the rounding of the printed series", () => {
         const newtons = point.kilonewtons * 1000;
-        expect(((Number(rows[index]?.value) / newtons) * 100).toFixed(2)).toBe(
-          point.meanError,
+        const series = seriesStatistics(point);
+        const mean = (Number(rows[index]?.value) / newtons) * 100;
+        const repeatability = relative(index, ["F_i"]);
+        expect(Math.abs(mean - series.mean)).toBeLessThan(1e-9);
+        expect(Math.abs(repeatability - series.repeatability)).toBeLessThan(
+          1e-9,
         );
-        expect(fixed3(relative(index, ["F_i"]))).toBe(point.wRep);
+        expect(Math.abs(mean - Number(point.meanError))).toBeLessThanOrEqual(
+          0.01,
+        );
+        expect(
+          Math.abs(repeatability - Number(point.wRep)),
+        ).toBeLessThanOrEqual(0.0015);
       });
 
       it("states the resolution, temperature and drift contributions as the guide prints them", () => {
@@ -213,8 +240,9 @@ describe("the force budget on EURAMET cg-4 v3.0 Annex B, the testing machine ver
         const newtons = point.kilonewtons * 1000;
         const combined =
           (Number(rows[index]?.combinedStandardUncertainty) / newtons) * 100;
+        const computed = relative(index, ["F_i"]);
+        const others = combined * combined - computed * computed;
         const repeatability = Number(point.wRep);
-        const others = combined * combined - repeatability * repeatability;
         const at = (w: number) => Math.sqrt(others + w * w);
         const low = at(repeatability - 0.0005);
         const high = at(repeatability + 0.0005);
