@@ -1,3 +1,4 @@
+import { withFormatLocale } from '@calibra-facil/shared/format'
 import { describe, expect, it } from 'vitest'
 
 import { buildLinkedResults } from './linked-results'
@@ -51,5 +52,35 @@ describe('the linked results of a recorded execution', () => {
   it('a record without joint evaluations has none', () => {
     expect(buildLinkedResults([], { __compiledExecution: {} })).toEqual([])
     expect(buildLinkedResults([], null)).toEqual([])
+  })
+})
+
+describe('the correlation of linked results, written as the reports write numbers', () => {
+  it('rounds r half to even to three decimals and writes the locale’s separator and minus sign', () => {
+    const results = {
+      __compiledExecution: {
+        jointResults: [
+          {
+            group: 'g',
+            row: null,
+            models: ['a', 'b'],
+            covariance: [
+              ['1', '0'],
+              ['0', '1'],
+            ],
+            correlation: [
+              ['1', '-0.5885'],
+              ['-0.5885', '1'],
+            ],
+          },
+        ],
+      },
+    }
+    const read = (locale: string) =>
+      withFormatLocale(locale, () => buildLinkedResults([], results))[0]
+        ?.correlation[0]?.[1]
+    expect(read('pt-BR')).toBe('-0,588')
+    expect(read('en')).toBe('-0.588')
+    expect(read('sv')).toBe('\u22120,588')
   })
 })

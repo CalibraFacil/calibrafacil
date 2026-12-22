@@ -1,11 +1,6 @@
 import { isRecord } from '@calibra-facil/shared/record'
 import { recordedJointResults } from '@calibra-facil/shared/measurement-report'
-import {
-  parseDecimal,
-  plainDecimalText,
-  roundToFractionDigits,
-} from '@calibra-facil/shared/decimal'
-import { formatCalibrationValue } from '@calibra-facil/shared/calibration-format'
+import { formatAtDecimalPlaces } from '@calibra-facil/shared/decimal'
 
 export type LinkedResultView = {
   key: string
@@ -14,15 +9,12 @@ export type LinkedResultView = {
   correlation: (string | null)[][]
 }
 
+const CORRELATION_DECIMALS = 3
+
 function correlationText(value: string | null): string | null {
-  if (value === null) return null
-  const exact = parseDecimal(value)
-  if (exact === null) return null
-  const [whole = '0', fraction = ''] = plainDecimalText(
-    roundToFractionDigits(exact, 3, 'half-even'),
-  ).split('.')
-  const separator = formatCalibrationValue('0.5').includes(',') ? ',' : '.'
-  return `${whole}${separator}${fraction.padEnd(3, '0')}`
+  return value === null
+    ? null
+    : formatAtDecimalPlaces(value, CORRELATION_DECIMALS)
 }
 
 function modelLabels(models: unknown): Map<string, string> {
