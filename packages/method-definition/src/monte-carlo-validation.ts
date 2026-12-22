@@ -18,6 +18,7 @@ import {
 import { isRecord } from "@calibra-facil/shared/record";
 
 import {
+  EVALUATION_FORMULA_LIMITS,
   methodEngineIdentity,
   type MethodEngine,
   type MethodEngineIdentity,
@@ -299,6 +300,7 @@ export function monteCarloSlots(
             op: "model.evaluate",
             input: outcome.request,
             options: {
+              formulaLimits: EVALUATION_FORMULA_LIMITS,
               monteCarlo: {
                 kind: "adaptive",
                 significantDigits,
