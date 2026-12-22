@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { withFormatLocale } from "../format";
+import { withFormatLocale } from "../format.js";
 import { roundParameterForReport } from "./report";
 
 describe("a fitted parameter as a report states it", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { formatDecimalValue } from "./display";
-import { withFormatLocale } from "../format";
+import { withFormatLocale } from "../format.js";
 
 describe("the method screens' decimal display", () => {
   it("rounds by the certificate's rule, ties to even, at six decimals", () => {

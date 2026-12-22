@@ -1,4 +1,4 @@
-import { formatLocale } from "../format";
+import { formatLocale } from "../format.js";
 import {
   isPartialNumberInput,
   numberConvention,
@@ -7,8 +7,8 @@ import {
   type LocaleNumberReading,
   type NumberInputOptions,
   type NumberInputRefused,
-} from "../number-input";
-import { parseStrictDecimal } from "./exact";
+} from "../number-input.js";
+import { parseStrictDecimal } from "./exact.js";
 
 export type DecimalInputResult =
   | { ok: true; text: string }

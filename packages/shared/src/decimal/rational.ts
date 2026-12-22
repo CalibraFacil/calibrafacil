@@ -6,7 +6,7 @@ import {
   roundedQuotient,
   type ExactDecimal,
   type RoundingRule,
-} from "./exact";
+} from "./exact.js";
 
 export type ExactRational = {
   readonly numerator: bigint;

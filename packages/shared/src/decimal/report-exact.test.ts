@@ -1,4 +1,4 @@
-import { withFormatLocale } from "../format";
+import { withFormatLocale } from "../format.js";
 import { describe, expect, it } from "vitest";
 
 import { parseDecimal, sameDecimalValue } from "./exact";

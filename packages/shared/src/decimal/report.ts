@@ -3,7 +3,7 @@ import {
   formatLocale,
   formatNumber,
   groupSeparator,
-} from "../format";
+} from "../format.js";
 import {
   absoluteDecimal,
   canonicalDecimalText,
@@ -26,7 +26,7 @@ import {
   truncateToInteger,
   type ExactDecimal,
   type RoundingRule,
-} from "./exact";
+} from "./exact.js";
 
 export const REPORT_ROUNDING: RoundingRule = "half-even";
 

@@ -25,7 +25,7 @@ import {
   reportedCoverageFactorText,
   roundMeasurementForReport,
 } from "./report";
-import { withFormatLocale } from "../format";
+import { withFormatLocale } from "../format.js";
 
 function exact(text: string): ExactDecimal {
   const value = parseDecimal(text);

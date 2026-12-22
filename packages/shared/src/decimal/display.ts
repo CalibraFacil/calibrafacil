@@ -1,4 +1,4 @@
-import { decimalSeparator } from "../format";
+import { decimalSeparator } from "../format.js";
 import {
   leadingDigitExponent,
   normalizedDecimal,
@@ -6,8 +6,8 @@ import {
   roundToFractionDigits,
   toExactDecimal,
   type ExactDecimal,
-} from "./exact";
-import { REPORT_ROUNDING } from "./report";
+} from "./exact.js";
+import { REPORT_ROUNDING } from "./report.js";
 
 export type DecimalDisplayOptions = {
   maxFractionDigits?: number;

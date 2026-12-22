@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { parsePtBrMeasurement } from "../calibration-format";
-import { setFormatLocale } from "../format";
+import { setFormatLocale } from "../format.js";
 import {
   formatDecimalInput,
   isPartialDecimalInput,
   parseDecimalInput,
   readDecimalInput,
 } from "./locale";
-import { isSeparatorRefusal, readNumberInput } from "../number-input";
+import { isSeparatorRefusal, readNumberInput } from "../number-input.js";
 
 afterEach(() => {
   setFormatLocale("pt-BR");

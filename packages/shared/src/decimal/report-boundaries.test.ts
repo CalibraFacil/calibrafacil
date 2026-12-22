@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { withFormatLocale } from "../format";
+import { withFormatLocale } from "../format.js";
 import { formatDecimalValue } from "./display";
 import { formatDecimalInput, readDecimalInput } from "./locale";
 import {

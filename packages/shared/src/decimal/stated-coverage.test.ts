@@ -12,7 +12,7 @@ import {
   type CoverageFactorOf,
   type CoverageFacts,
 } from "./report";
-import { withFormatLocale } from "../format";
+import { withFormatLocale } from "../format.js";
 
 const QUANTILES: Readonly<Record<string, string>> = {
   "0.95|1": "12.70620473617470464602167997884209",

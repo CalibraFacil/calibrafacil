@@ -37,7 +37,7 @@ export {
   truncateToInteger,
   type ExactDecimal,
   type RoundingRule,
-} from "./exact";
+} from "./exact.js";
 export {
   ENGINE_WORKING_PRECISION,
   addRationals,
@@ -51,7 +51,7 @@ export {
   rationalOfDecimal,
   type ExactRational,
   type RationalRounding,
-} from "./rational";
+} from "./rational.js";
 export {
   ABOVE_CAP_DEGREES_OF_FREEDOM_TEXT,
   COMBINED_UNCERTAINTY_SIGNIFICANT_DIGITS,
@@ -107,12 +107,12 @@ export {
   roundParameterForReport,
   type ReportGrid,
   type ReportedMeasurement,
-} from "./report";
-export { formatDecimalValue, type DecimalDisplayOptions } from "./display";
+} from "./report.js";
+export { formatDecimalValue, type DecimalDisplayOptions } from "./display.js";
 export {
   formatDecimalInput,
   isPartialDecimalInput,
   parseDecimalInput,
   readDecimalInput,
   type DecimalInputResult,
-} from "./locale";
+} from "./locale.js";
