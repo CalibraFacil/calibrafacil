@@ -1,0 +1,733 @@
+{
+  "dossier": {
+    "id": "CF-VAL-MATH-ENGINE-1.3.0",
+    "revision": "1.0",
+    "date": "2026-12-22",
+    "language": "en",
+    "source": "dossier.tex"
+  },
+  "engineVersion": "1.3.0",
+  "contractVersion": "1.3",
+  "sourceCommit": "1fa59fe94aaf943ddf606ddbd9cf4c4b008b44b5",
+  "module": {
+    "path": "packages/math-engine/wasm/calibra_math_engine.wasm",
+    "sha256": "d5ba1938ebb713f8597cd68f534017fc7ce7834e881515ed9954e50e1701056d",
+    "bytes": 1882166,
+    "target": "wasm32-wasip1",
+    "imports": [
+      "wasi_snapshot_preview1.environ_get",
+      "wasi_snapshot_preview1.environ_sizes_get",
+      "wasi_snapshot_preview1.fd_read",
+      "wasi_snapshot_preview1.fd_write",
+      "wasi_snapshot_preview1.proc_exit"
+    ],
+    "exports": [
+      "__main_void",
+      "_start",
+      "memory"
+    ],
+    "memory": {
+      "initialPages": 18,
+      "maximumPages": 16384
+    },
+    "stackBytes": 1048576
+  },
+  "toolchain": {
+    "release": "1.99.1",
+    "commit-hash": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "llvm-version": "23.1.1",
+    "host": "x86_64-unknown-linux-gnu",
+    "targetLibraries": "d085c49e0ca83143210fa613531084e58eb16c9119f10d0c6895d34fe5cde8f3"
+  },
+  "cargoLock": "cfca22ea9ee91f855f8b577c0f3cca8226152a9cdae65f757df9831ecfb4ac81",
+  "oracle": {
+    "requests": 38651,
+    "files": {
+      "conformance/boost-erf-inv.jsonl": 400,
+      "conformance/intel-bid128.jsonl": 99,
+      "fit.jsonl": 415,
+      "formula-check.jsonl": 2892,
+      "functions/acos.jsonl": 2420,
+      "functions/asin.jsonl": 2426,
+      "functions/atan.jsonl": 2420,
+      "functions/cos.jsonl": 2421,
+      "functions/coverageFactor.jsonl": 473,
+      "functions/exp.jsonl": 2425,
+      "functions/log.jsonl": 2420,
+      "functions/log10.jsonl": 2425,
+      "functions/pi.jsonl": 1,
+      "functions/pow.jsonl": 2471,
+      "functions/sin.jsonl": 2428,
+      "functions/sqrt.jsonl": 2459,
+      "functions/student_t_inverse_2t.jsonl": 300,
+      "functions/tan.jsonl": 2428,
+      "generated.jsonl": 3191,
+      "joint.jsonl": 302,
+      "published-tables.jsonl": 195,
+      "published.jsonl": 54,
+      "sources-ops.jsonl": 155,
+      "sources.jsonl": 600,
+      "statistics/normalQuantile.jsonl": 300,
+      "statistics/studentTCdf.jsonl": 500,
+      "statistics/studentTQuantile.jsonl": 500,
+      "statistics/typeA.jsonl": 300,
+      "statistics/typeB.jsonl": 300,
+      "statistics/welchSatterthwaite.jsonl": 300,
+      "steps.jsonl": 631
+    },
+    "monteCarloRequests": 9,
+    "published": {
+      "examples": 54,
+      "checks": 486,
+      "reproduced": 459,
+      "differ": 27,
+      "exampleChecks": 291,
+      "exampleChecksReproduced": 265,
+      "tableCells": 195,
+      "tableCellsReproduced": 194
+    },
+    "secondOrderWithheld": {
+      "assessments": 3725,
+      "count": 55,
+      "precision": 48,
+      "overflow": 7,
+      "ids": [
+        "edge-floor-chain",
+        "edge-psd-eigenvalue-minus-1e-40-accepted",
+        "edge-sqrt-square-chain",
+        "gen-00150",
+        "gen-00271",
+        "gen-00300",
+        "gen-00331",
+        "gen-00529",
+        "gen-00701",
+        "gen-00706",
+        "gen-00728",
+        "gen-00807",
+        "gen-00831",
+        "gen-00997",
+        "gen-00999",
+        "gen-01026",
+        "gen-01165",
+        "gen-01223",
+        "gen-01278",
+        "gen-01351",
+        "gen-01423",
+        "gen-01424",
+        "gen-01454",
+        "gen-01493",
+        "gen-01506",
+        "gen-01542",
+        "gen-01571",
+        "gen-01642",
+        "gen-01682",
+        "gen-01808",
+        "gen-01999",
+        "gen-02071",
+        "gen-02112",
+        "gen-02118",
+        "gen-02119",
+        "gen-02356",
+        "gen-02360",
+        "gen-02389",
+        "gen-02393",
+        "gen-02427",
+        "gen-02437",
+        "gen-02446",
+        "gen-02504",
+        "gen-02516",
+        "gen-02626",
+        "gen-02643",
+        "gen-02660",
+        "gen-02702",
+        "gen-02736",
+        "gen-02805",
+        "gen-02807",
+        "gen-02879",
+        "gen-02886",
+        "gen-02944",
+        "gen-02962"
+      ]
+    }
+  },
+  "ledger": {
+    "file": "packages/math-engine/test/ledger/ledger.json",
+    "sources": {
+      "strd": {
+        "examples": 9,
+        "checks": 18,
+        "reproduced": 18,
+        "defect": 0,
+        "unexplained": 0
+      },
+      "m3003": {
+        "examples": 2,
+        "checks": 28,
+        "reproduced": 27,
+        "defect": 1,
+        "unexplained": 0
+      },
+      "gum6": {
+        "examples": 1,
+        "checks": 3,
+        "reproduced": 3,
+        "defect": 0,
+        "unexplained": 0
+      },
+      "jcgm101": {
+        "examples": 1,
+        "checks": 3,
+        "reproduced": 3,
+        "defect": 0,
+        "unexplained": 0
+      },
+      "gum": {
+        "examples": 2,
+        "checks": 29,
+        "reproduced": 27,
+        "defect": 2,
+        "unexplained": 0
+      },
+      "strdlinear": {
+        "examples": 11,
+        "checks": 132,
+        "reproduced": 132,
+        "defect": 0,
+        "unexplained": 0
+      },
+      "quam": {
+        "examples": 1,
+        "checks": 2,
+        "reproduced": 2,
+        "defect": 0,
+        "unexplained": 0
+      },
+      "tn1900": {
+        "examples": 1,
+        "checks": 4,
+        "reproduced": 2,
+        "defect": 2,
+        "unexplained": 0
+      },
+      "emue": {
+        "examples": 1,
+        "checks": 2,
+        "reproduced": 2,
+        "defect": 0,
+        "unexplained": 0
+      },
+      "cg18": {
+        "examples": 1,
+        "checks": 3,
+        "reproduced": 3,
+        "defect": 0,
+        "unexplained": 0
+      }
+    }
+  },
+  "differential": {
+    "gtc": "1.5.2",
+    "models": 4099,
+    "jointEvaluations": 305,
+    "compared": 2881,
+    "agree": 2691,
+    "differ": 190,
+    "engineRefused": 59,
+    "skipped": {
+      "explicit sensitivity": 344,
+      "GTC cannot evaluate it in binary64 (ValueError)": 105,
+      "correlated inputs of different degrees of freedom (GTC accepts only one ensemble with a common ν)": 698,
+      "non-smooth function": 10,
+      "GTC cannot evaluate it in binary64 (ZeroDivisionError)": 2
+    },
+    "figuresNotCompared": {
+      "k below one degree of freedom (GTC's k_factor refuses it)": 2
+    },
+    "differencesByFigure": {
+      "k": 146,
+      "ν_eff": 36,
+      "u_c": 40
+    },
+    "differencesByCause": {
+      "threshold": 146,
+      "zero": 8,
+      "binary64": 49,
+      "correlated": 19
+    },
+    "jointCompared": 237,
+    "jointAgree": 202
+  },
+  "machine": {
+    "cpu": "AMD Ryzen 7 2700 Eight-Core Processor",
+    "threads": 16,
+    "os": "Linux 7.2.15",
+    "rustc": "1.99.1 (58cf8f9c3 2026-10-13)",
+    "node": "26.13.1",
+    "bun": "1.4.0",
+    "deno": "2.9.9",
+    "python": "3.12.14",
+    "mpmath": {
+      "functions": "1.4.1",
+      "statistics": "1.4.1",
+      "publishedChecks": "1.4.1",
+      "oracleRegeneration": "1.3.0"
+    },
+    "pythonFlint": "0.9.0",
+    "cargoMutants": "27.1.0",
+    "cargoLlvmCov": "0.9.4",
+    "gtc": "1.5.2",
+    "sympy": "1.14.0"
+  },
+  "proofs": [
+    {
+      "id": "manifest",
+      "title": "The repository against this manifest",
+      "command": "pnpm --filter @calibra-facil/math-engine test (test/dossier.test.ts)",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 0.3,
+      "result": "6 tests pass (the ledger's counts included)"
+    },
+    {
+      "id": "fmt",
+      "title": "Formatting",
+      "command": "cargo fmt --all --check",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 1.2,
+      "result": "pass"
+    },
+    {
+      "id": "clippy",
+      "title": "Lints, warnings are errors",
+      "command": "cargo clippy --locked --workspace --all-targets --release -- -D warnings",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 0.1,
+      "result": "pass (again after the coverage tests, 2026-12-22)"
+    },
+    {
+      "id": "suite",
+      "title": "The engine's suite",
+      "command": "cargo test --locked --release --workspace",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 15.8,
+      "result": "624 passed, 38 ignored (long runs, below), in verify.sh's run on the final tests; the proof run before it passed 622 after one failure, the module program's own test expecting engine 1.2.0 (fixed in the test)"
+    },
+    {
+      "id": "bounds",
+      "title": "Second-order figures within their rounding-error bounds",
+      "command": "BOUNDS_WRITE=<quanta> cargo test --locked --release -p calibra-math-engine -- --ignored every_second_order_figure",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 2.8,
+      "result": "3725 assessments, 22099 figures within their bounds (53 with no finite bound), 55 withheld; bound / error: min 1.000002, median 8.9, 90th percentile 79"
+    },
+    {
+      "id": "oracle",
+      "title": "The engine against the oracle, native",
+      "command": "QUANTA=<quanta> oracle/e2e_run.sh <driver> <dir>",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 10.9,
+      "result": "38651 cases, 38651 match, 0 differ; 55 second-order assessments withheld (48 precision, 7 overflow)"
+    },
+    {
+      "id": "published",
+      "title": "Published worked examples and tables, on the engine's responses",
+      "command": "node validation/math-engine/v1.2.0/verify.mts --e2e <dir>",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 0.5,
+      "result": "486 checks, 459 reproduce the printed digits, 27 differ, each explained"
+    },
+    {
+      "id": "identity",
+      "title": "Native, Node, Bun and Deno: the same bytes",
+      "command": "oracle/e2e_identity.sh <driver> ../wasm/calibra_math_engine.wasm",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 31.1,
+      "result": "38660 requests, identical on native, Node 26.13.1, Bun 1.4.0, Deno 2.9.9 (answers digest 6fab974753230bf3)"
+    },
+    {
+      "id": "runtimes",
+      "title": "The client's tests and the corpus on three runtimes",
+      "command": "pnpm --filter @calibra-facil/math-engine test:runtimes",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 111.9,
+      "result": "tests pass on Node, Bun and Deno; 38651 cases, 0 differ on each; one answers digest 59d238c3afa30ce8 (the client's answers carry the module digest)"
+    },
+    {
+      "id": "wasm-check",
+      "title": "The committed module is what the source builds",
+      "command": "pnpm --filter @calibra-facil/math-engine wasm:check",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 36.3,
+      "result": "rebuilt digest equal to the pinned one (d5ba1938...), bytes and build record identical; again after the module program's test fix, identical"
+    },
+    {
+      "id": "wasm-reproduce",
+      "title": "Reproducible build and its refusals",
+      "command": "pnpm --filter @calibra-facil/math-engine wasm:reproduce",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 84.6,
+      "result": "three builds identical to the committed module; four refusals"
+    },
+    {
+      "id": "wasm-features",
+      "title": "The module's WebAssembly features against the engine's set",
+      "command": "rust/wasm-features.mjs, in wasm:build and test/module.test.ts",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 4.1,
+      "result": "the pinned module uses no feature beyond the engine's set (test/module.test.ts, in the client's tests)"
+    },
+    {
+      "id": "wasm-stack",
+      "title": "Stack of the deepest requests",
+      "command": "pnpm --filter @calibra-facil/math-engine wasm:stack",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 1.0,
+      "result": "worst 22.2 KiB of 1024 KiB"
+    },
+    {
+      "id": "wasm-memory",
+      "title": "Memory of every corpus request and the largest shapes",
+      "command": "pnpm --filter @calibra-facil/math-engine wasm:memory",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 26.5,
+      "result": "38665 requests; largest 97.81 MiB of 1024 MiB"
+    },
+    {
+      "id": "memory-ceiling-trap",
+      "title": "A request beyond the memory ceiling traps; the next call is answered",
+      "command": "node rust/build-wasm.mjs --max-memory 33554432 --out-dir <dir>; MATH_ENGINE_SMALL_WASM=<dir>/calibra_math_engine.wasm node --test test/hostile.test.ts",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 45.1,
+      "result": "the 32 MiB build traps on a larger request, the next call is answered (test/hostile.test.ts)"
+    },
+    {
+      "id": "hostile",
+      "title": "Worst-case requests timed",
+      "command": "node test/hostile-probe.ts --native <driver>",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 16.7,
+      "result": "34 requests (the two largest fits new in 1.3.0: 0.070 s and 0.026 s through the module); slowest 2.193 s (64 measurands over 256 correlated quantities, refused for work); most memory 97.81 MiB"
+    },
+    {
+      "id": "real-sweep",
+      "title": "Rounded functions against mpmath and decimal, 100000 arguments each",
+      "command": "real_sweep.py sweep <f> 100000 1 and rn34 (the references of 2026-12-18); REAL_ORACLE_DIR=<dir> cargo test --release -p calibra-math-engine real::tests::oracle::sweep -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 380.9,
+      "result": "1200000 cases, 0 mismatches; the references regenerated for this dossier with mpmath 1.4.1 (seed 1), none undecided; every figure as in 1.2.0"
+    },
+    {
+      "id": "real-sweep-weekly-seed",
+      "title": "Rounded functions at the weekly CI seed",
+      "command": "the long-proofs job's two sweep steps, SEED=202652",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 379.1,
+      "result": "1200000 further cases at seed 202652, references generated with mpmath 1.4.1, 0 mismatches, none undecided"
+    },
+    {
+      "id": "real-maxhard",
+      "title": "The hardest legal arguments within a quarter of the budget",
+      "command": "cargo test --release -p calibra-math-engine real::tests::oracle::hardest_legal_arguments -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 1.2,
+      "result": "pass: 7 functions within a quarter of the budget (13 % to 22 %), as in 1.2.0"
+    },
+    {
+      "id": "real-extreme",
+      "title": "Extreme-argument sweep (300 to 3000 digits)",
+      "command": "real_sweep.py extreme all 300 1 <dir>/extreme.tsv; REAL_ORACLE_DIR=<dir> cargo test --release -p calibra-math-engine real::tests::oracle::sweep -- --ignored",
+      "rerun": false,
+      "date": "2026-12-21",
+      "seconds": null,
+      "result": "not re-run for 1.3.0 (no rounded function changed); 1.2.0: 2100 cases of 300 to 3000 digits, 0 mismatches"
+    },
+    {
+      "id": "stats-sweep",
+      "title": "Statistics against mpmath, 100000 arguments each",
+      "command": "stats_sweep.py sweep <f> 100000 1 (the references of 2026-12-18); STATS_ORACLE_DIR=<dir> cargo test --release -p calibra-math-engine stats::tests::oracle::sweep -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 128.2,
+      "result": "600000 arguments, 570 left undecided by the reference, 599430 compared, 0 mismatches (the references of 2026-12-18, the ones Arb checked)"
+    },
+    {
+      "id": "stats-arb",
+      "title": "The statistics references checked by Arb, a second rigorous reference",
+      "command": "ARB_JOBS=6 arb_reference.py check <dir> <arb-dir>; STATS_ORACLE_DIR=<arb-dir> cargo test --release -p calibra-math-engine stats::tests::oracle::sweep -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 165.0,
+      "result": "600000 references (100000 per function): 0 disagree; Arb decided 176 that mpmath left undecided, and the engine gives Arb's value on each"
+    },
+    {
+      "id": "stats-sweep-weekly-seed",
+      "title": "Statistics at the weekly CI seed, 10000 arguments each",
+      "command": "the long-proofs job's statistics steps, SEED=202652",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 1789.9,
+      "result": "60000 arguments at seed 202652, 42 left undecided by mpmath, 59958 compared, 0 mismatches"
+    },
+    {
+      "id": "table-e1",
+      "title": "EA-4/02 Table E.1 under the truncated rule",
+      "command": "cargo test --release -p calibra-math-engine calc::tests::coverage_rule",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 0.1,
+      "result": "27 cells of EA-4/02 Table E.1 reproduced under the truncated rule"
+    },
+    {
+      "id": "k-grid",
+      "title": "The truncated rule's change in k over non-integer degrees of freedom",
+      "command": "statistics.coverageFactor at p 0.95, 0.9545, 0.99 and nu 1.1 to 99.9 (non-integers, step 0.1), both rules",
+      "rerun": false,
+      "date": "2026-12-21",
+      "seconds": null,
+      "result": "not re-run for 1.3.0: the coverage factor is unchanged (1.1.0: 2673 pairs; truncation raises k by at most 1.12 % at 95 %, 1.16 % at 95.45 %, 1.86 % at 99 %)"
+    },
+    {
+      "id": "conformance",
+      "title": "Conformance data of other projects",
+      "command": "oracle/conformance/dectest.sh <dir> <driver>; the Boost and Intel cases through oracle/e2e_run.sh",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 3.3,
+      "result": "decTest: 3050 direct and 3897 retargeted cases: 6649 agree, 298 operands beyond the input range, 0 failures; Boost 400 and Intel 99 cases through the oracle comparison"
+    },
+    {
+      "id": "mc-adaptive",
+      "title": "Adaptive Monte Carlo accuracy and verdicts, 200 seeds per model",
+      "command": "scripts4/mc_adaptive.py adapted (scratch/engine-1-1/mc/mc_adaptive_1_1.py) <driver> 200",
+      "rerun": false,
+      "date": "2026-12-21",
+      "seconds": null,
+      "result": "not re-run for 1.3.0: the adaptive procedure and its stopping rule are unchanged (1.1.0: u = 9.9, two digits, every run within delta, worst 0.46 delta)"
+    },
+    {
+      "id": "coverage",
+      "title": "Line and region coverage of the engine's own code",
+      "command": "cargo llvm-cov --release -p calibra-math-engine --lib --ignore-filename-regex <coverage-floor.json> --summary-only",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 270.0,
+      "result": "lines 94.31 % (23786 of 25222), regions 91.50 % (46313 of 50614), functions 89.71 %; floors 94.0 and 91.5. The first measurements of 1.3.0 gave 93.8 % and 91.1 %, then 94.27 % and 91.49 %, under the floors; tests added"
+    },
+    {
+      "id": "nan",
+      "title": "No NaN sign or payload reaches an answer",
+      "command": "NAN_CASES=1000000 NAN_SEED=202652 cargo test --release -p calibra-math-engine binary64::nan",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 0.2,
+      "result": "a million NaNs per function, none decides an answer"
+    },
+    {
+      "id": "dead-code",
+      "title": "No unused item, the tools' modules made private",
+      "command": "RUSTFLAGS='--cfg engine_dead_code -D dead_code' cargo check --lib --profile test -p calibra-math-engine",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 10.5,
+      "result": "pass: no unused item"
+    },
+    {
+      "id": "stored-bits",
+      "title": "Stored constants against their series",
+      "command": "cargo test --release -p calibra-math-engine real::tests::properties::every_stored_bit -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 0.4,
+      "result": "pass"
+    },
+    {
+      "id": "formula-tables",
+      "title": "The oracle's function rows through the formula layer",
+      "command": "cargo test --release -p calibra-math-engine formula::tests::oracle::function_tables -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 0.7,
+      "result": "27044 rows matched, 0 mismatched, 473 left to the statistics layer"
+    },
+    {
+      "id": "mc-student",
+      "title": "Monte Carlo's binary64 t inverse against the exact layer",
+      "command": "cargo test --release -p calibra-math-engine mc::student -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 2.8,
+      "result": "12475 points; worst relative error 4.7e-14 (Newton), 4.9e-16 (Cornish-Fisher)"
+    },
+    {
+      "id": "mc-tables",
+      "title": "Monte Carlo against JCGM 101 clause 9",
+      "command": "cargo test --release -p calibra-math-engine mc::tests -- --nocapture",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 3.5,
+      "result": "9 tests pass; every row as in 1.2.0"
+    },
+    {
+      "id": "gum-hostile",
+      "title": "Positive-semidefinite decision on hostile shapes",
+      "command": "cargo test --release -p calibra-math-engine -- --ignored gum::tests::hostile gum::tests::shapes::psd_on_hard_shapes_against_exact_references_long",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 155.1,
+      "result": "5 tests pass"
+    },
+    {
+      "id": "bigint",
+      "title": "Big integers against dashu-int and num-bigint",
+      "command": "cargo test --release -p calibra-math-engine -- --ignored bigint::differential bigint::properties::full_property_run",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 212.0,
+      "result": "pass (the full differential and the full property run)"
+    },
+    {
+      "id": "binary64",
+      "title": "Binary64 elementary functions against libm, 20 million arguments each",
+      "command": "cargo test --release -p calibra-math-engine binary64::elementary::differential -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 3.6,
+      "result": "7 functions pass"
+    },
+    {
+      "id": "sha256",
+      "title": "SHA-256 against sha2",
+      "command": "cargo test --release -p calibra-math-engine sha256 -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 44.4,
+      "result": "pass"
+    },
+    {
+      "id": "fuzz-protocol",
+      "title": "Request reader fuzzer",
+      "command": "cargo test --release -p calibra-math-engine protocol::tests::fuzz::fuzz_long -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 379.5,
+      "result": "1200000 requests, 83951 accepted (2093 fits, 1617 joint evaluations), 31 error codes, no failure"
+    },
+    {
+      "id": "fuzz-formula",
+      "title": "Formula fuzzer",
+      "command": "FORMULA_FUZZ_N=1000000 cargo test --release -p calibra-math-engine formula::tests::fuzz::fuzz_long -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 12.2,
+      "result": "1000000 inputs, no failure"
+    },
+    {
+      "id": "fuzz-second-order",
+      "title": "Second-order fuzzer",
+      "command": "cargo test --release -p calibra-math-engine second_order::tests::fuzz_million -- --ignored",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 12.6,
+      "result": "1000000 cases, 379270 assessments, no failure"
+    },
+    {
+      "id": "fuzz-engine",
+      "title": "Whole-request fuzzer, natively and through the module",
+      "command": "FUZZ_N=20000 FUZZ_SEED=1 FUZZ_WRITE=<dir> cargo test --release -p calibra-math-engine calc::tests::fuzz::fuzz_engine_long -- --ignored; node oracle/e2e_run-wasi.mjs ../wasm/calibra_math_engine.wasm < requests-1.jsonl | cmp native-1.jsonl",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 54.1,
+      "result": "20000 requests, 2319 answered with a result, no failure; the module's answers are the native answers byte for byte"
+    },
+    {
+      "id": "gtc",
+      "title": "The engine against GTC 1.5.2, model by model",
+      "command": "python test/differential/gtc_compare.py <driver> --out <report> --check test/differential/gtc-report.json (GTC installed from test/differential/requirements-gtc.txt)",
+      "rerun": true,
+      "date": "2026-12-22",
+      "seconds": 5.5,
+      "result": "4099 models; 2881 compared, 2691 agree; 222 differing figures, each with its documented cause; 305 joint evaluations, 237 compared, 202 agree; the counts equal test/differential/gtc-report.json"
+    },
+    {
+      "id": "ledger",
+      "title": "The ledger of published examples the project did not write",
+      "command": "node --test test/ledger.test.ts",
+      "date": "2026-12-22",
+      "rerun": true,
+      "seconds": null,
+      "result": "224 checks of 10 sources: 219 reproduced, 5 defects of the publications, none unexplained"
+    },
+    {
+      "id": "oracle-regenerate",
+      "title": "The oracle's corpus regenerated for contract 1.3",
+      "command": "ORACLE_JOBS=6 oracle/regenerate.sh (make_fit.py added)",
+      "date": "2026-12-21",
+      "rerun": false,
+      "seconds": null,
+      "result": "38651 cases and their expected answers; 415 fits new; the earlier files change where 1.3 changes the answer (correlated second order, the dominant contribution under relationships, the operations listed)"
+    },
+    {
+      "id": "limbs-16",
+      "title": "The library suite at 16-bit limbs",
+      "command": "RUSTFLAGS='--cfg calibra_limb=\"16\"' cargo test --locked --release -p calibra-math-engine --lib",
+      "date": "2026-12-22",
+      "rerun": true,
+      "seconds": 21.4,
+      "result": "604 tests pass; the full differential is quoted from 1.2.0 (bigint/ unchanged): pass, 547 s"
+    },
+    {
+      "id": "limbs-8",
+      "title": "The library suite at 8-bit limbs",
+      "command": "RUSTFLAGS='--cfg calibra_limb=\"8\"' cargo test --locked --release -p calibra-math-engine --lib",
+      "date": "2026-12-22",
+      "rerun": true,
+      "seconds": 47.0,
+      "result": "604 tests pass; the full differential is quoted from 1.2.0 (bigint/ unchanged): pass, 1891 s"
+    },
+    {
+      "id": "mutation-new",
+      "title": "Mutation testing of the new code of 1.3.0",
+      "command": "env -u CARGO_TARGET_DIR cargo mutants --profile mutants -j 3 --timeout 300 -f calc/fit.rs -f protocol/decode/fit.rs -f second_order/certify.rs -f second_order/whiten.rs -- -p calibra-math-engine --lib; survivors through the oracle corpus",
+      "date": "2026-12-22",
+      "rerun": true,
+      "seconds": null,
+      "result": "186 mutants: 52 unviable, 122 caught, 0 timeouts; 7 first-run survivors caught by tests added; 11 survivors, each classified and each leaving the 38660 answers of the corpus byte-identical"
+    },
+    {
+      "id": "second-order-probe",
+      "title": "The cost of the second-order assessment and of the coverage factor",
+      "command": "cargo run --release -p second-order-probe; calc/tests/probe.rs (--ignored)",
+      "date": "2026-12-21",
+      "rerun": true,
+      "seconds": null,
+      "result": "default model 91 ms (1.2.0: 68 ms), largest within the limit 1.97 s (1.52 s), typical 56 us (22 us); coverage factor 137760 to 506844 units of work, a typical model 637403"
+    },
+    {
+      "id": "verify",
+      "title": "The dossier's quick verification, with the reference columns and the three runtimes",
+      "command": "validation/math-engine/v1.3.0/verify.sh --reference --runtimes",
+      "date": "2026-12-22",
+      "rerun": true,
+      "seconds": 264.0,
+      "result": "every step passes: the manifest, wasm:check, the suite, the bounds and the oracle (55 withheld), every figure of the dossier's tables (291 published checks, 168 + 27 table cells, 22 rows), the ledger, the mpmath reference columns, and the client's tests and the corpus on Node, Bun and Deno (one answers digest)"
+    }
+  ]
+}
