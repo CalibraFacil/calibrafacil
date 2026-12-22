@@ -16,7 +16,7 @@ const methodDescription =
   "Método de exemplo derivado da planilha de calibração rastreável de balanças de um laboratório piloto, contemplando indicação antes e após ajuste, repetibilidade, excentricidade, composição de pesos e orçamento de incerteza conforme a EURAMET cg-18 v4.0 e o DOQ-CGCRE-097: resolução no zero e na carga, repetibilidade, incerteza dos pesos (soma aritmética de U/k de cada peso, pesos correlacionados), deriva (soma aritmética), empuxo e excentricidade proporcional à carga. As condições ambientais são registradas pelo fluxo de execução e congeladas no job. O fator de abrangência é tomado nos graus de liberdade efetivos truncados para o inteiro inferior, como a EA-4/02 e a NIT-DICLA-021 prescrevem (o método foi escrito para laboratórios acreditados sob as regras da EA ou da Cgcre); quando uma contribuição retangular domina, é o fator dessa distribuição. A repetibilidade de cada ponto vem do ensaio de repetibilidade.";
 
 function eccentricityLimitExpression(phase: "antes" | "apos"): string {
-  return `pontos_indicacao_carga_nominal * (max(excentricidade_${phase}) - min(excentricidade_${phase})) / (2 * carga_excentricidade)`;
+  return `media_indicacao_${phase} * maior_desvio_excentricidade_${phase} / (2 * carga_excentricidade)`;
 }
 
 function eccentricityLimit(phase: "antes" | "apos", label: string) {
@@ -375,7 +375,7 @@ const dataFields = [
     key: "excentricidade",
     tableRole: "eccentricity",
     type: "table",
-    label: "Excentricidade",
+    label: "Excentricidade (primeira linha: a carga no centro)",
     required: true,
     phaseBlockKey: "eccentricity",
     phaseBlockLabel: "Excentricidade",
@@ -392,6 +392,7 @@ const dataFields = [
         unit: "g",
         label: "Antes do ajuste",
         phase: "before",
+        required: true,
       },
       {
         key: "apos",
@@ -400,6 +401,7 @@ const dataFields = [
         unit: "g",
         label: "Após o ajuste",
         phase: "after",
+        required: true,
       },
     ],
   },
@@ -494,10 +496,10 @@ const formulas: Record<string, unknown>[] = [
   },
   {
     outputKey: "desvio_excentricidade_antes",
-    label: "Desvio de excentricidade antes do ajuste",
+    label: "Diferença à indicação no centro antes do ajuste (ΔI_ecc)",
     unit: "g",
     scope: rowScope("excentricidade"),
-    expression: "excentricidade_antes - mean(excentricidade_antes)",
+    expression: "excentricidade_antes - first(excentricidade_antes)",
     reporting: {
       includeInCertificate: true,
       phase: "before",
@@ -542,10 +544,10 @@ const formulas: Record<string, unknown>[] = [
   },
   {
     outputKey: "desvio_excentricidade_apos",
-    label: "Desvio de excentricidade após o ajuste",
+    label: "Diferença à indicação no centro após o ajuste (ΔI_ecc)",
     unit: "g",
     scope: rowScope("excentricidade"),
-    expression: "excentricidade_apos - mean(excentricidade_apos)",
+    expression: "excentricidade_apos - first(excentricidade_apos)",
     reporting: {
       includeInCertificate: true,
       phase: "after",

@@ -35,7 +35,7 @@ export const de: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Ablesung 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Ablesung 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Ablesung 5",
-  "field.excentricidade.label": "Außermittige Belastung",
+  "field.excentricidade.label": "Außermittige Belastung (erste Zeile: die Last in der Mitte)",
   "field.excentricidade.phaseBlockLabel": "Außermittige Belastung",
   "field.excentricidade.column.posicao.label": "Position",
   "field.excentricidade.column.antes.label": "Vor der Justierung",
@@ -52,7 +52,7 @@ export const de: TemplateTranslation = {
   "formula.repetibilidade_desvio_apos.label":
     "Wiederholpräzision nach der Justierung je Bedingung",
   "formula.desvio_excentricidade_antes.label":
-    "Abweichung bei außermittiger Belastung vor der Justierung",
+    "Differenz zur Anzeige in der Mitte vor der Justierung (ΔI_ecc)",
   "formula.desvio_excentricidade_antes_abs.label":
     "Betrag der Abweichung bei außermittiger Belastung vor der Justierung",
   "formula.desvio_excentricidade_apos_abs.label":
@@ -60,7 +60,7 @@ export const de: TemplateTranslation = {
   "formula.maior_desvio_excentricidade_antes.label":
     "Größte Abweichung bei außermittiger Belastung vor der Justierung",
   "formula.desvio_excentricidade_apos.label":
-    "Abweichung bei außermittiger Belastung nach der Justierung",
+    "Differenz zur Anzeige in der Mitte nach der Justierung (ΔI_ecc)",
   "formula.maior_desvio_excentricidade_apos.label":
     "Größte Abweichung bei außermittiger Belastung nach der Justierung",
   "formula.repetibilidade_media.label":

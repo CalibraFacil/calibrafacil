@@ -33,7 +33,7 @@ export const pl: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Odczyt 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Odczyt 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Odczyt 5",
-  "field.excentricidade.label": "Mimośrodowość",
+  "field.excentricidade.label": "Mimośrodowość (pierwszy wiersz: obciążenie w środku)",
   "field.excentricidade.phaseBlockLabel": "Mimośrodowość",
   "field.excentricidade.column.posicao.label": "Położenie",
   "field.excentricidade.column.antes.label": "Przed adiustacją",
@@ -48,7 +48,7 @@ export const pl: TemplateTranslation = {
   "formula.repetibilidade_desvio_apos.label":
     "Powtarzalność po adiustacji dla warunku",
   "formula.desvio_excentricidade_antes.label":
-    "Odchyłka mimośrodowości przed adiustacją",
+    "Różnica względem wskazania w środku przed adiustacją (ΔI_ecc)",
   "formula.desvio_excentricidade_antes_abs.label":
     "Bezwzględna odchyłka mimośrodowości przed adiustacją",
   "formula.desvio_excentricidade_apos_abs.label":
@@ -56,7 +56,7 @@ export const pl: TemplateTranslation = {
   "formula.maior_desvio_excentricidade_antes.label":
     "Największa odchyłka mimośrodowości przed adiustacją",
   "formula.desvio_excentricidade_apos.label":
-    "Odchyłka mimośrodowości po adiustacji",
+    "Różnica względem wskazania w środku po adiustacji (ΔI_ecc)",
   "formula.maior_desvio_excentricidade_apos.label":
     "Największa odchyłka mimośrodowości po adiustacji",
   "formula.repetibilidade_media.label":

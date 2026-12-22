@@ -33,7 +33,7 @@ export const en: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Reading 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Reading 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Reading 5",
-  "field.excentricidade.label": "Eccentricity",
+  "field.excentricidade.label": "Eccentricity (first row: the load at the centre)",
   "field.excentricidade.phaseBlockLabel": "Eccentricity",
   "field.excentricidade.column.posicao.label": "Position",
   "field.excentricidade.column.antes.label": "Before adjustment",
@@ -48,7 +48,7 @@ export const en: TemplateTranslation = {
   "formula.repetibilidade_desvio_apos.label":
     "Repeatability after adjustment per condition",
   "formula.desvio_excentricidade_antes.label":
-    "Eccentricity deviation before adjustment",
+    "Difference from the indication at the centre before adjustment (ΔI_ecc)",
   "formula.desvio_excentricidade_antes_abs.label":
     "Absolute eccentricity deviation before adjustment",
   "formula.desvio_excentricidade_apos_abs.label":
@@ -56,7 +56,7 @@ export const en: TemplateTranslation = {
   "formula.maior_desvio_excentricidade_antes.label":
     "Largest eccentricity deviation before adjustment",
   "formula.desvio_excentricidade_apos.label":
-    "Eccentricity deviation after adjustment",
+    "Difference from the indication at the centre after adjustment (ΔI_ecc)",
   "formula.maior_desvio_excentricidade_apos.label":
     "Largest eccentricity deviation after adjustment",
   "formula.repetibilidade_media.label":

@@ -40,7 +40,11 @@ function balanceDraft(
         : { ...model, dominantContributionCoverage: coverage },
     ),
     previewScenarios: [
-      { key: "h1", label: "EURAMET cg-18 H1", inputs: guideInputs() },
+      {
+        key: "h1",
+        label: "EURAMET cg-18 H1, 150 g and 220 g",
+        inputs: guideInputs(["150", "220"]),
+      },
     ],
   };
 }

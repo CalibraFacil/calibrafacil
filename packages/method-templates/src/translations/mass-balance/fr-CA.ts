@@ -34,7 +34,7 @@ export const frCA: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Lecture 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Lecture 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Lecture 5",
-  "field.excentricidade.label": "Excentration",
+  "field.excentricidade.label": "Excentration (première ligne : la charge au centre)",
   "field.excentricidade.phaseBlockLabel": "Excentration",
   "field.excentricidade.column.posicao.label": "Position",
   "field.excentricidade.column.antes.label": "Avant ajustage",
@@ -49,7 +49,7 @@ export const frCA: TemplateTranslation = {
   "formula.repetibilidade_desvio_apos.label":
     "Répétabilité après ajustage par condition",
   "formula.desvio_excentricidade_antes.label":
-    "Écart d’excentration avant ajustage",
+    "Écart à l’indication au centre avant l’ajustage (ΔI_ecc)",
   "formula.desvio_excentricidade_antes_abs.label":
     "Écart absolu d’excentration avant ajustage",
   "formula.desvio_excentricidade_apos_abs.label":
@@ -57,7 +57,7 @@ export const frCA: TemplateTranslation = {
   "formula.maior_desvio_excentricidade_antes.label":
     "Plus grand écart d’excentration avant ajustage",
   "formula.desvio_excentricidade_apos.label":
-    "Écart d’excentration après ajustage",
+    "Écart à l’indication au centre après l’ajustage (ΔI_ecc)",
   "formula.maior_desvio_excentricidade_apos.label":
     "Plus grand écart d’excentration après ajustage",
   "formula.repetibilidade_media.label":

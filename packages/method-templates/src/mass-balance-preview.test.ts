@@ -125,11 +125,11 @@ describe("mass-balance template on the 1.0 engine", () => {
     expect(execution.diagnostics).toEqual([]);
     expect(execution.ok).toBe(true);
     expect(counter.calls).toBe(2);
-    expect(execution.outputs.maior_desvio_excentricidade_antes).toBe("0.002");
+    expect(execution.outputs.maior_desvio_excentricidade_antes).toBe("0.004");
     const eccentricity = execution.outputs.limite_excentricidade_antes;
     expect(
       Array.isArray(eccentricity) ? eccentricity.slice(0, 2) : null,
-    ).toEqual(["0.00002", "0.00004"]);
+    ).toEqual(["0.00002002", "0.00004002666666666666666666666666666667"]);
     const errors = execution.outputs.erro_indicacao_antes;
     expect(Array.isArray(errors) ? errors.length : 0).toBe(8);
   });

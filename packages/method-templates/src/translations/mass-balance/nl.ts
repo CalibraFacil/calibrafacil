@@ -35,7 +35,7 @@ export const nl: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Aflezing 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Aflezing 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Aflezing 5",
-  "field.excentricidade.label": "Excentriciteit",
+  "field.excentricidade.label": "Excentriciteit (eerste rij: de last in het midden)",
   "field.excentricidade.phaseBlockLabel": "Excentriciteit",
   "field.excentricidade.column.posicao.label": "Positie",
   "field.excentricidade.column.antes.label": "Vóór de justering",
@@ -51,7 +51,7 @@ export const nl: TemplateTranslation = {
   "formula.repetibilidade_desvio_apos.label":
     "Herhaalbaarheid na de justering per conditie",
   "formula.desvio_excentricidade_antes.label":
-    "Excentriciteitsafwijking vóór de justering",
+    "Verschil met de aanwijzing in het midden vóór de justering (ΔI_ecc)",
   "formula.desvio_excentricidade_antes_abs.label":
     "Absolute excentriciteitsafwijking vóór de justering",
   "formula.desvio_excentricidade_apos_abs.label":
@@ -59,7 +59,7 @@ export const nl: TemplateTranslation = {
   "formula.maior_desvio_excentricidade_antes.label":
     "Grootste excentriciteitsafwijking vóór de justering",
   "formula.desvio_excentricidade_apos.label":
-    "Excentriciteitsafwijking na de justering",
+    "Verschil met de aanwijzing in het midden na de justering (ΔI_ecc)",
   "formula.maior_desvio_excentricidade_apos.label":
     "Grootste excentriciteitsafwijking na de justering",
   "formula.repetibilidade_media.label":

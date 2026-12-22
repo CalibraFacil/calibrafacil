@@ -34,7 +34,7 @@ export const it: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Lettura 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Lettura 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Lettura 5",
-  "field.excentricidade.label": "Eccentricità",
+  "field.excentricidade.label": "Eccentricità (prima riga: il carico al centro)",
   "field.excentricidade.phaseBlockLabel": "Eccentricità",
   "field.excentricidade.column.posicao.label": "Posizione",
   "field.excentricidade.column.antes.label": "Prima della regolazione",
@@ -50,7 +50,7 @@ export const it: TemplateTranslation = {
   "formula.repetibilidade_desvio_apos.label":
     "Ripetibilità per condizione dopo la regolazione",
   "formula.desvio_excentricidade_antes.label":
-    "Scostamento di eccentricità prima della regolazione",
+    "Differenza rispetto all’indicazione al centro prima della regolazione (ΔI_ecc)",
   "formula.desvio_excentricidade_antes_abs.label":
     "Scostamento assoluto di eccentricità prima della regolazione",
   "formula.desvio_excentricidade_apos_abs.label":
@@ -58,7 +58,7 @@ export const it: TemplateTranslation = {
   "formula.maior_desvio_excentricidade_antes.label":
     "Massimo scostamento di eccentricità prima della regolazione",
   "formula.desvio_excentricidade_apos.label":
-    "Scostamento di eccentricità dopo la regolazione",
+    "Differenza rispetto all’indicazione al centro dopo la regolazione (ΔI_ecc)",
   "formula.maior_desvio_excentricidade_apos.label":
     "Massimo scostamento di eccentricità dopo la regolazione",
   "formula.repetibilidade_media.label":
