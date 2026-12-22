@@ -185,28 +185,28 @@ fn check(name: &str, text: &str, model: &str, linear: bool) -> usize {
     let mut from = response.find(r#""parameters""#).unwrap();
     for (value, deviation) in &set.parameters {
         let at = from + response[from..].find(r#""value""#).unwrap();
-        for (certified, field) in [(value, "value"), (deviation, "standardUncertainty")] {
+        for (published, field) in [(value, "value"), (deviation, "standardUncertainty")] {
             let found = member(&response, at, field).unwrap();
-            let digits = significant_digits(certified);
+            let digits = significant_digits(published);
             assert_eq!(
                 rounded(found, digits),
-                rounded(certified, digits),
-                "{name} {field}: {found} against {certified}"
+                rounded(published, digits),
+                "{name} {field}: {found} against {published}"
             );
             checked += 1;
         }
         from = at + 1;
     }
-    for (certified, field) in [
+    for (published, field) in [
         (&set.residual_sd, "residualStandardDeviation"),
         (&set.r_squared, "rSquared"),
     ] {
         let found = member(&response, 0, field).unwrap();
-        let digits = significant_digits(certified);
+        let digits = significant_digits(published);
         assert_eq!(
             rounded(found, digits),
-            rounded(certified, digits),
-            "{name} {field}: {found} against {certified}"
+            rounded(published, digits),
+            "{name} {field}: {found} against {published}"
         );
         checked += 1;
     }
