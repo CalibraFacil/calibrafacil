@@ -114,7 +114,8 @@ export type MethodValidationRecordMessages = {
   fitParameter: string;
   fitStandardUncertainty: string;
   fitPoints: (count: string, low: string, high: string) => string;
-  fitStatedTest: (chi: string, nu: string, passes: boolean) => string;
+  fitStatedTest: (chi: string, nu: string) => string;
+  fitRefitted: (firstChi: string, nu: string, s: string, chi: string) => string;
   fitResiduals: (s: string, nu: string) => string;
   fitShared: (share: string) => string;
   toleranceHeading: string;

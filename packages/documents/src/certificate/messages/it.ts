@@ -98,6 +98,8 @@ export const it: CertificateMessages = {
     "L’incertezza estesa del valore approssimato in ciascun punto è U = k·u, con k = {k}, per una probabilità di copertura di circa il {percent} %; non include l’incertezza della lettura in cui l’approssimazione è usata.",
   curveFitShared:
     "I punti di taratura condividono {quantities}, che rappresentano fino al {share} % della varianza di un punto; l’adattamento pondera i punti come indipendenti, e le incertezze dell’approssimazione risommano questa parte condivisa come completamente correlata tra i punti, senza la riduzione che l’adattamento le dà, così che non sono sottostimate.",
+  curveFitScatter:
+    "I punti si disperdono attorno all’approssimazione più di quanto spieghino le loro incertezze tipo; lo scarto tipo di questa dispersione, s = {s}, è stato quindi combinato in quadratura con l’incertezza tipo di ciascun punto, e l’approssimazione è stata adattata di nuovo con le incertezze risultanti.",
   eccentricityDiagramLabel: "Posizione dell’indicatore",
   positionFallback: "Posizione {n}",
 

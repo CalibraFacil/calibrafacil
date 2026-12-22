@@ -98,6 +98,8 @@ export const de: CertificateMessages = {
     "Die erweiterte Unsicherheit des angenäherten Werts an jedem Punkt ist U = k·u mit k = {k} für eine Überdeckungswahrscheinlichkeit von etwa {percent} %; sie enthält nicht die Unsicherheit der Ablesung, bei der die Näherung verwendet wird.",
   curveFitShared:
     "Die Kalibrierpunkte teilen {quantities}, die bis zu {share} % der Varianz eines Punktes ausmachen; die Ausgleichsrechnung gewichtet die Punkte als unabhängig, und die Unsicherheiten der Näherung fügen diesen gemeinsamen Anteil als zwischen den Punkten vollständig korreliert wieder hinzu, ohne die Verringerung, die die Ausgleichsrechnung ihm gibt, sodass sie nicht zu klein angegeben sind.",
+  curveFitScatter:
+    "Die Punkte streuen stärker um die Näherung, als ihre Standardunsicherheiten erklären; die Standardabweichung dieser Streuung, s = {s}, wurde daher quadratisch mit der Standardunsicherheit jedes Punktes kombiniert, und die Näherung wurde mit den so erhaltenen Unsicherheiten erneut angepasst.",
   eccentricityDiagramLabel: "Position des Anzeigegeräts",
   positionFallback: "Position {n}",
 

@@ -138,7 +138,7 @@ export type RecordFit = {
   chiSquared: string | null;
   degreesOfFreedom: string | null;
   residualStandardDeviation: string | null;
-  consistent: boolean | null;
+  refit: { standardDeviation: string; firstChiSquared: string } | null;
   largestSharedShare: string | null;
   resultFingerprint: string | null;
 };

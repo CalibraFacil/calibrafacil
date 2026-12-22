@@ -555,7 +555,13 @@ function recordFits(
         chiSquared: result.residualSumOfSquares,
         degreesOfFreedom: result.residualDegreesOfFreedom,
         residualStandardDeviation: result.residualStandardDeviation,
-        consistent: result.consistent,
+        refit:
+          result.refit === null
+            ? null
+            : {
+                standardDeviation: result.refit.standardDeviation,
+                firstChiSquared: result.refit.firstChiSquared,
+              },
         largestSharedShare:
           largestShare === null ? null : formatSharePercent(largestShare),
         resultFingerprint: result.resultFingerprint,

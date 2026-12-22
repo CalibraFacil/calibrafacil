@@ -98,6 +98,8 @@ export const en: CertificateMessages = {
     "The expanded uncertainty of the approximated value at each point is U = k·u, with k = {k}, for a coverage probability of approximately {percent} %; it does not include the uncertainty of the reading at which the approximation is used.",
   curveFitShared:
     "The calibration points share {quantities}, which account for up to {share} % of a point's variance; the fit weights the points as independent, and the uncertainties of the approximation add that shared part back as fully correlated between the points, without the reduction the fit gives it, so they are not understated.",
+  curveFitScatter:
+    "The points scatter about the approximation more than their standard uncertainties explain; the standard deviation of that scatter, s = {s}, was therefore combined in quadrature with the standard uncertainty of each point, and the approximation was fitted again with the resulting uncertainties.",
   eccentricityDiagramLabel: "Indicator position",
   positionFallback: "Position {n}",
 

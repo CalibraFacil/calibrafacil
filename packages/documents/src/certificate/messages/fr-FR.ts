@@ -98,6 +98,8 @@ export const frFR: CertificateMessages = {
     "L’incertitude élargie de la valeur approchée en chaque point est U = k·u, avec k = {k}, pour une probabilité de couverture d’environ {percent} % ; elle n’inclut pas l’incertitude de la lecture à laquelle l’approximation est utilisée.",
   curveFitShared:
     "Les points d’étalonnage partagent {quantities}, qui représentent jusqu’à {share} % de la variance d’un point ; l’ajustement pondère les points comme indépendants, et les incertitudes de l’approximation rajoutent cette part partagée comme entièrement corrélée entre les points, sans la réduction que l’ajustement lui donne, de sorte qu’elles ne sont pas sous-estimées.",
+  curveFitScatter:
+    "Les points se dispersent autour de l’approximation davantage que ne l’expliquent leurs incertitudes-types ; l’écart-type de cette dispersion, s = {s}, a donc été combiné quadratiquement avec l’incertitude-type de chaque point, et l’approximation a été ajustée de nouveau avec les incertitudes qui en résultent.",
   eccentricityDiagramLabel: "Position de l’indicateur",
   positionFallback: "Position {n}",
 

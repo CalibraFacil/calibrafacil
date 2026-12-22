@@ -760,9 +760,28 @@ export type RecordedFitResult = {
   residualSumOfSquares: string | null;
   residualStandardDeviation: string | null;
   consistent: boolean | null;
+  refit: RecordedFitRefit | null;
   predictions: RecordedFitPrediction[];
   range: { low: string; high: string } | null;
 };
+
+export type RecordedFitRefit = {
+  standardDeviation: string;
+  firstChiSquared: string;
+  chiSquared: string;
+};
+
+function recordedFitRefit(entry: unknown): RecordedFitRefit | null {
+  if (!isRecord(entry)) return null;
+  const standardDeviation = textOf(entry.standardDeviation);
+  const firstChiSquared = textOf(entry.firstChiSquared);
+  const chiSquared = textOf(entry.chiSquared);
+  return standardDeviation === null ||
+    firstChiSquared === null ||
+    chiSquared === null
+    ? null
+    : { standardDeviation, firstChiSquared, chiSquared };
+}
 
 function recordedFitPoint(entry: unknown): RecordedFitPoint[] {
   if (!isRecord(entry) || typeof entry.row !== "number") return [];
@@ -836,6 +855,7 @@ export function recordedFitResults(
         residualStandardDeviation: textOf(entry.residualStandardDeviation),
         consistent:
           typeof entry.consistent === "boolean" ? entry.consistent : null,
+        refit: recordedFitRefit(entry.refit),
         predictions: Array.isArray(entry.predictions)
           ? entry.predictions.flatMap(recordedFitPrediction)
           : [],

@@ -171,8 +171,9 @@ function uncertaintyText(curve: FittedCurveView): string {
   if (curve.uncertainty === 'residuals') {
     return t`A incerteza vem da dispersão dos pontos em torno da curva, com ${nu} graus de liberdade.`
   }
-  if (curve.consistent === false) {
-    return t`Cada ponto pesa o inverso do quadrado da sua incerteza. O teste qui-quadrado falha: a curva não descreve os pontos dentro das suas incertezas, e o certificado não a imprime.`
+  if (curve.scatter !== null) {
+    const s = curve.scatter
+    return t`Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = ${s}, foi combinado com a incerteza de cada ponto, cada ponto pesa o inverso do quadrado do resultado, e a curva foi ajustada de novo, como o certificado diz (${nu} graus de liberdade). Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos.`
   }
   return t`Cada ponto pesa o inverso do quadrado da sua incerteza, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas (${nu} graus de liberdade).`
 }

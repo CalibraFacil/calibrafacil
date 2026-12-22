@@ -244,12 +244,14 @@ export const de: MethodValidationRecordMessages = {
   fitParameter: "Parameter",
   fitStandardUncertainty: "Standardunsicherheit",
   fitPoints: (count, low, high) => `${count} Punkte, x von ${low} bis ${high}.`,
-  fitStatedTest: (chi, nu, passes) =>
-    `Jeder Punkt wird mit dem Kehrwert des Quadrats der u_c seines Modells gewichtet. Chi-Quadrat-Test der angegebenen Unsicherheiten (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} gegen ν = ${nu}, ${passes ? "bestanden" : "nicht bestanden: Die Kurve beschreibt die Punkte nicht innerhalb ihrer Unsicherheiten"}.`,
+  fitStatedTest: (chi, nu) =>
+    `Jeder Punkt wird mit dem Kehrwert des Quadrats der u_c seines Modells gewichtet. Chi-Quadrat-Test der angegebenen Unsicherheiten (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} gegen ν = ${nu}, bestanden.`,
+  fitRefitted: (firstChi, nu, s, chi) =>
+    `Jeder Punkt wird mit dem Kehrwert des Quadrats der u_c seines Modells gewichtet. Chi-Quadrat-Test der angegebenen Unsicherheiten (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} gegen ν = ${nu}, nicht erfüllt: Die Punkte streuen stärker um die Kurve, als ihre Unsicherheiten erklären. Die Standardabweichung der Anpassung aus den Residuen, s = ${s}, wurde quadratisch mit der u_c jedes Punktes kombiniert und die Kurve mit diesen Gewichten erneut angepasst (C2.2-18b, C2.2-18c): χ²obs = ${chi}, womit der Test erfüllt ist.`,
   fitResiduals: (s, nu) =>
     `Gleiche Gewichte; die Unsicherheit wird aus den Residuen geschätzt: s = ${s}, mit ${nu} Freiheitsgraden (GUM H.3).`,
   fitShared: (share) =>
-    `Bis zu ${share} % der Varianz eines Punktes stammen aus Einflüssen, die die Punkte teilen; die Anpassung nimmt die Punkte als unabhängig, daher lassen ihre Unsicherheiten diese Korrelation weg (EURAMET cg-18 v4.0 C2.2-3b; C2.2-3d lässt die Diagonale nur zu, wenn die Unsicherheit der Anzeige überwiegt).`,
+    `Bis zu ${share} % der Varianz eines Punktes stammen aus Einflüssen, die die Punkte teilen; die Anpassung gewichtet die Punkte als unabhängig, und die Unsicherheiten der Kurve fügen diesen gemeinsamen Anteil als zwischen den Punkten vollständig korreliert wieder hinzu (EURAMET cg-18 v4.0 C2.2-3b), ohne die Verringerung, die die Anpassung ihm gibt.`,
   toleranceHeading: "Toleranz δ",
   endpointsHeading: "Grenzen von y ± U",
   deltaBasis: {

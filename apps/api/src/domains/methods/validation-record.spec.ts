@@ -454,7 +454,7 @@ describe("the validation record of a method version", () => {
         equation: "f(x) = a₁·x",
         uncertainty: "stated",
         points: 4,
-        consistent: true,
+        refit: null,
         degreesOfFreedom: "3",
       }),
     ]);

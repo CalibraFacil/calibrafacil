@@ -371,16 +371,22 @@ function FitSection({
           withUnit(number(fit.low), fit.xUnit),
           withUnit(number(fit.high), fit.xUnit),
         )}{" "}
-        {fit.uncertainty === "stated"
-          ? m.fitStatedTest(
-              number(fit.chiSquared),
-              fit.degreesOfFreedom ?? "—",
-              fit.consistent === true,
-            )
-          : m.fitResiduals(
+        {fit.uncertainty === "residuals"
+          ? m.fitResiduals(
               withUnit(number(fit.residualStandardDeviation), fit.unit),
               fit.degreesOfFreedom ?? "—",
-            )}
+            )
+          : fit.refit === null
+            ? m.fitStatedTest(
+                number(fit.chiSquared),
+                fit.degreesOfFreedom ?? "—",
+              )
+            : m.fitRefitted(
+                number(fit.refit.firstChiSquared),
+                fit.degreesOfFreedom ?? "—",
+                withUnit(number(fit.refit.standardDeviation), fit.unit),
+                number(fit.chiSquared),
+              )}
         {fit.largestSharedShare === null
           ? null
           : ` ${m.fitShared(fit.largestSharedShare)}`}

@@ -240,12 +240,14 @@ export const pl: MethodValidationRecordMessages = {
   fitParameter: "Parametr",
   fitStandardUncertainty: "Niepewność standardowa",
   fitPoints: (count, low, high) => `Punkty: ${count}, x od ${low} do ${high}.`,
-  fitStatedTest: (chi, nu, passes) =>
-    `Każdy punkt ma wagę równą odwrotności kwadratu u_c swojego modelu. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} wobec ν = ${nu}, ${passes ? "zaliczony" : "niezaliczony: krzywa nie opisuje punktów w granicach ich niepewności"}.`,
+  fitStatedTest: (chi, nu) =>
+    `Każdy punkt ma wagę równą odwrotności kwadratu u_c swojego modelu. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} wobec ν = ${nu}, zaliczony.`,
+  fitRefitted: (firstChi, nu, s, chi) =>
+    `Każdy punkt ma wagę równą odwrotności kwadratu u_c swojego modelu. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} wobec ν = ${nu}, niespełniony: punkty rozpraszają się wokół krzywej bardziej, niż wyjaśniają to ich niepewności. Odchylenie standardowe dopasowania z reszt, s = ${s}, połączono kwadratowo z u_c każdego punktu i ponownie dopasowano krzywą z tymi wagami (C2.2-18b, C2.2-18c): χ²obs = ${chi}, co spełnia test.`,
   fitResiduals: (s, nu) =>
     `Równe wagi; niepewność oszacowana z reszt: s = ${s}, liczba stopni swobody: ${nu} (GUM H.3).`,
   fitShared: (share) =>
-    `Do ${share} % wariancji punktu pochodzi z wpływów wspólnych dla punktów; dopasowanie traktuje punkty jako niezależne, więc jego niepewności pomijają tę korelację (EURAMET cg-18 v4.0 C2.2-3b; C2.2-3d dopuszcza macierz diagonalną tylko wtedy, gdy dominuje niepewność wskazania).`,
+    `Do ${share} % wariancji punktu pochodzi z wpływów wspólnych dla punktów; dopasowanie waży punkty jako niezależne, a niepewności krzywej dodają tę wspólną część z powrotem jako w pełni skorelowaną między punktami (EURAMET cg-18 v4.0 C2.2-3b), bez zmniejszenia, które nadaje jej dopasowanie.`,
   toleranceHeading: "Tolerancja δ",
   endpointsHeading: "Granice y ± U",
   deltaBasis: {

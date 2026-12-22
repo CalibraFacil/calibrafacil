@@ -96,6 +96,8 @@ export const ptBR = {
     "A incerteza expandida do valor aproximado em cada ponto é U = k·u, com k = {k}, para uma probabilidade de abrangência de aproximadamente {percent} %; ela não inclui a incerteza da leitura em que a aproximação é usada.",
   curveFitShared:
     "Os pontos de calibração partilham {quantities}, que respondem por até {share} % da variância de um ponto; o ajuste pondera os pontos como independentes, e as incertezas da aproximação somam de volta essa parte partilhada como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá, de modo que não ficam subestimadas.",
+  curveFitScatter:
+    "Os pontos se dispersam em torno da aproximação mais do que as suas incertezas-padrão explicam; por isso, o desvio-padrão dessa dispersão, s = {s}, foi combinado em quadratura com a incerteza-padrão de cada ponto, e a aproximação foi ajustada novamente com as incertezas resultantes.",
   eccentricityDiagramLabel: "Posição do indicador",
   positionFallback: "Posição {n}",
 

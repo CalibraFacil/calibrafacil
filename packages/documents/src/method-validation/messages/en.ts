@@ -239,12 +239,14 @@ export const en: MethodValidationRecordMessages = {
   fitParameter: "Parameter",
   fitStandardUncertainty: "Standard uncertainty",
   fitPoints: (count, low, high) => `${count} points, x from ${low} to ${high}.`,
-  fitStatedTest: (chi, nu, passes) =>
-    `Each point weighs the inverse square of its model's u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} against ν = ${nu}, ${passes ? "passed" : "failed: the curve does not describe the points within their uncertainties"}.`,
+  fitStatedTest: (chi, nu) =>
+    `Each point weighs the inverse square of its model's u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} against ν = ${nu}, passed.`,
+  fitRefitted: (firstChi, nu, s, chi) =>
+    `Each point weighs the inverse square of its model's u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} against ν = ${nu}, not met: the points scatter about the curve more than their uncertainties explain. The standard deviation of the fit from the residuals, s = ${s}, was combined in quadrature with each point's u_c and the curve fitted again with these weights (C2.2-18b, C2.2-18c): χ²obs = ${chi}, which meets the test.`,
   fitResiduals: (s, nu) =>
     `Equal weights; the uncertainty is estimated from the residuals: s = ${s}, with ${nu} degrees of freedom (GUM H.3).`,
   fitShared: (share) =>
-    `Up to ${share} % of a point's variance comes from influences the points share; the fit takes the points as independent, so its uncertainties leave that correlation out (EURAMET cg-18 v4.0 C2.2-3b; C2.2-3d admits the diagonal only where the indication's uncertainty dominates).`,
+    `Up to ${share} % of a point's variance comes from influences the points share; the fit weights the points as independent, and the uncertainties of the curve add that shared part back as fully correlated between the points (EURAMET cg-18 v4.0 C2.2-3b), without the reduction the fit gives it.`,
   toleranceHeading: "Tolerance δ",
   endpointsHeading: "Endpoints of y ± U",
   deltaBasis: {

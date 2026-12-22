@@ -14,8 +14,13 @@ import {
 } from "@calibra-facil/shared/decimal";
 
 import { decimalOf } from "./decimal";
-import { errorDiagnostic, warningDiagnostic } from "./diagnostics";
+import {
+  errorDiagnostic,
+  infoDiagnostic,
+  warningDiagnostic,
+} from "./diagnostics";
 import { engineFailureOf, type MethodEngine } from "./engine";
+import { curveFitScatter } from "./curve-fit-scatter";
 import {
   sharedCorrelationApplies,
   withSharedCorrelation,
@@ -26,6 +31,7 @@ import type {
   CompiledCurveFit,
   CompiledMethod,
   CurveFitPoint,
+  CurveFitRefit,
   CurveFitResult,
   CurveFitSource,
   EngineCallRecord,
@@ -292,15 +298,12 @@ export function curveFitRequest(
     ...fit.evaluateAt,
   ],
 ): FitInput {
-  const enginePoints: FitPoint[] = points.map((point) =>
-    point.standardUncertainty === undefined
+  const enginePoints: FitPoint[] = points.map((point) => {
+    const weight = point.refitStandardUncertainty ?? point.standardUncertainty;
+    return weight === undefined
       ? { x: point.x, y: point.y }
-      : {
-          x: point.x,
-          y: point.y,
-          standardUncertainty: point.standardUncertainty,
-        },
-  );
+      : { x: point.x, y: point.y, standardUncertainty: weight };
+  });
   return {
     model: {
       kind: "polynomial",
@@ -416,6 +419,135 @@ function fitResultOf(
   };
 }
 
+function madeFit(
+  engine: MethodEngine,
+  fit: CompiledCurveFit,
+  points: readonly CurveFitPoint[],
+  calls: EngineCallRecord[],
+  path: string,
+  diagnostics: MethodDiagnostic[],
+): FitResult | null {
+  const requests = curveFitRequests(fit, points);
+  const outcomes = engine.batch(
+    requests.map((input) => ({ op: "curve.fit" as const, input })),
+  );
+  const refused = outcomes.find((candidate) => !candidate.ok);
+  const outcome = refused ?? outcomes[0];
+  if (!outcome?.ok) {
+    const failure = outcome ? engineFailureOf(outcome.error) : undefined;
+    if (failure) {
+      calls.push({
+        op: "curve.fit",
+        refused: {
+          code: failure.code,
+          path: failure.path,
+          params: failure.params,
+        },
+      });
+    }
+    diagnostics.push({
+      ...errorDiagnostic(
+        "CURVE_FIT_FAILED",
+        `The fit ${fit.key} could not be made: ${failure?.message ?? "no result"}`,
+        path,
+      ),
+      ...(failure ? { engine: failure } : {}),
+    });
+    return null;
+  }
+  const fitted = outcomes.flatMap((candidate) =>
+    candidate.ok ? [candidate.result] : [],
+  );
+  for (const chunk of fitted) {
+    calls.push({
+      op: "curve.fit",
+      inputFingerprint: chunk.inputFingerprint,
+      resultFingerprint: chunk.resultFingerprint,
+    });
+  }
+  const merged = mergedFit(fitted);
+  if (merged === null) {
+    diagnostics.push(
+      errorDiagnostic(
+        "CURVE_FIT_FAILED",
+        `The fit ${fit.key} gave different parameters in the requests its ${points.length} points were evaluated in`,
+        path,
+      ),
+    );
+  }
+  return merged;
+}
+
+function refitWithScatter(
+  engine: MethodEngine,
+  fit: CompiledCurveFit,
+  first: CurveFitResult,
+  calls: EngineCallRecord[],
+  path: string,
+):
+  | { result: CurveFitResult; refit: CurveFitRefit }
+  | { failure: MethodDiagnostic } {
+  const scatter = curveFitScatter(engine, first, calls);
+  if (scatter === null) {
+    return {
+      failure: errorDiagnostic(
+        "CURVE_FIT_FAILED",
+        `The fit ${fit.key} could not compute the standard deviation of its points about the curve`,
+        path,
+      ),
+    };
+  }
+  const failures: MethodDiagnostic[] = [];
+  const refitted = madeFit(engine, fit, scatter.points, calls, path, failures);
+  const [failure] = failures;
+  if (refitted === null) {
+    return {
+      failure:
+        failure ??
+        errorDiagnostic(
+          "CURVE_FIT_FAILED",
+          `The fit ${fit.key} could not be made again`,
+          path,
+        ),
+    };
+  }
+  const refit: CurveFitRefit = {
+    standardDeviation: scatter.standardDeviation,
+    firstChiSquared: first.residualSumOfSquares,
+    chiSquared: refitted.residualSumOfSquares,
+    firstInputFingerprint: first.inputFingerprint,
+    firstResultFingerprint: first.resultFingerprint,
+  };
+  return {
+    result: {
+      ...fitResultOf(fit, scatter.points, refitted),
+      consistent: false,
+      refit,
+    },
+    refit,
+  };
+}
+
+function scatterDiagnostic(
+  fit: CompiledCurveFit,
+  refit: CurveFitRefit,
+  degreesOfFreedom: DecimalText,
+  path: string,
+): MethodDiagnostic {
+  const unit = fit.outputUnit ? ` ${fit.outputUnit}` : "";
+  return infoDiagnostic(
+    "CURVE_FIT_SCATTER_ADDED",
+    `The points of the fit ${fit.key} scatter about the curve more than their stated uncertainties explain (chi-squared ${refit.firstChiSquared} for ${degreesOfFreedom} degrees of freedom): their standard deviation about the curve, ${refit.standardDeviation}${unit}, was added to each point's uncertainty and the curve fitted again; if it is large, another degree may describe the points better`,
+    path,
+    {
+      chiSquared: refit.firstChiSquared,
+      degreesOfFreedom,
+      standardDeviation: refit.standardDeviation,
+      ...(fit.outputUnit ? { unit: fit.outputUnit } : {}),
+    },
+  );
+}
+
 export function evaluateCurveFits(
   engine: MethodEngine,
   method: CompiledMethod,
@@ -498,56 +630,25 @@ export function evaluateCurveFits(
       );
       continue;
     }
-    const requests = curveFitRequests(fit, points);
-    const outcomes = engine.batch(
-      requests.map((input) => ({ op: "curve.fit" as const, input })),
-    );
-    const refused = outcomes.find((candidate) => !candidate.ok);
-    const outcome = refused ?? outcomes[0];
-    if (!outcome?.ok) {
-      const failure = outcome ? engineFailureOf(outcome.error) : undefined;
-      if (failure) {
-        calls.push({
-          op: "curve.fit",
-          refused: {
-            code: failure.code,
-            path: failure.path,
-            params: failure.params,
-          },
-        });
+    const first = madeFit(engine, fit, points, calls, path, diagnostics);
+    if (first === null) continue;
+    let own = fitResultOf(fit, points, first);
+    if (own.consistent === false) {
+      const refitted = refitWithScatter(engine, fit, own, calls, path);
+      if ("failure" in refitted) {
+        diagnostics.push(refitted.failure);
+        continue;
       }
-      diagnostics.push({
-        ...errorDiagnostic(
-          "CURVE_FIT_FAILED",
-          `The fit ${fit.key} could not be made: ${failure?.message ?? "no result"}`,
-          path,
-        ),
-        ...(failure ? { engine: failure } : {}),
-      });
-      continue;
-    }
-    const fitted = outcomes.flatMap((candidate) =>
-      candidate.ok ? [candidate.result] : [],
-    );
-    for (const chunk of fitted) {
-      calls.push({
-        op: "curve.fit",
-        inputFingerprint: chunk.inputFingerprint,
-        resultFingerprint: chunk.resultFingerprint,
-      });
-    }
-    const merged = mergedFit(fitted);
-    if (merged === null) {
+      own = refitted.result;
       diagnostics.push(
-        errorDiagnostic(
-          "CURVE_FIT_FAILED",
-          `The fit ${fit.key} gave different parameters in the requests its ${points.length} points were evaluated in`,
+        scatterDiagnostic(
+          fit,
+          refitted.refit,
+          own.residualDegreesOfFreedom,
           path,
         ),
       );
-      continue;
     }
-    const own = fitResultOf(fit, points, merged);
     const result = sharedCorrelationApplies(fit, own)
       ? withSharedCorrelation(engine, fit, own, calls)
       : own;
@@ -560,19 +661,6 @@ export function evaluateCurveFits(
         ),
       );
       continue;
-    }
-    if (result.consistent === false) {
-      diagnostics.push(
-        warningDiagnostic(
-          "CURVE_FIT_INCONSISTENT",
-          `The fit ${fit.key} fails the chi-squared test of its stated uncertainties: the residual sum of squares ${result.residualSumOfSquares} exceeds its ${result.residualDegreesOfFreedom} degrees of freedom`,
-          path,
-          {
-            chiSquared: result.residualSumOfSquares,
-            degreesOfFreedom: result.residualDegreesOfFreedom,
-          },
-        ),
-      );
     }
     results.push(result);
   }

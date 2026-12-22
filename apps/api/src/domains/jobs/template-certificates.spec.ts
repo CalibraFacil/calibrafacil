@@ -915,7 +915,7 @@ describe("the weighing certificate states the approximation of the error of indi
     expect(printed(attempt(weighing, inputs)).curveFits).toBeUndefined();
   });
 
-  it("refuses to print an approximation that fails the chi-squared test of its stated uncertainties (cg-18 C2.2-2a), with a gap that names the fit", () => {
+  it("prints an approximation whose points scatter more than their stated uncertainties explain: refitted with the scatter's standard deviation added to each point (cg-18 C2.2-18b, C2.2-18c), and says so with s in the result's unit, in the primary and the secondary language", () => {
     const rows: unknown = scenario.inputs.pontos_pesagem;
     if (!Array.isArray(rows)) throw new Error("no points");
     const inputs = {
@@ -926,13 +926,59 @@ describe("the weighing certificate states the approximation of the error of indi
           : row,
       ),
     };
-    expect(gapsOf(attempt(weighing, inputs))).toEqual([
-      expect.objectContaining({
-        gap: "curve_fit_inconsistent",
-        fit: "Erro de indicação aproximado por uma reta pela origem (E_appr)",
-      }),
-    ]);
+    const data = printed(attempt(weighing, inputs));
+    const [fit] = data.curveFits ?? [];
+    expect(fit).toMatchObject({
+      parameters: [
+        {
+          symbol: "a₁",
+          value: "0,00000890",
+          standardUncertainty: "0,00000500",
+        },
+      ],
+      points: [
+        { x: "50,0004", value: "0,00045", expandedUncertainty: "0,00050" },
+        { x: "100,0026", value: "0,0009", expandedUncertainty: "0,0010" },
+        { x: "150,0009", value: "0,0013", expandedUncertainty: "0,0015" },
+        { x: "220,0014", value: "0,0020", expandedUncertainty: "0,0022" },
+      ],
+    });
+    expect(fit?.statements[1]).toBe(
+      "Os pontos se dispersam em torno da aproximação mais do que as suas incertezas-padrão explicam; por isso, o desvio-padrão dessa dispersão, s = 0,0012 g, foi combinado em quadratura com a incerteza-padrão de cada ponto, e a aproximação foi ajustada novamente com as incertezas resultantes.",
+    );
+    expect(fit?.statements).toHaveLength(4);
+    const [bilingual] =
+      printed(attempt(weighing, inputs, () => {}, { language: "de+en" }))
+        .curveFits ?? [];
+    expect(bilingual?.statements[1]).toMatch(
+      /^Die Punkte streuen stärker um die Näherung, .* s = 0,0012 g, /,
+    );
+    expect(bilingual?.secondaryStatements?.[1]).toMatch(
+      /^The points scatter about the approximation .* s = 0[.,]0012 g, /,
+    );
   });
+
+  it.each(CERTIFICATE_LANGUAGES)(
+    "in %s the scattered fit's sentence is filled, with s in the certificate's number format",
+    (language) => {
+      const rows: unknown = scenario.inputs.pontos_pesagem;
+      if (!Array.isArray(rows)) throw new Error("no points");
+      const inputs = {
+        ...scenario.inputs,
+        pontos_pesagem: rows.map((row: unknown, index) =>
+          index === 1 && typeof row === "object" && row !== null
+            ? { ...row, indicacao: 100.0026 }
+            : row,
+        ),
+      };
+      const [fit] =
+        printed(attempt(weighing, inputs, () => {}, { language })).curveFits ??
+        [];
+      const statement = fit?.statements[1] ?? "";
+      expect(statement).not.toMatch(/\{[a-z]+\}/);
+      expect(statement).toMatch(/s = 0[.,]0012 g/);
+    },
+  );
 });
 
 describe("the reviewer's role cases: a relation the numbers do not satisfy is refused", () => {

@@ -50,6 +50,15 @@ export function isAwaitingInput(
   return root.error.code === "ERR_UNKNOWN_IDENTIFIER";
 }
 
+export function infoDiagnostic(
+  code: MethodDiagnosticCode,
+  message: string,
+  path?: string,
+  details?: MethodDiagnostic["details"],
+): MethodDiagnostic {
+  return diagnostic(code, "info", message, path, details);
+}
+
 export function warningDiagnostic(
   code: MethodDiagnosticCode,
   message: string,

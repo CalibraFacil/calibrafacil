@@ -1,4 +1,3 @@
-import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
 import type { CertificateJobData } from "@calibra-facil/certificate-data";
 import {
   fillMessage,
@@ -9,6 +8,7 @@ import {
   approximateCoveragePercent,
   formatAsRecorded,
   formatCoverageFactor,
+  formatExpandedUncertainty,
   formatSharePercent,
   readReportValue,
   roundMeasurementForReport,
@@ -127,6 +127,16 @@ function statementsOf(
           dof: result.residualDegreesOfFreedom ?? "",
         }),
   ];
+  if (result.refit !== null) {
+    statements.push(
+      fillMessage(m.curveFitScatter, {
+        s: withUnit(
+          formatExpandedUncertainty(result.refit.standardDeviation),
+          fit.outputUnit,
+        ),
+      }),
+    );
+  }
   const [first] = result.predictions;
   const percent = approximateCoveragePercent(fit.coverageProbability);
   if (first?.coverageFactor && percent !== null) {
@@ -154,26 +164,16 @@ export function buildCurveFits(
   job: CertificateJobData,
   m: CertificateMessages,
   m2: CertificateMessages | null,
-): { fits: CertificateCurveFit[]; gaps: CertificateLayoutGap[] } {
+): CertificateCurveFit[] {
   const declared = (job.methodSnapshot?.curveFits ?? []).filter(
     (fit) => fit.reporting?.includeInCertificate === true,
   );
-  if (declared.length === 0) return { fits: [], gaps: [] };
+  if (declared.length === 0) return [];
   const recorded = recordedFitResults(job.results);
   const fits: CertificateCurveFit[] = [];
-  const gaps: CertificateLayoutGap[] = [];
   for (const fit of declared) {
     const result = recorded.find((candidate) => candidate.key === fit.key);
     if (!result || result.parameters.length === 0) continue;
-    if (result.consistent === false) {
-      gaps.push({
-        gap: "curve_fit_inconsistent",
-        fit: fit.label,
-        chiSquared: result.residualSumOfSquares ?? "",
-        degreesOfFreedom: result.residualDegreesOfFreedom ?? "",
-      });
-      continue;
-    }
     const statements = statementsOf(job, fit, result, m);
     fits.push({
       title: fit.label,
@@ -214,5 +214,5 @@ export function buildCurveFits(
         }),
     });
   }
-  return { fits, gaps };
+  return fits;
 }

@@ -91,7 +91,7 @@ describe('the fitted curves of a calibration, as the review shows them', () => {
       ],
       range: { low: '50,0004', high: '100,0006' },
       coverageFactor: '2,00',
-      consistent: true,
+      scatter: null,
       largestSharedShare: '70,2',
     })
     expect(curve?.points.map((point) => point.fittedText)).toEqual([
@@ -112,6 +112,31 @@ describe('the fitted curves of a calibration, as the review shows them', () => {
       buildFittedCurves(curveFits, results),
     )
     expect(curve?.parameters[0]?.value).toBe('0.00000671')
+  })
+
+  it('says when the points scattered more than their uncertainties explain and the fit was made again, with s in the result’s unit', () => {
+    const [fit] = results.__compiledExecution.fitResults
+    const refitted = {
+      __compiledExecution: {
+        fitResults: [
+          {
+            ...fit,
+            consistent: false,
+            refit: {
+              standardDeviation: '0.001242806830745506972896348250419893',
+              firstChiSquared: '51.55613098212356775937996089173692',
+              chiSquared: '2.352405461196821362775362543067746',
+              firstInputFingerprint: 'first-in',
+              firstResultFingerprint: 'first-out',
+            },
+          },
+        ],
+      },
+    }
+    const [curve] = withFormatLocale('pt-BR', () =>
+      buildFittedCurves(curveFits, refitted),
+    )
+    expect(curve?.scatter).toBe('0,0012 g')
   })
 
   it('draws the curve from its parameters, and reads nothing it does not know', () => {

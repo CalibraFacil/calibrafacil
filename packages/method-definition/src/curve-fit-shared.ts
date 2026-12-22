@@ -20,7 +20,12 @@ const PARTIAL_TERMS = 32;
 const MAX_STEPS = 4096;
 const MAX_VALUES = 16384;
 
-type SharedPoint = { x: DecimalText; u: DecimalText; f: DecimalText };
+type SharedPoint = {
+  x: DecimalText;
+  u: DecimalText;
+  f: DecimalText;
+  w?: DecimalText;
+};
 
 function centred(value: DecimalText, center: DecimalText): DecimalText | null {
   const x = toExactDecimal(value);
@@ -40,7 +45,14 @@ function sharedPoints(result: CurveFitResult, center: DecimalText) {
     }
     const x = centred(point.x, center);
     if (x === null) return null;
-    points.push({ x, u: point.standardUncertainty, f: point.sharedVariance });
+    points.push({
+      x,
+      u: point.standardUncertainty,
+      f: point.sharedVariance,
+      ...(point.refitStandardUncertainty === undefined
+        ? {}
+        : { w: point.refitStandardUncertainty }),
+    });
   }
   return points;
 }
@@ -60,6 +72,7 @@ function sensitivityRequest(
     values[`x${j}`] = point.x;
     values[`u${j}`] = point.u;
     values[`f${j}`] = point.f;
+    if (point.w !== undefined) values[`w${j}`] = point.w;
   });
   const powers = result.parameters.map((parameter) => parameter.power);
   result.covariance.forEach((row, i) =>
@@ -68,8 +81,10 @@ function sensitivityRequest(
     }),
   );
   powers.forEach((exponent, m) => {
-    const terms = points.map(
-      (_, j) => `${power(`x${j}`, exponent)}*sqrt(f${j})/u${j}`,
+    const terms = points.map((point, j) =>
+      point.w === undefined
+        ? `${power(`x${j}`, exponent)}*sqrt(f${j})/u${j}`
+        : `${power(`x${j}`, exponent)}*u${j}*sqrt(f${j})/w${j}^2`,
     );
     const partials: string[] = [];
     for (let start = 0; start < terms.length; start += PARTIAL_TERMS) {
@@ -143,7 +158,7 @@ function predictionRequests(
   return requests;
 }
 
-function stepValues(
+export function stepValues(
   outcome: ReturnType<MethodEngine["batch"]>[number] | undefined,
   calls: EngineCallRecord[],
 ): Map<string, DecimalText> | null {

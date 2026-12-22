@@ -61,11 +61,11 @@ A probability declares two choices, with no default (the compiler refuses the mo
   convolution of the distribution with the normal (mpmath, 30 digits; the product holds it as data,
   `DOMINANT_RATIO_LIMITS`, rounded down):
 
-  | Distribution | 95 %  | 95.45 % | 99 %    | 99.73 %  |
-  | :----------- | ----: | ------: | ------: | -------: |
-  | Rectangular  | 0.125 |   0.114 |  0.0424 |   0.0281 |
-  | Triangular   |   0.3 |     0.3 |   0.281 |    0.264 |
-  | U-shaped     | 0.0214 | 0.0181 | 0.00193 | 0.000585 |
+  | Distribution |   95 % | 95.45 % |    99 % |  99.73 % |
+  | :----------- | -----: | ------: | ------: | -------: |
+  | Rectangular  |  0.125 |   0.114 |  0.0424 |   0.0281 |
+  | Triangular   |    0.3 |     0.3 |   0.281 |    0.264 |
+  | U-shaped     | 0.0214 |  0.0181 | 0.00193 | 0.000585 |
 
   The coverage of the rectangular factor at 95.45 % is 95.45 % at $r = 0$, 95.49 % at 0.05,
   95.11 % at 0.1, 94.53 % at 0.15, 93.94 % at 0.2 and 92.92 % at 0.3; the triangular factor stays
@@ -197,15 +197,15 @@ squares in exact arithmetic by the engine. It is what EURAMET cg-18 v4.0 calls t
 the error of indication (C2.2): 8.3 lets the certificate state the errors "as discrete values and/or
 by an equation resulting from approximation". Under **Fitted curves**, each curve declares:
 
-| Field                               | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| :---------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Table of the points**             | Each row is a point (x, y)                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **x** and **y**                     | A column, a formula per point or the result of a model per point; a row whose x or y is not computed is left out, with a warning                                                                                                                                                                                                                                                                                                                       |
-| **Uncertainty of y**                | **Stated**: each point enters with the $u_c$ of the model that gives y and weighs $1/u^2$; the parameters have infinite degrees of freedom, and the chi-squared test ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) says whether the curve describes the points within their uncertainties. **From the residuals**: equal weights, and the uncertainty comes from the scatter about the curve, with $n - p$ degrees of freedom (GUM H.3). There is no default |
-| **Degree** and **Constant term**    | A polynomial of degree 0 to 10, with a constant term or through zero; no default                                                                                                                                                                                                                                                                                                                                                                       |
-| **Centre**                          | The powers are of $x - c$, like GUM H.3's $t - t_0$                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Influences the points share**     | The model's quantities common to all points (the reference standard)                                                                                                                                                                                                                                                                                                                                                                                   |
-| **The certificate shows the curve** | The equation, the parameters with their standard uncertainties, the range of x and the approximated value with $U$ at each point                                                                                                                                                                                                                                                                                                                       |
+| Field                               | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Table of the points**             | Each row is a point (x, y)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **x** and **y**                     | A column, a formula per point or the result of a model per point; a row whose x or y is not computed is left out, with a warning                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Uncertainty of y**                | **Stated**: each point enters with the $u_c$ of the model that gives y and weighs $1/u^2$; the parameters have infinite degrees of freedom, and the chi-squared test ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) says whether the curve describes the points within their uncertainties; where it does not, the scatter is added and the curve fitted again (below). **From the residuals**: equal weights, and the uncertainty comes from the scatter about the curve, with $n - p$ degrees of freedom (GUM H.3). There is no default |
+| **Degree** and **Constant term**    | A polynomial of degree 0 to 10, with a constant term or through zero; no default                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Centre**                          | The powers are of $x - c$, like GUM H.3's $t - t_0$                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Influences the points share**     | The model's quantities common to all points (the reference standard)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **The certificate shows the curve** | The equation, the parameters with their standard uncertainties, the range of x and the approximated value with $U$ at each point                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ![The Fitted curves section of the balance method's editor: the curve aproximacao_erro over the calibration points, x from the indication column, y from the error-of-indication model, stated uncertainty, degree 1 through zero, 95.45 % with truncated degrees of freedom, units in g, and the standards' mass, the buoyancy and the drift ticked as influences the points share](./metodo-curva-ajustada.en.webp)
 
@@ -230,9 +230,30 @@ independent; leaving that out keeps the uncertainties on the safe side. In the H
 goes from $1.2426 \times 10^{-6}$ to $2.4255 \times 10^{-6}$, and at 100 g the approximation's
 $U$ is 0.000485 g beside the point's own 0.00050 g (the independent fit alone gave 0.00025 g). The
 review and the certificate say how much of each point's variance comes from the shared influences
-(up to 87 % in the example) and that the uncertainties add it back. A declared curve
-whose chi-squared test fails is not printed: the certificate is refused until the method or the
-uncertainties are revised.
+(up to 87 % in the example) and that the uncertainties add it back.
+
+### When the points scatter more than their uncertainties explain
+
+With stated uncertainties, the chi-squared test fails when the points scatter about the curve more
+than their uncertainties explain, which happens by chance alone in about 40 % of sound calibrations
+with four degrees of freedom. The curve is not refused for it. The method does what cg-18 C2.2.2.2
+does: it takes the standard deviation of the fit from the residuals,
+$s_{fit} = \sqrt{\sum_j (f(I_j) - E_j)^2 / (n - n_{par})}$ (C2.2-18b), combines it with each
+point's uncertainty, with the weights $p_j = 1/(u^2(E_j) + s_{fit}^2)$ (C2.2-18c), and fits again.
+The new fit always meets the test: its chi-squared is at most the first fit's residuals under the
+new weights, $\sum_j v_j^2/(u^2(E_j) + s_{fit}^2)$, which is below $\sum_j v_j^2/s_{fit}^2 = \nu$.
+In C2.2's matrix form it is the model's covariance $s_m^2 I$ of C2.2-3c with $s_m = s_{fit}$.
+$s_{fit}$ and the new weights are computed by the engine, exact up to its correctly rounded square
+roots, and the shared influences are then added back as above, with the new weights and each point's
+own shared part, so that they are counted once. The execution records the new fit with $s_{fit}$,
+the first and the final chi-squared and the fingerprints of both fits.
+
+For a 3200 g balance with a resolution of 0.01 g calibrated at five loads from 100 g to 2000 g,
+$\chi^2_{obs} = 5.170$ for $\nu = 4$; $s_{fit} = 0.0090$ g, and the new fit has
+$\chi^2_{obs} = 1.902$. The review, the method's validation record and the certificate say that the
+scatter was added, with $s_{fit}$ in the result's unit. If $s_{fit}$ is large beside the points'
+uncertainties, the polynomial may not describe the instrument well: C2.2's other remedy is a
+polynomial of higher degree, which the method states.
 
 The calibration review shows the curve with the points, the residuals, the parameters and, at each
 point, the curve's value with its expanded uncertainty, rounded as the certificate rounds them:

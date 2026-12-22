@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro'
 import {
   formatCoverageFactor,
+  formatExpandedUncertainty,
   formatGroupedUpToDecimalPlaces,
 } from '@calibra-facil/shared/decimal'
 import {
@@ -373,14 +374,20 @@ function codeText(
     }
     case 'CURVE_FIT_FAILED':
       return t`Não foi possível fazer o ajuste ${field}.`
-    case 'CURVE_FIT_INCONSISTENT': {
+    case 'CURVE_FIT_SCATTER_ADDED': {
       const chi =
         formatGroupedUpToDecimalPlaces(
           detailText(diagnostic, 'chiSquared'),
           3,
         ) ?? ''
       const nu = detailText(diagnostic, 'degreesOfFreedom')
-      return t`O ajuste ${field} não passa no teste qui-quadrado das incertezas declaradas: χ²obs = ${chi} é maior que ν = ${nu}. A curva não descreve os pontos dentro das suas incertezas; aumente o grau ou reveja as incertezas.`
+      const deviation =
+        formatExpandedUncertainty(
+          detailText(diagnostic, 'standardDeviation'),
+        ) ?? ''
+      const unit = detailText(diagnostic, 'unit')
+      const s = unit ? `${deviation} ${unit}` : deviation
+      return t`Os pontos do ajuste ${field} se dispersam em torno da curva mais do que as suas incertezas declaradas explicam (χ²obs = ${chi}, maior que ν = ${nu}). O desvio-padrão dessa dispersão, s = ${s}, foi combinado com a incerteza de cada ponto e a curva foi ajustada de novo, como o certificado diz. Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos.`
     }
     case 'ENGINE_CONTRACT_MISMATCH': {
       const compiled = detailText(diagnostic, 'compiledContractVersion')

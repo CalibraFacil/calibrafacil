@@ -722,6 +722,15 @@ export type CurveFitPoint = {
   y: DecimalText;
   standardUncertainty?: DecimalText;
   sharedVariance?: DecimalText;
+  refitStandardUncertainty?: DecimalText;
+};
+
+export type CurveFitRefit = {
+  standardDeviation: DecimalText;
+  firstChiSquared: DecimalText;
+  chiSquared: DecimalText;
+  firstInputFingerprint: string;
+  firstResultFingerprint: string;
 };
 
 export type CurveFitParameterResult = {
@@ -757,6 +766,7 @@ export type CurveFitResult = {
   residualStandardDeviation?: DecimalText;
   rSquared?: DecimalText;
   consistent: boolean | null;
+  refit?: CurveFitRefit;
   predictions: CurveFitPredictionResult[];
   range: { low: DecimalText; high: DecimalText };
   diagnostics: Diagnostic[];

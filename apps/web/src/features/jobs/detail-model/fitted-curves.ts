@@ -2,6 +2,7 @@ import {
   canonicalDecimalText,
   formatAsRecorded,
   formatCoverageFactor,
+  formatExpandedUncertainty,
   formatSharePercent,
   readReportValue,
   roundMeasurementForReport,
@@ -43,7 +44,7 @@ export type FittedCurveView = {
   coverageFactor: string | null
   degreesOfFreedom: string | null
   chiSquared: string | null
-  consistent: boolean | null
+  scatter: string | null
   largestSharedShare: string | null
 }
 
@@ -96,6 +97,15 @@ function difference(left: string, right: string): string | null {
   return a === null || b === null
     ? null
     : canonicalDecimalText(subtractDecimals(a, b))
+}
+
+function scatterText(
+  deviation: string | undefined,
+  unit: string | null,
+): string | null {
+  const text = formatExpandedUncertainty(deviation)
+  if (text === null) return null
+  return unit ? `${text} ${unit}` : text
 }
 
 export function buildFittedCurves(
@@ -192,7 +202,7 @@ export function buildFittedCurves(
         coverageFactor: formatCoverageFactor(atPoints[0]?.coverageFactor),
         degreesOfFreedom: result.residualDegreesOfFreedom,
         chiSquared: result.residualSumOfSquares,
-        consistent: result.consistent,
+        scatter: scatterText(result.refit?.standardDeviation, fit.outputUnit),
         largestSharedShare:
           largestShareText === null
             ? null

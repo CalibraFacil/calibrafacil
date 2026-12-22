@@ -243,12 +243,14 @@ export function frenchMessages(
     fitParameter: "Paramètre",
     fitStandardUncertainty: "Incertitude-type",
     fitPoints: (count, low, high) => `${count} points, x de ${low} à ${high}.`,
-    fitStatedTest: (chi, nu, passes) =>
-      `Chaque point est pondéré par l’inverse du carré de la u_c de son modèle. Test du khi-deux des incertitudes déclarées (EURAMET cg-18 v4.0 C2.2-2a)${colon} χ²obs = ${chi} contre ν = ${nu}, ${passes ? "réussi" : `échoué${colon} la courbe ne décrit pas les points dans leurs incertitudes`}.`,
+    fitStatedTest: (chi, nu) =>
+      `Chaque point est pondéré par l’inverse du carré de la u_c de son modèle. Test du khi-deux des incertitudes déclarées (EURAMET cg-18 v4.0 C2.2-2a)${colon} χ²obs = ${chi} contre ν = ${nu}, réussi.`,
+    fitRefitted: (firstChi, nu, s, chi) =>
+      `Chaque point est pondéré par l’inverse du carré de la u_c de son modèle. Test du khi-deux des incertitudes déclarées (EURAMET cg-18 v4.0 C2.2-2a)${colon} χ²obs = ${firstChi} contre ν = ${nu}, non satisfait${colon} les points se dispersent autour de la courbe davantage que ne l’expliquent leurs incertitudes. L’écart-type de l’ajustement d’après les résidus, s = ${s}, a été combiné quadratiquement avec la u_c de chaque point et la courbe ajustée de nouveau avec ces poids (C2.2-18b, C2.2-18c)${colon} χ²obs = ${chi}, qui satisfait le test.`,
     fitResiduals: (s, nu) =>
       `Poids égaux${semicolon} l’incertitude est estimée d’après les résidus${colon} s = ${s}, à ${nu} degrés de liberté (GUM H.3).`,
     fitShared: (share) =>
-      `Jusqu’à ${share}${NBSP}% de la variance d’un point provient d’influences que les points partagent${semicolon} l’ajustement prend les points comme indépendants, de sorte que ses incertitudes laissent cette corrélation de côté (EURAMET cg-18 v4.0 C2.2-3b${semicolon} la C2.2-3d n’admet la diagonale que si l’incertitude de l’indication domine).`,
+      `Jusqu’à ${share}${NBSP}% de la variance d’un point provient d’influences que les points partagent${semicolon} l’ajustement pondère les points comme indépendants, et les incertitudes de la courbe rajoutent cette part partagée comme entièrement corrélée entre les points (EURAMET cg-18 v4.0 C2.2-3b), sans la réduction que l’ajustement lui donne.`,
     toleranceHeading: "Tolérance δ",
     endpointsHeading: "Bornes de y ± U",
     deltaBasis: {

@@ -242,12 +242,14 @@ export const nl: MethodValidationRecordMessages = {
   fitParameter: "Parameter",
   fitStandardUncertainty: "Standaardonzekerheid",
   fitPoints: (count, low, high) => `${count} punten, x van ${low} tot ${high}.`,
-  fitStatedTest: (chi, nu, passes) =>
-    `Elk punt weegt het omgekeerde van het kwadraat van de u_c van zijn model. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} tegen ν = ${nu}, ${passes ? "geslaagd" : "niet geslaagd: de curve beschrijft de punten niet binnen hun onzekerheden"}.`,
+  fitStatedTest: (chi, nu) =>
+    `Elk punt weegt het omgekeerde van het kwadraat van de u_c van zijn model. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} tegen ν = ${nu}, geslaagd.`,
+  fitRefitted: (firstChi, nu, s, chi) =>
+    `Elk punt weegt het omgekeerde van het kwadraat van de u_c van zijn model. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} tegen ν = ${nu}, niet voldaan: de punten spreiden meer rond de curve dan hun onzekerheden verklaren. De standaardafwijking van de aanpassing uit de residuen, s = ${s}, is kwadratisch gecombineerd met de u_c van elk punt en de curve is met die gewichten opnieuw aangepast (C2.2-18b, C2.2-18c): χ²obs = ${chi}, waarmee aan de toets is voldaan.`,
   fitResiduals: (s, nu) =>
     `Gelijke gewichten; de onzekerheid wordt geschat uit de residuen: s = ${s}, met ${nu} vrijheidsgraden (GUM H.3).`,
   fitShared: (share) =>
-    `Tot ${share} % van de variantie van een punt komt van invloeden die de punten delen; de aanpassing neemt de punten als onafhankelijk, zodat haar onzekerheden die correlatie weglaten (EURAMET cg-18 v4.0 C2.2-3b; C2.2-3d staat de diagonaal alleen toe als de onzekerheid van de aanwijzing overheerst).`,
+    `Tot ${share} % van de variantie van een punt komt van invloeden die de punten delen; de aanpassing weegt de punten als onafhankelijk, en de onzekerheden van de curve tellen dat gedeelde deel opnieuw op als volledig gecorreleerd tussen de punten (EURAMET cg-18 v4.0 C2.2-3b), zonder de verkleining die de aanpassing het geeft.`,
   toleranceHeading: "Tolerantie δ",
   endpointsHeading: "Grenzen van y ± U",
   deltaBasis: {

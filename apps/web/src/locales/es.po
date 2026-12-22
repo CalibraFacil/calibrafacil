@@ -8752,16 +8752,12 @@ msgid "Cada parte do escopo deve ter participação satisfatória dentro da freq
 msgstr "Cada parte del alcance debe tener una participación satisfactoria dentro de la frecuencia planificada (predeterminado: ciclo de 4 años)."
 
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
-msgid "Cada ponto entra com a incerteza-padrão do resultado do modelo que dá y, e pesa o inverso do quadrado dela. Os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado diz se a curva descreve os pontos dentro das suas incertezas. Use quando y vem de um modelo de medição com o seu orçamento."
-msgstr "Cada punto entra con la incertidumbre estándar del resultado del modelo que da y, y pesa el inverso de su cuadrado. Los parámetros tienen grados de libertad infinitos, y la prueba chi-cuadrado dice si la curva describe los puntos dentro de sus incertidumbres. Úselo cuando y proviene de un modelo de medición con su presupuesto."
+msgid "Cada ponto entra com a incerteza-padrão do resultado do modelo que dá y, e pesa o inverso do quadrado dela. Os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado diz se a curva descreve os pontos dentro das suas incertezas; quando não descreve, o desvio-padrão da dispersão dos pontos é combinado com a incerteza de cada um e a curva é ajustada de novo. Use quando y vem de um modelo de medição com o seu orçamento."
+msgstr "Cada punto entra con la incertidumbre estándar del resultado del modelo que da y, y pesa el inverso de su cuadrado. Los parámetros tienen grados de libertad infinitos, y la prueba chi-cuadrado dice si la curva describe los puntos dentro de sus incertidumbres; cuando no los describe, la desviación estándar de la dispersión de los puntos se combina con la incertidumbre de cada uno y la curva se ajusta de nuevo. Úselo cuando y proviene de un modelo de medición con su presupuesto."
 
 #: apps/web/src/features/jobs/components/fitted-curves-section.tsx
 msgid "Cada ponto pesa o inverso do quadrado da sua incerteza, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas ({nu} graus de liberdade)."
 msgstr "Cada punto pesa el inverso del cuadrado de su incertidumbre, y la prueba chi-cuadrado se supera: la curva describe los puntos dentro de sus incertidumbres ({nu} grados de libertad)."
-
-#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Cada ponto pesa o inverso do quadrado da sua incerteza. O teste qui-quadrado falha: a curva não descreve os pontos dentro das suas incertezas, e o certificado não a imprime."
-msgstr "Cada punto pesa el inverso del cuadrado de su incertidumbre. La prueba chi-cuadrado no se supera: la curva no describe los puntos dentro de sus incertidumbres, y el certificado no la imprime."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Cada serviço usa o preço negociado nas calibrações novas do cliente."
@@ -29155,10 +29151,6 @@ msgstr "Se rechazó el acceso al servicio de envío. Revise la RESEND_API_KEY en
 msgid "O acesso expirou ou foi revogado. Reconecte a integração."
 msgstr "El acceso venció o fue revocado. Vuelva a conectar la integración."
 
-#: apps/web/src/features/jobs/render-failure-text.ts
-msgid "O ajuste “{fit}” não passa no teste qui-quadrado das incertezas declaradas (χ²obs = {chi}, maior que ν = {nu}): a curva não descreve os pontos dentro das suas incertezas, e o certificado não a imprime assim. Revise o grau do ajuste no método, ou as incertezas dos pontos, e reexecute a calibração."
-msgstr "El ajuste “{fit}” no supera la prueba chi-cuadrado de las incertidumbres declaradas (χ²obs = {chi}, mayor que ν = {nu}): la curva no describe los puntos dentro de sus incertidumbres, y el certificado no la imprime así. Revise el grado del ajuste en el método, o las incertidumbres de los puntos, y vuelva a ejecutar la calibración."
-
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O ajuste {field} declara a incerteza de cada ponto, que só o resultado de um modelo de medição tem: tome y de um modelo, ou estime a incerteza pelos resíduos."
 msgstr "El ajuste {field} declara la incertidumbre de cada punto, que solo tiene el resultado de un modelo de medición: tome y de un modelo, o estime la incertidumbre a partir de los residuos."
@@ -29178,10 +29170,6 @@ msgstr "El ajuste {field} dice que los puntos comparten {quantity}, que no es un
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O ajuste {field} lê as linhas de {table}, que não é uma tabela do método."
 msgstr "El ajuste {field} lee las filas de {table}, que no es una tabla del método."
-
-#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "O ajuste {field} não passa no teste qui-quadrado das incertezas declaradas: χ²obs = {chi} é maior que ν = {nu}. A curva não descreve os pontos dentro das suas incertezas; aumente o grau ou reveja as incertezas."
-msgstr "El ajuste {field} no supera la prueba chi-cuadrado de las incertidumbres declaradas: χ²obs = {chi} es mayor que ν = {nu}. La curva no describe los puntos dentro de sus incertidumbres; aumente el grado o revise las incertidumbres."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O ajuste {field} precisa de pelo menos {minimum} pontos com x e y, e há {points}: ele não é feito, e o certificado não o traz."
@@ -32285,6 +32273,10 @@ msgstr "Los pedidos que los clientes envían por el portal, y los que el laborat
 msgid "Os pontos desta calibração não têm erro por ponto para comparar."
 msgstr "Los puntos de esta calibración no tienen error por punto para comparar."
 
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Os pontos do ajuste {field} se dispersam em torno da curva mais do que as suas incertezas declaradas explicam (χ²obs = {chi}, maior que ν = {nu}). O desvio-padrão dessa dispersão, s = {s}, foi combinado com a incerteza de cada ponto e a curva foi ajustada de novo, como o certificado diz. Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos."
+msgstr "Los puntos del ajuste {field} se dispersan en torno a la curva más de lo que explican sus incertidumbres declaradas (χ²obs = {chi}, mayor que ν = {nu}). La desviación estándar de esa dispersión, s = {s}, se combinó con la incertidumbre de cada punto y la curva se ajustó de nuevo, como indica el certificado. Si s es grande frente a las incertidumbres de los puntos, otro grado puede describir mejor los puntos."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Os pontos do cenário não determinam os {parameters} parâmetros do ajuste: há menos valores distintos de x do que parâmetros. Use mais pontos distintos no cenário ou um grau menor."
 msgstr "Los puntos del escenario no determinan los {parameters} parámetros del ajuste: hay menos valores distintos de x que parámetros. Use más puntos distintos en el escenario o un grado menor."
@@ -32296,6 +32288,10 @@ msgstr "Los puntos no determinan los {parameters} parámetros del ajuste: hay me
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
 msgid "Os pontos pesam o mesmo, e a incerteza é estimada pela dispersão deles em torno da curva, com n − p graus de liberdade. Use quando y não tem incerteza própria, ou quando a dispersão dos pontos é a melhor medida dela."
 msgstr "Los puntos pesan lo mismo, y la incertidumbre se estima a partir de su dispersión en torno a la curva, con n − p grados de libertad. Úselo cuando y no tiene incertidumbre propia, o cuando la dispersión de los puntos es su mejor medida."
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = {s}, foi combinado com a incerteza de cada ponto, cada ponto pesa o inverso do quadrado do resultado, e a curva foi ajustada de novo, como o certificado diz ({nu} graus de liberdade). Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos."
+msgstr "Los puntos se dispersan en torno a la curva más de lo que explican sus incertidumbres: la desviación estándar de esa dispersión, s = {s}, se combinó con la incertidumbre de cada punto, cada punto pesa el inverso del cuadrado del resultado, y la curva se ajustó de nuevo, como indica el certificado ({nu} grados de libertad). Si s es grande frente a las incertidumbres de los puntos, otro grado puede describir mejor los puntos."
 
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "os prazos de retenção"

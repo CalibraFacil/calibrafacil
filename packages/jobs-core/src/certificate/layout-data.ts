@@ -748,7 +748,7 @@ function buildLayoutDataIn(
   const eccentricity = buildEccentricity(job, indicatorSvg, m);
   const repeatability = buildRepeatability(job, m);
   const curveFits = buildCurveFits(job, m, m2);
-  reasons.push(...eccentricity.gaps, ...repeatability.gaps, ...curveFits.gaps);
+  reasons.push(...eccentricity.gaps, ...repeatability.gaps);
 
   if (reasons.length > 0 || !coverage.ok) return { ok: false, reasons };
 
@@ -950,7 +950,7 @@ function buildLayoutDataIn(
   };
 
   if (eccentricity.block) data.eccentricity = eccentricity.block;
-  if (curveFits.fits.length > 0) data.curveFits = curveFits.fits;
+  if (curveFits.length > 0) data.curveFits = curveFits;
   if (repeatability.block) data.repeatability = repeatability.block;
 
   const secondLanguage = certificateLanguageParts(language).secondary;

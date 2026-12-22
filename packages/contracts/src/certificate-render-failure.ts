@@ -103,12 +103,6 @@ export const certificateLayoutGapSchema = z.discriminatedUnion("gap", [
     ...resultRowOf,
     effectiveDegreesOfFreedom: z.string(),
   }),
-  z.object({
-    gap: z.literal("curve_fit_inconsistent"),
-    fit: z.string(),
-    chiSquared: z.string(),
-    degreesOfFreedom: z.string(),
-  }),
 ]);
 export type CertificateLayoutGap = z.infer<typeof certificateLayoutGapSchema>;
 export type CertificateReportedPoint = z.infer<typeof reportedPointSchema>;
