@@ -87,8 +87,6 @@
 //! budget by the sizes of its operands, which grow with the digits of the
 //! data and the powers of `x`.
 
-use std::cmp::Ordering;
-
 use crate::bigint::BigInt;
 use crate::gum;
 use crate::protocol::{
@@ -331,14 +329,14 @@ fn prediction_row(
     for (value, s) in values.iter().zip(sigma) {
         scaled.push(value.mul(&Exact::integer(power_of_ten(*s, work)?)?, work)?);
     }
-    // One common denominator: the product of the distinct denominators is
-    // enough (they are powers of ten, so the largest is).
+    // One common denominator: their least common multiple (each divides a
+    // power of ten, but a reduced fraction's need not divide another's: 1/2
+    // and 1/5).
     let mut q = BigInt::one();
     for value in &scaled {
         let den = value.denominator();
-        if int::compare(den, &q, work)? == Ordering::Greater {
-            q = den.clone();
-        }
+        let common = int::gcd(&q, den, work)?;
+        q = mul(&int::div(&q, &common, work)?, den, work)?;
     }
     let mut a = Vec::with_capacity(scaled.len());
     for value in &scaled {

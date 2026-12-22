@@ -495,3 +495,15 @@ fn unit_weights_are_the_unweighted_fit() {
     );
     assert_eq!(plain, ones);
 }
+
+/// A prediction at a point whose terms have denominators that do not divide
+/// one another once reduced (0.5 and 0.2 are 1/2 and 1/5): found by the
+/// oracle's generated fits (`fit-00294`), where 1.3.0's first common
+/// denominator, the largest, was not one.
+#[test]
+fn a_prediction_whose_terms_reduce_to_coprime_denominators() {
+    let response = call(
+        r#"{"op":"curve.fit","input":{"model":{"kind":"linear","regressors":2},"points":[{"regressors":[1,0],"y":1},{"regressors":[0,1],"y":2},{"regressors":[1,1],"y":3},{"regressors":[2,1],"y":"4.5"}],"evaluateAtRegressors":[["0.5","0.2"]]}}"#,
+    );
+    assert!(response.starts_with(r#"{"ok":true"#), "{response}");
+}
