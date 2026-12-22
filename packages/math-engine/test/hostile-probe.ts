@@ -20,7 +20,9 @@
 //   literal whose result is near the range limit, a Monte Carlo run whose every
 //   trial reduces a huge argument (and one binary64 cannot hold, which is
 //   withheld), and the Welch-Satterthwaite combination of
-//   256 terms with every pair correlated.
+//   256 terms with every pair correlated;
+// - the largest fits: the most points at the highest degree, and at the most
+//   regressors, each with the most predictions.
 //
 // Nothing here is compared with an expected answer: the oracle does that. The
 // output is the table of section "Robustness" of the dossier; the response's
@@ -143,6 +145,35 @@ function largest(): Request[] {
     },
     doublingChain(15),
     doublingChain(16),
+    ...largestFits(),
+  ];
+}
+
+/** The largest fits the limits allow: the most points, the highest degree or the most regressors, the most predictions. */
+function largestFits(): Request[] {
+  const count = BOUNDARY_LIMITS.fitPoints;
+  const reading = (index: number, scale: number): string => `${(index * scale) % 997}.${String((index * 7919) % 1_000_000).padStart(6, "0")}`;
+  const polynomial = Array.from({ length: count }, (_, index) => ({ x: reading(index + 1, 1), y: reading(index + 3, 13), standardUncertainty: `0.0${(index % 9) + 1}` }));
+  const linear = Array.from({ length: count }, (_, index) => ({
+    regressors: Array.from({ length: BOUNDARY_LIMITS.fitRegressors }, (_, at) => reading(index + at * 31 + 1, at + 2)),
+    y: reading(index + 5, 17),
+  }));
+  const at = Array.from({ length: BOUNDARY_LIMITS.fitEvaluations }, (_, index) => reading(index * 15 + 2, 1));
+  const atRegressors = Array.from({ length: BOUNDARY_LIMITS.fitEvaluations }, (_, index) =>
+    Array.from({ length: BOUNDARY_LIMITS.fitRegressors }, (_, position) => reading(index * 11 + position + 2, position + 3)),
+  );
+  return [
+    {
+      name: `fit, ${count} points, a polynomial of degree ${BOUNDARY_LIMITS.fitDegree}, ${BOUNDARY_LIMITS.fitEvaluations} predictions`,
+      text: JSON.stringify({
+        op: "curve.fit",
+        input: { model: { kind: "polynomial", degree: BOUNDARY_LIMITS.fitDegree, center: "500" }, points: polynomial, evaluateAt: at, coverageProbability: "0.95", degreesOfFreedomRule: "fractional" },
+      }),
+    },
+    {
+      name: `fit, ${count} points, ${BOUNDARY_LIMITS.fitRegressors} regressors and an intercept, ${BOUNDARY_LIMITS.fitEvaluations} predictions`,
+      text: JSON.stringify({ op: "curve.fit", input: { model: { kind: "linear", regressors: BOUNDARY_LIMITS.fitRegressors }, points: linear, evaluateAtRegressors: atRegressors, coverageFactor: "2" } }),
+    },
   ];
 }
 
