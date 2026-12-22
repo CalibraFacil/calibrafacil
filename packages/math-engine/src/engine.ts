@@ -42,6 +42,7 @@ export const METHODS = {
   evaluateSteps: "formula.evaluateSteps",
   evaluateModel: "model.evaluate",
   evaluateJoint: "model.evaluateJoint",
+  estimateModel: "model.estimate",
   fitCurve: "curve.fit",
   typeA: "uncertainty.typeA",
   typeB: "uncertainty.typeB",
@@ -50,6 +51,7 @@ export const METHODS = {
   studentTCdf: "statistics.studentTCdf",
   normalQuantile: "statistics.normalQuantile",
   welchSatterthwaite: "statistics.welchSatterthwaite",
+  dominantCoverageFactor: "statistics.dominantCoverageFactor",
 } as const satisfies Readonly<Record<string, Exclude<Operation, "info">>>;
 
 export type MethodName = keyof typeof METHODS;
@@ -273,6 +275,7 @@ export function createEngine(run: Runner, identity: MathEngineIdentity, info: In
     evaluateSteps: (input, options) => call("formula.evaluateSteps", input, options),
     evaluateModel: (input, options) => call("model.evaluate", input, options),
     evaluateJoint: (input, options) => call("model.evaluateJoint", input, options),
+    estimateModel: (input, options) => call("model.estimate", input, options),
     fitCurve: (input) => call("curve.fit", input),
     typeA: (input) => call("uncertainty.typeA", input),
     typeB: (input) => call("uncertainty.typeB", input),
@@ -281,6 +284,7 @@ export function createEngine(run: Runner, identity: MathEngineIdentity, info: In
     studentTCdf: (input) => call("statistics.studentTCdf", input),
     normalQuantile: (input) => call("statistics.normalQuantile", input),
     welchSatterthwaite: (input) => call("statistics.welchSatterthwaite", input),
+    dominantCoverageFactor: (input) => call("statistics.dominantCoverageFactor", input),
     batch,
     raw: (request) => {
       const [outcome] = rawBatch([request]);

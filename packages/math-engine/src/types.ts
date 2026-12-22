@@ -180,6 +180,8 @@ interface MonteCarloCommon {
    * coverage probability (`ERR_MISSING_FIELD`, `ERR_EXCLUSIVE_FIELDS`). At most 18 decimal places.
    */
   readonly coverageProbability?: DecimalInput;
+  /** 1 to 500 000 000: the run's work limit, in units of one arithmetic instruction; absent: `monteCarloWork`. The run never exceeds it. */
+  readonly maxWork?: DecimalInput;
 }
 
 /** `options.monteCarlo`: a fixed number of trials, or the adaptive procedure for a number of significant digits of u(y). */
@@ -200,11 +202,19 @@ export type MonteCarloOption =
       readonly trials?: never;
     });
 
-/** One measurand of `model.evaluateJoint`: a name and a formula that may name the quantities and the measurands before it. */
-export interface Measurand {
+interface MeasurandCommon {
   readonly name: SymbolName;
   readonly formula: string;
 }
+
+/**
+ * One measurand of `model.evaluateJoint`: a name, a formula that may name the quantities and the measurands before it,
+ * and its own coverage when it states one (the request's otherwise).
+ */
+export type Measurand =
+  | (MeasurandCommon & { readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never; readonly coverageFactor?: never })
+  | (MeasurandCommon & { readonly coverageProbability: DecimalInput; readonly degreesOfFreedomRule: DegreesOfFreedomRule; readonly coverageFactor?: never })
+  | (MeasurandCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never });
 
 interface JointCommon {
   /** 1 to 256 quantities, none with a `sensitivity`. */
@@ -214,7 +224,7 @@ interface JointCommon {
   readonly measurands: readonly Measurand[];
 }
 
-/** Several measurands over one table of quantities (SPEC 4.4), one coverage for all. */
+/** Several measurands over one table of quantities (SPEC 4.4); the coverage of every measurand that states none. */
 export type JointInput =
   | (JointCommon & { readonly coverageProbability: DecimalInput; readonly degreesOfFreedomRule: DegreesOfFreedomRule; readonly coverageFactor?: never })
   | (JointCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never });
@@ -229,7 +239,15 @@ export type FitModel =
  * every point: `standardUncertainty` (stated), `weight` (relative, the uncertainty from the residuals) or neither.
  */
 export type FitPoint = { readonly y: DecimalInput } & ({ readonly x: DecimalInput; readonly regressors?: never } | { readonly regressors: readonly DecimalInput[]; readonly x?: never }) &
-  ({ readonly standardUncertainty: DecimalInput; readonly weight?: never } | { readonly weight?: DecimalInput; readonly standardUncertainty?: never });
+  (
+    | {
+        readonly standardUncertainty: DecimalInput;
+        readonly weight?: never;
+        /** The observation's sensitivities to shared quantities of the fit (`quantities`); its `standardUncertainty` is then its own part's. */
+        readonly influences?: Readonly<Record<SymbolName, DecimalInput>>;
+      }
+    | { readonly weight?: DecimalInput; readonly standardUncertainty?: never; readonly influences?: never }
+  );
 
 interface FitCommon {
   readonly model: FitModel;
@@ -242,6 +260,9 @@ interface FitCommon {
   readonly parameterNames?: readonly string[];
   /** The prefix of the observations' names in `quantities`; default `y`. */
   readonly observationPrefix?: string;
+  /** The quantities the observations share (generalised least squares, SPEC 4.5), each named by some point's `influences`. */
+  readonly quantities?: Readonly<Record<SymbolName, JointQuantity>>;
+  readonly relationships?: readonly Relationship[];
 }
 
 /** A least-squares fit of a calibration curve (SPEC 4.5); a coverage, when stated, is the predictions'. */
@@ -250,10 +271,12 @@ export type FitInput =
   | (FitCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never })
   | (FitCommon & { readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never; readonly coverageFactor?: never });
 
-/** The options of `model.evaluateJoint`: no Monte Carlo run (SPEC 4.4). */
+/** The options of `model.evaluateJoint`: the joint Monte Carlo run is a fixed one (SPEC 4.4). */
 export interface JointOptions extends FormulaOptions {
   /** The second-order assessment of SPEC 6, for each measurand. Default `true`. */
   readonly secondOrder?: boolean;
+  /** Absent: no joint run. Its `coverageProbability` is required when a measurand fixes its factor, refused when none does. */
+  readonly monteCarlo?: Extract<MonteCarloOption, { readonly kind: "fixed" }>;
 }
 
 export interface ModelOptions extends FormulaOptions {
@@ -335,6 +358,14 @@ export interface WelchSatterthwaiteTerm {
 export interface WelchSatterthwaiteCorrelation {
   readonly between: readonly [SymbolName, SymbolName];
   readonly value: DecimalInput;
+}
+
+/** `statistics.dominantCoverageFactor` (SPEC 5): a dominant contribution's distribution, a probability and u_R/u_1. */
+export interface DominantCoverageFactorInput {
+  readonly distribution: "rectangular" | "triangular" | "uShaped";
+  readonly coverageProbability: DecimalInput;
+  /** At least 0: the standard uncertainty of the rest of the budget over the dominant contribution's. */
+  readonly ratio: DecimalInput;
 }
 
 export interface WelchSatterthwaiteInput {
@@ -500,6 +531,10 @@ export interface MonteCarloResult {
   readonly achievedTolerance?: DecimalText;
   /** The seed used: the one given, or the one derived from the input fingerprint. */
   readonly seed: DecimalText;
+  /** The work the run did, in units of one arithmetic instruction; never above `workLimit`. */
+  readonly work: DecimalText;
+  /** The run's work limit: `maxWork`, or `monteCarloWork`. */
+  readonly workLimit: DecimalText;
   /** Absent where it does not exist (a t input with 2 degrees of freedom or fewer). */
   readonly mean?: DecimalText;
   readonly standardDeviation?: DecimalText;
@@ -539,11 +574,31 @@ export interface ModelResult extends Provenance {
   readonly monteCarlo?: MonteCarloResult;
 }
 
-/** One measurand of a joint evaluation: its name, its result as `model.evaluate` gives it (no Monte Carlo), and its own diagnostics. */
-export type MeasurandResult = { readonly name: string; readonly diagnostics: readonly Diagnostic[] } & Omit<
-  ModelResult,
-  "monteCarlo" | "diagnostics" | "inputFingerprint" | "resultFingerprint" | "build"
->;
+/**
+ * One measurand of a joint evaluation: its name, its result as `model.evaluate` gives it (its `monteCarlo` its part of
+ * the joint run, as its run alone gives it), its own diagnostics, and the fingerprints `model.evaluate` gives its formula
+ * written out over its own quantities, relationships and coverage, without Monte Carlo: what a stored measurand is
+ * verified by alone.
+ */
+export type MeasurandResult = {
+  readonly name: string;
+  readonly diagnostics: readonly Diagnostic[];
+  readonly inputFingerprint: string;
+  readonly resultFingerprint: string;
+} & Omit<ModelResult, "diagnostics" | "inputFingerprint" | "resultFingerprint" | "build">;
+
+/** The joint Monte Carlo run (SPEC 4.4): the sample covariance beside the exact one, with each entry's standard error. */
+export interface JointMonteCarloResult {
+  readonly trials: DecimalText;
+  /** The trials where every measurand run is defined: the covariance's. */
+  readonly validTrials: DecimalText;
+  readonly seed: DecimalText;
+  readonly work: DecimalText;
+  readonly workLimit: DecimalText;
+  /** 6 significant digits; `null` in the row and column of a measurand whose run is not reported. */
+  readonly covariance: readonly (readonly (DecimalText | null)[])[];
+  readonly covarianceStandardError: readonly (readonly (DecimalText | null)[])[];
+}
 
 export interface JointResult extends Provenance {
   /** One per measurand, in the order of the request. */
@@ -552,6 +607,47 @@ export interface JointResult extends Provenance {
   readonly covariance: readonly (readonly DecimalText[])[];
   /** Their correlation coefficients; `null` in the row and column of a measurand whose variance is zero. */
   readonly correlation: readonly (readonly (DecimalText | null)[])[];
+  /** Absent when no joint run was asked for. */
+  readonly monteCarlo?: JointMonteCarloResult;
+}
+
+/** `model.estimate`: the price of a Monte Carlo run before it is made, or why it would not be made. */
+export type EstimateResult = Provenance &
+  (
+    | {
+        /** The static work of one trial. */
+        readonly trialWork: DecimalText;
+        /** The most work one trial can do. */
+        readonly trialWorkBound: DecimalText;
+        /** A fixed run's trials, or an adaptive run's cap. */
+        readonly trials: DecimalText;
+        readonly workLimit: DecimalText;
+        /** The most the run can spend, at most `workLimit`. */
+        readonly maximumWork: DecimalText;
+        readonly unavailable?: never;
+      }
+    | { readonly unavailable: "precision" | "overflow"; readonly trialWork?: never }
+  );
+
+/** `statistics.dominantCoverageFactor` (SPEC 5). */
+export interface DominantCoverageFactorResult extends Provenance {
+  /** The k for which y ± k·u_c covers the probability under the convolution of the distribution with a normal rest. */
+  readonly convolutionCoverageFactor: DecimalText;
+  /** The distribution's own factor at the probability. */
+  readonly distributionCoverageFactor: DecimalText;
+  /** The coverage probability that factor, as written, gives under the convolution. */
+  readonly distributionFactorCoverage: DecimalText;
+}
+
+/** The fitted value at one of the fit's own points: its uncertainty, the residual y − ŷ, and the coverage when stated. */
+export interface FitFitted {
+  readonly value: DecimalText;
+  readonly standardUncertainty: DecimalText;
+  readonly residual: DecimalText;
+  readonly coverageFactor?: DecimalText;
+  /** Absent for a fixed coverage factor. */
+  readonly coverageDegreesOfFreedom?: DegreesOfFreedomText;
+  readonly expandedUncertainty?: DecimalText;
 }
 
 /** One parameter of a fit. */
@@ -595,6 +691,8 @@ export interface FitResult extends Provenance {
   /** Absent when the total sum of squares is zero. */
   readonly rSquared?: DecimalText;
   readonly predictions: readonly FitPrediction[];
+  /** The fitted value at each point of the fit, in their order. */
+  readonly fitted: readonly FitFitted[];
   /** The fit as quantities of a later request; absent (with `DIAG_FIT_QUANTITIES_OMITTED`) beyond 256 quantities. */
   readonly quantities?: Readonly<Record<string, FitQuantity>>;
 }
@@ -645,6 +743,7 @@ export interface OperationTypes {
   "formula.evaluateSteps": { input: FormulaEvaluateStepsInput; options: FormulaOptions; result: FormulaEvaluateStepsResult };
   "model.evaluate": { input: ModelInput; options: ModelOptions; result: ModelResult };
   "model.evaluateJoint": { input: JointInput; options: JointOptions; result: JointResult };
+  "model.estimate": { input: ModelInput; options: ModelOptions & { readonly monteCarlo: MonteCarloOption }; result: EstimateResult };
   "curve.fit": { input: FitInput; options: undefined; result: FitResult };
   "uncertainty.typeA": { input: TypeAInput; options: undefined; result: TypeAResult };
   "uncertainty.typeB": { input: TypeBSource; options: undefined; result: TypeBResult };
@@ -653,6 +752,7 @@ export interface OperationTypes {
   "statistics.studentTCdf": { input: StudentTCdfInput; options: undefined; result: CdfResult };
   "statistics.normalQuantile": { input: NormalQuantileInput; options: undefined; result: QuantileResult };
   "statistics.welchSatterthwaite": { input: WelchSatterthwaiteInput; options: undefined; result: WelchSatterthwaiteResult };
+  "statistics.dominantCoverageFactor": { input: DominantCoverageFactorInput; options: undefined; result: DominantCoverageFactorResult };
 }
 
 /** One request of a batch, as the wire has it: `op`, then `input` and `options` where the operation has them. */

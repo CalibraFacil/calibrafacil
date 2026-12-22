@@ -126,6 +126,7 @@ export function createMathEngineWorker(engine: MathEngine, worker: WorkerLike): 
     evaluateSteps: (input, options) => call("formula.evaluateSteps", input, options),
     evaluateModel: (input, options) => call("model.evaluate", input, options),
     evaluateJoint: (input, options) => call("model.evaluateJoint", input, options),
+    estimateModel: (input, options) => call("model.estimate", input, options),
     fitCurve: (input) => call("curve.fit", input),
     typeA: (input) => call("uncertainty.typeA", input),
     typeB: (input) => call("uncertainty.typeB", input),
@@ -134,6 +135,7 @@ export function createMathEngineWorker(engine: MathEngine, worker: WorkerLike): 
     studentTCdf: (input) => call("statistics.studentTCdf", input),
     normalQuantile: (input) => call("statistics.normalQuantile", input),
     welchSatterthwaite: (input) => call("statistics.welchSatterthwaite", input),
+    dominantCoverageFactor: (input) => call("statistics.dominantCoverageFactor", input),
     batch,
     sha256: sha256Text,
     terminate: () => {

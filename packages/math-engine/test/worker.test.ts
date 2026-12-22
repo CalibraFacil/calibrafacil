@@ -59,6 +59,10 @@ test("the worker answers what the synchronous engine answers, and rejects with t
     const input = { formula: "sqrt(x) * 3", values: { x: "2" } };
     assert.deepEqual(await proxy.evaluateFormula(input), engine.evaluateFormula(input));
     assert.deepEqual(await proxy.evaluateModel(SLOW_MODEL), engine.evaluateModel(SLOW_MODEL));
+    const dominant = { distribution: "triangular", coverageProbability: "0.95", ratio: "0.2" } as const;
+    assert.deepEqual(await proxy.dominantCoverageFactor(dominant), engine.dominantCoverageFactor(dominant));
+    const run = { secondOrder: false, monteCarlo: { kind: "fixed", trials: 1000 } } as const;
+    assert.deepEqual(await proxy.estimateModel(SLOW_MODEL, run), engine.estimateModel(SLOW_MODEL, run));
     await assert.rejects(proxy.evaluateFormula({ formula: "1/0", values: {} }), (error: unknown) => error instanceof MathEngineError && error.code === "ERR_DIVISION_BY_ZERO");
     await assert.rejects(proxy.evaluateFormula({ formula: "x", values: { x: Number.NaN } }), (error: unknown) => error instanceof MathEngineError && error.code === "CLIENT_NOT_FINITE");
     const outcomes = await proxy.batch([

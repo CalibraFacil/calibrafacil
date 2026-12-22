@@ -7,7 +7,13 @@
 import { loadMathEngine } from "../src/index.ts";
 import type {
   ClientErrorCode,
+  DominantCoverageFactorInput,
+  EstimateResult,
+  FitFitted,
+  FitPoint,
   JointInput,
+  JointOptions,
+  Measurand,
   Diagnostic,
   DiagnosticCode,
   ErrorCode,
@@ -413,4 +419,36 @@ export function codesAreLiteralUnions(code: ErrorCode | ClientErrorCode | Diagno
   // @ts-expect-error a code that does not exist
   const unknownCode: ErrorCode = "ERR_SOMETHING_ELSE";
   void [code, outcome, unknownCode];
+}
+
+export function contract14Shapes(engine: MathEngine): void {
+  // A point's influences belong to a stated uncertainty.
+  engine.fitCurve({
+    model: { kind: "polynomial", degree: 1 },
+    points: [
+      { x: 0, y: 1, standardUncertainty: "0.1", influences: { o: 1 } },
+      { x: 1, y: 2, standardUncertainty: "0.1" },
+    ],
+    quantities: { o: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: "0.1" } } },
+  });
+  // @ts-expect-error influences without a stated uncertainty
+  const unstated: FitPoint = { x: 0, y: 1, weight: "2", influences: { o: 1 } };
+  // A measurand's own coverage is a probability with its rule, or a factor, not both.
+  const measurand: Measurand = { name: "a", formula: "x", coverageFactor: "2" };
+  // @ts-expect-error a probability without its rule
+  const ruleless: Measurand = { name: "a", formula: "x", coverageProbability: "0.95" };
+  // @ts-expect-error a probability beside a factor
+  const both: Measurand = { name: "a", formula: "x", coverageFactor: "2", coverageProbability: "0.95", degreesOfFreedomRule: "truncated" };
+  // A joint run is a fixed one.
+  const joint: JointOptions = { monteCarlo: { kind: "fixed", trials: 1000, maxWork: 1000000 } };
+  // @ts-expect-error an adaptive joint run
+  const adaptive: JointOptions = { monteCarlo: { kind: "adaptive", significantDigits: 2 } };
+  // @ts-expect-error a distribution the operation does not know
+  const unknown: DominantCoverageFactorInput = { distribution: "trapezoidal", coverageProbability: "0.95", ratio: "0.1" };
+  const price: EstimateResult = engine.estimateModel(
+    { formula: "a", quantities: { a: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: "1" } } }, coverageFactor: "2" },
+    { monteCarlo: { kind: "fixed", trials: 1000, coverageProbability: "0.95" } },
+  );
+  const fitted: readonly FitFitted[] = engine.fitCurve({ model: { kind: "polynomial", degree: 0 }, points: [{ x: 0, y: 1 }, { x: 1, y: 2 }] }).fitted;
+  void [unstated, measurand, ruleless, both, joint, adaptive, unknown, price, fitted];
 }

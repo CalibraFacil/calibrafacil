@@ -43,11 +43,11 @@ const MODEL = {
 
 test("the identity and info of the loaded module", async () => {
   const engine = await testEngine();
-  assert.equal(engine.identity.contractVersion, "1.3");
+  assert.equal(engine.identity.contractVersion, "1.4");
   assert.equal(engine.identity.moduleSha256, moduleSha256());
   assert.equal(engine.identity.verified, true);
-  assert.match(engine.identity.engineVersion, /^1\.3\.0/);
-  assert.equal(engine.info().operations.length, 14);
+  assert.match(engine.identity.engineVersion, /^1\.4\.0/);
+  assert.equal(engine.info().operations.length, 16);
   assert.equal(engine.info().limits.requestBytes, "16777216");
 });
 
@@ -169,7 +169,7 @@ test("a batch answers every request in order and throws for none of their refusa
   assert.ok(!zero.ok && zero.error.code === "ERR_DIVISION_BY_ZERO");
   assert.ok(!nan.ok && nan.error.code === "CLIENT_NOT_FINITE" && nan.error.path === "input.observations[1]");
   assert.ok(half.ok && half.result.quantile === "0");
-  assert.ok(info.ok && info.result.contractVersion === "1.3");
+  assert.ok(info.ok && info.result.contractVersion === "1.4");
   assert.deepEqual(engine.batch([]), []);
 });
 
@@ -449,4 +449,142 @@ test("curve.fit through the client: a line by ordinary least squares, its covari
   });
   assert.equal(later.value, "5");
   assert.equal(later.combinedVariance, "0.01025");
+});
+
+test("contract 1.4 through the client: the fitted values, a fit with a shared influence, worked by hand", async () => {
+  const engine = await testEngine();
+  // The line through (1, 1), (2, 3), (3, 2) by ordinary least squares: b = (1, 1/2), ŷ = 3/2, 2, 5/2, residuals −1/2, 1,
+  // −1/2, s² = (1/4 + 1 + 1/4)/1 = 3/2, u²(ŷ₁) = s²·(1/3 + 1/2) = 5/4, u²(ŷ₂) = s²/3 = 1/2.
+  const plain = engine.fitCurve({
+    model: { kind: "polynomial", degree: 1 },
+    points: [
+      { x: 1, y: 1 },
+      { x: 2, y: 3 },
+      { x: 3, y: 2 },
+    ],
+    coverageFactor: "2",
+  });
+  assert.deepEqual(
+    plain.fitted.map((point) => [point.value, point.residual, point.standardUncertainty]),
+    [
+      ["1.5", "-0.5", "1.118033988749894848204586834365638"],
+      ["2", "1", "0.707106781186547524400844362104849"],
+      ["2.5", "-0.5", "1.118033988749894848204586834365638"],
+    ],
+  );
+  assert.equal(plain.fitted[1]?.expandedUncertainty, "1.414213562373095048801688724209698");
+  // Two points (0, 1), (2, 3), own u = 0.1 each, and a shared offset o of u = 0.1 (sensitivity 1 on both): the line goes
+  // through both, b = (1, 1); with Φ = [[1, 0], [1, 2]] and V = [[0.02, 0.01], [0.01, 0.02]], U(b) = Φ⁻¹VΦ⁻ᵀ =
+  // [[0.02, −0.005], [−0.005, 0.005]]; at x = 1 the prediction's variance is 0.02 − 0.01 + 0.005 = 0.015.
+  const shared = engine.fitCurve({
+    model: { kind: "polynomial", degree: 1 },
+    points: [
+      { x: 0, y: 1, standardUncertainty: "0.1", influences: { o: 1 } },
+      { x: 2, y: 3, standardUncertainty: "0.1", influences: { o: 1 } },
+    ],
+    quantities: { o: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: "0.1" } } },
+    evaluateAt: ["1"],
+  });
+  assert.deepEqual(
+    shared.parameters.map((parameter) => [parameter.value, parameter.standardUncertainty]),
+    [
+      ["1", "0.1414213562373095048801688724209698"],
+      ["1", "0.0707106781186547524400844362104849"],
+    ],
+  );
+  assert.deepEqual(shared.covariance, [
+    ["0.02", "-0.005"],
+    ["-0.005", "0.005"],
+  ]);
+  assert.equal(shared.predictions[0]?.value, "2");
+  assert.equal(shared.predictions[0]?.standardUncertainty, "0.1224744871391589049098642037352946");
+  assert.deepEqual(
+    shared.fitted.map((point) => point.residual),
+    ["0", "0"],
+  );
+  // The intercept stated down to the shared quantity: b0 is the first observation, which carries the offset, so its
+  // sensitivities are 1 to y1's own part, 0 to y2's and 1 to o.
+  const intercept = shared.quantities?.b0;
+  assert.deepEqual(intercept?.uncertainty.kind === "influences" ? Object.entries(intercept.uncertainty.sensitivities) : [], [
+    ["y1", "1"],
+    ["y2", "0"],
+    ["o", "1"],
+  ]);
+});
+
+test("contract 1.4 through the client: the dominant contribution's factors, the price of a run, and its work", async () => {
+  const engine = await testEngine();
+  // With no rest the convolution is the rectangular distribution itself: k = p·√3 = √0.75 at p = 0.5.
+  const alone = engine.dominantCoverageFactor({ distribution: "rectangular", coverageProbability: "0.5", ratio: "0" });
+  assert.equal(alone.convolutionCoverageFactor, "0.8660254037844386467637231707529362");
+  assert.equal(alone.distributionCoverageFactor, "0.8660254037844386467637231707529362");
+  // At u_R/u_1 = 0.3 and p = 0.9545 (mpmath at 50 and 70 digits, Arb's enclosures: the review's 92.9 %).
+  const edge = engine.dominantCoverageFactor({ distribution: "rectangular", coverageProbability: "0.9545", ratio: "0.3" });
+  assert.equal(edge.convolutionCoverageFactor, "1.748283030368573274573042182801597");
+  assert.equal(edge.distributionFactorCoverage, "0.9291509099026961733364939992554636");
+  // One normal input and a + 1 cost 57 units a trial (mc::cost: a trial 33, a normal deviate 23, an addition 1), with no
+  // data-dependent path: 1 000 trials cost 999·57 + 57 = 57 000 at most, and the run does exactly that.
+  const model = {
+    formula: "a + 1",
+    quantities: { a: { estimate: "0", uncertainty: { kind: "standard", standardUncertainty: "1" } } },
+    coverageProbability: "0.95",
+    degreesOfFreedomRule: "fractional",
+  } as const satisfies ModelInput;
+  const run = { kind: "fixed", trials: 1000, seed: 1 } as const;
+  const price = engine.estimateModel(model, { secondOrder: false, monteCarlo: run });
+  assert.equal(price.unavailable, undefined);
+  if (price.unavailable === undefined) {
+    assert.deepEqual([price.trialWork, price.trialWorkBound, price.trials, price.workLimit, price.maximumWork], ["57", "57", "1000", "500000000", "57000"]);
+  }
+  const ran = engine.evaluateModel(model, { secondOrder: false, monteCarlo: { ...run, maxWork: 100000 } });
+  assert.equal(ran.monteCarlo?.work, "57000");
+  assert.equal(ran.monteCarlo?.workLimit, "100000");
+});
+
+test("contract 1.4 through the client: a joint request with a measurand's own coverage, its fingerprints, and a joint run", async () => {
+  const engine = await testEngine();
+  const quantities = {
+    x1: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: "1" } },
+    x2: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: "1" } },
+    x3: { estimate: 0, uncertainty: { kind: "standard", standardUncertainty: "1" } },
+  } as const;
+  const joint = engine.evaluateJoint(
+    {
+      quantities,
+      measurands: [
+        { name: "y1", formula: "x1 + x3" },
+        { name: "y2", formula: "x2 + x3", coverageFactor: "2" },
+      ],
+      coverageProbability: "0.95",
+      degreesOfFreedomRule: "fractional",
+    },
+    { secondOrder: false, monteCarlo: { kind: "fixed", trials: 100000, seed: 3, coverageProbability: "0.95" } },
+  );
+  // JCGM 102 9.2.2: U_y = [[2, 1], [1, 2]] exactly; the second measurand at its own k = 2, so U = 2·√2.
+  assert.deepEqual(joint.covariance, [
+    ["2", "1"],
+    ["1", "2"],
+  ]);
+  assert.equal(joint.measurands[1]?.coverageFactor, "2");
+  assert.equal(joint.measurands[1]?.expandedUncertainty, "2.828427124746190097603377448419396");
+  // Each measurand's fingerprints are model.evaluate's of its formula over its own quantities at its own coverage.
+  const lone = engine.evaluateModel(
+    { formula: "x2 + x3", quantities: { x2: quantities.x2, x3: quantities.x3 }, coverageFactor: "2" },
+    { secondOrder: false },
+  );
+  assert.equal(joint.measurands[1]?.inputFingerprint, lone.inputFingerprint);
+  assert.equal(joint.measurands[1]?.resultFingerprint, lone.resultFingerprint);
+  // The run: each sample covariance within four of its standard errors of the exact one.
+  const sample = joint.monteCarlo;
+  assert.equal(sample?.trials, "100000");
+  for (const [row, column, exact] of [
+    [0, 0, 2],
+    [0, 1, 1],
+    [1, 1, 2],
+  ] as const) {
+    const value = Number(sample?.covariance[row]?.[column]);
+    const error = Number(sample?.covarianceStandardError[row]?.[column]);
+    assert.ok(Math.abs(value - exact) <= 4 * error, `${row}, ${column}: ${value} ± ${error}`);
+  }
+  assert.equal(joint.measurands[0]?.monteCarlo?.trials, "100000");
 });
