@@ -289,7 +289,7 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
 
     const { violations } = await openExecution(page, job)
     const reading = page.getByRole('textbox', {
-      name: /^Umidade relativa indicada/,
+      name: /^Umidade relativa média indicada/,
     })
     await expect(reading).toBeVisible()
     await reading.click()
@@ -299,7 +299,7 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
     await expect(
       page.getByText('Aguardando as leituras deste ponto.'),
     ).toHaveCount(0)
-    await expect(page.getByText('ν_eff = >100').first()).toBeVisible()
+    await expect(page.getByText('ν_eff = ∞').first()).toBeVisible()
 
     await page.getByRole('button', { name: /^Resultados/ }).click()
     const value = page
