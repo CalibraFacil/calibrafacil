@@ -12,7 +12,10 @@ export async function recordLaboratoryValidation(params: {
     organizationId: params.organizationId,
     methodId: params.methodId,
     action: "laboratory_validation",
-    changes: { methodFingerprint: params.methodFingerprint },
+    changes: {
+      methodFingerprint: params.methodFingerprint,
+      resolvedComparisons: 1,
+    },
     performedBy: params.performedBy,
   });
 }

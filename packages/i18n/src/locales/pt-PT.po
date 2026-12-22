@@ -84,6 +84,10 @@ msgid "A lançar"
 msgstr "A lançar"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "A linha do resultado comparado é contada a partir de 0: a primeira linha da tabela do cenário é 0"
+msgstr "A linha do resultado comparado é contada a partir de 0: a primeira linha da tabela do cenário é 0"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "A OS já pode seguir para faturamento."
 msgstr "A OS já pode seguir para faturação."
 
@@ -4827,10 +4831,6 @@ msgstr "O orçamento precisa de pelo menos um item que não seja opcional."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O PDF do DANFSe tem no máximo 2 MB"
 msgstr "O PDF do DANFSe tem no máximo 2 MB"
-
-#: packages/i18n/src/ui-text.generated.ts
-msgid "O ponto é o número da linha na tabela do cenário, a partir de 1"
-msgstr "O ponto é o número da linha na tabela do cenário, a partir de 1"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O provedor está fora do ar. O CalibraFácil tenta de novo sozinho."

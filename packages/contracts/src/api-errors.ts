@@ -122,6 +122,7 @@ export const API_ERROR_CODES = [
   "method_monte_carlo_not_running",
   "method_validation_record_no_evidence",
   "method_validation_no_evidence",
+  "method_validation_comparison_unresolved",
   "method_not_reviewable",
   "method_not_publishable",
   "method_review_required",

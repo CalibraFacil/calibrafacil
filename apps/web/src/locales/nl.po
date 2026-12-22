@@ -30647,6 +30647,10 @@ msgstr "Het gewicht van {nominal} (klasse {weightClass}) heeft een uitgebreide o
 msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
 msgstr "Het gewicht van {nominal} (klasse {weightClass}) heeft een uitgebreide onzekerheid van {uncertainty} mg voor k = 2, boven een derde van de maximaal toelaatbare fout van de klasse ({limit} mg). Gebruikt bij de nominale waarde met de maximale fout als grens, geldt die grens er niet voor; gebruik de certificaatwaarde met haar onzekerheid."
 
+#: apps/web/src/features/methods/validation-record-form.ts
+msgid "O ponto é o número da linha na tabela do cenário, a partir de 1"
+msgstr "Het punt is het rijnummer in de tabel van het scenario, vanaf 1"
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Het gecontroleerde punt. Elk punt van het normaal heeft een eigen regelkaart."

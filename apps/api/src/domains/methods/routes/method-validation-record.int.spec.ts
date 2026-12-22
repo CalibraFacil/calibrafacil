@@ -190,6 +190,7 @@ describe("the validation record endpoints of a method version", () => {
         by: MANAGER,
         changes: {
           methodFingerprint: method.fingerprint,
+          resolvedComparisons: VALIDATION.comparisons.length,
           validation: VALIDATION,
         },
       },
@@ -201,6 +202,33 @@ describe("the validation record endpoints of a method version", () => {
     );
     expect(await laboratoryValidatedMethodIds(db, ORG, [method.id])).toEqual(
       new Set([method.id]),
+    );
+  });
+
+  it("[HIGH RISK] POST refuses a comparison that names no result of the version's evidence, records nothing, and the version does not count as validated", async () => {
+    const method = await seedPublishedWeighing(true);
+    loginAs({ userId: MANAGER, organizationId: ORG });
+    const [first] = VALIDATION.comparisons;
+    if (!first) throw new Error("no comparison");
+
+    const res = await postValidation(method.id, {
+      ...VALIDATION,
+      comparisons: [first, { ...first, row: 99 }],
+    });
+
+    expect(res.status).toBe(400);
+    const refusal = await res.json();
+    expect(refusal.code).toBe("method_validation_comparison_unresolved");
+    expect(refusal.error ?? refusal.message).toContain("A comparação 2");
+    const events = await db
+      .select()
+      .from(methodAuditLog)
+      .where(eq(methodAuditLog.methodId, method.id));
+    expect(
+      events.filter((event) => event.action === "laboratory_validation"),
+    ).toHaveLength(0);
+    expect(await laboratoryValidatedMethodIds(db, ORG, [method.id])).toEqual(
+      new Set(),
     );
   });
 

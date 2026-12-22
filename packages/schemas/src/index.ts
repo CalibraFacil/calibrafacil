@@ -1395,7 +1395,9 @@ export const LaboratoryMethodValidationComparisonSchema = z.object({
     .int()
     .min(
       0,
-      uiText("O ponto é o número da linha na tabela do cenário, a partir de 1"),
+      uiText(
+        "A linha do resultado comparado é contada a partir de 0: a primeira linha da tabela do cenário é 0",
+      ),
     )
     .nullable(),
   referenceValue: LaboratoryValidationDecimalSchema,

@@ -30647,6 +30647,10 @@ msgstr "Il peso da {nominal} (classe {weightClass}) ha un’incertezza estesa di
 msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
 msgstr "Il peso da {nominal} (classe {weightClass}) ha un’incertezza estesa di {uncertainty} mg per k = 2, oltre un terzo dell’errore massimo tollerato della classe ({limit} mg). Usato al valore nominale con l’errore massimo come limite, tale limite non vale per esso; usate il valore del certificato con la sua incertezza."
 
+#: apps/web/src/features/methods/validation-record-form.ts
+msgid "O ponto é o número da linha na tabela do cenário, a partir de 1"
+msgstr "Il punto è il numero della riga nella tabella dello scenario, a partire da 1"
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Il punto verificato. Ogni punto del campione ha la propria carta."

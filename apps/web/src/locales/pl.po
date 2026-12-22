@@ -30647,6 +30647,10 @@ msgstr "Odważnik {nominal} (klasa {weightClass}) ma niepewność rozszerzoną {
 msgid "O peso {nominal} (classe {weightClass}) tem incerteza expandida {uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe ({limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza."
 msgstr "Odważnik {nominal} (klasa {weightClass}) ma niepewność rozszerzoną {uncertainty} mg dla k = 2, powyżej jednej trzeciej błędu granicznego dopuszczalnego klasy ({limit} mg). Gdy używa się go w wartości nominalnej z błędem granicznym jako granicą, ta granica go nie obejmuje; użyj wartości ze świadectwa z jej niepewnością."
 
+#: apps/web/src/features/methods/validation-record-form.ts
+msgid "O ponto é o número da linha na tabela do cenário, a partir de 1"
+msgstr "Punkt to numer wiersza w tabeli scenariusza, od 1"
+
 #: apps/web/src/features/spc/overview-page.tsx
 msgid "O ponto verificado. Cada ponto do padrão tem a própria carta."
 msgstr "Sprawdzany punkt. Każdy punkt wzorca ma własną kartę."

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import {
   LaboratoryMethodValidationSchema,
   type LaboratoryMethodValidation,
@@ -83,13 +84,28 @@ export function laboratoryValidationBody(
           : decimalText(comparison.referenceExpandedUncertainty),
     })),
   })
-  if (parsed.success) return { ok: true, body: parsed.data }
+  const pointErrors = form.comparisons.some(
+    (comparison) => pointRow(comparison.point) === -1,
+  )
+    ? [t`O ponto é o número da linha na tabela do cenário, a partir de 1`]
+    : []
+  if (parsed.success && pointErrors.length === 0) {
+    return { ok: true, body: parsed.data }
+  }
   return {
     ok: false,
     errors: [
-      ...new Set(
-        parsed.error.issues.map((issue) => translateUiText(issue.message)),
-      ),
+      ...new Set([
+        ...pointErrors,
+        ...(parsed.success
+          ? []
+          : parsed.error.issues
+              .filter(
+                (issue) =>
+                  !(issue.path.at(-1) === 'row' && pointErrors.length > 0),
+              )
+              .map((issue) => translateUiText(issue.message))),
+      ]),
     ],
   }
 }

@@ -30,6 +30,7 @@ import {
   type MethodPooledRepeatability,
   type MethodPreviewScenario,
   type MethodQuantity,
+  normalizedErrorOf,
 } from "@calibra-facil/method-definition";
 import { LABORATORY_VALIDATION_ACTION } from "./laboratory-validation";
 import { parseDecisionRule } from "@calibra-facil/shared/decision-rule";
@@ -42,7 +43,10 @@ import {
 } from "@calibra-facil/shared/measurement-report";
 
 const RECORDED_KEY = "__compiledExecution";
-import { LaboratoryMethodValidationSchema } from "@calibra-facil/schemas";
+import {
+  LaboratoryMethodValidationSchema,
+  type LaboratoryMethodValidation,
+} from "@calibra-facil/schemas";
 
 export type StoredMethodVersion = {
   id: number;
@@ -787,40 +791,41 @@ function versionChanges(
   };
 }
 
-function normalizedError(
-  value: string | null,
-  expanded: string | null,
-  reference: string,
-  referenceExpanded: string | null,
-): {
-  difference: string | null;
-  normalizedError: string | null;
-  agrees: boolean | null;
-} {
-  if (value === null) {
-    return { difference: null, normalizedError: null, agrees: null };
-  }
-  const difference = Number(value) - Number(reference);
-  const differenceText = String(Number(difference.toPrecision(12)));
-  if (expanded === null || referenceExpanded === null) {
-    return { difference: differenceText, normalizedError: null, agrees: null };
-  }
-  const spread = Math.hypot(Number(expanded), Number(referenceExpanded));
-  if (!(spread > 0)) {
-    return { difference: differenceText, normalizedError: null, agrees: null };
-  }
-  const error = difference / spread;
+function comparedResult(
+  scenarios: readonly RecordScenario[],
+  comparison: LaboratoryMethodValidation["comparisons"][number],
+) {
+  const scenario = scenarios.find(
+    (candidate) => candidate.key === comparison.scenarioKey,
+  );
+  const result = scenario?.results.find(
+    (candidate) =>
+      candidate.modelKey === comparison.resultKey &&
+      candidate.row === comparison.row,
+  );
   return {
-    difference: differenceText,
-    normalizedError: String(Number(error.toPrecision(6))),
-    agrees: Math.abs(error) <= 1,
+    scenario,
+    result: result === undefined || result.value === null ? null : result,
   };
+}
+
+export function unresolvedComparisons(
+  method: StoredMethodVersion,
+  validation: LaboratoryMethodValidation,
+): number[] | null {
+  const evidence = storedEvidence(method);
+  if (evidence === null) return null;
+  const scenarios = recordScenarios(evidence, storedDraft(method));
+  return validation.comparisons.flatMap((comparison, index) =>
+    comparedResult(scenarios, comparison).result === null ? [index] : [],
+  );
 }
 
 function laboratoryValidation(
   events: readonly StoredMethodEvent[],
   methodFingerprint: string,
   scenarios: readonly RecordScenario[],
+  engine: MethodEngine,
 ): RecordLaboratoryValidation | null {
   const latest = events
     .filter(
@@ -838,14 +843,7 @@ function laboratoryValidation(
   const validation = parsed.data;
   const comparisons: RecordComparison[] = validation.comparisons.map(
     (comparison) => {
-      const scenario = scenarios.find(
-        (candidate) => candidate.key === comparison.scenarioKey,
-      );
-      const result = scenario?.results.find(
-        (candidate) =>
-          candidate.modelKey === comparison.resultKey &&
-          candidate.row === comparison.row,
-      );
+      const { scenario, result } = comparedResult(scenarios, comparison);
       const value = result?.value ?? null;
       const expanded = result?.expandedUncertainty ?? null;
       return {
@@ -858,12 +856,15 @@ function laboratoryValidation(
         referenceValue: comparison.referenceValue,
         referenceExpandedUncertainty:
           comparison.referenceExpandedUncertainty ?? null,
-        ...normalizedError(
-          value,
-          expanded,
-          comparison.referenceValue,
-          comparison.referenceExpandedUncertainty ?? null,
-        ),
+        ...(value === null
+          ? { difference: null, normalizedError: null, agrees: null }
+          : normalizedErrorOf(engine, {
+              value,
+              expandedUncertainty: expanded,
+              referenceValue: comparison.referenceValue,
+              referenceExpandedUncertainty:
+                comparison.referenceExpandedUncertainty ?? null,
+            })),
       };
     },
   );
@@ -983,6 +984,7 @@ export function methodValidationRecordData(
         source.events,
         method.methodFingerprint,
         scenarios,
+        engine,
       ),
     },
   };

@@ -26,6 +26,7 @@ import { requireLabMethod } from "../method-access";
 import {
   methodValidationRecordData,
   type StoredMethodVersion,
+  unresolvedComparisons,
 } from "../validation-record";
 
 type MethodsRouter = ReturnType<
@@ -196,10 +197,25 @@ export function mountMethodValidationRecord(
               "Esta versão do método ainda não foi compilada para revisão: a validação do laboratório se refere a uma versão revisada ou publicada",
             );
           }
+          const unresolved = unresolvedComparisons(storedVersion(method), body);
+          if (unresolved === null) {
+            throw invalid(
+              "method_validation_no_evidence",
+              "Esta versão do método ainda não tem os resultados da revisão técnica: a validação do laboratório compara esses resultados com uma referência",
+            );
+          }
+          if (unresolved.length > 0) {
+            const positions = unresolved.map((index) => index + 1).join(", ");
+            throw invalid(
+              "method_validation_comparison_unresolved",
+              `A comparação ${positions} não corresponde a nenhum resultado desta versão do método: o cenário, o resultado e a linha (contada a partir de 0) precisam nomear um resultado que a revisão técnica calculou`,
+            );
+          }
           await ctx.audit("method", method.id, {
             action: LABORATORY_VALIDATION_ACTION,
             changes: {
               methodFingerprint: method.methodFingerprint,
+              resolvedComparisons: body.comparisons.length,
               validation: body,
             },
           });

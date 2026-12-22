@@ -43,7 +43,9 @@ export async function laboratoryValidatedMethodIds(
       (event) =>
         event.methodId === method.id &&
         isRecord(event.changes) &&
-        event.changes.methodFingerprint === method.methodFingerprint,
+        event.changes.methodFingerprint === method.methodFingerprint &&
+        typeof event.changes.resolvedComparisons === "number" &&
+        event.changes.resolvedComparisons > 0,
     );
     if (recorded) validated.add(method.id);
   }
