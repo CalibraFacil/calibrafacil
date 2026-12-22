@@ -235,6 +235,16 @@ export const pl: MethodValidationRecordMessages = {
   gumInterval: "Przedział y ± U",
   monteCarloInterval: "Przedział Monte Carlo",
   trials: "Losowania",
+  fitsHeading: "Dopasowane krzywe",
+  fitParameter: "Parametr",
+  fitStandardUncertainty: "Niepewność standardowa",
+  fitPoints: (count, low, high) => `Punkty: ${count}, x od ${low} do ${high}.`,
+  fitStatedTest: (chi, nu, passes) =>
+    `Każdy punkt ma wagę równą odwrotności kwadratu u_c swojego modelu. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} wobec ν = ${nu}, ${passes ? "zaliczony" : "niezaliczony: krzywa nie opisuje punktów w granicach ich niepewności"}.`,
+  fitResiduals: (s, nu) =>
+    `Równe wagi; niepewność oszacowana z reszt: s = ${s}, liczba stopni swobody: ${nu} (GUM H.3).`,
+  fitShared: (share) =>
+    `Do ${share} % wariancji punktu pochodzi z wpływów wspólnych dla punktów; dopasowanie traktuje punkty jako niezależne, więc jego niepewności pomijają tę korelację (EURAMET cg-18 v4.0 C2.2-3b; C2.2-3d dopuszcza macierz diagonalną tylko wtedy, gdy dominuje niepewność wskazania).`,
   toleranceHeading: "Tolerancja δ",
   endpointsHeading: "Granice y ± U",
   deltaBasis: {

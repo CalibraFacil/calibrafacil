@@ -237,6 +237,16 @@ export const nl: MethodValidationRecordMessages = {
   gumInterval: "Interval y ± U",
   monteCarloInterval: "Monte-Carlo-interval",
   trials: "Trekkingen",
+  fitsHeading: "Aangepaste curven",
+  fitParameter: "Parameter",
+  fitStandardUncertainty: "Standaardonzekerheid",
+  fitPoints: (count, low, high) => `${count} punten, x van ${low} tot ${high}.`,
+  fitStatedTest: (chi, nu, passes) =>
+    `Elk punt weegt het omgekeerde van het kwadraat van de u_c van zijn model. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} tegen ν = ${nu}, ${passes ? "geslaagd" : "niet geslaagd: de curve beschrijft de punten niet binnen hun onzekerheden"}.`,
+  fitResiduals: (s, nu) =>
+    `Gelijke gewichten; de onzekerheid wordt geschat uit de residuen: s = ${s}, met ${nu} vrijheidsgraden (GUM H.3).`,
+  fitShared: (share) =>
+    `Tot ${share} % van de variantie van een punt komt van invloeden die de punten delen; de aanpassing neemt de punten als onafhankelijk, zodat haar onzekerheden die correlatie weglaten (EURAMET cg-18 v4.0 C2.2-3b; C2.2-3d staat de diagonaal alleen toe als de onzekerheid van de aanwijzing overheerst).`,
   toleranceHeading: "Tolerantie δ",
   endpointsHeading: "Grenzen van y ± U",
   deltaBasis: {

@@ -125,12 +125,31 @@ export type RecordFormulaResult = {
   values: string[];
 };
 
+export type RecordFit = {
+  title: string;
+  equation: string;
+  uncertainty: "stated" | "residuals";
+  points: number;
+  low: string | null;
+  high: string | null;
+  xUnit: string | null;
+  unit: string | null;
+  parameters: { symbol: string; value: string; standardUncertainty: string }[];
+  chiSquared: string | null;
+  degreesOfFreedom: string | null;
+  residualStandardDeviation: string | null;
+  consistent: boolean | null;
+  largestSharedShare: string | null;
+  resultFingerprint: string | null;
+};
+
 export type RecordScenario = {
   key: string;
   label: string;
   inputs: { name: string; value: string }[];
   results: RecordResult[];
   formulaResults: RecordFormulaResult[];
+  fits: RecordFit[];
 };
 
 export type RecordMonteCarloEndpoint = {

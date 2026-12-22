@@ -109,6 +109,13 @@ export type MethodValidationRecordMessages = {
   gumInterval: string;
   monteCarloInterval: string;
   trials: string;
+  fitsHeading: string;
+  fitParameter: string;
+  fitStandardUncertainty: string;
+  fitPoints: (count: string, low: string, high: string) => string;
+  fitStatedTest: (chi: string, nu: string, passes: boolean) => string;
+  fitResiduals: (s: string, nu: string) => string;
+  fitShared: (share: string) => string;
   toleranceHeading: string;
   endpointsHeading: string;
   deltaBasis: Record<"gum" | "secondOrder" | "monteCarlo", string>;

@@ -235,6 +235,16 @@ export const es: MethodValidationRecordMessages = {
   gumInterval: "Intervalo y ± U",
   monteCarloInterval: "Intervalo de Monte Carlo",
   trials: "Ensayos",
+  fitsHeading: "Curvas ajustadas",
+  fitParameter: "Parámetro",
+  fitStandardUncertainty: "Incertidumbre estándar",
+  fitPoints: (count, low, high) => `${count} puntos, x de ${low} a ${high}.`,
+  fitStatedTest: (chi, nu, passes) =>
+    `Cada punto pesa el inverso del cuadrado de la u_c de su modelo. Prueba chi-cuadrado de las incertidumbres declaradas (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} frente a ν = ${nu}, ${passes ? "superada" : "no superada: la curva no describe los puntos dentro de sus incertidumbres"}.`,
+  fitResiduals: (s, nu) =>
+    `Pesos iguales; la incertidumbre se estima a partir de los residuos: s = ${s}, con ${nu} grados de libertad (GUM H.3).`,
+  fitShared: (share) =>
+    `Hasta el ${share} % de la varianza de un punto proviene de influencias que los puntos comparten; el ajuste toma los puntos como independientes, por lo que sus incertidumbres dejan fuera esa correlación (EURAMET cg-18 v4.0 C2.2-3b; la C2.2-3d solo admite la diagonal cuando domina la incertidumbre de la indicación).`,
   toleranceHeading: "Tolerancia δ",
   endpointsHeading: "Extremos de y ± U",
   deltaBasis: {

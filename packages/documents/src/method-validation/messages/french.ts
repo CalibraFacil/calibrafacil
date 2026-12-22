@@ -238,6 +238,16 @@ export function frenchMessages(
     gumInterval: "Intervalle y ± U",
     monteCarloInterval: "Intervalle de Monte Carlo",
     trials: "Tirages",
+    fitsHeading: "Courbes ajustées",
+    fitParameter: "Paramètre",
+    fitStandardUncertainty: "Incertitude-type",
+    fitPoints: (count, low, high) => `${count} points, x de ${low} à ${high}.`,
+    fitStatedTest: (chi, nu, passes) =>
+      `Chaque point est pondéré par l’inverse du carré de la u_c de son modèle. Test du khi-deux des incertitudes déclarées (EURAMET cg-18 v4.0 C2.2-2a)${colon} χ²obs = ${chi} contre ν = ${nu}, ${passes ? "réussi" : `échoué${colon} la courbe ne décrit pas les points dans leurs incertitudes`}.`,
+    fitResiduals: (s, nu) =>
+      `Poids égaux${semicolon} l’incertitude est estimée d’après les résidus${colon} s = ${s}, à ${nu} degrés de liberté (GUM H.3).`,
+    fitShared: (share) =>
+      `Jusqu’à ${share}${NBSP}% de la variance d’un point provient d’influences que les points partagent${semicolon} l’ajustement prend les points comme indépendants, de sorte que ses incertitudes laissent cette corrélation de côté (EURAMET cg-18 v4.0 C2.2-3b${semicolon} la C2.2-3d n’admet la diagonale que si l’incertitude de l’indication domine).`,
     toleranceHeading: "Tolérance δ",
     endpointsHeading: "Bornes de y ± U",
     deltaBasis: {

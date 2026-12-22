@@ -418,6 +418,30 @@ describe("the validation record of a method version", () => {
     }
   }, 120_000);
 
+  it("prints the fitted curve of the four-load scenario with its equation, its chi-squared test and its parameter, in every document language", () => {
+    const record = recordOf(source());
+    const scenario = record.scenarios.find(
+      (item) => item.key === "aproximacao_h1",
+    );
+    expect(scenario?.fits).toEqual([
+      expect.objectContaining({
+        equation: "f(x) = a₁·x",
+        uncertainty: "stated",
+        points: 4,
+        consistent: true,
+        degreesOfFreedom: "3",
+      }),
+    ]);
+    expect(
+      record.scenarios.find((item) => item.key === "ponto_100g_h1")?.fits,
+    ).toEqual([]);
+    for (const language of PRIVACY_DOCUMENT_LANGUAGES) {
+      const html = renderMethodValidationRecordHtml(record, { language });
+      expect(html).toContain("f(x) = a₁·x");
+      expect(html).toContain("C2.2-2a");
+    }
+  });
+
   it("every diagnostic the engine can return has its sentence in the record, so none is printed as a code", () => {
     expect([...RECORD_DIAGNOSTIC_CODES].sort()).toEqual(
       Object.keys(DIAGNOSTIC_CODES).sort(),

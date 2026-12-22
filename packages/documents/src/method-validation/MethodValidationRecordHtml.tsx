@@ -18,6 +18,7 @@ import type {
   RecordModel,
   RecordMonteCarloEndpoint,
   RecordMonteCarloRun,
+  RecordFit,
   RecordQuantity,
   RecordResult,
   RecordScenario,
@@ -340,7 +341,74 @@ function ScenarioSection({
           m={m}
         />
       ))}
+      {scenario.fits.length > 0 ? (
+        <>
+          <p className="muted">{m.fitsHeading}</p>
+          {scenario.fits.map((fit) => (
+            <FitSection key={fit.title} fit={fit} m={m} />
+          ))}
+        </>
+      ) : null}
     </section>
+  );
+}
+
+function FitSection({
+  fit,
+  m,
+}: {
+  fit: RecordFit;
+  m: MethodValidationRecordMessages;
+}) {
+  return (
+    <>
+      <h3>
+        {fit.title}: <code>{fit.equation}</code>
+      </h3>
+      <p>
+        {m.fitPoints(
+          String(fit.points),
+          withUnit(number(fit.low), fit.xUnit),
+          withUnit(number(fit.high), fit.xUnit),
+        )}{" "}
+        {fit.uncertainty === "stated"
+          ? m.fitStatedTest(
+              number(fit.chiSquared),
+              fit.degreesOfFreedom ?? "—",
+              fit.consistent === true,
+            )
+          : m.fitResiduals(
+              withUnit(number(fit.residualStandardDeviation), fit.unit),
+              fit.degreesOfFreedom ?? "—",
+            )}
+        {fit.largestSharedShare === null
+          ? null
+          : ` ${m.fitShared(fit.largestSharedShare)}`}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>{m.fitParameter}</th>
+            <th>{m.estimate}</th>
+            <th>{m.fitStandardUncertainty}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fit.parameters.map((parameter) => (
+            <tr key={parameter.symbol}>
+              <td>{parameter.symbol}</td>
+              <td className="num">{number(parameter.value)}</td>
+              <td className="num">{number(parameter.standardUncertainty)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {fit.resultFingerprint ? (
+        <p className="muted">
+          <code>{fit.resultFingerprint}</code>
+        </p>
+      ) : null}
+    </>
   );
 }
 

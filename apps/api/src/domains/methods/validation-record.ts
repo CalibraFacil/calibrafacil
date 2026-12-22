@@ -4,6 +4,7 @@ import type {
   RecordComparison,
   RecordCoverage,
   RecordDiagnostic,
+  RecordFit,
   RecordEvaluationKind,
   RecordEvaluationParameter,
   RecordLaboratoryValidation,
@@ -33,6 +34,14 @@ import {
 import { LABORATORY_VALIDATION_ACTION } from "./laboratory-validation";
 import { parseDecisionRule } from "@calibra-facil/shared/decision-rule";
 import { isRecord } from "@calibra-facil/shared/record";
+import { formatSharePercent } from "@calibra-facil/shared/decimal";
+import {
+  curveFitEquation,
+  curveFitParameterSymbol,
+  recordedFitResults,
+} from "@calibra-facil/shared/measurement-report";
+
+const RECORDED_KEY = "__compiledExecution";
 import { LaboratoryMethodValidationSchema } from "@calibra-facil/schemas";
 
 export type StoredMethodVersion = {
@@ -501,6 +510,56 @@ function modelResults(
   });
 }
 
+function recordFits(
+  preview: Record<string, unknown>,
+  draft: MethodDraft,
+): RecordFit[] {
+  return recordedFitResults({ [RECORDED_KEY]: preview }).flatMap((result) => {
+    const fit = draft.curveFits?.find(
+      (candidate) => candidate.key === result.key,
+    );
+    if (!fit) return [];
+    const center = text(fit.center === undefined ? null : String(fit.center));
+    let largestShare: string | null = null;
+    for (const point of result.points) {
+      if (
+        point.sharedVariance !== null &&
+        (largestShare === null ||
+          Number(point.sharedVariance) > Number(largestShare))
+      ) {
+        largestShare = point.sharedVariance;
+      }
+    }
+    return [
+      {
+        title: fit.label,
+        equation: curveFitEquation(
+          result.parameters.map((parameter) => parameter.power),
+          center === null || Number(center) === 0 ? null : center,
+        ),
+        uncertainty: fit.uncertainty,
+        points: result.points.length,
+        low: result.range?.low ?? null,
+        high: result.range?.high ?? null,
+        xUnit: fit.xUnit ?? null,
+        unit: fit.outputUnit ?? null,
+        parameters: result.parameters.map((parameter) => ({
+          symbol: curveFitParameterSymbol(parameter.power),
+          value: parameter.value,
+          standardUncertainty: parameter.standardUncertainty,
+        })),
+        chiSquared: result.residualSumOfSquares,
+        degreesOfFreedom: result.residualDegreesOfFreedom,
+        residualStandardDeviation: result.residualStandardDeviation,
+        consistent: result.consistent,
+        largestSharedShare:
+          largestShare === null ? null : formatSharePercent(largestShare),
+        resultFingerprint: result.resultFingerprint,
+      },
+    ];
+  });
+}
+
 function recordScenarios(
   evidence: Evidence,
   draft: MethodDraft,
@@ -514,6 +573,7 @@ function recordScenarios(
       label: scenario.label,
       inputs: flattenInputs(scenario.inputs, labelsOf(draft)),
       results: modelResults(preview, draft.measurementModels),
+      fits: recordFits(preview, draft),
       formulaResults: records(preview.formulaResults).map((formula) => {
         const key = text(formula.key) ?? "";
         const values = Array.isArray(formula.value)

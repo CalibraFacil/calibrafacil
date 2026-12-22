@@ -234,6 +234,16 @@ export const en: MethodValidationRecordMessages = {
   gumInterval: "Interval y ± U",
   monteCarloInterval: "Monte Carlo interval",
   trials: "Trials",
+  fitsHeading: "Fitted curves",
+  fitParameter: "Parameter",
+  fitStandardUncertainty: "Standard uncertainty",
+  fitPoints: (count, low, high) => `${count} points, x from ${low} to ${high}.`,
+  fitStatedTest: (chi, nu, passes) =>
+    `Each point weighs the inverse square of its model's u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} against ν = ${nu}, ${passes ? "passed" : "failed: the curve does not describe the points within their uncertainties"}.`,
+  fitResiduals: (s, nu) =>
+    `Equal weights; the uncertainty is estimated from the residuals: s = ${s}, with ${nu} degrees of freedom (GUM H.3).`,
+  fitShared: (share) =>
+    `Up to ${share} % of a point's variance comes from influences the points share; the fit takes the points as independent, so its uncertainties leave that correlation out (EURAMET cg-18 v4.0 C2.2-3b; C2.2-3d admits the diagonal only where the indication's uncertainty dominates).`,
   toleranceHeading: "Tolerance δ",
   endpointsHeading: "Endpoints of y ± U",
   deltaBasis: {
