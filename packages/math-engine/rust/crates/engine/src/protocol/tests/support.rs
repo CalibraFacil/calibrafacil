@@ -407,6 +407,7 @@ impl Calculator for Mock {
                         residual_standard_deviation: None,
                         r_squared: Some(s("0.99")),
                         predictions: Vec::new(),
+                        fitted: Vec::new(),
                         observations: None,
                         stated: None,
                     })),

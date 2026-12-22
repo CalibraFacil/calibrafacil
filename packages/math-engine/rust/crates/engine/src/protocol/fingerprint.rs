@@ -434,7 +434,7 @@ fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, Level) {
             ("correlations", correlations_canon(&welch.correlations)),
         ],
         Request::CurveFit(fit) => {
-            changed = true;
+            latest = true;
             fit_members(fit)
         }
         Request::StatisticsDominantCoverageFactor(dominant) => {
@@ -509,6 +509,9 @@ fn fit_members(fit: &FitRequest) -> Vec<(&'static str, Canon)> {
                     "standardUncertainty",
                     &point.standard_uncertainty,
                 );
+                if !point.influences.is_empty() {
+                    members.push(("influences", numbers_by_symbol(&point.influences)));
+                }
                 object(members)
             })
             .collect(),
@@ -535,6 +538,10 @@ fn fit_members(fit: &FitRequest) -> Vec<(&'static str, Canon)> {
         "observationPrefix",
         Canon::str(fit.observation_prefix.as_str()),
     ));
+    if !fit.quantities.is_empty() {
+        members.push(("quantities", quantities_canon(&fit.quantities).0));
+        members.push(("relationships", relationships_canon(&fit.relationships)));
+    }
     members
 }
 

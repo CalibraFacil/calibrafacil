@@ -40,6 +40,7 @@
 pub(crate) mod convert;
 mod errors;
 mod fit;
+mod fit_shared;
 mod formula_ops;
 mod joint;
 mod model;
