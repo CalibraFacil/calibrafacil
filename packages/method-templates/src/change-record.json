@@ -515,6 +515,20 @@
           "U": "0.001800422711667145262316259841253149"
         },
         "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
+      },
+      {
+        "templateVersion": 12,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.3.0",
+        "commit": "(this commit)",
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001378357415342716837695513886242",
+          "nu_eff": "15538.5093814291835264862593809336",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800422711667145262316259841253149"
+        },
+        "change": "The template's buoyancy note says that this template takes buoyancy as a normal standard uncertainty (k following Student, about 2.00), while the mass-balance method takes it as rectangular (EURAMET cg-18 v4.0 7.1.2-5d), where k may be 1.65 and U about 17 % smaller for the same budget (cg-18 B3 and B4 permit both). No figure moves."
       }
     ]
   }

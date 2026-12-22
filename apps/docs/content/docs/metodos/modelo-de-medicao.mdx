@@ -70,6 +70,17 @@ Uma probabilidade declara duas escolhas, sem padrão (o compilador recusa o mode
   95,45 % até 0,3; o em U cai para 92,75 % já em 0,05. Em outra probabilidade o método mantém o
   fator de Student.
 
+  **Os dois métodos de balança tratam o empuxo de modos diferentes, e isso move $k$ e $U$.** O
+  template de instrumento de pesagem entra com o empuxo dos pesos como incerteza-padrão de
+  distribuição normal, e o seu $k$ segue Student (cerca de 2,00 nas cargas da EURAMET cg-18 H1). O
+  método de balança por equilíbrio de massa o entra como retangular de semiamplitude dada, a forma
+  das equações de empuxo da cg-18; onde o empuxo domina e as demais somam no máximo 0,114 dele,
+  $k$ é o 1,65 da retangular e $U$ fica cerca de 17 % menor para o mesmo orçamento: nos 150 g da
+  H1, 0,00221 g contra 0,00267 g (e contra os 0,00268 g do guia, na sua indicação única). Nos 50 g
+  e 100 g da H1 as demais somam 0,194 e 0,119 do empuxo, e o método por equilíbrio de massa também
+  mantém 2,00. Os dois são permitidos (cg-18 B3 e B4); o método diz qual toma, e um laboratório que
+  passa de um ao outro deve esperar que o seu $U$ mude nessa medida.
+
 ![O resultado do ponto na tela de execução com uma contribuição retangular dominante: U = 0,0019 g com k = 1,65, e a nota de que a contribuição de “dI” (distribuição retangular) domina a incerteza combinada, que o método toma o fator dela e que o fator da distribuição t seria 2,00](./execucao-contribuicao-dominante.webp)
 
 Os modelos de método da aplicação declaram as duas escolhas assim: truncados e fator da

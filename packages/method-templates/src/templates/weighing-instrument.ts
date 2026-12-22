@@ -545,7 +545,7 @@ const governance: MetrologyGovernance = {
   ],
   verificarItems: [
     {
-      item: "Empuxo u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-o pelas equações de empuxo da cg-18, pela densidade do ar ou pelo emp da classe do peso. Para pesos E2/E1 o empuxo normalmente DOMINA o orçamento — não use 0. O limite de deriva D dos pesos (deriva: D = k_D·U, com k_D entre 1 e 3, ou o erro máximo admissível da classe sem histórico, conforme a cg-18) entra como retangular, u(δm_D) = D/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); confira contra o certificado.",
+      item: "Empuxo u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-o pelas equações de empuxo da cg-18, pela densidade do ar ou pelo emp da classe do peso. Para pesos E2/E1 o empuxo normalmente DOMINA o orçamento — não use 0. O limite de deriva D dos pesos (deriva: D = k_D·U, com k_D entre 1 e 3, ou o erro máximo admissível da classe sem histórico, conforme a cg-18) entra como retangular, u(δm_D) = D/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); confira contra o certificado. Este template toma o empuxo como incerteza-padrão de distribuição normal; o método de balança por equilíbrio de massa o toma como retangular de semiamplitude dada. Com o empuxo dominante, aqui k segue Student (cerca de 2,00), e lá pode ser o fator retangular 1,65, o que dá um U cerca de 17 % menor para o mesmo orçamento (no exemplo de 150 g do guia: 0,00221 g contra 0,00267 g).",
       severity: "action",
       fieldKeys: ["u_empuxo", "deriva"],
     },
@@ -605,7 +605,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 11,
+  templateVersion: 12,
   discipline: "mass",
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
   assetTypeSlug: BALANCE_ASSET_TYPE_SLUG,

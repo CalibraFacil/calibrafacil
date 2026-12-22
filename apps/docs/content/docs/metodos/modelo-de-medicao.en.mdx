@@ -72,6 +72,17 @@ A probability declares two choices, with no default (the compiler refuses the mo
   between 95.35 % and 95.45 % up to 0.3; the U-shaped one falls to 92.75 % already at 0.05. At
   another probability the method keeps Student's factor.
 
+  **The two balance methods treat buoyancy differently, and that moves $k$ and $U$.** The
+  weighing-instrument template enters the buoyancy of the weights as a standard uncertainty with a
+  normal distribution, so its $k$ follows Student (about 2.00 at the loads of EURAMET cg-18 H1).
+  The mass-balance method enters it as rectangular with a half-width, the form of cg-18's buoyancy
+  equations, so where buoyancy dominates and the others add up to at most 0.114 of it, $k$ is the
+  rectangular 1.65 and $U$ is about 17 % smaller for the same budget: at H1's 150 g, 0.00221 g
+  against 0.00267 g (and against the guide's 0.00268 g at its single indication). At H1's 50 g and
+  100 g the others are 0.194 and 0.119 of buoyancy, and the mass-balance method keeps 2.00 too.
+  Both are permitted (cg-18 B3 and B4); the method says which it takes, and a laboratory that
+  moves from one to the other should expect its $U$ to move by that much.
+
 ![The point result on the execution screen with a dominant rectangular contribution: U = 0.0019 g with k = 1.65, and the note that the contribution of “dI” (rectangular distribution) dominates the combined uncertainty, that the method takes its factor and that the t-distribution factor would be 2.00](./execucao-contribuicao-dominante.en.webp)
 
 The application's method templates declare both choices this way: truncated, and the factor of
