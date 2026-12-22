@@ -221,6 +221,40 @@ describe("each coverage diagnostic points at the place the editor shows it", () 
     ]);
   });
 
+  it("refuses the normal factor with no coverage, and does not count it as reading a fixed factor", () => {
+    expect(
+      diagnosed(
+        budget(undefined, "normal_coverage_factor"),
+        "METHOD_NORMAL_COVERAGE_WITHOUT_PROBABILITY",
+      ),
+    ).toEqual([
+      { path: "coverage", details: { name: "normal_coverage_factor" } },
+    ]);
+    expect(
+      diagnosed(
+        budget(FACTOR, "2 + 0 * normal_coverage_factor"),
+        "METHOD_COVERAGE_NOT_READ",
+      ),
+    ).toEqual([{ path: "coverage", details: { kind: "factor", written: "" } }]);
+  });
+
+  it("puts a method's fixed factor below the normal one on the coverage", () => {
+    expect(
+      diagnosed(
+        budget(
+          { kind: "factor", factor: "2", probability: "0.99" },
+          "coverage_factor",
+        ),
+        "METHOD_COVERAGE_FACTOR_BELOW_NORMAL",
+      ),
+    ).toEqual([
+      {
+        path: "coverage",
+        details: { factor: "2.00", normalFactor: "2.58", probability: "0.99" },
+      },
+    ]);
+  });
+
   it("binds the normal factor of the declared probability, which counts as reading the coverage", () => {
     const compiled = compileMethodDraft(
       budget(PROBABILITY, "normal_coverage_factor"),
@@ -484,7 +518,19 @@ describe("a result stated by its influences", () => {
       { ...result, value: second.variance },
       STATED_REQUEST,
     );
+    const reweighed = statedResult(
+      {
+        ...result,
+        budget: result.budget.map((entry) =>
+          entry.symbol === "x"
+            ? { ...entry, variance: second.sensitivity }
+            : entry,
+        ),
+      },
+      STATED_REQUEST,
+    );
     expect(relabelled.fingerprint).toBe(labelled.fingerprint);
+    expect(reweighed.fingerprint).not.toBe(labelled.fingerprint);
     expect(moved.fingerprint).not.toBe(labelled.fingerprint);
     expect(first.symbol).toBe("x");
   });
@@ -571,8 +617,10 @@ describe("the distribution a conformity probability is taken from", () => {
             result: {
               effectiveDegreesOfFreedom: "12",
               diagnostics: [
+                null,
                 "noise",
                 { code: "OTHER", params: { quantity: "a" } },
+                { code: "OTHER", params: { quantity: "z", distribution } },
                 {
                   code: "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
                   params: "x",
@@ -621,6 +669,24 @@ describe("the distribution a conformity probability is taken from", () => {
     expect(at({ effectiveDegreesOfFreedom: "x" })).toBeNull();
   });
 
+  it("is read from the model the expanded uncertainty names", () => {
+    expect(
+      rowDistribution(
+        EXPANDED_FROM_MODEL,
+        recordedResultSource({
+          __compiledExecution: {
+            measurementModelResults: [
+              { key: "outro", result: { effectiveDegreesOfFreedom: "3" } },
+              { key: "e", result: { effectiveDegreesOfFreedom: "12" } },
+            ],
+          },
+        }),
+        0,
+        null,
+      ),
+    ).toEqual({ kind: "student_t", degreesOfFreedom: "12" });
+  });
+
   it("is Student's t at the formula's truncated ν_eff, or none below one", () => {
     const formulaSet: ReportedResultSet = {
       ...EXPANDED_FROM_MODEL,
@@ -659,6 +725,9 @@ describe("a conformity probability needs a value and a positive uncertainty", ()
       conformanceProbability(engine, { ...input, upperLimit: "x" }),
     ).toBeNull();
     expect(
+      conformanceProbability(engine, { ...input, lowerLimit: "x" }),
+    ).toBeNull();
+    expect(
       conformanceProbability(engine, {
         ...input,
         distribution: { kind: "student_t", degreesOfFreedom: "x" },
@@ -675,7 +744,7 @@ describe("a conformity probability needs a value and a positive uncertainty", ()
     expect(
       riskAtAcceptanceLimit(engine, { ...risk, expandedUncertainty: "x" }),
     ).toBeNull();
-    for (const u of ["0", "-1"]) {
+    for (const u of ["0", "-1", "x"]) {
       expect(
         riskAtAcceptanceLimit(engine, {
           ...risk,
@@ -778,19 +847,55 @@ describe("the conformity record", () => {
       method: formulaMethod({
         erro: "primary_result",
         U: "expanded_uncertainty",
+        veff: "effective_degrees_of_freedom",
         emt_inf: "tolerance_lower_limit",
       }),
-      results: { erro: "0.1", U: "0.2", emt_inf: "-0.5" },
+      results: { erro: "0.1", U: "0.2", veff: "Infinity", emt_inf: "-0.5" },
     });
     const [table] = record.tables;
     expect(table?.tableKey).toBe("");
     expect(table?.points[0]).toMatchObject({
       lowerLimit: "-0.5",
       upperLimit: null,
+      expandedUncertainty: "0.2",
+      combinedStandardUncertainty: null,
       distribution: null,
       conformanceProbability: null,
       decisionRisk: null,
     });
+  });
+
+  it("states no probability or risk without a distribution or a positive guard band", () => {
+    const roles = {
+      erro: "primary_result",
+      u_c: "combined_standard_uncertainty",
+      U: "expanded_uncertainty",
+      emt: "tolerance_upper_limit",
+    };
+    const method = formulaMethod(roles);
+    const results = { erro: "0.1", u_c: "0.1", U: "0.2", emt: "0.5" };
+    expect(
+      evaluateConformity({ engine, rule: GUARDED, method, results }).tables[0]
+        ?.points[0],
+    ).toMatchObject({
+      distribution: null,
+      conformanceProbability: null,
+      decisionRisk: null,
+    });
+    const point = evaluateConformity({
+      engine,
+      rule: {
+        ...GUARDED,
+        guardBand: { basis: "customer_agreed", multiplier: "0" },
+      },
+      method: formulaMethod({
+        ...roles,
+        veff: "effective_degrees_of_freedom",
+      }),
+      results: { ...results, veff: "Infinity" },
+    }).tables[0]?.points[0];
+    expect(point?.conformanceProbability).not.toBeNull();
+    expect(point?.decisionRisk).toBeNull();
   });
 
   it("claims a bound of ILAC-G8 only when every point keeps it, the bound itself included", () => {
@@ -856,5 +961,16 @@ describe("the conformity record", () => {
     expect(
       declaresToleranceLimits(formulaMethod({ e: "primary_result" })),
     ).toBe(false);
+    expect(
+      declaresToleranceLimits({
+        formulas: [
+          ...formulaMethod({ a: "primary_result" }, "sem_limite").formulas,
+          ...formulaMethod(
+            { b: "primary_result", l: "tolerance_upper_limit" },
+            "com_limite",
+          ).formulas,
+        ],
+      }),
+    ).toBe(true);
   });
 });
