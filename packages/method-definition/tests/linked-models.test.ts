@@ -300,15 +300,21 @@ describe("JCGM 102:2011 9.4 (GUM H.2): resistance, reactance and impedance from 
     expect(((1 - r(1, 2)) * 100).toFixed(3)).toBe("0.749");
   });
 
-  it("each linked result whose composed model holds the correlated inputs says that the engine withheld its second-order assessment, which the method page reads", () => {
+  it("each linked result whose composed model holds the correlated inputs has its second-order assessment, made with those inputs taken as jointly normal, and names the three Type A inputs whose own distribution is a Student t", () => {
     for (const key of ["R", "X", "Z"]) {
       const result = scalar(execution, key);
-      expect(result.secondOrder).toBeUndefined();
-      expect(result.diagnostics.map((item) => item.code)).toEqual(
+      expect(result.secondOrder).toBeDefined();
+      expect(result.diagnostics).toEqual(
         expect.arrayContaining([
-          "DIAG_COVARIANCE_TERMS_INCLUDED",
-          "DIAG_SECOND_ORDER_CORRELATED_INPUTS",
+          expect.objectContaining({ code: "DIAG_COVARIANCE_TERMS_INCLUDED" }),
+          expect.objectContaining({
+            code: "DIAG_SECOND_ORDER_CORRELATED_INPUTS",
+            params: { count: "3", quantities: ["I", "V", "phi"] },
+          }),
         ]),
+      );
+      expect(result.diagnostics.map((item) => item.code)).not.toContain(
+        "DIAG_SECOND_ORDER_SIGNIFICANT",
       );
     }
   });

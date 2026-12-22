@@ -57,6 +57,20 @@
           "U": "10.67260671924024823411962317747535"
         },
         "change": "The method is the calibration of a force-measuring instrument in industrial use against a reference force, EURAMET cg-4 v3.0 equations (30) to (32) and Annex B (ISO 7500-1), and its example is the 2 kN point of Annex B. The budget adds the resolution at zero and at the applied force as two inputs, the standard's temperature and drift as rectangular contributions relative to the reference force, and the approximation to the standard's interpolation equation. The earlier example (1 kN, u_c 0.2598076211353315940291169512258809 N, k 2.003, U 0.5204 N) is gone; its repeatability-dominated companion keeps every figure (u_c 0.05795256681114305915329907555281984 N, ν_eff 2.030314005, k 4.526550760081991, U 0.2623252353476819891051592279848579 N)."
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "ponto_2kN_cg4_anexo_b",
+        "engine": "1.3.0",
+        "commit": "d269443a0",
+        "figures": {
+          "value": "8.8",
+          "u_c": "5.336078460192778437266097639750463",
+          "nu_eff": "30545.96662875621570644718792866941",
+          "k": "2.000084293898233855718353756702668",
+          "U": "10.67260671924024823411962317747535"
+        },
+        "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
       }
     ],
     "frequency-indication": [
@@ -101,6 +115,20 @@
           "U": "1.932173430580914698012726541866933"
         },
         "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "ponto_1500rpm",
+        "engine": "1.3.0",
+        "commit": "d269443a0",
+        "figures": {
+          "value": "2",
+          "u_c": "0.8164965809277260327324280249019638",
+          "nu_eff": "8",
+          "k": "2.366419499743067783254442152733751",
+          "U": "1.932173430580914698012726541866933"
+        },
+        "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
       }
     ],
     "electrical-indication": [
@@ -145,6 +173,20 @@
           "U": "0.005172065215717188433793078286090106"
         },
         "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
+      },
+      {
+        "templateVersion": 6,
+        "scenario": "ponto_10V",
+        "engine": "1.3.0",
+        "commit": "d269443a0",
+        "figures": {
+          "value": "0.002",
+          "u_c": "0.002581988897471611256786176933188266",
+          "nu_eff": "800",
+          "k": "2.003132244597134190701250041659278",
+          "U": "0.005172065215717188433793078286090106"
+        },
+        "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
       }
     ],
     "volume-glassware": [
@@ -189,6 +231,20 @@
           "U": "0.03612347535169926440314194606934229"
         },
         "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "balao_1000mL_cg19",
+        "engine": "1.3.0",
+        "commit": "d269443a0",
+        "figures": {
+          "value": "999.622438380493869167410221917849",
+          "u_c": "0.01687621220557532514893764856730781",
+          "nu_eff": "19.00335482292603916968009283195604",
+          "k": "2.140496629911142010360717875733722",
+          "U": "0.03612347535169926440314194606934229"
+        },
+        "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
       }
     ],
     "humidity-magnus": [
@@ -247,6 +303,20 @@
           "U": "1.678918726064180190270141291738488"
         },
         "change": "The method is the calibration of a hygrometer by comparison in a climatic chamber of DKD-R 5-8 (10/2019) Appendix A, in four linked models (gas temperature, dew point, reference RH, error), with the chamber's homogeneity and stability, the standards' certificates, drift and influences, the instrument's resolution, hysteresis, heat dissipation and self-heating, and the saturation vapour pressure over water of Hardy (1998, ITS-90) in place of Magnus. The readings enter with their number, so k is Student's t at the truncated ν_eff at 0.9545 instead of a fixed 2. Its example is the guideline's chamber at 80 % and 20 °C, reproduced to the printed digits (T 19.940 °C, u 0.135 K; T_d 16.248 °C, u 0.084 K; reference RH 79.28 %, u 0.79 %; E 0.6 %, u 0.84 %, U 1.7 %). The earlier example (air 23 °C, dew point 12 °C: E 0.5456 %rh, u_c 0.7703 %rh, k 2, U 1.5406 %rh) is gone."
+      },
+      {
+        "templateVersion": 4,
+        "scenario": "camara_80ur_dkd_r_5_8",
+        "engine": "1.3.0",
+        "commit": "d269443a0",
+        "figures": {
+          "value": "0.61619827620631910108429853227786",
+          "u_c": "0.8394578025143125355558834709992533",
+          "nu_eff": "1962302.815534223147993099550390543",
+          "k": "2.000003717918334633557159642251504",
+          "U": "1.678918726064180190270141291738488"
+        },
+        "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
       }
     ],
     "weighing-instrument": [
@@ -305,6 +375,20 @@
           "U": "0.001800415952878239379740227805903742"
         },
         "change": "The repeatability of one indication is a Type A source stated by the largest variance of the repeatability test, s², exact, with the one indication averaged and ν = 4 (EURAMET cg-18 v4.0 7.1.1; contract 1.2): before it was the 34-digit square root of that variance, so ν_eff moved in its 34th digit (15538.27605641552800212071040000003). It is again the terminating 15538.2760564155280021207104 the worksheet had; u_c, k and U are unchanged to the last digit."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.3.0",
+        "commit": "d269443a0",
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001344566230758394675742188630193",
+          "nu_eff": "15538.2760564155280021207104",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800415952878239379740227805903742"
+        },
+        "change": "Engine 1.3.0 (contract 1.3) changes the Monte Carlo validation (a Type A input of three readings is now compared; each endpoint's side and state are stated), makes the second-order assessment and the dominant-contribution diagnostic for models with declared correlations, and adds curve fitting; no figure of this example moves, to the last digit."
       }
     ]
   }

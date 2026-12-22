@@ -190,12 +190,12 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
     expect(result.doubtedApproval).toBeNull();
   }, 120_000);
 
-  it("volume (EURAMET cg-19 Example 1): both endpoints short, by about 0.00125 mL against δ = 0.0005 mL", () => {
+  it("volume (EURAMET cg-19 Example 1): both endpoints short, by about 0.0012 mL against δ = 0.0005 mL", () => {
     const [first] = validate(templateDraft("volume-glassware")).assessments;
     expect(first).toMatchObject({
       outcome: "optimistic",
-      low: { direction: "shorter", difference: "0.00124888", state: "beyond" },
-      high: { direction: "shorter", difference: "0.00124375", state: "beyond" },
+      low: { direction: "shorter", difference: "0.00121391", state: "beyond" },
+      high: { direction: "shorter", difference: "0.00120244", state: "beyond" },
     });
   }, 120_000);
 
