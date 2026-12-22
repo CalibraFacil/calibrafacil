@@ -86,6 +86,18 @@ export const frFR: CertificateMessages = {
   columnAfterAdjustment: "Après ajustage",
   maxEccentricityPrefix: "Plus grand écart d’excentration\u00a0: ",
   columnEccentricityDifference: "Écart au centre (ΔI_ecc)",
+  columnFitParameter: "Paramètre",
+  columnFitValue: "Valeur",
+  columnFitStandardUncertainty: "Incertitude-type",
+  columnFitApproximated: "Valeur approchée",
+  curveFitStated:
+    "L’approximation {equation}, ajustée par moindres carrés aux {count} points d’étalonnage, chacun pondéré par l’inverse du carré de son incertitude-type, vaut pour {x} de {low} à {high}.",
+  curveFitResiduals:
+    "L’approximation {equation}, ajustée par moindres carrés aux {count} points d’étalonnage, avec l’incertitude estimée d’après la dispersion des points autour de la courbe ({dof} degrés de liberté), vaut pour {x} de {low} à {high}.",
+  curveFitCoverage:
+    "L’incertitude élargie de la valeur approchée en chaque point est U = k·u, avec k = {k}, pour une probabilité de couverture d’environ {percent} % ; elle n’inclut pas l’incertitude de la lecture à laquelle l’approximation est utilisée.",
+  curveFitShared:
+    "Les points d’étalonnage partagent {quantities}, qui représentent jusqu’à {share} % de la variance d’un point ; l’ajustement prend les points comme indépendants, de sorte que les incertitudes de l’approximation n’incluent pas cette corrélation.",
   eccentricityDiagramLabel: "Position de l’indicateur",
   positionFallback: "Position {n}",
 

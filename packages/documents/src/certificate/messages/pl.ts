@@ -86,6 +86,18 @@ export const pl: CertificateMessages = {
   columnAfterAdjustment: "Po adiustacji",
   maxEccentricityPrefix: "Największy błąd mimośrodowości: ",
   columnEccentricityDifference: "Różnica względem środka (ΔI_ecc)",
+  columnFitParameter: "Parametr",
+  columnFitValue: "Wartość",
+  columnFitStandardUncertainty: "Niepewność standardowa",
+  columnFitApproximated: "Wartość przybliżona",
+  curveFitStated:
+    "Przybliżenie {equation}, dopasowane metodą najmniejszych kwadratów do {count} punktów wzorcowania, każdy z wagą równą odwrotności kwadratu jego niepewności standardowej, obowiązuje dla {x} od {low} do {high}.",
+  curveFitResiduals:
+    "Przybliżenie {equation}, dopasowane metodą najmniejszych kwadratów do {count} punktów wzorcowania, z niepewnością oszacowaną z rozrzutu punktów wokół krzywej (liczba stopni swobody: {dof}), obowiązuje dla {x} od {low} do {high}.",
+  curveFitCoverage:
+    "Niepewność rozszerzona wartości przybliżonej w każdym punkcie wynosi U = k·u, przy k = {k}, dla prawdopodobieństwa rozszerzenia około {percent} %; nie obejmuje niepewności odczytu, przy którym przybliżenie jest stosowane.",
+  curveFitShared:
+    "Punkty wzorcowania mają wspólne {quantities}, odpowiadające za do {share} % wariancji punktu; dopasowanie traktuje punkty jako niezależne, więc niepewności przybliżenia nie obejmują tej korelacji.",
   eccentricityDiagramLabel: "Położenie urządzenia wskazującego",
   positionFallback: "Położenie {n}",
 

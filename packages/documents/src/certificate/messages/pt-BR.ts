@@ -84,6 +84,18 @@ export const ptBR = {
   columnAfterAdjustment: "Depois do ajuste",
   maxEccentricityPrefix: "Maior desvio de excentricidade: ",
   columnEccentricityDifference: "Diferença ao centro (ΔI_ecc)",
+  columnFitParameter: "Parâmetro",
+  columnFitValue: "Valor",
+  columnFitStandardUncertainty: "Incerteza-padrão",
+  columnFitApproximated: "Valor aproximado",
+  curveFitStated:
+    "A aproximação {equation}, ajustada por mínimos quadrados aos {count} pontos de calibração, cada um ponderado pelo inverso do quadrado da sua incerteza-padrão, vale para {x} de {low} a {high}.",
+  curveFitResiduals:
+    "A aproximação {equation}, ajustada por mínimos quadrados aos {count} pontos de calibração, com a incerteza estimada pela dispersão dos pontos em torno da curva ({dof} graus de liberdade), vale para {x} de {low} a {high}.",
+  curveFitCoverage:
+    "A incerteza expandida do valor aproximado em cada ponto é U = k·u, com k = {k}, para uma probabilidade de abrangência de aproximadamente {percent} %; ela não inclui a incerteza da leitura em que a aproximação é usada.",
+  curveFitShared:
+    "Os pontos de calibração partilham {quantities}, que respondem por até {share} % da variância de um ponto; o ajuste toma os pontos como independentes, e as incertezas da aproximação não incluem essa correlação.",
   eccentricityDiagramLabel: "Posição do indicador",
   positionFallback: "Posição {n}",
 

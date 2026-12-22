@@ -174,6 +174,7 @@ function certificateJob(
       dataFields: template.productDefinition.dataFields,
       formulas,
       measurementModels,
+      curveFits: template.productDefinition.curveFits,
     },
     standardsSnapshot: [],
     data,
@@ -849,6 +850,85 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
       ],
       maxDeviationText: "0,0002 g",
     });
+  });
+});
+
+describe("the weighing certificate states the approximation of the error of indication, as EURAMET cg-18 v4.0 8.3 allows ('by an equation resulting from approximation')", () => {
+  const weighing = byKey("weighing-instrument");
+  const scenario = weighing.previewScenarios.find(
+    (item) => item.key === "aproximacao_h1",
+  );
+  if (!scenario) throw new Error("no H1 approximation scenario");
+
+  it("prints f(x) = a₁·x with a₁ and u(a₁) to three digits of u, the range of the indications, the approximated error and its U at each load, k, and what the fit leaves out", () => {
+    const data = printed(attempt(weighing, scenario.inputs));
+    const [fit] = data.curveFits ?? [];
+    expect(fit).toMatchObject({
+      title: "Erro de indicação aproximado por uma reta pela origem (E_appr)",
+      xUnit: "g",
+      unit: "g",
+      parameters: [
+        {
+          symbol: "a₁",
+          value: "0,00000671",
+          standardUncertainty: "0,00000124",
+        },
+      ],
+      points: [
+        { x: "50,0004", value: "0,00034", expandedUncertainty: "0,00012" },
+        { x: "100,0006", value: "0,00067", expandedUncertainty: "0,00025" },
+        { x: "150,0009", value: "0,00101", expandedUncertainty: "0,00037" },
+        { x: "220,0014", value: "0,00148", expandedUncertainty: "0,00055" },
+      ],
+    });
+    expect(fit?.statements).toEqual([
+      "A aproximação f(x) = a₁·x, ajustada por mínimos quadrados aos 4 pontos de calibração, cada um ponderado pelo inverso do quadrado da sua incerteza-padrão, vale para Indicação no ensaio de erro (I) de 50,0004 g a 220,0014 g.",
+      "A incerteza expandida do valor aproximado em cada ponto é U = k·u, com k = 2,00, para uma probabilidade de abrangência de aproximadamente 95 %; ela não inclui a incerteza da leitura em que a aproximação é usada.",
+      "Os pontos de calibração partilham Massa convencional dos padrões, Empuxo do ar, Deriva dos padrões, que respondem por até 87,2 % da variância de um ponto; o ajuste toma os pontos como independentes, e as incertezas da aproximação não incluem essa correlação.",
+    ]);
+  });
+
+  it.each(CERTIFICATE_LANGUAGES)(
+    "in %s every sentence is filled and every number written in the certificate's language",
+    (language) => {
+      const data = printed(
+        attempt(weighing, scenario.inputs, () => {}, { language }),
+      );
+      const [fit] = data.curveFits ?? [];
+      expect(fit?.statements).toHaveLength(3);
+      for (const statement of [
+        ...(fit?.statements ?? []),
+        ...(fit?.secondaryStatements ?? []),
+      ]) {
+        expect(statement).not.toMatch(/\{[a-z]+\}/);
+      }
+      expect(fit?.statements[0]).toContain("f(x) = a₁·x");
+      expect(fit?.points).toHaveLength(4);
+    },
+  );
+
+  it("is not printed where the calibration has one point, and the rest of the certificate stands", () => {
+    const inputs = weighing.previewScenarios[0]?.inputs ?? {};
+    expect(printed(attempt(weighing, inputs)).curveFits).toBeUndefined();
+  });
+
+  it("refuses to print an approximation that fails the chi-squared test of its stated uncertainties (cg-18 C2.2-2a), with a gap that names the fit", () => {
+    const rows: unknown = scenario.inputs.pontos_pesagem;
+    if (!Array.isArray(rows)) throw new Error("no points");
+    const inputs = {
+      ...scenario.inputs,
+      pontos_pesagem: rows.map((row: unknown, index) =>
+        index === 1 && typeof row === "object" && row !== null
+          ? { ...row, indicacao: 100.0026 }
+          : row,
+      ),
+    };
+    expect(gapsOf(attempt(weighing, inputs))).toEqual([
+      expect.objectContaining({
+        gap: "curve_fit_inconsistent",
+        fit: "Erro de indicação aproximado por uma reta pela origem (E_appr)",
+      }),
+    ]);
   });
 });
 

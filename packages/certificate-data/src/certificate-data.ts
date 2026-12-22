@@ -239,6 +239,7 @@ type MethodMeasurementModelSnapshot = {
   key: string;
   label?: string;
   outputUnit?: string;
+  quantities?: unknown[];
   scope?: MethodFormulaScope;
   reporting?: {
     includeInCertificate?: boolean;
@@ -260,6 +261,28 @@ export type MethodFormula = {
   reporting?: MethodFormulaReporting;
 };
 
+type CurveFitSourceSnapshot =
+  | { kind: "column"; columnKey: string }
+  | { kind: "formula"; key: string }
+  | { kind: "model"; key: string };
+
+export type MethodCurveFitSnapshot = {
+  key: string;
+  label: string;
+  tableKey: string;
+  x: CurveFitSourceSnapshot;
+  y: CurveFitSourceSnapshot;
+  uncertainty: "stated" | "residuals";
+  degree: number;
+  intercept: boolean;
+  center?: string | number;
+  coverageProbability?: string | number;
+  sharedQuantities?: string[];
+  xUnit?: string;
+  outputUnit?: string;
+  reporting?: { includeInCertificate: boolean };
+};
+
 type MethodCertificateContent = {
   procedureCode?: string;
   referenceStandards?: string[];
@@ -276,6 +299,7 @@ export type MethodSnapshot = {
   dataFields?: MethodInputField[];
   formulas?: MethodFormula[];
   measurementModels?: MethodMeasurementModelSnapshot[];
+  curveFits?: MethodCurveFitSnapshot[];
   certificateContent?: MethodCertificateContent | null;
   engineVersion?: string | null;
   methodFingerprint?: string | null;

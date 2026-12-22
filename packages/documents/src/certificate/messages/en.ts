@@ -86,6 +86,18 @@ export const en: CertificateMessages = {
   columnAfterAdjustment: "After adjustment",
   maxEccentricityPrefix: "Largest eccentricity deviation: ",
   columnEccentricityDifference: "Difference from the centre (ΔI_ecc)",
+  columnFitParameter: "Parameter",
+  columnFitValue: "Value",
+  columnFitStandardUncertainty: "Standard uncertainty",
+  columnFitApproximated: "Approximated value",
+  curveFitStated:
+    "The approximation {equation}, fitted by least squares to the {count} calibration points, each weighted by the inverse square of its standard uncertainty, holds for {x} from {low} to {high}.",
+  curveFitResiduals:
+    "The approximation {equation}, fitted by least squares to the {count} calibration points, with the uncertainty estimated from the scatter of the points about the curve ({dof} degrees of freedom), holds for {x} from {low} to {high}.",
+  curveFitCoverage:
+    "The expanded uncertainty of the approximated value at each point is U = k·u, with k = {k}, for a coverage probability of approximately {percent} %; it does not include the uncertainty of the reading at which the approximation is used.",
+  curveFitShared:
+    "The calibration points share {quantities}, which account for up to {share} % of a point's variance; the fit takes the points as independent, so the uncertainties of the approximation do not include that correlation.",
   eccentricityDiagramLabel: "Indicator position",
   positionFallback: "Position {n}",
 

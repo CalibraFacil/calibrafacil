@@ -112,6 +112,25 @@ export type CertificateEccentricity = {
   note?: string | null;
 };
 
+export type CertificateCurveFit = {
+  title: string;
+  statements: string[];
+  secondaryStatements?: string[];
+  xLabel: string;
+  xUnit?: string | null;
+  unit?: string | null;
+  parameters: Array<{
+    symbol: string;
+    value: string;
+    standardUncertainty: string;
+  }>;
+  points: Array<{
+    x: string;
+    value: string;
+    expandedUncertainty: string | null;
+  }>;
+};
+
 export type CertificateStandard = {
   name: string;
   certificateNumber: string;
@@ -175,6 +194,7 @@ export type CalibrationCertificateData = {
   resultTables: CertificateResultTable[];
   repeatability?: CertificateRepeatability | null;
   eccentricity?: CertificateEccentricity | null;
+  curveFits?: CertificateCurveFit[];
   uncertaintyStatement: string;
   uncertaintyStatements?: string[];
 

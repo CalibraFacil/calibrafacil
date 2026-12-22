@@ -156,7 +156,7 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
     expect(counter.calls).toBe(2);
   });
 
-  it("weighing instrument (the demo's mass method, a GUM model): publishing is four calls, saving is two", () => {
+  it("weighing instrument (the demo's mass method, a GUM model): publishing is seven calls (six to compile it over its two preview scenarios, the four-load one with its curve fit, and one for the dimensions), saving is two", () => {
     const template = listTemplates().find(
       (entry) => entry.key === "weighing-instrument",
     );
@@ -176,7 +176,7 @@ describe("engine calls per request: a fresh instance per call costs ~0.4 ms on B
       includePreviewScenariosInFingerprint: false,
     });
     if (!compiled.ok) throw new Error(JSON.stringify(compiled.diagnostics));
-    expect(compile.counter.calls).toBe(3);
+    expect(compile.counter.calls).toBe(6);
 
     const dimensions = counting();
     checkMethodRecordDimensions(record, dimensions.engine);

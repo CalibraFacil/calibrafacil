@@ -4,7 +4,10 @@ import type {
 } from "@calibra-facil/shared/calibration-record";
 import { sql } from "drizzle-orm";
 import type { CertificateRenderFailure } from "@calibra-facil/contracts/certificate-render-failure";
-import type { MethodMeasurementModel } from "@calibra-facil/schemas";
+import type {
+  MethodCurveFit,
+  MethodMeasurementModel,
+} from "@calibra-facil/schemas";
 import type { CertificateLanguage } from "@calibra-facil/shared/certificate-language";
 import type { SubjectIdentifier } from "@calibra-facil/shared/subject-identifier";
 import {
@@ -271,6 +274,7 @@ export type MethodSnapshot = {
   variableBindings: MethodVariableBinding[];
   formulas: MethodFormula[];
   measurementModels: MethodMeasurementModel[];
+  curveFits?: MethodCurveFit[];
   validations: MethodValidation[];
   uncertaintyParams: MethodTypeBComponent[];
   certificateContent?: MethodCertificateContent | null;

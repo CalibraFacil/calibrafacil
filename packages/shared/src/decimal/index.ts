@@ -104,6 +104,7 @@ export {
   reportGrid,
   resolutionDecimalPlaces,
   roundMeasurementForReport,
+  roundParameterForReport,
   type ReportGrid,
   type ReportedMeasurement,
 } from "./report";

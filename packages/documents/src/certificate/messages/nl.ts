@@ -86,6 +86,18 @@ export const nl: CertificateMessages = {
   columnAfterAdjustment: "Na justering",
   maxEccentricityPrefix: "Grootste excentriciteitsafwijking: ",
   columnEccentricityDifference: "Verschil met het midden (ΔI_ecc)",
+  columnFitParameter: "Parameter",
+  columnFitValue: "Waarde",
+  columnFitStandardUncertainty: "Standaardonzekerheid",
+  columnFitApproximated: "Benaderde waarde",
+  curveFitStated:
+    "De benadering {equation}, met de kleinste-kwadratenmethode aangepast aan de {count} kalibratiepunten, elk gewogen met het omgekeerde van het kwadraat van zijn standaardonzekerheid, geldt voor {x} van {low} tot {high}.",
+  curveFitResiduals:
+    "De benadering {equation}, met de kleinste-kwadratenmethode aangepast aan de {count} kalibratiepunten, met de onzekerheid geschat uit de spreiding van de punten rond de curve ({dof} vrijheidsgraden), geldt voor {x} van {low} tot {high}.",
+  curveFitCoverage:
+    "De uitgebreide onzekerheid van de benaderde waarde in elk punt is U = k·u, met k = {k}, voor een dekkingswaarschijnlijkheid van ongeveer {percent} %; ze omvat niet de onzekerheid van de aflezing waarbij de benadering wordt gebruikt.",
+  curveFitShared:
+    "De kalibratiepunten delen {quantities}, die tot {share} % van de variantie van een punt uitmaken; de aanpassing neemt de punten als onafhankelijk, zodat de onzekerheden van de benadering die correlatie niet omvatten.",
   eccentricityDiagramLabel: "Positie van de aanwijsinrichting",
   positionFallback: "Positie {n}",
 

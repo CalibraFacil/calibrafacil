@@ -22,6 +22,7 @@ import {
 import type {
   CalibrationCertificateData,
   CertificateAccreditationBlock,
+  CertificateCurveFit,
   CertificateEccentricity,
   CertificateRepeatability,
   CertificateResultTable,
@@ -160,6 +161,68 @@ function ResultTable({
           ))}
         </p>
       ) : null}
+    </>
+  );
+}
+
+function CurveFitBlock({
+  data,
+  t,
+}: {
+  data: CertificateCurveFit;
+  t: CertificateText;
+}) {
+  const unit = data.unit ? <span className="unit">{data.unit}</span> : null;
+  const xUnit = data.xUnit ? <span className="unit">{data.xUnit}</span> : null;
+  return (
+    <>
+      {data.statements.map((statement, index) => (
+        <p className="prose" key={statement}>
+          {t.both(statement, data.secondaryStatements?.[index])}
+        </p>
+      ))}
+      <table>
+        <thead>
+          <tr>
+            <th>{t.tx("columnFitParameter")}</th>
+            <th className="num">{t.tx("columnFitValue")}</th>
+            <th className="num">{t.tx("columnFitStandardUncertainty")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.parameters.map((parameter) => (
+            <tr key={parameter.symbol}>
+              <td className="no-caps">{parameter.symbol}</td>
+              <td className="num">{parameter.value}</td>
+              <td className="num">{parameter.standardUncertainty}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <table>
+        <thead>
+          <tr>
+            <th className="num">
+              {data.xLabel}
+              {xUnit}
+            </th>
+            <th className="num">
+              {t.tx("columnFitApproximated")}
+              {unit}
+            </th>
+            <th className="num">U{unit}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.points.map((point, index) => (
+            <tr key={`${point.x}-${index}`}>
+              <td className="num">{point.x}</td>
+              <td className="num">{point.value}</td>
+              <td className="num">{point.expandedUncertainty ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   );
 }
@@ -834,6 +897,17 @@ export function CalibrationCertificateHtml({
             <EccentricityBlock data={data.eccentricity} t={t} />
           </Section>
         ) : null}
+
+        {(data.curveFits ?? []).map((fit) => (
+          <Section
+            key={fit.title}
+            index={next()}
+            title={fit.title}
+            keepTogether
+          >
+            <CurveFitBlock data={fit} t={t} />
+          </Section>
+        ))}
 
         <Section
           index={next()}

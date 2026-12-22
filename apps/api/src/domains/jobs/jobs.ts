@@ -333,6 +333,7 @@ export async function createCalibrationJob(params: CreateCalibrationJobParams) {
     variableBindings: methodData.variableBindings ?? [],
     formulas: methodData.formulas,
     measurementModels: methodData.measurementModels ?? [],
+    curveFits: methodData.curveFits ?? [],
     validations: normalizeMethodValidationsInput(methodData.validations),
     uncertaintyParams: methodData.uncertaintyParams,
     certificateContent: methodData.certificateContent ?? null,

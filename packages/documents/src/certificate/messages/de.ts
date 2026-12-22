@@ -86,6 +86,18 @@ export const de: CertificateMessages = {
   columnAfterAdjustment: "Nach der Justierung",
   maxEccentricityPrefix: "Größte Abweichung bei außermittiger Belastung: ",
   columnEccentricityDifference: "Differenz zur Mitte (ΔI_ecc)",
+  columnFitParameter: "Parameter",
+  columnFitValue: "Wert",
+  columnFitStandardUncertainty: "Standardunsicherheit",
+  columnFitApproximated: "Angenäherter Wert",
+  curveFitStated:
+    "Die Näherung {equation}, nach der Methode der kleinsten Quadrate an die {count} Kalibrierpunkte angepasst, jeder mit dem Kehrwert des Quadrats seiner Standardunsicherheit gewichtet, gilt für {x} von {low} bis {high}.",
+  curveFitResiduals:
+    "Die Näherung {equation}, nach der Methode der kleinsten Quadrate an die {count} Kalibrierpunkte angepasst, mit der aus der Streuung der Punkte um die Kurve geschätzten Unsicherheit ({dof} Freiheitsgrade), gilt für {x} von {low} bis {high}.",
+  curveFitCoverage:
+    "Die erweiterte Unsicherheit des angenäherten Werts an jedem Punkt ist U = k·u mit k = {k} für eine Überdeckungswahrscheinlichkeit von etwa {percent} %; sie enthält nicht die Unsicherheit der Ablesung, bei der die Näherung verwendet wird.",
+  curveFitShared:
+    "Die Kalibrierpunkte teilen {quantities}, die bis zu {share} % der Varianz eines Punktes ausmachen; die Anpassung nimmt die Punkte als unabhängig, daher enthalten die Unsicherheiten der Näherung diese Korrelation nicht.",
   eccentricityDiagramLabel: "Position des Anzeigegeräts",
   positionFallback: "Position {n}",
 

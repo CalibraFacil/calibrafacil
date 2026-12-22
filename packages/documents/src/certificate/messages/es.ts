@@ -86,6 +86,18 @@ export const es: CertificateMessages = {
   columnAfterAdjustment: "Después del ajuste",
   maxEccentricityPrefix: "Mayor desviación de excentricidad: ",
   columnEccentricityDifference: "Diferencia respecto del centro (ΔI_ecc)",
+  columnFitParameter: "Parámetro",
+  columnFitValue: "Valor estimado",
+  columnFitStandardUncertainty: "Incertidumbre estándar",
+  columnFitApproximated: "Valor según la aproximación",
+  curveFitStated:
+    "La aproximación {equation}, ajustada por mínimos cuadrados a los {count} puntos de calibración, cada uno ponderado por el inverso del cuadrado de su incertidumbre estándar, vale para {x} de {low} a {high}.",
+  curveFitResiduals:
+    "La aproximación {equation}, ajustada por mínimos cuadrados a los {count} puntos de calibración, con la incertidumbre estimada a partir de la dispersión de los puntos en torno a la curva ({dof} grados de libertad), vale para {x} de {low} a {high}.",
+  curveFitCoverage:
+    "La incertidumbre expandida del valor aproximado en cada punto es U = k·u, con k = {k}, para una probabilidad de cobertura de aproximadamente el {percent} %; no incluye la incertidumbre de la lectura en la que se usa la aproximación.",
+  curveFitShared:
+    "Los puntos de calibración comparten {quantities}, que representan hasta el {share} % de la varianza de un punto; el ajuste toma los puntos como independientes, por lo que las incertidumbres de la aproximación no incluyen esa correlación.",
   eccentricityDiagramLabel: "Posición del indicador",
   positionFallback: "Posición {n}",
 

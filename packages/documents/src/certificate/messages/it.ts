@@ -86,6 +86,18 @@ export const it: CertificateMessages = {
   columnAfterAdjustment: "Dopo la regolazione",
   maxEccentricityPrefix: "Massimo scostamento di eccentricità: ",
   columnEccentricityDifference: "Differenza dal centro (ΔI_ecc)",
+  columnFitParameter: "Parametro",
+  columnFitValue: "Valore",
+  columnFitStandardUncertainty: "Incertezza tipo",
+  columnFitApproximated: "Valore approssimato",
+  curveFitStated:
+    "L’approssimazione {equation}, adattata con i minimi quadrati ai {count} punti di taratura, ciascuno pesato con l’inverso del quadrato della sua incertezza tipo, vale per {x} da {low} a {high}.",
+  curveFitResiduals:
+    "L’approssimazione {equation}, adattata con i minimi quadrati ai {count} punti di taratura, con l’incertezza stimata dalla dispersione dei punti attorno alla curva ({dof} gradi di libertà), vale per {x} da {low} a {high}.",
+  curveFitCoverage:
+    "L’incertezza estesa del valore approssimato in ciascun punto è U = k·u, con k = {k}, per una probabilità di copertura di circa il {percent} %; non include l’incertezza della lettura in cui l’approssimazione è usata.",
+  curveFitShared:
+    "I punti di taratura condividono {quantities}, che contano fino al {share} % della varianza di un punto; l’adattamento prende i punti come indipendenti, quindi le incertezze dell’approssimazione non includono questa correlazione.",
   eccentricityDiagramLabel: "Posizione dell’indicatore",
   positionFallback: "Posizione {n}",
 

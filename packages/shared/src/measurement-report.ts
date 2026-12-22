@@ -730,3 +730,144 @@ export function recordedJointResults(
     ];
   });
 }
+
+export type RecordedFitPoint = {
+  row: number;
+  x: string;
+  y: string;
+  standardUncertainty: string | null;
+  sharedVariance: string | null;
+};
+
+export type RecordedFitPrediction = {
+  x: string;
+  value: string;
+  standardUncertainty: string;
+  coverageFactor: string | null;
+  expandedUncertainty: string | null;
+  atPoint: boolean;
+};
+
+export type RecordedFitResult = {
+  key: string;
+  inputFingerprint: string | null;
+  resultFingerprint: string | null;
+  points: RecordedFitPoint[];
+  parameters: { power: number; value: string; standardUncertainty: string }[];
+  correlation: (string | null)[][];
+  degreesOfFreedom: string | null;
+  residualDegreesOfFreedom: string | null;
+  residualSumOfSquares: string | null;
+  residualStandardDeviation: string | null;
+  consistent: boolean | null;
+  predictions: RecordedFitPrediction[];
+  range: { low: string; high: string } | null;
+};
+
+function recordedFitPoint(entry: unknown): RecordedFitPoint[] {
+  if (!isRecord(entry) || typeof entry.row !== "number") return [];
+  const x = textOf(entry.x);
+  const y = textOf(entry.y);
+  if (x === null || y === null) return [];
+  return [
+    {
+      row: entry.row,
+      x,
+      y,
+      standardUncertainty: textOf(entry.standardUncertainty),
+      sharedVariance: textOf(entry.sharedVariance),
+    },
+  ];
+}
+
+function recordedFitPrediction(entry: unknown): RecordedFitPrediction[] {
+  if (!isRecord(entry)) return [];
+  const x = textOf(entry.x);
+  const value = textOf(entry.value);
+  const standardUncertainty = textOf(entry.standardUncertainty);
+  if (x === null || value === null || standardUncertainty === null) return [];
+  return [
+    {
+      x,
+      value,
+      standardUncertainty,
+      coverageFactor: textOf(entry.coverageFactor),
+      expandedUncertainty: textOf(entry.expandedUncertainty),
+      atPoint: entry.atPoint === true,
+    },
+  ];
+}
+
+export function recordedFitResults(
+  results: Readonly<Record<string, unknown>> | null | undefined,
+): RecordedFitResult[] {
+  const envelope = results?.[RECORDED_EXECUTION_KEY];
+  const entries = isRecord(envelope) ? envelope.fitResults : undefined;
+  if (!Array.isArray(entries)) return [];
+  return entries.flatMap((entry: unknown) => {
+    if (!isRecord(entry) || typeof entry.key !== "string") return [];
+    const range = isRecord(entry.range) ? entry.range : null;
+    const low = range ? textOf(range.low) : null;
+    const high = range ? textOf(range.high) : null;
+    return [
+      {
+        key: entry.key,
+        inputFingerprint: textOf(entry.inputFingerprint),
+        resultFingerprint: textOf(entry.resultFingerprint),
+        points: Array.isArray(entry.points)
+          ? entry.points.flatMap(recordedFitPoint)
+          : [],
+        parameters: Array.isArray(entry.parameters)
+          ? entry.parameters.flatMap((parameter: unknown) => {
+              if (!isRecord(parameter)) return [];
+              const value = textOf(parameter.value);
+              const standardUncertainty = textOf(parameter.standardUncertainty);
+              return typeof parameter.power === "number" &&
+                value !== null &&
+                standardUncertainty !== null
+                ? [{ power: parameter.power, value, standardUncertainty }]
+                : [];
+            })
+          : [],
+        correlation: textMatrix(entry.correlation) ?? [],
+        degreesOfFreedom: textOf(entry.degreesOfFreedom),
+        residualDegreesOfFreedom: textOf(entry.residualDegreesOfFreedom),
+        residualSumOfSquares: textOf(entry.residualSumOfSquares),
+        residualStandardDeviation: textOf(entry.residualStandardDeviation),
+        consistent:
+          typeof entry.consistent === "boolean" ? entry.consistent : null,
+        predictions: Array.isArray(entry.predictions)
+          ? entry.predictions.flatMap(recordedFitPrediction)
+          : [],
+        range: low !== null && high !== null ? { low, high } : null,
+      },
+    ];
+  });
+}
+
+const SUBSCRIPTS = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
+const SUPERSCRIPTS = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"];
+
+function digits(value: number, glyphs: readonly string[]): string {
+  return [...String(value)]
+    .map((digit) => glyphs[Number(digit)] ?? digit)
+    .join("");
+}
+
+export function curveFitParameterSymbol(power: number): string {
+  return `a${digits(power, SUBSCRIPTS)}`;
+}
+
+export function curveFitEquation(
+  powers: readonly number[],
+  center: string | null,
+): string {
+  const variable = center === null ? "x" : `(x − ${center})`;
+  const terms = powers.map((power) => {
+    const symbol = curveFitParameterSymbol(power);
+    if (power === 0) return symbol;
+    if (power === 1) return `${symbol}·${variable}`;
+    return `${symbol}·${variable}${digits(power, SUPERSCRIPTS)}`;
+  });
+  return `f(x) = ${terms.join(" + ")}`;
+}

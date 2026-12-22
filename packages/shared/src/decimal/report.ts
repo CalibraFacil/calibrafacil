@@ -298,6 +298,37 @@ export function formatCombinedUncertainty(
   return written(rounded, Math.max(0, -exponent));
 }
 
+export function roundParameterForReport(
+  value: unknown,
+  standardUncertainty: unknown,
+): { value: string; standardUncertainty: string } | null {
+  const exact = readReportValue(value);
+  const uncertainty = readReportValue(standardUncertainty);
+  if (exact === null || uncertainty === null) return null;
+  const formatted = formatCombinedUncertainty(uncertainty);
+  if (formatted === null) return null;
+  if (isZeroDecimal(uncertainty)) {
+    return {
+      value: formatNaturalValue(exact) ?? "",
+      standardUncertainty: formatted,
+    };
+  }
+  const digits = COMBINED_UNCERTAINTY_SIGNIFICANT_DIGITS;
+  const rounded = roundToSignificantDigits(
+    absoluteDecimal(uncertainty),
+    digits,
+    REPORT_ROUNDING,
+  );
+  const exponent = leadingDigitExponent(rounded) - (digits - 1);
+  return {
+    value: written(
+      roundToExponent(exact, exponent, REPORT_ROUNDING),
+      Math.max(0, -exponent),
+    ),
+    standardUncertainty: formatted,
+  };
+}
+
 export const COVERAGE_FACTOR_REPORT_DECIMALS = 2;
 
 export function reportedCoverageFactorText(
