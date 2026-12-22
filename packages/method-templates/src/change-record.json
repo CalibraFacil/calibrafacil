@@ -76,7 +76,7 @@
         "templateVersion": 7,
         "scenario": "ponto_2kN_cg4_anexo_b",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "672cec25d",
         "figures": {
           "value": "8.8",
           "u_c": "5.336078460192778437266097639750463",
@@ -148,7 +148,7 @@
         "templateVersion": 6,
         "scenario": "ponto_1500rpm",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "a8105ee39",
         "figures": {
           "value": "2",
           "u_c": "0.8164965809277260327324280249019638",
@@ -162,7 +162,7 @@
         "templateVersion": 7,
         "scenario": "ponto_1500rpm",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "672cec25d",
         "figures": {
           "value": "2",
           "u_c": "0.8164965809277260327324280249019638",
@@ -234,7 +234,7 @@
         "templateVersion": 7,
         "scenario": "ponto_10V",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "672cec25d",
         "figures": {
           "value": "0.002",
           "u_c": "0.002581988897471611256786176933188266",
@@ -306,7 +306,7 @@
         "templateVersion": 6,
         "scenario": "balao_1000mL_cg19",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "672cec25d",
         "figures": {
           "value": "999.622438380493869167410221917849",
           "u_c": "0.01687621220557532514893764856730781",
@@ -320,7 +320,7 @@
         "templateVersion": 7,
         "scenario": "pipeta_10mL_tres_enchimentos",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "a68f13aee",
         "figures": {
           "value": "10.00000148525736077421238069536939",
           "u_c": "0.004044755141524384214699732936493929",
@@ -406,7 +406,7 @@
         "templateVersion": 5,
         "scenario": "camara_80ur_dkd_r_5_8",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "b5bd42526",
         "figures": {
           "value": "0.61619827620631910108429853227786",
           "u_c": "0.8394578025143125355558834709992533",
@@ -506,7 +506,7 @@
         "templateVersion": 9,
         "scenario": "ponto_100g_h1",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "c438a040e, a8105ee39",
         "figures": {
           "value": "0.0007",
           "u_c": "0.0009001344566230758394675742188630193",
@@ -520,7 +520,7 @@
         "templateVersion": 10,
         "scenario": "ponto_100g_h1",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "a8105ee39",
         "figures": {
           "value": "0.0007",
           "u_c": "0.0009001378357415342716837695513886242",
@@ -534,7 +534,7 @@
         "templateVersion": 11,
         "scenario": "ponto_100g_h1",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "672cec25d",
         "figures": {
           "value": "0.0007",
           "u_c": "0.0009001378357415342716837695513886242",
@@ -548,7 +548,7 @@
         "templateVersion": 12,
         "scenario": "ponto_100g_h1",
         "engine": "1.3.0",
-        "commit": "(this commit)",
+        "commit": "193f769cd",
         "figures": {
           "value": "0.0007",
           "u_c": "0.0009001378357415342716837695513886242",
