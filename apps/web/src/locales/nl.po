@@ -7091,8 +7091,8 @@ msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t
 msgstr "De formules lezen de gedeclareerde dekking niet: gebruik student_t_inverse_2t(1 - coverage_probability, ν), of coverage_factor als de factor vastligt."
 
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
-msgid "As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste toma os pontos como independentes; o certificado diz quanto da variância de cada ponto vem delas."
-msgstr "De grootheden van het model die alle punten gemeen hebben, zoals de referentienormaal. De aanpassing neemt de punten als onafhankelijk; het certificaat zegt hoeveel van de variantie van elk punt van hen komt."
+msgid "As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta a variância que vem delas como totalmente correlacionada entre os pontos; o certificado diz quanto da variância de cada ponto vem delas."
+msgstr "De grootheden van het model die alle punten gemeen hebben, zoals het referentienormaal. De aanpassing weegt de punten als onafhankelijk, en de onzekerheden van de curve tellen de variantie die ervan komt opnieuw op als volledig gecorreleerd tussen de punten; het certificaat zegt hoeveel van de variantie van elk punt ervan komt."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
@@ -7400,8 +7400,8 @@ msgid "até {maxText} {unit}"
 msgstr "tot {maxText} {unit}"
 
 #: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Até {share} % da variância de um ponto vem das influências que os pontos partilham, que o ajuste toma como independentes: as incertezas da curva não incluem essa correlação."
-msgstr "Tot {share} % van de variantie van een punt komt van de invloeden die de punten delen, die de aanpassing als onafhankelijk neemt: de onzekerheden van de curve omvatten die correlatie niet."
+msgid "Até {share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta essa parte como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá."
+msgstr "Tot {share} % van de variantie van een punt komt van de invloeden die de punten delen. De aanpassing weegt de punten als onafhankelijk, en de onzekerheden van de curve tellen dat deel opnieuw op als volledig gecorreleerd tussen de punten, zonder de verkleining die de aanpassing het geeft."
 
 #: apps/web/src/features/settings/accredited-scope-forms.ts
 msgid "até {untilText}"

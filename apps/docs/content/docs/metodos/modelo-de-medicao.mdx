@@ -216,9 +216,17 @@ curva não é feita, e o certificado não a traz.
 
 Os pontos de uma calibração partilham influências, o padrão sobretudo: a cg-18 (C2.2-3b) as toma como
 totalmente correlacionadas, e só admite ignorá-las quando a incerteza da indicação domina (C2.2-3d). O
-ajuste do motor toma os pontos como independentes, como a própria H1.4/A faz. Por isso a revisão e o
-certificado dizem quanto da variância de cada ponto vem das influências partilhadas (no exemplo, até
-87 %) e que as incertezas da curva não incluem essa correlação. Uma curva declarada cujo teste
+ajuste do motor pondera os pontos como independentes, como a própria H1.4/A faz, e o método depois
+soma de volta a parte partilhada, totalmente correlacionada como a C2.2-3b a toma: com $\mathbf{s}$ as
+incertezas-padrão partilhadas dos pontos e $P$ os pesos do ajuste, $\mathbf{g} = U(\hat{a}) X^{T} P
+\mathbf{s}$, e a covariância declarada dos parâmetros é $U(\hat{a}) + \mathbf{g}\mathbf{g}^{T}$; a
+aproximação em $x$ soma $(\mathbf{r}(x)^{T}\mathbf{g})^{2}$ à sua variância. A covariância exata da
+estimativa ponderada também subtrairia a variância partilhada que os pesos tomaram como
+independente; deixá-la de fora mantém as incertezas do lado seguro. No exemplo H1, $u(a_1)$ passa de
+$1{,}2426 \times 10^{-6}$ para $2{,}4255 \times 10^{-6}$, e em 100 g o $U$ da aproximação é
+0,000485 g, ao lado dos 0,00050 g do próprio ponto (o ajuste independente sozinho dava 0,00025 g). A
+revisão e o certificado dizem quanto da variância de cada ponto vem das influências partilhadas (no
+exemplo, até 87 %) e que as incertezas a somam de volta. Uma curva declarada cujo teste
 qui-quadrado falha não é impressa: o certificado é recusado até o método ou as incertezas serem
 revistos.
 

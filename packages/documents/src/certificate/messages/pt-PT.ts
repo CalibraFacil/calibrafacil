@@ -97,7 +97,7 @@ export const ptPT: CertificateMessages = {
   curveFitCoverage:
     "A incerteza expandida do valor aproximado em cada ponto é U = k·u, com k = {k}, para uma probabilidade de expansão de aproximadamente {percent} %; não inclui a incerteza da leitura em que a aproximação é usada.",
   curveFitShared:
-    "Os pontos de calibração partilham {quantities}, que representam até {share} % da variância de um ponto; o ajuste toma os pontos como independentes, pelo que as incertezas da aproximação não incluem essa correlação.",
+    "Os pontos de calibração partilham {quantities}, que representam até {share} % da variância de um ponto; o ajuste pondera os pontos como independentes, e as incertezas da aproximação voltam a somar essa parte partilhada como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá, pelo que não ficam subestimadas.",
   eccentricityDiagramLabel: "Posição do indicador",
   positionFallback: "Posição {n}",
 

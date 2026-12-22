@@ -220,9 +220,17 @@ point the curve is not made, and the certificate does not show it.
 
 The points of one calibration share influences, above all the standard: cg-18 (C2.2-3b) takes them as
 fully correlated, and admits ignoring them only where the indication's uncertainty dominates
-(C2.2-3d). The engine's fit takes the points as independent, as H1.4/A itself does. So the review and
-the certificate say how much of each point's variance comes from the shared influences (up to 87 % in
-the example) and that the curve's uncertainties do not include that correlation. A declared curve
+(C2.2-3d). The engine's fit weights the points as independent, as H1.4/A itself does, and the
+method then adds the shared part back, fully correlated as C2.2-3b takes it: with $\mathbf{s}$ the
+shared standard uncertainties of the points and $P$ the fit's weights, $\mathbf{g} = U(\hat{a})
+X^{T} P \mathbf{s}$, and the stated covariance of the parameters is $U(\hat{a}) + \mathbf{g}
+\mathbf{g}^{T}$, so the approximation at $x$ adds $(\mathbf{r}(x)^{T}\mathbf{g})^{2}$ to its variance. The
+exact covariance of the weighted estimate would also subtract the shared variance the weights took as
+independent; leaving that out keeps the uncertainties on the safe side. In the H1 example $u(a_1)$
+goes from $1.2426 \times 10^{-6}$ to $2.4255 \times 10^{-6}$, and at 100 g the approximation's
+$U$ is 0.000485 g beside the point's own 0.00050 g (the independent fit alone gave 0.00025 g). The
+review and the certificate say how much of each point's variance comes from the shared influences
+(up to 87 % in the example) and that the uncertainties add it back. A declared curve
 whose chi-squared test fails is not printed: the certificate is refused until the method or the
 uncertainties are revised.
 

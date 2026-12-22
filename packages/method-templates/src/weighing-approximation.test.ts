@@ -44,13 +44,22 @@ describe("the weighing template's approximation of the error of indication by a 
     expect(fit?.range).toEqual({ low: "50.0004", high: "220.0014" });
   });
 
-  it("states u(a1) from each point's unrounded u(E): 1,2426 × 10⁻⁶ where the guide prints 1,242 × 10⁻⁶ from the u(E) its table prints to three digits", () => {
+  it("the fit with independent weights gives u(a1) = 1,2426 × 10⁻⁶ (the guide prints 1,242 × 10⁻⁶ from its three-digit u(E)); the shared reference masses, fully correlated as C2.2-3b takes them, add g = 2,083 × 10⁻⁶ and the stated u(a1) is 2,4255 × 10⁻⁶", () => {
     const [a1] = fit?.parameters ?? [];
     expect(
-      roundsToWrittenFigure(a1?.standardUncertainty ?? "", "0.0000012426"),
+      roundsToWrittenFigure(a1?.fitStandardUncertainty ?? "", "0.0000012426"),
     ).toBe(true);
     expect(
-      roundsToWrittenFigure(fit?.covariance[0]?.[0] ?? "", "1.5440E-12"),
+      roundsToWrittenFigure(fit?.fitCovariance?.[0]?.[0] ?? "", "1.5440E-12"),
+    ).toBe(true);
+    expect(
+      roundsToWrittenFigure(fit?.sharedSensitivity?.[0] ?? "", "0.000002083"),
+    ).toBe(true);
+    expect(
+      roundsToWrittenFigure(a1?.standardUncertainty ?? "", "0.0000024255"),
+    ).toBe(true);
+    expect(
+      roundsToWrittenFigure(fit?.covariance[0]?.[0] ?? "", "5.8828E-12"),
     ).toBe(true);
     expect(
       fit?.points.map((point) =>
@@ -72,7 +81,7 @@ describe("the weighing template's approximation of the error of indication by a 
     ).toEqual(["0.42", "0.70", "0.81", "0.87"]);
   });
 
-  it("evaluates the approximated error and its expanded uncertainty at each calibration point", () => {
+  it("evaluates the approximated error at each calibration point, its uncertainty with the shared part added back: at 100 g U = 0,000485 g beside the point's own U(E) = 0,00050 g, where the fit with independent weights alone gave 0,00025 g", () => {
     expect(fit?.predictions.map((prediction) => prediction.atPoint)).toEqual([
       true,
       true,
@@ -82,7 +91,13 @@ describe("the weighing template's approximation of the error of indication by a 
     const at100 = fit?.predictions[1];
     expect(roundsToWrittenFigure(at100?.value ?? "", "0.000671")).toBe(true);
     expect(
-      roundsToWrittenFigure(at100?.standardUncertainty ?? "", "0.000124"),
+      roundsToWrittenFigure(at100?.fitStandardUncertainty ?? "", "0.000124"),
+    ).toBe(true);
+    expect(
+      roundsToWrittenFigure(at100?.standardUncertainty ?? "", "0.000243"),
+    ).toBe(true);
+    expect(
+      roundsToWrittenFigure(at100?.expandedUncertainty ?? "", "0.000485"),
     ).toBe(true);
   });
 

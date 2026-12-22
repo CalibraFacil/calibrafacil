@@ -97,7 +97,7 @@ export const de: CertificateMessages = {
   curveFitCoverage:
     "Die erweiterte Unsicherheit des angenäherten Werts an jedem Punkt ist U = k·u mit k = {k} für eine Überdeckungswahrscheinlichkeit von etwa {percent} %; sie enthält nicht die Unsicherheit der Ablesung, bei der die Näherung verwendet wird.",
   curveFitShared:
-    "Die Kalibrierpunkte teilen {quantities}, die bis zu {share} % der Varianz eines Punktes ausmachen; die Anpassung nimmt die Punkte als unabhängig, daher enthalten die Unsicherheiten der Näherung diese Korrelation nicht.",
+    "Die Kalibrierpunkte teilen {quantities}, die bis zu {share} % der Varianz eines Punktes ausmachen; die Ausgleichsrechnung gewichtet die Punkte als unabhängig, und die Unsicherheiten der Näherung fügen diesen gemeinsamen Anteil als zwischen den Punkten vollständig korreliert wieder hinzu, ohne die Verringerung, die die Ausgleichsrechnung ihm gibt, sodass sie nicht zu klein angegeben sind.",
   eccentricityDiagramLabel: "Position des Anzeigegeräts",
   positionFallback: "Position {n}",
 

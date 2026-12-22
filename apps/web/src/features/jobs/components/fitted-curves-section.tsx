@@ -192,7 +192,7 @@ export function FittedCurve({ curve }: { curve: FittedCurveView }) {
           {t`Vale de ${low} a ${high}.`} {uncertaintyText(curve)}
           {share === null
             ? null
-            : ` ${t`Até ${share} % da variância de um ponto vem das influências que os pontos partilham, que o ajuste toma como independentes: as incertezas da curva não incluem essa correlação.`}`}
+            : ` ${t`Até ${share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta essa parte como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá.`}`}
         </p>
       </div>
       <CurveChart curve={curve} />

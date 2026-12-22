@@ -97,7 +97,7 @@ export const nl: CertificateMessages = {
   curveFitCoverage:
     "De uitgebreide onzekerheid van de benaderde waarde in elk punt is U = k·u, met k = {k}, voor een dekkingswaarschijnlijkheid van ongeveer {percent} %; ze omvat niet de onzekerheid van de aflezing waarbij de benadering wordt gebruikt.",
   curveFitShared:
-    "De kalibratiepunten delen {quantities}, die tot {share} % van de variantie van een punt uitmaken; de aanpassing neemt de punten als onafhankelijk, zodat de onzekerheden van de benadering die correlatie niet omvatten.",
+    "De kalibratiepunten delen {quantities}, die tot {share} % van de variantie van een punt uitmaken; de aanpassing weegt de punten als onafhankelijk, en de onzekerheden van de benadering tellen dat gedeelde deel opnieuw op als volledig gecorreleerd tussen de punten, zonder de verkleining die de aanpassing het geeft, zodat ze niet te klein zijn.",
   eccentricityDiagramLabel: "Positie van de aanwijsinrichting",
   positionFallback: "Positie {n}",
 

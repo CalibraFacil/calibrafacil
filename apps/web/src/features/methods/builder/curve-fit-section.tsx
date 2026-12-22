@@ -420,7 +420,7 @@ export function CurveFitSection({
             {yModel && yModel.quantities.length > 0 ? (
               <Field
                 label={t`Influências que os pontos partilham`}
-                description={t`As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste toma os pontos como independentes; o certificado diz quanto da variância de cada ponto vem delas.`}
+                description={t`As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta a variância que vem delas como totalmente correlacionada entre os pontos; o certificado diz quanto da variância de cada ponto vem delas.`}
               >
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                   {yModel.quantities.map((quantity) => (

@@ -97,7 +97,7 @@ export const pl: CertificateMessages = {
   curveFitCoverage:
     "Niepewność rozszerzona wartości przybliżonej w każdym punkcie wynosi U = k·u, przy k = {k}, dla prawdopodobieństwa rozszerzenia około {percent} %; nie obejmuje niepewności odczytu, przy którym przybliżenie jest stosowane.",
   curveFitShared:
-    "Punkty wzorcowania mają wspólne {quantities}, odpowiadające za do {share} % wariancji punktu; dopasowanie traktuje punkty jako niezależne, więc niepewności przybliżenia nie obejmują tej korelacji.",
+    "Punkty wzorcowania mają wspólne {quantities}, które stanowią do {share} % wariancji punktu; dopasowanie waży punkty jako niezależne, a niepewności przybliżenia dodają tę wspólną część z powrotem jako w pełni skorelowaną między punktami, bez zmniejszenia, które nadaje jej dopasowanie, tak że nie są zaniżone.",
   eccentricityDiagramLabel: "Położenie urządzenia wskazującego",
   positionFallback: "Położenie {n}",
 

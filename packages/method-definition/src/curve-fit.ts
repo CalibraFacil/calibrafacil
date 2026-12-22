@@ -16,6 +16,10 @@ import {
 import { decimalOf } from "./decimal";
 import { errorDiagnostic, warningDiagnostic } from "./diagnostics";
 import { engineFailureOf, type MethodEngine } from "./engine";
+import {
+  sharedCorrelationApplies,
+  withSharedCorrelation,
+} from "./curve-fit-shared";
 import { rowName, type PlanEvaluation } from "./evaluation";
 import type { EvaluationValues } from "./inputs";
 import type {
@@ -543,7 +547,20 @@ export function evaluateCurveFits(
       );
       continue;
     }
-    const result = fitResultOf(fit, points, merged);
+    const own = fitResultOf(fit, points, merged);
+    const result = sharedCorrelationApplies(fit, own)
+      ? withSharedCorrelation(engine, fit, own, calls)
+      : own;
+    if (result === null) {
+      diagnostics.push(
+        errorDiagnostic(
+          "CURVE_FIT_FAILED",
+          `The fit ${fit.key} could not add back the variance its points share`,
+          path,
+        ),
+      );
+      continue;
+    }
     if (result.consistent === false) {
       diagnostics.push(
         warningDiagnostic(

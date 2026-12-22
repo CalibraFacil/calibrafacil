@@ -97,7 +97,7 @@ export const es: CertificateMessages = {
   curveFitCoverage:
     "La incertidumbre expandida del valor aproximado en cada punto es U = k·u, con k = {k}, para una probabilidad de cobertura de aproximadamente el {percent} %; no incluye la incertidumbre de la lectura en la que se usa la aproximación.",
   curveFitShared:
-    "Los puntos de calibración comparten {quantities}, que representan hasta el {share} % de la varianza de un punto; el ajuste toma los puntos como independientes, por lo que las incertidumbres de la aproximación no incluyen esa correlación.",
+    "Los puntos de calibración comparten {quantities}, que representan hasta el {share} % de la varianza de un punto; el ajuste pondera los puntos como independientes, y las incertidumbres de la aproximación vuelven a sumar esa parte compartida como totalmente correlacionada entre los puntos, sin la reducción que el ajuste le da, de modo que no quedan subestimadas.",
   eccentricityDiagramLabel: "Posición del indicador",
   positionFallback: "Posición {n}",
 

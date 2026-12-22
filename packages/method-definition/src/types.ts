@@ -729,6 +729,7 @@ export type CurveFitParameterResult = {
   power: number;
   value: DecimalText;
   standardUncertainty: DecimalText;
+  fitStandardUncertainty?: DecimalText;
 };
 
 export type CurveFitPredictionResult = {
@@ -737,6 +738,8 @@ export type CurveFitPredictionResult = {
   standardUncertainty: DecimalText;
   coverageFactor?: DecimalText;
   expandedUncertainty?: DecimalText;
+  fitStandardUncertainty?: DecimalText;
+  fitExpandedUncertainty?: DecimalText;
   atPoint: boolean;
 };
 
@@ -757,6 +760,8 @@ export type CurveFitResult = {
   predictions: CurveFitPredictionResult[];
   range: { low: DecimalText; high: DecimalText };
   diagnostics: Diagnostic[];
+  fitCovariance?: DecimalText[][];
+  sharedSensitivity?: DecimalText[];
 };
 
 export type AcceptanceCriterionPreviewResult = {
