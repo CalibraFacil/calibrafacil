@@ -48,7 +48,7 @@
         "templateVersion": 6,
         "scenario": "ponto_2kN_cg4_anexo_b",
         "engine": "1.2.0",
-        "commit": "",
+        "commit": "da2913f74",
         "figures": {
           "value": "8.8",
           "u_c": "5.336078460192778437266097639750463",
@@ -238,7 +238,7 @@
         "templateVersion": 4,
         "scenario": "camara_80ur_dkd_r_5_8",
         "engine": "1.2.0",
-        "commit": "",
+        "commit": "328b21a0a",
         "figures": {
           "value": "0.61619827620631910108429853227786",
           "u_c": "0.8394578025143125355558834709992533",
