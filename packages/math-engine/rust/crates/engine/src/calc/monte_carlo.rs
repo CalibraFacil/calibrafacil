@@ -123,7 +123,7 @@ pub fn derived_seed(fingerprint: &str) -> Outcome<u64> {
 /// The groups of quantities joined by a non-zero covariance, each listed by
 /// its members' indices in budget order, the groups in the order of their
 /// first members. A quantity alone is a group of one.
-fn groups(solved: &Solved<'_>) -> Vec<Vec<usize>> {
+pub(super) fn groups(solved: &Solved<'_>) -> Vec<Vec<usize>> {
     let count = solved.symbols.len();
     let mut parent: Vec<usize> = (0..count).collect();
     let root = |parent: &[usize], mut at: usize| {
@@ -289,10 +289,7 @@ type Inputs = (Vec<InputSpec>, Vec<String>);
 
 /// The inputs of the run, in stream order (`Err(Unavailable)` as
 /// [`distribution`]).
-fn inputs(
-    solved: &Solved<'_>,
-    work: &mut Work,
-) -> Outcome<Result<Inputs, Unavailable>> {
+fn inputs(solved: &Solved<'_>, work: &mut Work) -> Outcome<Result<Inputs, Unavailable>> {
     let mut specs = Vec::new();
     let mut normal_marginals = Vec::new();
     // The covariances by pair, built once: a lookup per cell of a joint
@@ -722,6 +719,7 @@ fn binary64_holds(
             | SecondOrderError::InvalidOptions { .. }
             | SecondOrderError::TooManyInputs { .. }
             | SecondOrderError::InvalidFormula { .. }
+            | SecondOrderError::BudgetSpent
             | SecondOrderError::Internal { .. },
         ) => return Err(internal_error("calc.monteCarloCheck")),
     };

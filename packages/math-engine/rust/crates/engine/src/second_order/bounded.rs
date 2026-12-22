@@ -49,14 +49,12 @@
 //! * a function `g` of the engine's own (`elementary`): by the mean value
 //!   theorem `|g(a) - g(va)| <= ea sup |g'|` over `[va - ea, va + ea]`, with
 //!   the supremum bounded for each function in its own rule; and the computed
-//!   `g(va)` is within [`FUNCTION_ULPS`] units in its last place of the exact
-//!   `g(va)`. The engine's functions are held by their tests to one unit in
-//!   the last place of the correctly rounded result (`exp`, `log`, `sin`,
-//!   `cos`, `tan`, `asin`, `acos`, `atan`, `pow`) or two (`log10`), so to 1.5
-//!   and 2.5 units of the exact value (`binary64/elementary/tests.rs`,
-//!   `accuracy.rs`, against mpmath); four is that with a margin, as tests on
-//!   finite samples are not proofs. Four units in the last place of `r` are at
-//!   most `2^-50 |r|` in the normal range and `4 eta` below it.
+//!   `g(va)` is within a proved distance of the exact `g(va)`, certified for
+//!   that call by the exact layer (`certify.rs`). Every value of a function
+//!   that a rule reads (the cosine in the slope of the sine, the logarithm in
+//!   the slope of a power) is certified the same way. Up to 1.2.0 the
+//!   distance was taken as four units in the last place, which the
+//!   functions' tests supported and did not prove.
 //!
 //! ## The bounds are computed in binary64 too
 //!
@@ -80,6 +78,9 @@ use std::f64::consts::LOG10_E;
 
 use crate::binary64;
 
+use super::certify::{Certified, Certify};
+use super::error::Fail;
+
 /// The unit roundoff of binary64, `2^-53`.
 pub(super) const UNIT: f64 = 1.110_223_024_625_156_5e-16;
 
@@ -87,10 +88,6 @@ pub(super) const UNIT: f64 = 1.110_223_024_625_156_5e-16;
 /// the smallest subnormal number, `2^-1071` (half of one for the value, the
 /// rest for the products that form the bound).
 pub(super) const TINY: f64 = f64::from_bits(8);
-
-/// Four units in the last place, relative: `2^-50`. The accuracy assumed of
-/// the engine's elementary functions (see the module documentation).
-pub(super) const FUNCTION_ULPS: f64 = 8.881_784_197_001_252e-16;
 
 /// The factor every bound leaves the analysis with: `1 + 2^-20` (see the
 /// module documentation).
@@ -152,12 +149,6 @@ pub(super) fn addition_error(a: f64, b: f64, sum: f64) -> f64 {
     let virtual_b = sum - a;
     let virtual_a = sum - virtual_b;
     ((a - virtual_a) + (b - virtual_b)).abs()
-}
-
-/// The bound on the error of the engine's elementary function at its own
-/// argument: four units in the last place of the result.
-fn function_error(result: f64) -> f64 {
-    FUNCTION_ULPS * result.abs() + TINY
 }
 
 /// Whether `value` is a power of two (of either sign) in the normal range:
@@ -346,78 +337,100 @@ impl Bounded {
 
 /// The result of a function of the engine, `value = g(argument.value)`, with
 /// `slope` a bound on `|g'|` over `[argument.value - e, argument.value + e]`
-/// (`e` the safe bound of the argument): the propagated error `slope e` plus
-/// the function's own error.
-fn function(value: f64, argument: Bounded, slope: f64) -> Bounded {
+/// (`e` the safe bound of the argument) and `own` the certified error of the
+/// call: the propagated error `slope e` plus the call's own.
+fn function(value: f64, argument: Bounded, slope: f64, own: f64) -> Bounded {
     Bounded {
         value,
-        bound: product(slope, argument.safe_bound()) + function_error(value),
+        bound: product(slope, argument.safe_bound()) + own,
     }
+}
+
+/// `|g(x)|` bounded above, from the computed `value` and its certified error.
+fn magnitude(value: f64, error: f64) -> f64 {
+    (value.abs() + error) * SAFETY + TINY
+}
+
+/// `|g(x)|` bounded below (possibly negative, which says nothing).
+fn floor_magnitude(value: f64, error: f64) -> f64 {
+    value.abs() - error * SAFETY - TINY
 }
 
 /// How much `exp` can grow over a distance `e`: `exp(e)`, bounded by
 /// `1 + 2e` for `e <= 1` (the chord of a convex function from 0 to 1 lies
-/// below `1 + 2e`, since `exp 1 < 3`).
-fn exp_growth(distance: f64) -> f64 {
+/// below `1 + 2e`, since `exp 1 < 3`), and by the certified `exp(e)` beyond.
+fn exp_growth(distance: f64, certify: &mut dyn Certify) -> Result<f64, Fail> {
     if distance <= 1.0 {
-        1.0 + 2.0 * distance
+        Ok(1.0 + 2.0 * distance)
     } else {
-        binary64::exp(distance) * (1.0 + FUNCTION_ULPS) * SAFETY
+        let value = binary64::exp(distance);
+        let error = certify.error(Certified::Exp, [distance, 0.0], value)?;
+        Ok(magnitude(value, error) * SAFETY)
     }
 }
 
 /// `exp`: `sup exp' = exp(va + e) <= exp(va) exp(e)`, and `exp(va)` is within
-/// four units of the computed value.
-pub(super) fn exp(argument: Bounded) -> Bounded {
+/// its certified error of the computed value.
+pub(super) fn exp(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
     let value = binary64::exp(argument.value);
-    let slope = (value.abs() * (1.0 + FUNCTION_ULPS) + TINY) * exp_growth(argument.safe_bound());
-    function(value, argument, slope)
+    let own = certify.error(Certified::Exp, [argument.value, 0.0], value)?;
+    let slope = magnitude(value, own) * exp_growth(argument.safe_bound(), certify)?;
+    Ok(function(value, argument, slope, own))
 }
 
 /// `ln` (argument above zero): `sup |ln'| = 1 / (va - e)`.
-pub(super) fn log(argument: Bounded) -> Bounded {
+pub(super) fn log(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
     let value = binary64::log(argument.value);
+    let own = certify.error(Certified::Log, [argument.value, 0.0], value)?;
     let low = argument.value - argument.safe_bound();
     let slope = if low > 0.0 { 1.0 / low } else { f64::INFINITY };
-    function(value, argument, slope)
+    Ok(function(value, argument, slope, own))
 }
 
 /// `log10` (argument above zero): the slope of `ln` times `log10 e`.
-pub(super) fn log10(argument: Bounded) -> Bounded {
+pub(super) fn log10(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
     let value = binary64::log10(argument.value);
+    let own = certify.error(Certified::Log10, [argument.value, 0.0], value)?;
     let low = argument.value - argument.safe_bound();
     let slope = if low > 0.0 {
         LOG10_E * SAFETY / low
     } else {
         f64::INFINITY
     };
-    function(value, argument, slope)
+    Ok(function(value, argument, slope, own))
 }
 
 /// `sin`: `|sin'| = |cos|`, which is 1-Lipschitz and at most one, so its
 /// supremum is at most `min(1, |cos va| + e)`.
-pub(super) fn sin(argument: Bounded) -> Bounded {
+pub(super) fn sin(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
     let value = binary64::sin(argument.value);
-    let cosine = binary64::cos(argument.value).abs() * (1.0 + FUNCTION_ULPS) + TINY;
-    let slope = binary64::min(1.0, cosine + argument.safe_bound());
-    function(value, argument, slope)
+    let own = certify.error(Certified::Sin, [argument.value, 0.0], value)?;
+    let cosine = binary64::cos(argument.value);
+    let cosine_error = certify.error(Certified::Cos, [argument.value, 0.0], cosine)?;
+    let slope = binary64::min(1.0, magnitude(cosine, cosine_error) + argument.safe_bound());
+    Ok(function(value, argument, slope, own))
 }
 
 /// `cos`: as `sin` with the roles exchanged.
-pub(super) fn cos(argument: Bounded) -> Bounded {
+pub(super) fn cos(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
     let value = binary64::cos(argument.value);
-    let sine = binary64::sin(argument.value).abs() * (1.0 + FUNCTION_ULPS) + TINY;
-    let slope = binary64::min(1.0, sine + argument.safe_bound());
-    function(value, argument, slope)
+    let own = certify.error(Certified::Cos, [argument.value, 0.0], value)?;
+    let sine = binary64::sin(argument.value);
+    let sine_error = certify.error(Certified::Sin, [argument.value, 0.0], sine)?;
+    let slope = binary64::min(1.0, magnitude(sine, sine_error) + argument.safe_bound());
+    Ok(function(value, argument, slope, own))
 }
 
 /// `tan`: `tan a - tan va = sin(a - va) / (cos a cos va)`, with
 /// `|sin(a - va)| <= e` and `|cos a| >= |cos va| - e`; the slope is then
 /// `1 / (c (c - e))` with `c` a lower bound on `|cos va|`, infinite when the
 /// interval may hold a pole.
-pub(super) fn tan(argument: Bounded) -> Bounded {
+pub(super) fn tan(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
     let value = binary64::tan(argument.value);
-    let cosine = binary64::cos(argument.value).abs() * (1.0 - FUNCTION_ULPS) - TINY;
+    let own = certify.error(Certified::Tan, [argument.value, 0.0], value)?;
+    let computed_cosine = binary64::cos(argument.value);
+    let cosine_error = certify.error(Certified::Cos, [argument.value, 0.0], computed_cosine)?;
+    let cosine = floor_magnitude(computed_cosine, cosine_error);
     let error = argument.safe_bound();
     let low = cosine - error;
     let slope = if cosine > 0.0 && low > 0.0 {
@@ -425,7 +438,7 @@ pub(super) fn tan(argument: Bounded) -> Bounded {
     } else {
         f64::INFINITY
     };
-    function(value, argument, slope)
+    Ok(function(value, argument, slope, own))
 }
 
 /// The supremum of `1 / sqrt(1 - x^2)` over `|x| <= |va| + e`, the slope of
@@ -444,30 +457,27 @@ fn inverse_sine_slope(argument: Bounded) -> f64 {
 }
 
 /// `asin` (argument in `[-1, 1]`).
-pub(super) fn asin(argument: Bounded) -> Bounded {
-    function(
-        binary64::asin(argument.value),
-        argument,
-        inverse_sine_slope(argument),
-    )
+pub(super) fn asin(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
+    let value = binary64::asin(argument.value);
+    let own = certify.error(Certified::Asin, [argument.value, 0.0], value)?;
+    Ok(function(value, argument, inverse_sine_slope(argument), own))
 }
 
 /// `acos` (argument in `[-1, 1]`).
-pub(super) fn acos(argument: Bounded) -> Bounded {
-    function(
-        binary64::acos(argument.value),
-        argument,
-        inverse_sine_slope(argument),
-    )
+pub(super) fn acos(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
+    let value = binary64::acos(argument.value);
+    let own = certify.error(Certified::Acos, [argument.value, 0.0], value)?;
+    Ok(function(value, argument, inverse_sine_slope(argument), own))
 }
 
 /// `atan`: `|atan'| = 1 / (1 + x^2) <= 1 / (1 + m^2)`, `m` the least `|x|` of
 /// the interval.
-pub(super) fn atan(argument: Bounded) -> Bounded {
+pub(super) fn atan(argument: Bounded, certify: &mut dyn Certify) -> Result<Bounded, Fail> {
     let value = binary64::atan(argument.value);
+    let own = certify.error(Certified::Atan, [argument.value, 0.0], value)?;
     let least = binary64::max(argument.value.abs() - argument.safe_bound(), 0.0);
     let slope = binary64::min(1.0, 1.0 / (1.0 + least * least));
-    function(value, argument, slope)
+    Ok(function(value, argument, slope, own))
 }
 
 /// `base ^ exponent` by the engine's `pow`, the computed `value`, with both
@@ -486,12 +496,17 @@ pub(super) fn atan(argument: Bounded) -> Bounded {
 /// positive: `|x^y - vx^vy| <= |x|^y + |vx|^vy <= 2 (|vx| + e_x)^y` when the
 /// exponent is exact, nothing otherwise. A base that is exactly zero gives
 /// exactly zero for an exponent known to be positive. An exponent that is
-/// exactly zero gives exactly one, whatever the base.
-pub(super) fn power(value: f64, base: Bounded, exponent: Bounded) -> Bounded {
+/// exactly zero gives exactly one, whatever the base. The call's own error,
+/// and every logarithm and power the rule reads, are certified.
+pub(super) fn power(
+    value: f64,
+    base: Bounded,
+    exponent: Bounded,
+    certify: &mut dyn Certify,
+) -> Result<Bounded, Fail> {
     if exponent.is_exact_zero() {
-        return Bounded::exact(value);
+        return Ok(Bounded::exact(value));
     }
-    let own = function_error(value);
     let base_error = base.safe_bound();
     let exponent_error = exponent.safe_bound();
     if base.value == 0.0 && base_error == 0.0 {
@@ -500,17 +515,18 @@ pub(super) fn power(value: f64, base: Bounded, exponent: Bounded) -> Bounded {
         } else {
             f64::INFINITY
         };
-        return Bounded {
+        return Ok(Bounded {
             value,
             bound: known,
-        };
+        });
     }
+    let own = certify.error(Certified::Pow, [base.value, exponent.value], value)?;
     let integer = exponent.value == exponent.value.floor();
     let exponent_error = if base.value < 0.0 {
         if integer && exponent_error < 0.5 {
             0.0
         } else {
-            return Bounded::unknown(value);
+            return Ok(Bounded::unknown(value));
         }
     } else {
         exponent_error
@@ -519,23 +535,29 @@ pub(super) fn power(value: f64, base: Bounded, exponent: Bounded) -> Bounded {
     let margin = size - base_error;
     if margin > 0.0 {
         let log_slope = base_error / margin;
-        let log_size = binary64::log(size).abs() * (1.0 + FUNCTION_ULPS) + TINY + log_slope;
+        let logarithm = binary64::log(size);
+        let logarithm_error = certify.error(Certified::Log, [size, 0.0], logarithm)?;
+        let log_size = magnitude(logarithm, logarithm_error) + log_slope;
         let spread = product(exponent.value.abs(), log_slope) + product(log_size, exponent_error);
-        let magnitude = value.abs() * (1.0 + FUNCTION_ULPS) + TINY;
-        let propagated = product(product(magnitude, spread), exp_growth(spread));
-        return Bounded {
+        let propagated = product(
+            product(magnitude(value, own), spread),
+            exp_growth(spread, certify)?,
+        );
+        return Ok(Bounded {
             value,
             bound: propagated + own,
-        };
+        });
     }
     if exponent_error == 0.0 && exponent.value > 0.0 {
-        let reach = binary64::pow(size + base_error, exponent.value) * (1.0 + FUNCTION_ULPS);
-        return Bounded {
+        let reach_at = size + base_error;
+        let reach = binary64::pow(reach_at, exponent.value);
+        let reach_error = certify.error(Certified::Pow, [reach_at, exponent.value], reach)?;
+        return Ok(Bounded {
             value,
-            bound: 2.0 * reach * SAFETY + own,
-        };
+            bound: 2.0 * magnitude(reach, reach_error) * SAFETY + own,
+        });
     }
-    Bounded::unknown(value)
+    Ok(Bounded::unknown(value))
 }
 
 /// A step function of the scalar run (`floor`, `ceil`, `round`, the
@@ -573,7 +595,6 @@ mod tests {
     #[test]
     fn the_constants_are_the_powers_of_two_they_name() {
         assert_eq!(UNIT, binary64::pow2(-53));
-        assert_eq!(FUNCTION_ULPS, binary64::pow2(-50));
         assert_eq!(SAFETY, 1.0 + binary64::pow2(-20));
         assert_eq!(TINY, 8.0 * f64::from_bits(1));
     }
@@ -640,7 +661,11 @@ mod tests {
 
     #[test]
     fn the_function_bounds_hold_at_the_ends_of_the_interval() {
-        type Row = (fn(Bounded) -> Bounded, fn(f64) -> f64, f64);
+        type Row = (
+            fn(Bounded, &mut dyn Certify) -> Result<Bounded, Fail>,
+            fn(f64) -> f64,
+            f64,
+        );
         let rows: [Row; 8] = [
             (exp, binary64::exp, 3.5),
             (log, binary64::log, 0.75),
@@ -654,14 +679,24 @@ mod tests {
         for (bounded, plain, at) in rows {
             for relative in [1e-12, 1e-6, 1e-3] {
                 let error = at.abs() * relative;
-                let result = bounded(Bounded {
-                    value: at,
-                    bound: error,
-                });
+                let mut work = crate::real::Work::new(crate::real::DEFAULT_WORK_LIMIT);
+                let mut certificates = super::super::certify::ExactCertificates::new(&mut work);
+                let result = bounded(
+                    Bounded {
+                        value: at,
+                        bound: error,
+                    },
+                    &mut certificates,
+                )
+                .unwrap();
+                // `plain(end)` is itself a binary64 call, within 1.5 units in
+                // its last place of the exact value (its tests); the bound
+                // is on the exact value, so that much is allowed beside it.
                 for end in [at - error, at + error] {
                     let moved = (plain(end) - result.value).abs();
+                    let slack = 2.0 * f64::EPSILON * plain(end).abs();
                     assert!(
-                        moved <= result.bound,
+                        moved <= result.bound + slack,
                         "{at} ± {error}: moved {moved:e}, bound {:e}",
                         result.bound
                     );

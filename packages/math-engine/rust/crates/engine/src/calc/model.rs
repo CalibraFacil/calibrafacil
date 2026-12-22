@@ -16,8 +16,8 @@
 //!    `ERR_NON_DIFFERENTIABLE_MODEL`, an error of the value comes before an
 //!    error of a derivative (SPEC 4.2).
 //! 5. u_c², ν_eff, k and U (`Prepared::finish`), k from the statistics layer.
-//! 6. The second-order assessment (SPEC 6), when asked and no relationship is
-//!    declared.
+//! 6. The second-order assessment (SPEC 6), when asked; correlated inputs
+//!    are taken as jointly normal.
 //! 7. Monte Carlo (SPEC 7), when asked.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -630,12 +630,6 @@ pub fn core(
     }
     let budget = budget(&solved, work)?;
     let second_order = if !request.options.second_order {
-        None
-    } else if solved.prepared.covariances.declared > 0 {
-        diagnostics.push(Diagnostic::new(
-            DiagnosticCode::SecondOrderCorrelatedInputs,
-            Params::new().int("count", solved.prepared.covariances.declared),
-        ));
         None
     } else {
         Some(second::assess(

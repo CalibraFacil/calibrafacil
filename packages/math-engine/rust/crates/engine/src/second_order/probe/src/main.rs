@@ -62,7 +62,9 @@ fn describe(label: &str, formula: &str, inputs: &[Input], limits: &FormulaLimits
         work_limit: u64::MAX,
         ..Options::default()
     };
-    match assess(&tree, inputs, &options) {
+    let mut budget = calibra_math_engine::real::Work::new(u64::MAX);
+    let mut certificates = ExactCertificates::new(&mut budget);
+    match assess(&tree, inputs, &options, &mut certificates) {
         Err(error) => format!("{label} error {error}"),
         Ok(assessment) => {
             let outcome = match &assessment.outcome {
@@ -246,7 +248,11 @@ fn timed(name: &str, repetitions: u32) -> String {
     let start = Instant::now();
     let mut work = 0;
     for _ in 0..repetitions {
-        work = assess(&tree, &inputs, &options).unwrap().work;
+        let mut budget = calibra_math_engine::real::Work::new(u64::MAX);
+        let mut certificates = ExactCertificates::new(&mut budget);
+        work = assess(&tree, &inputs, &options, &mut certificates)
+            .unwrap()
+            .work;
     }
     let per_run = start.elapsed().as_secs_f64() / f64::from(repetitions);
     format!(

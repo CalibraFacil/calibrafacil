@@ -6,6 +6,7 @@
 )]
 
 mod bounds;
+mod correlated;
 mod coverage_rule;
 mod diagnostics;
 mod dominant;

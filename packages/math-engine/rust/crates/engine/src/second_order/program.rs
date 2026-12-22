@@ -19,16 +19,12 @@
 //! the four operations, the powers and the smooth functions by the rules of
 //! `bounded.rs`; `abs`, `min`, `max` move their result by no more than their
 //! arguments move; `floor`, `ceil`, `round` move by no more than they move
-//! between the ends of the argument's interval (they are monotone); `student_t_inverse_2t` within
-//! [`STUDENT_T_ACCURACY`] of `max(|t|, 1)` when its probability is known to
-//! within `2^-40` of itself and its degrees of freedom truncate to one integer
-//! over their interval, unknown otherwise (the quantile it runs on,
-//! `mc::student::two_tailed_inverse`, takes the tail probability itself
-//! and is within `4.7 * 10^-14` of the exact one on 12 475 points, from alpha
-//! `5e-324` to `1 - 1e-12` and nu `1` to `1e300`; the bound has a margin of
-//! twenty thousand over that, and covers a probability known to `2^-40` of
-//! itself, whose effect on `t` is `2^-40` times `|d ln t / d ln alpha|`,
-//! at most one). `x - x` of one input is exactly
+//! between the ends of the argument's interval (they are monotone);
+//! `student_t_inverse_2t`, when its degrees of freedom truncate to one integer
+//! over their interval, within the larger of its certified distances to the
+//! exact quantile at the two ends of its probability's interval (the quantile
+//! falls as the probability rises, so the exact value at the exact
+//! probability lies between the two; `certify.rs`), unknown otherwise. `x - x` of one input is exactly
 //! zero. An `if_zero` whose test is not
 //! known to be zero or not zero has an unknown result.
 //!
@@ -45,6 +41,7 @@ use std::f64::consts::PI;
 use crate::tree::{BinaryOp, FormulaTree, Function, NodeView, Number};
 
 use super::bounded::{self, Bounded};
+use super::certify::{Certified, Certify};
 use super::error::{Fail, SecondOrderError};
 use super::scalar::{self, FlatBinaryFn, FlatFn, SmoothFn};
 use crate::binary64;
@@ -445,12 +442,35 @@ impl Program {
         })
     }
 
+    /// The bit set, in this program's words, of the inputs at `positions`.
+    pub(super) fn support(&self, positions: impl IntoIterator<Item = usize>) -> Vec<u64> {
+        let mut words = vec![0_u64; self.words];
+        for position in positions {
+            if let Some(word) = words.get_mut(position / 64) {
+                *word |= bit_mask(position);
+            }
+        }
+        words
+    }
+
     /// Whether operation `row` depends on input `input`.
     pub(super) fn depends_on(&self, row: usize, input: usize) -> bool {
         let at = row.saturating_mul(self.words).saturating_add(input / 64);
         self.deps
             .get(at)
             .is_some_and(|word| word & bit_mask(input) != 0)
+    }
+
+    /// Whether operation `row` depends on any input of the bit set `support`
+    /// (from [`Program::support`]).
+    pub(super) fn touches(&self, row: usize, support: &[u64]) -> bool {
+        support.iter().enumerate().any(|(word, mask)| {
+            *mask != 0
+                && self
+                    .deps
+                    .get(row.saturating_mul(self.words).saturating_add(word))
+                    .is_some_and(|value| value & mask != 0)
+        })
     }
 
     /// Whether operation `row` depends on any active input.
@@ -477,8 +497,9 @@ impl Program {
         input_bounds: &[f64],
         values: &mut Vec<f64>,
         bounds: &mut Vec<f64>,
+        certify: &mut dyn Certify,
     ) -> Result<f64, Fail> {
-        self.execute(inputs, values, Some((input_bounds, bounds)))
+        self.execute(inputs, values, Some((input_bounds, bounds, certify)))
     }
 
     /// Whether `op` is `x - x` for one input `x`: its value is exactly zero
@@ -498,11 +519,11 @@ impl Program {
         &self,
         inputs: &[f64],
         values: &mut Vec<f64>,
-        mut bounds: Option<(&[f64], &mut Vec<f64>)>,
+        mut bounds: Option<(&[f64], &mut Vec<f64>, &mut dyn Certify)>,
     ) -> Result<f64, Fail> {
         values.clear();
         values.resize(self.ops.len(), 0.0);
-        if let Some((_, bounds)) = bounds.as_mut() {
+        if let Some((_, bounds, _)) = bounds.as_mut() {
             bounds.clear();
             bounds.resize(self.ops.len(), 0.0);
         }
@@ -533,7 +554,7 @@ impl Program {
                     slot,
                 } => {
                     let tested = read(values, test)?;
-                    if let Some((_, bounds)) = bounds.as_mut() {
+                    if let Some((_, bounds, _)) = bounds.as_mut() {
                         let error = Bounded {
                             value: tested,
                             bound: read(bounds, test)?,
@@ -558,7 +579,7 @@ impl Program {
                 } => {
                     let moved = read(values, source)?;
                     write(values, destination, moved)?;
-                    if let Some((_, bounds)) = bounds.as_mut() {
+                    if let Some((_, bounds, _)) = bounds.as_mut() {
                         let held = read(bounds, destination)?;
                         let carried = if held.is_infinite() {
                             held
@@ -578,11 +599,11 @@ impl Program {
                 }
             };
             write(values, at, value)?;
-            if let Some((input_bounds, bounds)) = bounds.as_mut() {
+            if let Some((input_bounds, bounds, certify)) = bounds.as_mut() {
                 let bound = if self.same_input(op) {
                     0.0
                 } else {
-                    bound_of(op, value, values, input_bounds, bounds)?
+                    bound_of(op, value, values, input_bounds, bounds, &mut **certify)?
                 };
                 write(bounds, at, bound)?;
             }
@@ -599,6 +620,7 @@ fn bound_of(
     values: &[f64],
     input_bounds: &[f64],
     bounds: &[f64],
+    certify: &mut dyn Certify,
 ) -> Result<f64, Fail> {
     let operand = |at: usize| -> Result<Bounded, Fail> {
         Ok(Bounded {
@@ -616,20 +638,20 @@ fn bound_of(
         Op::Subtract(a, b) => operand(a)?.minus(operand(b)?).bound,
         Op::Multiply(a, b) => operand(a)?.times(operand(b)?).bound,
         Op::Divide(a, b) => operand(a)?.over(operand(b)?).bound,
-        Op::Power(a, b) => bounded::power(value, operand(a)?, operand(b)?).bound,
+        Op::Power(a, b) => bounded::power(value, operand(a)?, operand(b)?, certify)?.bound,
         Op::Smooth(function, a) => {
             let argument = operand(a)?;
             match function {
                 SmoothFn::Sqrt => argument.sqrt(),
-                SmoothFn::Sin => bounded::sin(argument),
-                SmoothFn::Cos => bounded::cos(argument),
-                SmoothFn::Tan => bounded::tan(argument),
-                SmoothFn::Asin => bounded::asin(argument),
-                SmoothFn::Acos => bounded::acos(argument),
-                SmoothFn::Atan => bounded::atan(argument),
-                SmoothFn::Log => bounded::log(argument),
-                SmoothFn::Log10 => bounded::log10(argument),
-                SmoothFn::Exp => bounded::exp(argument),
+                SmoothFn::Sin => bounded::sin(argument, certify)?,
+                SmoothFn::Cos => bounded::cos(argument, certify)?,
+                SmoothFn::Tan => bounded::tan(argument, certify)?,
+                SmoothFn::Asin => bounded::asin(argument, certify)?,
+                SmoothFn::Acos => bounded::acos(argument, certify)?,
+                SmoothFn::Atan => bounded::atan(argument, certify)?,
+                SmoothFn::Log => bounded::log(argument, certify)?,
+                SmoothFn::Log10 => bounded::log10(argument, certify)?,
+                SmoothFn::Exp => bounded::exp(argument, certify)?,
             }
             .bound
         }
@@ -649,28 +671,31 @@ fn bound_of(
             FlatBinaryFn::StudentT => {
                 let probability = operand(a)?;
                 let degrees = operand(b)?;
-                let truncated =
-                    bounded::step(binary64::trunc(degrees.value), degrees, binary64::trunc);
-                let known =
-                    probability.safe_bound() <= STUDENT_T_ARGUMENT * probability.value.abs();
-                if known && truncated.bound == 0.0 {
-                    STUDENT_T_ACCURACY * binary64::max(value.abs(), 1.0)
+                let nu = binary64::trunc(degrees.value);
+                let truncated = bounded::step(nu, degrees, binary64::trunc);
+                if truncated.bound != 0.0 {
+                    return Ok(f64::INFINITY);
+                }
+                // The exact probability lies in [low, high] (each end rounded
+                // outwards to a double); the quantile is monotone in it.
+                let error = probability.safe_bound();
+                if error == 0.0 {
+                    certify.error(Certified::StudentT, [probability.value, nu], value)?
                 } else {
-                    f64::INFINITY
+                    let low = probability.value - error;
+                    let high = probability.value + error;
+                    let low = low - bounded::rounding(low);
+                    let high = high + bounded::rounding(high);
+                    binary64::max(
+                        certify.error(Certified::StudentT, [low, nu], value)?,
+                        certify.error(Certified::StudentT, [high, nu], value)?,
+                    )
                 }
             }
         },
         Op::Slot | Op::Branch { .. } | Op::Move { .. } | Op::Jump { .. } => 0.0,
     })
 }
-
-/// The bound, relative to `max(|t|, 1)`, on the error of the Student t
-/// quantile of `student_t_inverse_2t` (see the module documentation): `2^-30`.
-pub(super) const STUDENT_T_ACCURACY: f64 = 9.313_225_746_154_785e-10;
-
-/// How well, relative to itself, the probability of `student_t_inverse_2t`
-/// must be known for its result to have a bound: `2^-40`.
-const STUDENT_T_ARGUMENT: f64 = 9.094_947_017_729_282e-13;
 
 /// The mantissa and the exponent of a finite double, `value = m 2^e` with `m`
 /// odd (or zero).

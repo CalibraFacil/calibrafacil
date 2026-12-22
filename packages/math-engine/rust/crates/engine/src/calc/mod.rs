@@ -37,7 +37,7 @@
 //! formula layer's canonical text, and an input of a fingerprint the request
 //! layer's. Nothing here writes a digit.
 
-mod convert;
+pub(crate) mod convert;
 mod errors;
 mod formula_ops;
 mod joint;

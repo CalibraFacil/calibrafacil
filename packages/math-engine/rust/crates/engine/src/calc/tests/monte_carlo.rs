@@ -323,10 +323,27 @@ fn table_9_comparison_loss_with_correlated_inputs() {
     );
     let report = direct(formula, &inputs, 9, TRIALS, gum);
     assert_same(&response, &report);
-    // JCGM 101 Table 9, x1 = 0.010, r = 0.9 (in 10^-6): MCM y 1.5 ... the
-    // second-order assessment is not made (relationships are declared).
+    // JCGM 101 Table 9, x1 = 0.010, r = 0.9 (in 10^-6): analytical δy 150,
+    // u(δy) 121; MCM 150 and 121. JCGM 101 (9.4.3.1.1) applies no
+    // higher-order terms here, "no counterpart being provided in the GUM";
+    // contract 1.3 makes the assessment for jointly normal inputs (SPEC 6),
+    // and for this quadratic model (third derivatives zero) it is the
+    // analytical result itself: y₂ − y = tr(V) = 5·10⁻⁵, u₂² = 4 x1² u² +
+    // 2 tr(V²) = 1.4525·10⁻⁸ (mpmath).
     assert!(response.contains(r#""code":"DIAG_SECOND_ORDER_CORRELATED_INPUTS""#));
-    assert!(!response.contains(r#""againstSecondOrder""#));
+    assert!(response.contains(r#""againstSecondOrder""#));
+    assert_eq!(
+        member(&response, "secondOrder", "estimateShift"),
+        Some("0.00005")
+    );
+    assert_eq!(
+        member(&response, "secondOrder", "variance"),
+        Some("1.4525E-8")
+    );
+    assert_eq!(
+        member(&response, "secondOrder", "standardUncertainty"),
+        Some("0.00012052")
+    );
     assert!((report.mean.unwrap() - 150e-6).abs() < 2e-6);
 }
 

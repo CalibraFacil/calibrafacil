@@ -131,7 +131,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 ),
             ),
             DiagnosticCode::SecondOrderCorrelatedInputs,
-            r#"{"count":"1"}"#,
+            r#"{"count":"1","quantities":[]}"#,
         ),
         (
             request(
