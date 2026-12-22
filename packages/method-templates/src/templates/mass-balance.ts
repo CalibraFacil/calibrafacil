@@ -93,7 +93,8 @@ function indicationModel(phase: "antes" | "apos") {
         source: atZero(),
         uncertainty: {
           kind: "rectangular",
-          halfWidth: "pontos_indicacao_divisao / 2",
+          halfWidth:
+            "if_zero(pontos_indicacao_carga_nominal, 0, pontos_indicacao_divisao / 2)",
         },
       },
       {

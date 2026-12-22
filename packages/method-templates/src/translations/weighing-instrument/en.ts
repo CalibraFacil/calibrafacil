@@ -79,7 +79,7 @@ export const en: TemplateTranslation = {
     "E = I − m_ref, where I is the indication from the ERROR OF INDICATION TEST (net reading, load minus no load) and m_ref is the conventional mass of the reference weights. The repeatability standard deviation s comes from a SEPARATE test with ≥5 loadings — kept distinct here.",
   "governance.conformance.1.ref": "cg-18 (uncertainty of the indication)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): rounding error of the zero AND load readings (each rectangular, d/(2√3)), repeatability (Type A, s) and eccentricity.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): rounding error of the zero AND load readings (each rectangular, d/(2√3)), repeatability (Type A, s) and eccentricity. At a point of zero nominal load the indication is the zero itself: only the rounding at zero and the repeatability contribute, as in the guide's example, and the rounding under load does not enter.",
   "governance.conformance.2.ref": "cg-18 (uncertainty of the reference mass)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: certified value U/k, air buoyancy and drift.",

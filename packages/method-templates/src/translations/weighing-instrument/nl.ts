@@ -79,7 +79,7 @@ export const nl: TemplateTranslation = {
     "E = I − m_ref, waarbij I de aanwijzing van de FOUTPROEF is (netto-aflezing belast − onbelast) en m_ref de conventionele massa van de referentiegewichten. De standaarddeviatie van de herhaalbaarheid s komt uit een AFZONDERLIJKE proef met ≥5 belastingen — hier gescheiden gehouden.",
   "governance.conformance.1.ref": "cg-18 (onzekerheid van de aanwijzing)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): afronding van de aflezingen bij nul EN bij belasting (elk rechthoekig d/(2√3)), herhaalbaarheid (type A, s) en excentriciteit.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): afronding van de aflezingen bij nul EN bij belasting (elk rechthoekig d/(2√3)), herhaalbaarheid (type A, s) en excentriciteit. In een punt met nominale belasting nul is de aanwijzing de nul zelf: alleen de afronding bij nul en de herhaalbaarheid dragen bij, zoals in het voorbeeld van de gids, en de afronding bij belasting telt niet mee.",
   "governance.conformance.2.ref": "cg-18 (onzekerheid van de referentiemassa)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: gecertificeerde waarde U/k, luchtopwaartse kracht en drift.",

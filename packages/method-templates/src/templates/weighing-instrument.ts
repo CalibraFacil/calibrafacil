@@ -283,7 +283,10 @@ const measurementModels = [
         label: "Arredondamento na carga",
         unit: "g",
         source: atZero(),
-        uncertainty: { kind: "rectangular", halfWidth: "resolucao / 2" },
+        uncertainty: {
+          kind: "rectangular",
+          halfWidth: "if_zero(carga_nominal, 0, resolucao / 2)",
+        },
       },
       {
         symbol: "dI_rep",
@@ -521,7 +524,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "cg-18 (incerteza da indicação)",
-      note: "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras de zero E de carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade.",
+      note: "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras de zero E de carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade. Num ponto de carga nominal nula a indicação é o próprio zero: só o arredondamento no zero e a repetibilidade contribuem, como no exemplo do guia, e o arredondamento na carga não entra.",
     },
     {
       ref: "cg-18 (incerteza da massa de referência)",
@@ -602,7 +605,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 8,
+  templateVersion: 9,
   discipline: "mass",
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
   assetTypeSlug: BALANCE_ASSET_TYPE_SLUG,

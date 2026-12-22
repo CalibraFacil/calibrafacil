@@ -75,7 +75,7 @@ export const ptPT: TemplateTranslation = {
     "E = I − m_ref, em que I é a indicação do ENSAIO DE ERRO (leitura líquida carga−sem carga) e m_ref é a massa convencional dos padrões. O desvio-padrão de repetibilidade s provém de um ensaio SEPARADO com ≥5 carregamentos — aqui mantidos distintos.",
   "governance.conformance.1.ref": "cg-18 (incerteza da indicação)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras no zero E na carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras no zero E na carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade. Num ponto de carga nominal nula a indicação é o próprio zero: só o arredondamento no zero e a repetibilidade contribuem, como no exemplo do guia, e o arredondamento na carga não entra.",
   "governance.conformance.2.ref": "cg-18 (incerteza da massa de referência)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valor certificado U/k, impulsão do ar e deriva.",

@@ -77,7 +77,7 @@ export const it: TemplateTranslation = {
     "E = I − m_ref, dove I è l’indicazione della PROVA DI ERRORE (lettura netta carico−scarico) e m_ref è la massa convenzionale dei campioni. Lo scarto tipo di ripetibilità s deriva da una prova SEPARATA con ≥5 caricamenti: qui le due prove restano distinte.",
   "governance.conformance.1.ref": "cg-18 (incertezza dell’indicazione)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arrotondamento nelle letture a zero E sotto carico (ciascuna rettangolare d/(2√3)), ripetibilità (categoria A, s) ed eccentricità.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arrotondamento nelle letture a zero E sotto carico (ciascuna rettangolare d/(2√3)), ripetibilità (categoria A, s) ed eccentricità. In un punto di carico nominale nullo l’indicazione è lo zero stesso: contribuiscono solo l’arrotondamento a zero e la ripetibilità, come nell’esempio della guida, e l’arrotondamento sotto carico non entra.",
   "governance.conformance.2.ref":
     "cg-18 (incertezza della massa di riferimento)",
   "governance.conformance.2.note":

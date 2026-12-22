@@ -78,7 +78,7 @@ export const es: TemplateTranslation = {
     "E = I − m_ref, donde I es la indicación de la PRUEBA DE ERROR (lectura neta con carga − sin carga) y m_ref es la masa convencional de las pesas patrón. La desviación estándar de repetibilidad s proviene de una prueba SEPARADA con ≥5 cargas; aquí se mantienen distintas.",
   "governance.conformance.1.ref": "cg-18 (incertidumbre de la indicación)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): redondeo en las lecturas en cero Y con carga (cada una rectangular d/(2√3)), repetibilidad (tipo A, s) y excentricidad.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): redondeo en las lecturas en cero Y con carga (cada una rectangular d/(2√3)), repetibilidad (tipo A, s) y excentricidad. En un punto de carga nominal cero la indicación es el propio cero: solo contribuyen el redondeo en cero y la repetibilidad, como en el ejemplo de la guía, y el redondeo con carga no entra.",
   "governance.conformance.2.ref":
     "cg-18 (incertidumbre de la masa de referencia)",
   "governance.conformance.2.note":

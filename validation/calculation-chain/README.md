@@ -116,7 +116,11 @@ Template version 3 → 6; scenario `ponto_100g_h1`.
 | k      |      2.00016 |      2.00016 |
 | U      |   0.00180042 |   0.00180042 |
 
-The budget is the EURAMET cg-18 v4.0 7.1 model the engine propagates, reproducing Appendix H1; the certificate also states the standard deviation of one indication and the eccentricity test (cg-18 8.3; DOQ-CGCRE-097 10.4.1), which moves no number here. Commits: a26c58f74, 9dcb98e9e.
+The budget is the EURAMET cg-18 v4.0 7.1 model the engine propagates, reproducing the loaded columns of Appendix H1; the certificate also states the standard deviation of one indication and the eccentricity test (cg-18 8.3; DOQ-CGCRE-097 10.4.1), which moves no number here. Commits: a26c58f74, 9dcb98e9e.
+
+Template version 8 → 9, engine 1.3.0; scenario `ponto_100g_h1`: no figure of the example moves.
+
+Until version 8 the load rounding u(δI_digL) entered at every point, so the zero-load column of H1 was not reproduced: the template printed u 0.000121 g, ν_eff 5.09 (5), k 2.65 and U 0.00032 g, where the guide prints u 0.000118 g, ν 4, k 2.87 and U 0.00034 g. The extra term raised u by 3 % but ν_eff from 4 to 5, so k fell by 8 % and U by 6 %, below the guide's. cg-18 v4.0 H1.3/A: "The uncertainty for the zero position only results from the digitalisation d0 and repeatability s", and its table prints u(δI_digL) = 0 at load 0. A point whose nominal load is 0 now has no load rounding (the half-width is `if_zero(carga_nominal, 0, resolucao / 2)`), and `weighing-instrument-guide.test.ts` reproduces the zero column with H1's repeatability series: u 0.000118 g, ν_eff 4.53 (4), k 2.87, U 0.00034 g.
 
 ## Mutation testing of the exact chain
 

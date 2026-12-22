@@ -76,7 +76,7 @@ export const frCA: TemplateTranslation = {
     "E = I − m_ref, où I est l’indication de l’ESSAI D’ERREUR (lecture nette charge − sans charge) et m_ref la masse conventionnelle des poids étalons. L’écart-type de répétabilité s provient d’un essai DISTINCT de ≥5 chargements — les deux sont gardés séparés ici.",
   "governance.conformance.1.ref": "cg-18 (incertitude de l’indication)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc) : arrondissage des lectures au zéro ET en charge (chacune de loi rectangulaire, d/(2√3)), répétabilité (type A, s) et excentration.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc) : arrondissage des lectures au zéro ET en charge (chacune de loi rectangulaire, d/(2√3)), répétabilité (type A, s) et excentration. À un point de charge nominale nulle, l’indication est le zéro lui-même : seuls l’arrondissage au zéro et la répétabilité contribuent, comme dans l’exemple du guide, et l’arrondissage en charge n’entre pas.",
   "governance.conformance.2.ref":
     "cg-18 (incertitude de la masse de référence)",
   "governance.conformance.2.note":

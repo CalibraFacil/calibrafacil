@@ -77,7 +77,7 @@ export const pl: TemplateTranslation = {
     "E = I − m_ref, gdzie I jest wskazaniem z BADANIA BŁĘDU (odczyt netto: z obciążeniem − bez obciążenia), a m_ref jest masą umowną wzorców. Odchylenie standardowe powtarzalności s pochodzi z ODRĘBNEGO badania z ≥5 obciążeniami — tutaj oba badania są rozdzielone.",
   "governance.conformance.1.ref": "cg-18 (niepewność wskazania)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): zaokrąglenie odczytów przy zerze ORAZ przy obciążeniu (każdy prostokątny d/(2√3)), powtarzalność (typ A, s) i mimośrodowość.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): zaokrąglenie odczytów przy zerze ORAZ przy obciążeniu (każdy prostokątny d/(2√3)), powtarzalność (typ A, s) i mimośrodowość. W punkcie o zerowym obciążeniu nominalnym wskazanie jest samym zerem: wnoszą tylko zaokrąglenie przy zerze i powtarzalność, jak w przykładzie przewodnika, a zaokrąglenie przy obciążeniu nie wchodzi.",
   "governance.conformance.2.ref": "cg-18 (niepewność masy odniesienia)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: wartość ze świadectwa U/k, wypór powietrza i dryf.",

@@ -77,7 +77,7 @@ export const de: TemplateTranslation = {
     "E = I − m_ref, wobei I die Anzeige der MESSUNG DER ANZEIGEABWEICHUNG ist (Nettoablesung Last − Nulllast) und m_ref der konventionelle Wägewert der Normalgewichte. Die Standardabweichung der Wiederholpräzision s stammt aus einer GETRENNTEN Messung mit ≥5 Belastungen – beide werden hier getrennt geführt.",
   "governance.conformance.1.ref": "cg-18 (Unsicherheit der Anzeige)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): Rundung der Ablesungen bei Nulllast UND bei Belastung (jeweils rechteckverteilt d/(2√3)), Wiederholpräzision (Typ A, s) und außermittige Belastung.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): Rundung der Ablesungen bei Nulllast UND bei Belastung (jeweils rechteckverteilt d/(2√3)), Wiederholpräzision (Typ A, s) und außermittige Belastung. An einem Punkt mit der Nennlast null ist die Anzeige die Null selbst: nur die Rundung bei Nulllast und die Wiederholpräzision tragen bei, wie im Beispiel des Leitfadens, die Rundung bei Belastung entfällt.",
   "governance.conformance.2.ref": "cg-18 (Unsicherheit des Referenzgewichts)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: kalibrierter Wert U/k, Luftauftrieb und Drift.",
