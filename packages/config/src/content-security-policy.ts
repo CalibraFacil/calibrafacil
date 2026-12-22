@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-const POLICY_LINE = /^(\s*Content-Security-Policy:\s*)(.*)$/;
+const POLICY_LINE = /^(\s*Content-Security-Policy:)(.*)$/;
 
 export class ApiUrlConfigurationError extends Error {
   constructor(apiUrl: string) {
