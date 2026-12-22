@@ -782,10 +782,12 @@ export type BenchPointReadout = {
   }
   decision?: BenchDecision
   notes: string[]
+  statedFingerprint?: string
   budget: Array<{
     key: string
     label: string
     evaluation?: string
+    sensitivity?: string
     text: string
     unit?: string
     share?: string
@@ -921,11 +923,15 @@ export function benchPointReadout({
   const modelBudget = primary
     ? results[primary.outputKey]?.rowBudgets?.[point.rowIndex]
     : undefined
+  const statedFingerprint = primary
+    ? results[primary.outputKey]?.rowStatements?.[point.rowIndex]
+    : undefined
   const budget = modelBudget
     ? modelBudget.map((line) => ({
         key: line.key,
         label: line.label,
         ...(line.evaluation === null ? {} : { evaluation: line.evaluation }),
+        sensitivity: line.sensitivity,
         text: line.text,
         unit: primary ? displayUnitFor(primary.unit) : undefined,
         ...(line.share === null ? {} : { share: line.share }),
@@ -981,6 +987,7 @@ export function benchPointReadout({
         : undefined,
     decision,
     notes,
+    ...(statedFingerprint ? { statedFingerprint } : {}),
     budget,
   }
 }

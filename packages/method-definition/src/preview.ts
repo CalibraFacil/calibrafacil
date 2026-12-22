@@ -12,6 +12,7 @@ import {
   type PlanEvaluation,
 } from "./evaluation";
 import { collectEvaluationValues } from "./inputs";
+import { statedResult, type StatedResult } from "./stated-result";
 import { isActive } from "./plan";
 import { missingFailure, type StepOutcome } from "./worksheet";
 import type {
@@ -187,10 +188,12 @@ export function evaluateCompiledMethod(
       }
     }
     const results: ModelResult[] = [];
+    const stated: StatedResult[] = [];
     const dominant: (DominantDistributionCoverage | null)[] = [];
     outcomes.forEach((outcome, row) => {
       if (outcome.ok) {
         results.push(outcome.result);
+        stated.push(statedResult(outcome.result, outcome.request));
         dominant.push(outcome.dominant ?? null);
         return;
       }
@@ -217,6 +220,7 @@ export function evaluateCompiledMethod(
       measurementModelResults.push({
         key: model.key,
         result: results,
+        stated,
         ...claimedCoverage(model),
         ...(dominant.some((entry) => entry !== null)
           ? { dominantDistribution: dominant }
@@ -256,11 +260,13 @@ export function evaluateCompiledMethod(
       continue;
     }
     const [result] = results;
-    if (!result) continue;
+    const [scalarStated] = stated;
+    if (!result || !scalarStated) continue;
     const [scalarDominant] = dominant;
     measurementModelResults.push({
       key: model.key,
       result,
+      stated: scalarStated,
       ...claimedCoverage(model),
       ...(scalarDominant ? { dominantDistribution: scalarDominant } : {}),
     });

@@ -30668,6 +30668,10 @@ msgstr "El resultado del modelo leído"
 msgid "O resultado é grande ou pequeno demais para ser calculado com exatidão; confira as leituras."
 msgstr "El resultado es demasiado grande o pequeño para calcularse con exactitud; revise las lecturas."
 
+#: apps/web/src/features/jobs/bench/bench-result-rail.tsx
+msgid "O resultado fica guardado também pelas suas influências, com a sensibilidade exata de cada uma, para que uma avaliação posterior o leia com as correlações dele. Impressão digital: {statedFingerprint}"
+msgstr "El resultado se guarda también por sus influencias, con la sensibilidad exacta a cada una, para que una evaluación posterior lo lea con sus correlaciones. Huella digital: {statedFingerprint}"
+
 #: apps/web/src/features/jobs/components/job-action-dialogs.tsx
 msgid "O resultado não está inteiramente dentro do escopo da acreditação: o certificado sai sem o símbolo de acreditação."
 msgstr "El resultado no está totalmente dentro del alcance de la acreditación: el certificado se emite sin el símbolo de acreditación."

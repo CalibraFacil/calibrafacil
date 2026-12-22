@@ -107,6 +107,7 @@ function PointResult({
   decisionRule: string | null
 }) {
   const [budgetOpen, setBudgetOpen] = useState(false)
+  const statedFingerprint = readout?.statedFingerprint
   if (!readout) {
     return (
       <p className="text-muted-foreground text-sm">
@@ -262,9 +263,14 @@ function PointResult({
                     >
                       <dt className="text-sm">
                         {row.label}
-                        {row.evaluation ? (
+                        {row.evaluation || row.sensitivity ? (
                           <span className="block text-muted-foreground text-xs">
-                            {row.evaluation}
+                            {[
+                              row.evaluation,
+                              row.sensitivity ? `c = ${row.sensitivity}` : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </span>
                         ) : null}
                       </dt>
@@ -287,6 +293,11 @@ function PointResult({
                 <p className="mt-4 text-muted-foreground text-xs">
                   {previewNote()}
                 </p>
+                {statedFingerprint ? (
+                  <p className="mt-2 break-all text-muted-foreground text-xs">
+                    {t`O resultado fica guardado também pelas suas influências, com a sensibilidade exata de cada uma, para que uma avaliação posterior o leia com as correlações dele. Impressão digital: ${statedFingerprint}`}
+                  </p>
+                ) : null}
               </div>
             </SheetPopup>
           </Sheet>

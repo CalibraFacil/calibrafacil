@@ -256,12 +256,14 @@ export interface FormulaResult {
   errorCode?: string
   rowNotes?: ReadonlyArray<ReadonlyArray<string>>
   rowBudgets?: ReadonlyArray<ReadonlyArray<BudgetLine>>
+  rowStatements?: ReadonlyArray<string | null>
 }
 
 export interface BudgetLine {
   key: string
   label: string
   evaluation: string | null
+  sensitivity: string
   text: string
   share: string | null
 }

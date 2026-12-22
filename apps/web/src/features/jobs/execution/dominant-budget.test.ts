@@ -141,7 +141,7 @@ describe('a dominant contribution on the execution and review screens', () => {
 })
 
 describe('the budget view reads the engine budget', () => {
-  it('lists each quantity by its label, its evaluation, |c·u| and its share', () => {
+  it('lists each quantity by its label, its evaluation, its sensitivity, |c·u| and its share', () => {
     const { budgets } = modelResultValues([{ key: 'e', result: studentRow }])
     const [row] = budgets.get('e') ?? []
     expect(row).toEqual([
@@ -149,6 +149,7 @@ describe('the budget view reads the engine budget', () => {
         key: 'd',
         label: 'Resolução (d)',
         evaluation: 'Retangular',
+        sensitivity: '1',
         text: expect.stringMatching(/^0[.,]028868$/),
         share: '0.94',
       },
@@ -156,9 +157,21 @@ describe('the budget view reads the engine budget', () => {
         key: 's',
         label: 's',
         evaluation: 'Tipo A',
+        sensitivity: '-1',
         text: expect.stringMatching(/^0[.,]006$/),
         share: '0.06',
       },
     ])
+  })
+
+  it("keeps each row's statement by influences by its fingerprint", () => {
+    const { statements } = modelResultValues([
+      {
+        key: 'e',
+        result: [studentRow, studentRow],
+        stated: [{ fingerprint: 'stated-result:ab' }, null],
+      },
+    ])
+    expect(statements.get('e')).toEqual(['stated-result:ab', null])
   })
 })

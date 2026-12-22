@@ -242,11 +242,13 @@ export function formulaResultsOf({
     if (value !== undefined) {
       const rowNotes = modelValues.notes.get(formula.outputKey)
       const rowBudgets = modelValues.budgets.get(formula.outputKey)
+      const rowStatements = modelValues.statements.get(formula.outputKey)
       results[formula.outputKey] = {
         value,
         ...displayed(formula, display[formula.outputKey] ?? value),
         ...(rowNotes ? { rowNotes } : {}),
         ...(rowBudgets ? { rowBudgets } : {}),
+        ...(rowStatements ? { rowStatements } : {}),
       }
       continue
     }
@@ -386,11 +388,13 @@ export function getDisplayedFormulaResults({
     if (value === undefined) continue
     const rowNotes = recorded.notes.get(formula.outputKey)
     const rowBudgets = recorded.budgets.get(formula.outputKey)
+    const rowStatements = recorded.statements.get(formula.outputKey)
     results[formula.outputKey] = {
       value,
       ...displayed(formula, display[formula.outputKey] ?? value),
       ...(rowNotes ? { rowNotes } : {}),
       ...(rowBudgets ? { rowBudgets } : {}),
+      ...(rowStatements ? { rowStatements } : {}),
     }
   }
   return results

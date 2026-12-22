@@ -1,4 +1,5 @@
 import type { MethodDiagnosticCode } from "./diagnostic-codes";
+import type { StatedResult } from "./stated-result";
 import type {
   DecimalText,
   DegreesOfFreedomText,
@@ -646,6 +647,7 @@ export type DominantDistributionCoverage = {
 export type MeasurementModelPreviewResult = {
   key: string;
   result: ModelResult | ModelResult[];
+  stated?: StatedResult | StatedResult[];
   coverageFactorProbability?: DecimalText;
   degreesOfFreedomRule?: DegreesOfFreedomRule;
   dominantDistribution?:

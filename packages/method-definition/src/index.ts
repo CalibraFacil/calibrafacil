@@ -14,6 +14,7 @@ export * from "./monte-carlo-validation";
 export * from "./normalize";
 export * from "./preview";
 export * from "./schemas";
+export * from "./stated-result";
 export * from "./safety";
 export * from "./types";
 export * from "./product-format";

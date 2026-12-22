@@ -190,11 +190,21 @@ function contributionText(
   )
 }
 
+function statedFingerprint(stated: unknown): string | null {
+  return typeof stated === 'object' &&
+    stated !== null &&
+    'fingerprint' in stated &&
+    typeof stated.fingerprint === 'string'
+    ? stated.fingerprint
+    : null
+}
+
 function budgetOf(result: ModelResultLike): BudgetLine[] {
   return modelBudgetLines(result).map((line) => ({
     key: line.symbol,
     label: line.label ? `${line.label} (${line.symbol})` : line.symbol,
     evaluation: budgetEvaluationLabel(line.kind),
+    sensitivity: formatCalibrationValue(line.sensitivity),
     text: contributionText(line.standardUncertainty, line.sensitivity),
     share: line.share,
   }))
@@ -205,15 +215,18 @@ export function modelResultValues(
     key: string
     result: ModelResultLike | readonly ModelResultLike[]
     dominantDistribution?: unknown
+    stated?: unknown
   }>,
 ): {
   outputs: Record<string, string | string[]>
   notes: Map<string, string[][]>
   budgets: Map<string, BudgetLine[][]>
+  statements: Map<string, (string | null)[]>
 } {
   const outputs: Record<string, string | string[]> = {}
   const notes = new Map<string, string[][]>()
   const budgets = new Map<string, BudgetLine[][]>()
+  const statements = new Map<string, (string | null)[]>()
   for (const model of models) {
     const rows = Array.isArray(model.result) ? model.result : [model.result]
     const scalar = !Array.isArray(model.result)
@@ -233,6 +246,13 @@ export function modelResultValues(
     if (rowBudgets.some((row) => row.length > 0)) {
       budgets.set(model.key, rowBudgets)
     }
+    const stated = Array.isArray(model.stated) ? model.stated : [model.stated]
+    const fingerprints = rows.map((_, index) =>
+      statedFingerprint(stated[index]),
+    )
+    if (fingerprints.some((fingerprint) => fingerprint !== null)) {
+      statements.set(model.key, fingerprints)
+    }
   }
-  return { outputs, notes, budgets }
+  return { outputs, notes, budgets, statements }
 }
