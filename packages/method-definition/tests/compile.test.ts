@@ -77,7 +77,7 @@ describe("compileMethodDraft", () => {
     expect(result.method.engine).toEqual({
       packageName: "@calibra-facil/math-engine",
       engineVersion: engine.identity.engineVersion,
-      contractVersion: "1.2",
+      contractVersion: "1.3",
       moduleSha256: engine.identity.moduleSha256,
       moduleVerified: engine.identity.verified,
     });
@@ -2052,7 +2052,7 @@ describe("executeCompiledMethod — engine contract guard", () => {
       code: "ENGINE_CONTRACT_MISMATCH",
       path: "engine.contractVersion",
       details: {
-        compiledContractVersion: "1.2",
+        compiledContractVersion: "1.3",
         runningContractVersion: "2.0",
       },
     });

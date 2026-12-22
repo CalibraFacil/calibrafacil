@@ -196,8 +196,8 @@ describe("the validation record of a method version", () => {
     expect(result?.budget.map((line) => line.symbol)).toContain("dm_B");
     expect(record.identity).toMatchObject({
       applicationRelease: "2026.12.21",
-      engineVersion: "1.2.0",
-      contractVersion: "1.2",
+      engineVersion: "1.3.0",
+      contractVersion: "1.3",
     });
   });
 

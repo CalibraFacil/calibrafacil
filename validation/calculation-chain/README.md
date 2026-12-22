@@ -6,6 +6,8 @@ How the "before" column was recomputed: a detached worktree of the base commit, 
 
 On engine 1.2.0 (the module pinned in commit `cea9beb54`) every figure of this record is the same to the last digit: that engine adds uncertainty sources and a joint evaluation the templates do not use. The JSON has that entry for each template, and its test recomputes it.
 
+On engine 1.3.0 (the module pinned in commit `1fa59fe94`) every figure of this record is again the same to the last digit: that engine changes the Monte Carlo validation, assesses correlated inputs to second order and adds curve fitting, none of which moves a template's GUM figures. The JSON has that entry for each template too.
+
 The figures are a template's worked example, not a validation of the laboratory's method: the templates are drafts written and reviewed by AI agents, with no review by a metrologist (see the docs page on validating the calculation).
 
 ## force-indication
