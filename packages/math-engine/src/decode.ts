@@ -130,6 +130,12 @@ function object(value: unknown, path: Path, required: readonly string[], allowed
   return value;
 }
 
+/** An object whose member names are data (a symbol → its entry), not names the protocol fixes: any name is accepted. */
+function dictionary(value: unknown, path: Path): Members {
+  if (!isMembers(value)) fail(path, `expected an object, found ${describe(value)}`);
+  return value;
+}
+
 function array(value: unknown, path: Path): readonly unknown[] {
   if (!Array.isArray(value)) fail(path, `expected an array, found ${describe(value)}`);
   return value;
@@ -708,7 +714,7 @@ function fitQuantity(value: unknown, path: Path): FitQuantity {
     const source = object(members.uncertainty, at, ["kind", "sensitivities"]);
     if (source.kind !== "influences") fail(child(at, "kind"), `not influences: ${describe(source.kind)}`);
     const sensitivitiesPath = child(at, "sensitivities");
-    const raw = object(source.sensitivities, sensitivitiesPath, []);
+    const raw = dictionary(source.sensitivities, sensitivitiesPath);
     const sensitivities = nullPrototypeRecord<DecimalText>();
     for (const [name, item] of Object.entries(raw)) sensitivities[name] = decimal(item, child(sensitivitiesPath, name));
     return { estimate, uncertainty: { kind: "influences", sensitivities } };
@@ -728,7 +734,7 @@ function decodeFit(members: Members, path: Path, module: ModuleRecord): FitResul
   const parameters = array(members.parameters, parametersPath).map((item, index) => fitParameter(item, child(parametersPath, index)));
   const predictionsPath = child(path, "predictions");
   const quantities = (value: unknown, at: Path): Readonly<Record<string, FitQuantity>> => {
-    const raw = object(value, at, []);
+    const raw = dictionary(value, at);
     const out = nullPrototypeRecord<FitQuantity>();
     for (const [name, item] of Object.entries(raw)) out[name] = fitQuantity(item, child(at, name));
     return out;

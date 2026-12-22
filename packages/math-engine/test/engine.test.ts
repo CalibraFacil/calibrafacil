@@ -392,3 +392,61 @@ test("the decoders hold the module to the new rules: ERR_WORK_EXCEEDED's shapes,
   assert.throws(() => decodeResult("formula.check", check.result, at, module, { tree: false }), (error: unknown) => error instanceof MathEngineDecodeError && error.path === "result.tree");
   assert.equal("tree" in decodeResult("formula.check", bare.result, at, module, { tree: false }), false);
 });
+
+test("curve.fit through the client: a line by ordinary least squares, its covariance, its prediction, and its parameters stated by the observations", async () => {
+  const engine = await testEngine();
+  const fit = engine.fitCurve({
+    model: { kind: "polynomial", degree: 1 },
+    points: [
+      { x: "1", y: "2.1" },
+      { x: "2", y: "3.9" },
+      { x: "3", y: "6.2" },
+      { x: "4", y: "7.8" },
+    ],
+    evaluateAt: ["2.5"],
+    coverageProbability: "0.95",
+    degreesOfFreedomRule: "truncated",
+  });
+  // By hand: x̄ = 2.5, ȳ = 5, S_xx = 5, S_xy = 9.7, so b1 = 1.94 and b0 = 5 − 1.94·2.5 = 0.15; the residuals are
+  // 0.01, −0.13, 0.23, −0.11, their squares sum to 0.082 and s² = 0.082/2 = 0.041; u²(b0) = s²(1/4 + 2.5²/5) = 0.0615,
+  // u²(b1) = s²/5 = 0.0082, u(b0, b1) = −s²·2.5/5 = −0.0205; at x̄ the fitted value is ȳ with variance s²/4.
+  assert.deepEqual(
+    fit.parameters.map((parameter) => [parameter.name, parameter.value]),
+    [
+      ["b0", "0.15"],
+      ["b1", "1.94"],
+    ],
+  );
+  assert.deepEqual(fit.covariance, [
+    ["0.0615", "-0.0205"],
+    ["-0.0205", "0.0082"],
+  ]);
+  assert.equal(fit.residualSumOfSquares, "0.082");
+  assert.equal(fit.degreesOfFreedom, "2");
+  assert.equal(fit.predictions[0]?.value, "5");
+  assert.equal(fit.predictions[0]?.coverageDegreesOfFreedom, "2");
+  // The quantities are keyed by names that are data: the observations y1 … y4, each with the residual variance and the
+  // fit's degrees of freedom, and the parameters stated by their exact sensitivities to the observations.
+  assert.deepEqual(Object.keys(fit.quantities ?? {}), ["y1", "y2", "y3", "y4", "b0", "b1"]);
+  assert.deepEqual(fit.quantities?.y1, { estimate: "2.1", uncertainty: { kind: "standard", variance: "0.041" }, degreesOfFreedom: "2" });
+  const slope = fit.quantities?.b1;
+  assert.equal(slope?.estimate, "1.94");
+  assert.equal(slope?.uncertainty.kind, "influences");
+  assert.deepEqual(
+    slope?.uncertainty.kind === "influences" ? Object.entries(slope.uncertainty.sensitivities) : [],
+    [
+      ["y1", "-0.3"],
+      ["y2", "-0.1"],
+      ["y3", "0.1"],
+      ["y4", "0.3"],
+    ],
+  );
+  // Taken back by a model, the stated parameters give the prediction's variance with their correlation: s²/4.
+  const later = engine.evaluateModel({
+    formula: "b0 + b1 * 2.5",
+    quantities: fit.quantities ?? {},
+    coverageFactor: "2",
+  });
+  assert.equal(later.value, "5");
+  assert.equal(later.combinedVariance, "0.01025");
+});
