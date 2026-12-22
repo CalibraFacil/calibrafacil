@@ -138,10 +138,11 @@ multímetro que acompanham o produto estão nesse caso.
 Para um método **otimista** e sem dúvida nos diagnósticos, a validação não foi pedida e não recusa a
 aprovação: os orçamentos de volume (cg-19, exemplo 1), umidade e balança (cg-18, H1) que acompanham
 o produto, que seguem os guias, dão um $y \pm U$ cerca de 1 % a 3,5 % de $U$ mais curto que o de
-Monte Carlo, e a página mostra isso a quem revisa. Um modelo que declara correlações não passa pelos
-diagnósticos de contribuição dominante nem de segunda ordem, e a simulação sorteia as grandezas
-correlacionadas como normais; a seção diz isso, e quem revisa julga o fator de abrangência pelo
-orçamento.
+Monte Carlo, e a página mostra isso a quem revisa. Um modelo que declara correlações passa pelos
+diagnósticos de contribuição dominante e de segunda ordem, mas a avaliação de segunda ordem toma as
+grandezas correlacionadas como conjuntamente normais, e a simulação também as sorteia como normais:
+quando uma delas tem outra distribuição declarada (retangular, Student t…), a seção nomeia o modelo e
+essas grandezas, e quem revisa julga o fator de abrangência pelo orçamento.
 
 A aprovação recusa um método com dúvida e sem validação atual (`method_monte_carlo_validation_required`)
 e um método com dúvida cuja validação é otimista (`method_monte_carlo_optimistic`). Uma edição do

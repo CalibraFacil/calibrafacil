@@ -141,10 +141,11 @@ tachometer and multimeter models shipped with the product are in this case.
 For an **optimistic** method with no doubt in its diagnostics, the validation was not asked for and
 does not refuse approval: the volume (cg-19, Example 1), humidity and weighing (cg-18, H1) budgets
 shipped with the product, which follow their guides, give a $y \pm U$ about 1 % to 3.5 % of $U$
-shorter than Monte Carlo's, and the page shows that to the reviewer. A model that declares
-correlations goes through neither the dominant-contribution nor the second-order diagnostic, and
-the simulation draws the correlated quantities as normal; the section says so, and the reviewer
-judges the coverage factor from the budget.
+shorter than Monte Carlo's, and the page shows that to the reviewer. A model that declares correlations goes through the
+dominant-contribution and the second-order diagnostics, but the second-order assessment takes the
+correlated quantities as jointly normal, and the simulation draws them as normal too: when one of
+them has another declared distribution (rectangular, Student t…), the section names the model and
+those quantities, and the reviewer judges the coverage factor from the budget.
 
 Approval refuses a method in doubt without a current validation
 (`method_monte_carlo_validation_required`) and a method in doubt whose validation is optimistic

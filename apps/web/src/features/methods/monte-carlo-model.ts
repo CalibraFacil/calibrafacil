@@ -233,7 +233,7 @@ const DOUBT_CODES = new Set([
   'DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION',
 ])
 
-const CORRELATION_CODE = 'DIAG_COVARIANCE_TERMS_INCLUDED'
+const CORRELATED_INPUTS_CODE = 'DIAG_SECOND_ORDER_CORRELATED_INPUTS'
 
 type PreviewRow = { key: string; row: Record<string, unknown> }
 
@@ -282,14 +282,39 @@ export function firstOrderInDoubt(publicationEvidence: unknown): boolean {
   })
 }
 
-export function correlatedModelKeys(publicationEvidence: unknown): string[] {
-  return [
-    ...new Set(
-      previewRows(publicationEvidence)
-        .filter(({ row }) => codesOf(row).includes(CORRELATION_CODE))
-        .map(({ key }) => key),
-    ),
-  ]
+export type NormalTakenCorrelation = {
+  key: string
+  quantities: string[]
+}
+
+function normalTakenQuantities(row: Record<string, unknown>): string[] {
+  const diagnostics = Array.isArray(row.diagnostics) ? row.diagnostics : []
+  return diagnostics.flatMap((diagnostic) => {
+    if (!isRecord(diagnostic) || diagnostic.code !== CORRELATED_INPUTS_CODE) {
+      return []
+    }
+    const params = isRecord(diagnostic.params) ? diagnostic.params : {}
+    return Array.isArray(params.quantities)
+      ? params.quantities.filter((item) => typeof item === 'string')
+      : []
+  })
+}
+
+export function normalTakenCorrelations(
+  publicationEvidence: unknown,
+): NormalTakenCorrelation[] {
+  const byModel = new Map<string, Set<string>>()
+  for (const { key, row } of previewRows(publicationEvidence)) {
+    const quantities = normalTakenQuantities(row)
+    if (quantities.length === 0) continue
+    const known = byModel.get(key) ?? new Set<string>()
+    for (const quantity of quantities) known.add(quantity)
+    byModel.set(key, known)
+  }
+  return [...byModel].map(([key, quantities]) => ({
+    key,
+    quantities: [...quantities],
+  }))
 }
 
 export function monteCarloVerdictPresentation(

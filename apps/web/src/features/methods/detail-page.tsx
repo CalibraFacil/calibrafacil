@@ -81,7 +81,7 @@ import {
   previewScenarioOptions,
 } from '@/features/methods/validation-record-form'
 import {
-  correlatedModelKeys,
+  normalTakenCorrelations,
   declaresMeasurementModels,
   firstOrderInDoubt,
   measurementModelLabels,
@@ -463,10 +463,14 @@ export function MethodDetailPage({ id }: { id: string }) {
     isManager &&
     (method.status === 'PENDING_APPROVAL' ||
       method.status === 'TECHNICAL_REVIEWED')
+  const normalTaken = normalTakenCorrelations(method.publicationEvidence)
   const correlatedModels = measurementModelLabels(
     method.compiledMethod,
-    correlatedModelKeys(method.publicationEvidence),
-  )
+    normalTaken.map(({ key }) => key),
+  ).map((label, index) => ({
+    label,
+    quantities: normalTaken[index]?.quantities ?? [],
+  }))
   const showsMonteCarlo =
     declaresMeasurementModels(method.compiledMethod) &&
     (canRunMonteCarlo ||

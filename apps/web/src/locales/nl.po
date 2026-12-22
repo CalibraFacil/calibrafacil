@@ -59,6 +59,10 @@ msgstr "“{cell}” is geen geldig getal. Gebruik de punt als decimaal scheidin
 msgid "\"{cell}\" não é um número válido. Use ponto ou vírgula como separador decimal, sem separador de milhar."
 msgstr "“{cell}” is geen geldig getal. Gebruik een punt of komma als decimaal scheidingsteken, zonder duizendtalscheiding."
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "“{label}” declara correlações entre grandezas, e {quantityList} têm outra distribuição declarada (retangular, triangular, Student t…). O motor avalia os termos de segunda ordem e a contribuição dominante com as correlações, mas toma essas grandezas como normais, e a simulação também as sorteia como normais: nem os diagnósticos nem o Monte Carlo reproduzem a forma declarada delas. Quem revisa julga o fator de abrangência pelo orçamento."
+msgstr "“{label}” declareert correlaties tussen grootheden, en {quantityList} hebben een andere gedeclareerde verdeling (rechthoekig, driehoekig, Student-t…). De rekenkern beoordeelt de termen van de tweede orde en de dominante bijdrage met de correlaties, maar neemt die grootheden als normaal verdeeld, en de simulatie trekt ze ook als normaal verdeeld: noch de diagnoses noch de Monte-Carlosimulatie geven hun gedeclareerde vorm weer. De beoordelaar beoordeelt de dekkingsfactor aan de hand van het budget."
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "\"{name}\" adicionada."
 msgstr "“{name}” toegevoegd."
@@ -803,10 +807,6 @@ msgstr "{converted, plural, =0 {Omgezet in 0 kalibraties.} one {Omgezet in # kal
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{convertedItems} de {items} já convertidos."
 msgstr "{convertedItems} van {items} al omgezet."
-
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "{correlated} declara correlações. Com elas, o motor não verifica a contribuição dominante nem os termos de segunda ordem, e a simulação sorteia as grandezas correlacionadas como normais: a ausência de dúvida nos diagnósticos não mostra que o intervalo de primeira ordem vale para este modelo. Quem revisa julga o fator de abrangência pelo orçamento."
-msgstr "{correlated} declareert correlaties. Daarmee controleert de rekenkern noch de dominante bijdrage noch de termen van de tweede orde, en de simulatie trekt de gecorreleerde grootheden als normaal verdeeld: dat de diagnoses geen twijfel tonen, laat niet zien dat het interval van de eerste orde voor dit model geldt. De beoordelaar beoordeelt de dekkingsfactor aan de hand van het budget."
 
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "{count, plural, =0 {# certificados válidos} one {# certificado válido} other {# certificados válidos}}"

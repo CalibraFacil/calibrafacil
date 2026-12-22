@@ -238,8 +238,11 @@ engine refuses a relationship of a quantity with itself, a pair with two relatio
 that is not a quantity of the model, a coefficient outside [−1, 1], a covariance larger than the
 uncertainties allow and a set of correlations that contradict each other. With relationships
 declared, the effective degrees of freedom use the Welch-Satterthwaite generalization for
-correlated quantities, and the second-order assessment is not made (both appear as engine notes in
-execution).
+correlated quantities; the second-order assessment and the dominant-contribution diagnostic are made
+with them, taking the correlated quantities as jointly normal (both appear as engine notes in
+execution, and the note names the correlated quantities that have another declared distribution).
+The Monte Carlo simulation also draws the correlated quantities as normal, with the declared
+covariances.
 
 ## Stated sensitivity coefficients
 

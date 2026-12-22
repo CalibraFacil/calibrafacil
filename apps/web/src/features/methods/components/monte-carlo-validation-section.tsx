@@ -162,7 +162,10 @@ export function MonteCarloValidationSection({
   validation: MonteCarloValidationView | null
   stale: boolean
   required: boolean
-  correlatedModels: readonly string[]
+  correlatedModels: readonly {
+    label: string
+    quantities: readonly string[]
+  }[]
   canRun: boolean
   disabledReason?: string
   pending: boolean
@@ -172,7 +175,6 @@ export function MonteCarloValidationSection({
     validation && !stale
       ? monteCarloVerdictPresentation(validation.verdict, required)
       : null
-  const correlated = correlatedModels.map((label) => `“${label}”`).join(', ')
   return (
     <RecordSection
       title={t`Validação por Monte Carlo`}
@@ -200,11 +202,14 @@ export function MonteCarloValidationSection({
         ) : undefined
       }
     >
-      {correlatedModels.length > 0 ? (
-        <p className="max-w-3xl text-pretty text-sm leading-6">
-          {t`${correlated} declara correlações. Com elas, o motor não verifica a contribuição dominante nem os termos de segunda ordem, e a simulação sorteia as grandezas correlacionadas como normais: a ausência de dúvida nos diagnósticos não mostra que o intervalo de primeira ordem vale para este modelo. Quem revisa julga o fator de abrangência pelo orçamento.`}
-        </p>
-      ) : null}
+      {correlatedModels.map(({ label, quantities }) => {
+        const quantityList = quantities.map((name) => `“${name}”`).join(', ')
+        return (
+          <p key={label} className="max-w-3xl text-pretty text-sm leading-6">
+            {t`“${label}” declara correlações entre grandezas, e ${quantityList} têm outra distribuição declarada (retangular, triangular, Student t…). O motor avalia os termos de segunda ordem e a contribuição dominante com as correlações, mas toma essas grandezas como normais, e a simulação também as sorteia como normais: nem os diagnósticos nem o Monte Carlo reproduzem a forma declarada delas. Quem revisa julga o fator de abrangência pelo orçamento.`}
+          </p>
+        )
+      })}
       {pending ? (
         <p className="text-muted-foreground text-sm">
           {t`A simulação roda no servidor, fora da tela; pode levar alguns segundos por ponto.`}

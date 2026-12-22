@@ -59,6 +59,10 @@ msgstr "«{cell}» non è un numero valido. Usa il punto come separatore decimal
 msgid "\"{cell}\" não é um número válido. Use ponto ou vírgula como separador decimal, sem separador de milhar."
 msgstr "«{cell}» non è un numero valido. Usa il punto o la virgola come separatore decimale, senza separatore delle migliaia."
 
+#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
+msgid "“{label}” declara correlações entre grandezas, e {quantityList} têm outra distribuição declarada (retangular, triangular, Student t…). O motor avalia os termos de segunda ordem e a contribuição dominante com as correlações, mas toma essas grandezas como normais, e a simulação também as sorteia como normais: nem os diagnósticos nem o Monte Carlo reproduzem a forma declarada delas. Quem revisa julga o fator de abrangência pelo orçamento."
+msgstr "“{label}” dichiara correlazioni tra grandezze, e {quantityList} hanno un’altra distribuzione dichiarata (rettangolare, triangolare, t di Student…). Il motore valuta i termini del secondo ordine e il contributo dominante con le correlazioni, ma prende queste grandezze come normali, e anche la simulazione le estrae come normali: né le diagnosi né il Monte Carlo riproducono la loro forma dichiarata. Chi revisiona giudica il fattore di copertura dal bilancio."
+
 #: apps/web/src/features/printing/printer-settings-dialog.tsx
 msgid "\"{name}\" adicionada."
 msgstr "«{name}» aggiunta."
@@ -803,10 +807,6 @@ msgstr "{converted, plural, =0 {Convertita in 0 tarature.} one {Convertita in # 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "{convertedItems} de {items} já convertidos."
 msgstr "{convertedItems} di {items} già convertiti."
-
-#: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
-msgid "{correlated} declara correlações. Com elas, o motor não verifica a contribuição dominante nem os termos de segunda ordem, e a simulação sorteia as grandezas correlacionadas como normais: a ausência de dúvida nos diagnósticos não mostra que o intervalo de primeira ordem vale para este modelo. Quem revisa julga o fator de abrangência pelo orçamento."
-msgstr "{correlated} dichiara correlazioni. Con esse, il motore non verifica né il contributo dominante né i termini del secondo ordine, e la simulazione estrae le grandezze correlate come normali: l’assenza di dubbi nei diagnostici non mostra che l’intervallo del primo ordine valga per questo modello. Chi revisiona giudica il fattore di copertura dal bilancio."
 
 #: apps/web/src/features/settings/signing-policy-summary.ts
 msgid "{count, plural, =0 {# certificados válidos} one {# certificado válido} other {# certificados válidos}}"

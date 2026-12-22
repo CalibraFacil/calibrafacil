@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { withFormatLocale } from '@calibra-facil/shared/format'
 
 import {
-  correlatedModelKeys,
+  normalTakenCorrelations,
   declaresMeasurementModels,
   firstOrderInDoubt,
   measurementModelLabels,
@@ -193,29 +193,34 @@ describe('the stored Monte Carlo validation, as the method page shows it', () =>
     expect(firstOrderInDoubt(null)).toBe(false)
   })
 
-  it('names the models that declare correlations, which the diagnostics cannot judge', () => {
-    const correlated = {
+  it('names the models whose correlated quantities have another declared distribution, which the second order and the simulation take as normal', () => {
+    const correlated = (quantities: string[]) => ({
+      code: 'DIAG_SECOND_ORDER_CORRELATED_INPUTS',
+      params: { count: '1', quantities },
+    })
+    const evidenceWithCorrelations = {
       previewResults: [
         {
           measurementModelResults: [
             {
               key: 'y',
               result: [
-                { diagnostics: [{ code: 'DIAG_COVARIANCE_TERMS_INCLUDED' }] },
-                { diagnostics: [{ code: 'DIAG_COVARIANCE_TERMS_INCLUDED' }] },
+                { diagnostics: [correlated(['a'])] },
+                { diagnostics: [correlated(['a', 'b'])] },
               ],
             },
+            { key: 'w', result: { diagnostics: [correlated([])] } },
             { key: 'z', result: { diagnostics: [] } },
           ],
         },
       ],
     }
-    const keys = correlatedModelKeys(correlated)
-    expect(keys).toEqual(['y'])
+    const models = normalTakenCorrelations(evidenceWithCorrelations)
+    expect(models).toEqual([{ key: 'y', quantities: ['a', 'b'] }])
     expect(
       measurementModelLabels(
         { measurementModels: [{ key: 'y', label: 'Erro' }] },
-        keys,
+        models.map(({ key }) => key),
       ),
     ).toEqual(['Erro'])
   })

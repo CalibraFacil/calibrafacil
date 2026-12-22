@@ -236,8 +236,11 @@ O motor recusa uma relação de uma grandeza com ela mesma, um par com duas rela
 não é grandeza do modelo, um coeficiente fora de [−1, 1], uma covariância maior do que as
 incertezas permitem e um conjunto de correlações incompatíveis entre si. Com relações declaradas,
 os graus de liberdade efetivos usam a generalização de Welch-Satterthwaite para grandezas
-correlacionadas, e a avaliação de segunda ordem não é feita (as duas coisas aparecem como
-observações do motor na execução).
+correlacionadas; a avaliação de segunda ordem e o diagnóstico da contribuição dominante são feitos
+com elas, tomando as grandezas correlacionadas como conjuntamente normais (as duas coisas aparecem
+como observações do motor na execução, e a observação nomeia as grandezas correlacionadas que têm
+outra distribuição declarada). A simulação de Monte Carlo também sorteia as grandezas correlacionadas
+como normais, com as covariâncias declaradas.
 
 ## Coeficientes de sensibilidade informados
 
