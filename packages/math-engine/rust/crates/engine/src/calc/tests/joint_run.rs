@@ -117,6 +117,35 @@ fn a_measurands_run_is_its_run_alone() {
     assert_eq!(Some(first), alone.get("result").unwrap().get("monteCarlo"));
 }
 
+/// The joint run's work is its measurands' runs, each the work its own run
+/// states (its run alone), and the covariances: `m(m + 1) + m` units a trial
+/// for `m` measurands run, 15 for three.
+#[test]
+fn the_joint_runs_work_is_its_measurands_and_the_covariances() {
+    let response = json(&call(&joint(
+        r#""secondOrder":false,"monteCarlo":{"kind":"fixed","trials":20000,"seed":5,"coverageProbability":"0.95"}"#,
+        MEASURANDS,
+    )));
+    let result = response.get("result").unwrap();
+    let total = number(result.get("monteCarlo").unwrap().get("work").unwrap());
+    let measurands = result.get("measurands").unwrap();
+    let own: f64 = (0..3)
+        .map(|k| {
+            number(
+                measurands
+                    .at(k)
+                    .unwrap()
+                    .get("monteCarlo")
+                    .unwrap()
+                    .get("work")
+                    .unwrap(),
+            )
+        })
+        .sum();
+    assert!(own > 0.0);
+    assert_eq!(total, own + 20000.0 * 15.0);
+}
+
 /// Each measurand's fingerprints are those `model.evaluate` gives its
 /// formula written out, over its own quantities, at its own coverage.
 #[test]
