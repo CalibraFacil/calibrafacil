@@ -154,6 +154,49 @@ por Monte Carlo compara os intervalos onde três leituras da calibração não o
 
 ![A seção Repetibilidade combinada do editor do método, com a repetibilidade do histórico da balança, sₚ 0,00012 g com 18 graus de liberdade e a origem dela; e, num modelo, a grandeza dI_rep do Tipo A pela repetibilidade combinada do histórico do método, com três leituras promediadas agora](./metodo-repetibilidade-combinada.webp)
 
+## Curvas ajustadas
+
+Uma **curva ajustada** aproxima os resultados de uma tabela de pontos por uma equação, ajustada por
+mínimos quadrados em aritmética exata pelo motor. É o que a EURAMET cg-18 v4.0 chama de aproximação
+do erro de indicação (C2.2): a 8.3 deixa o certificado trazer os erros "como valores discretos e/ou
+por uma equação resultante de aproximação". Em **Curvas ajustadas**, cada curva declara:
+
+| Campo                                   | O que é                                                                                                                                                                                                                                                                                                                                                                                                         |
+| :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tabela dos pontos**                   | Cada linha é um ponto (x, y)                                                                                                                                                                                                                                                                                                                                                                                    |
+| **x** e **y**                           | Uma coluna, uma fórmula por ponto ou o resultado de um modelo por ponto; uma linha sem x ou y calculados fica de fora, com um aviso                                                                                                                                                                                                                                                                             |
+| **Incerteza de y**                      | **Declarada**: cada ponto entra com a $u_c$ do modelo que dá y e pesa $1/u^2$; os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) diz se a curva descreve os pontos dentro das suas incertezas. **Pelos resíduos**: pesos iguais, e a incerteza vem da dispersão em torno da curva, com $n - p$ graus de liberdade (GUM H.3). Não há escolha padrão |
+| **Grau** e **Termo constante**          | Um polinômio de grau 0 a 10, com termo constante ou pela origem; sem valor padrão                                                                                                                                                                                                                                                                                                                               |
+| **Centro**                              | As potências são de $x - c$, como o $t - t_0$ do GUM H.3                                                                                                                                                                                                                                                                                                                                                        |
+| **Influências que os pontos partilham** | As grandezas do modelo comuns a todos os pontos (o padrão de referência)                                                                                                                                                                                                                                                                                                                                        |
+| **O certificado traz a curva**          | A equação, os parâmetros com as suas incertezas-padrão, a faixa de x e o valor aproximado com $U$ em cada ponto                                                                                                                                                                                                                                                                                                 |
+
+![A seção Curvas ajustadas do editor do método de balança: a curva aproximacao_erro sobre os pontos de calibração, x da coluna da indicação, y do modelo do erro de indicação, incerteza declarada, grau 1 pela origem, 95,45 % com graus de liberdade truncados, unidades em g, e a massa dos padrões, o empuxo e a deriva marcados como influências que os pontos partilham](./metodo-curva-ajustada.webp)
+
+O modelo da balança que acompanha o produto declara a aproximação da cg-18 C2.2-16, $E(R) = a_1 R$,
+com o erro de cada ponto e a sua $u_c$. Com as quatro cargas do exemplo H1 (empuxo pela variação de
+temperatura), ela dá $a_1 = 6{,}709 \times 10^{-6}$, como a H1.4/A imprime. A incerteza de $a_1$ sai
+$1{,}2426 \times 10^{-6}$ onde o guia imprime $1{,}242 \times 10^{-6}$: o guia ajusta com a $u(E)$
+da sua tabela arredondada a três algarismos, e o método usa a $u_c$ de cada ponto sem arredondar; com
+os valores da tabela, o motor reproduz os três números impressos. Numa calibração com um só ponto a
+curva não é feita, e o certificado não a traz.
+
+Os pontos de uma calibração partilham influências, o padrão sobretudo: a cg-18 (C2.2-3b) as toma como
+totalmente correlacionadas, e só admite ignorá-las quando a incerteza da indicação domina (C2.2-3d). O
+ajuste do motor toma os pontos como independentes, como a própria H1.4/A faz. Por isso a revisão e o
+certificado dizem quanto da variância de cada ponto vem das influências partilhadas (no exemplo, até
+87 %) e que as incertezas da curva não incluem essa correlação. Uma curva declarada cujo teste
+qui-quadrado falha não é impressa: o certificado é recusado até o método ou as incertezas serem
+revistos.
+
+A revisão da calibração mostra a curva com os pontos, os resíduos, os parâmetros e, em cada ponto, o
+valor da curva com a sua incerteza expandida, arredondados como o certificado arredonda:
+
+![A seção Curvas ajustadas na revisão da calibração: a equação f(x) = a₁·x, a faixa de 50,0004 g a 220,0014 g, o teste qui-quadrado aprovado com 3 graus de liberdade, até 87,2 % da variância de um ponto vinda das influências partilhadas, o gráfico dos quatro pontos com a reta, o gráfico dos resíduos, o parâmetro a₁ = 0,00000671 com incerteza-padrão 0,00000124, e a tabela com o valor da curva e U (k = 2,00) em cada ponto](./revisao-curva-ajustada.webp)
+
+A incerteza de uso da cg-18 (7.4), que soma à da curva a da leitura e as condições de uso, não é
+calculada: ela depende de condições que a calibração não mede.
+
 ## Modelos ligados
 
 Um modelo pode ler o resultado de outro modelo do método: na grandeza, **Incerteza** →

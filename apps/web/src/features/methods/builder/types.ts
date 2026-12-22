@@ -1,4 +1,5 @@
 import type { DegreesOfFreedomRule } from '@calibra-facil/shared'
+import type { MethodCurveFit } from '@calibra-facil/schemas'
 import { t } from '@lingui/core/macro'
 import type { MethodStatus } from '@calibra-facil/schemas/machines'
 import type { DecisionRuleKind } from '@calibra-facil/shared/decision-rule'
@@ -212,6 +213,30 @@ export type MethodDraftMeasurementModel = MethodMeasurementModel
 
 export type MethodDraftPooledRepeatability = MethodPooledRepeatability
 
+type MethodDraftCurveFitSource =
+  | { kind: 'column'; columnKey: string }
+  | { kind: 'formula'; key: string }
+  | { kind: 'model'; key: string }
+
+export type MethodDraftCurveFit = {
+  key: string
+  label: string
+  tableKey: string
+  x: MethodDraftCurveFitSource | null
+  y: MethodDraftCurveFitSource | null
+  uncertainty: 'stated' | 'residuals' | null
+  degree: string
+  intercept: boolean | null
+  center: string
+  evaluateAt: string
+  coverageProbability: string
+  degreesOfFreedomRule: DegreesOfFreedomRule
+  sharedQuantities: string[]
+  xUnit: string
+  outputUnit: string
+  includeInCertificate: boolean
+}
+
 export type MethodDraftCoverage =
   | {
       kind: 'probability'
@@ -258,6 +283,7 @@ export interface MethodDraft {
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
   pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
+  curveFits: Array<MethodDraftCurveFit>
   coverage?: MethodDraftCoverage
   validations: Array<MethodDraftValidation>
   uncertainty: Array<MethodDraftUncertaintyComponent>
@@ -276,6 +302,7 @@ export interface MethodRecordData {
   formulas?: Array<MethodDraftFormula>
   measurementModels?: Array<MethodDraftMeasurementModel>
   pooledRepeatabilities?: Array<MethodDraftPooledRepeatability>
+  curveFits?: Array<MethodCurveFit>
   coverage?: MethodDraftCoverage | null
   validations?: Array<MethodDraftValidation>
   uncertaintyParams?: Array<MethodDraftUncertaintyComponent>
@@ -291,6 +318,7 @@ export interface MethodDraftSavePayload {
   formulas: Array<MethodDraftFormula>
   measurementModels: Array<MethodDraftMeasurementModel>
   pooledRepeatabilities: Array<MethodDraftPooledRepeatability>
+  curveFits: Array<MethodCurveFit>
   coverage: MethodDraftCoverage | null
   validations: Array<MethodDraftValidation>
   uncertaintyParams: Array<MethodDraftUncertaintyComponent>
@@ -346,6 +374,7 @@ export function emptyMethodDraft(): MethodDraft {
     formulas: [],
     measurementModels: [],
     pooledRepeatabilities: [],
+    curveFits: [],
     validations: [],
     uncertainty: [],
     certificate: {

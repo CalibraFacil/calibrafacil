@@ -406,6 +406,12 @@ msgstr "{0} n’est pas dans cette file"
 msgid "{0}, ponto {point}"
 msgstr "{0}, point {point}"
 
+#. placeholder {0}: curve.title
+#. placeholder {1}: curve.equation
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "{0}: {pointCount} pontos e a curva {1}."
+msgstr "{0} : {pointCount} points et la courbe {1}."
+
 #: apps/web/src/components/record/audit-log-timeline.ts
 msgid "{accepted, plural, =0 {reconhecimentos registrados} one {reconhecimentos registrados (# item a verificar)} other {reconhecimentos registrados (# itens a verificar)}}"
 msgstr "{accepted, plural, =0 {reconnaissances enregistrées} one {reconnaissances enregistrées (# élément à vérifier)} other {reconnaissances enregistrées (# éléments à vérifier)}}"
@@ -3053,6 +3059,10 @@ msgstr "0–30 jours"
 msgid "1 código de imposto"
 msgstr "1 code de taxe"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "1 para uma reta, 2 para uma parábola, até 10. Sem valor padrão: o grau é uma decisão do método."
+msgstr "1 pour une droite, 2 pour une parabole, jusqu’à 10. Pas de valeur par défaut : le degré est une décision de la méthode."
+
 #: apps/web/src/features/quality/capa-new-page.tsx
 msgid "1. Por quê? ...\n"
 "2. Por quê? ...\n"
@@ -3594,6 +3604,14 @@ msgstr "La correction apportée ferme la NC; ensuite, le registre n’accepte pl
 msgid "A covariância entre {first} e {second} é maior do que suas incertezas permitem."
 msgstr "La covariance entre {first} et {second} est plus grande que ne le permettent leurs incertitudes."
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "A curva nos pontos de calibração"
+msgstr "La courbe aux points d’étalonnage"
+
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
+msgid "A curva que o método ajusta aos pontos desta calibração, com os parâmetros, os pontos, os resíduos e o valor aproximado com a sua incerteza."
+msgstr "La courbe que la méthode ajuste aux points de cet étalonnage, avec les paramètres, les points, les résidus et la valeur approchée avec son incertitude."
+
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "A data de competência é inválida."
 msgstr "La date de compétence est invalide."
@@ -3674,6 +3692,10 @@ msgstr "À déterminer"
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "A diferença entre os extremos está a menos de dois erros-padrão de δ: o sorteio não decide se o intervalo de primeira ordem passa ou não. O método pode ser aprovado, e este resultado fica no registro para quem revisa; se o ponto pesa, reduza a incerteza da simulação revendo o modelo e valide de novo."
 msgstr "L’écart entre les bornes est à moins de deux écarts-types de δ : le tirage ne permet pas de dire si l’intervalle du premier ordre passe ou non. La méthode peut être approuvée, et ce résultat reste dans l’enregistrement pour la revue; si le point compte, revoyez le modèle pour réduire l’incertitude de la simulation et validez à nouveau."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "A do valor aproximado em cada ponto."
+msgstr "Celle de la valeur approchée en chaque point."
 
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "A ema pede esta data ao lado de cada número."
@@ -3860,6 +3882,10 @@ msgstr "L’incertitude est en {declaredUnit} et les valeurs certifiées en {val
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "a incerteza expandida U"
 msgstr "l’incertitude élargie U"
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "A incerteza vem da dispersão dos pontos em torno da curva, com {nu} graus de liberdade."
+msgstr "L’incertitude vient de la dispersion des points autour de la courbe, à {nu} degrés de liberté."
 
 #: apps/web/src/features/jobs/render-failure-text.ts
 msgid "a incerteza-padrão combinada u_c"
@@ -4421,6 +4447,10 @@ msgstr "La variance entre comme s²/m, avec les degrés de liberté de la répé
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "A variância entra como s²/m. Informe os graus de liberdade de s: n − 1 para as n leituras do ensaio de onde ele vem."
 msgstr "La variance entre comme s²/m. Indiquez les degrés de liberté de s : n − 1 pour les n lectures de l’essai dont il provient."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "A variável da curva: uma coluna da tabela, como a indicação, ou uma fórmula por ponto."
+msgstr "La variable de la courbe : une colonne du tableau, comme l’indication, ou une formule par point."
 
 #: apps/web/src/features/customer-groups/overview-page.tsx
 #: apps/web/src/features/standards/list-page.tsx
@@ -5328,6 +5358,10 @@ msgstr "Ajouter une comparaison"
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Adicionar componente"
 msgstr "Ajouter une composante"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Adicionar curva"
+msgstr "Ajouter une courbe"
 
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Adicionar entrada"
@@ -7056,6 +7090,10 @@ msgstr "Les formules dépendent les unes des autres en cycle, à partir de {fiel
 msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quando o fator é fixo."
 msgstr "Les formules ne lisent pas l’élargissement déclaré : utilisez student_t_inverse_2t(1 - coverage_probability, ν), ou coverage_factor quand le facteur est fixe."
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste toma os pontos como independentes; o certificado diz quanto da variância de cada ponto vem delas."
+msgstr "Les grandeurs du modèle communes à tous les points, comme l’étalon de référence. L’ajustement prend les points comme indépendants; le certificat dit quelle part de la variance de chaque point en vient."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
 msgstr "Les incertitudes des observations de l’ajustement proviennent d’un seul écart-type résiduel, à {nu} degrés de liberté; une évaluation ultérieure qui les traite comme indépendantes surestime les degrés de liberté effectifs."
@@ -7159,6 +7197,10 @@ msgstr "les politiques de mise à disposition"
 #: apps/web/src/shared/country/module-labels.ts
 msgid "As portarias e o catálogo de modelos do Inmetro só valem no Brasil."
 msgstr "Les portarias et le catalogue de modèles de l’Inmetro ne s’appliquent qu’au Brésil."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "As potências são de x menos o centro, como t − 20 °C de um termômetro. Vazio é zero."
+msgstr "Les puissances sont de x moins le centre, comme t − 20 °C d’un thermomètre. Vide vaut zéro."
 
 #: apps/web/src/features/settings/notifications-page.tsx
 msgid "as preferências de notificação"
@@ -7356,6 +7398,10 @@ msgstr "jusqu’à {high}"
 #: apps/web/src/features/settings/environment-page.tsx
 msgid "até {maxText} {unit}"
 msgstr "jusqu’à {maxText} {unit}"
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Até {share} % da variância de um ponto vem das influências que os pontos partilham, que o ajuste toma como independentes: as incertezas da curva não incluem essa correlação."
+msgstr "Jusqu’à {share} % de la variance d’un point vient des influences que les points partagent, que l’ajustement prend comme indépendantes : les incertitudes de la courbe n’incluent pas cette corrélation."
 
 #: apps/web/src/features/settings/accredited-scope-forms.ts
 msgid "até {untilText}"
@@ -8665,6 +8711,10 @@ msgstr "Chaque instrument est un étalonnage, exécuté sur le site du client."
 msgid "Cada leitura registrada reavalia os limites e as regras da carta."
 msgstr "Chaque lecture enregistrée réévalue les limites et les règles de la carte."
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Cada linha é um ponto (x, y) do ajuste."
+msgstr "Chaque ligne est un point (x, y) de l’ajustement."
+
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 msgid "Cada medição se liga a referências reconhecidas por uma cadeia contínua e documentada de calibrações, e cada elo contribui para a incerteza do resultado."
 msgstr "Chaque mesure est rattachée à des références reconnues par une chaîne ininterrompue et documentée d’étalonnages, et chaque maillon contribue à l’incertitude du résultat."
@@ -8680,6 +8730,18 @@ msgstr "Chaque étalon a son propre certificat et sa propre incertitude, qui ent
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Cada parte do escopo deve ter participação satisfatória dentro da frequência planejada (padrão: ciclo de 4 anos)."
 msgstr "Chaque partie de la portée doit avoir une participation satisfaisante dans la fréquence prévue (par défaut : cycle de 4 ans)."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Cada ponto entra com a incerteza-padrão do resultado do modelo que dá y, e pesa o inverso do quadrado dela. Os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado diz se a curva descreve os pontos dentro das suas incertezas. Use quando y vem de um modelo de medição com o seu orçamento."
+msgstr "Chaque point entre avec l’incertitude-type du résultat du modèle qui donne y, et est pondéré par l’inverse de son carré. Les paramètres ont des degrés de liberté infinis, et le test du khi-deux dit si la courbe décrit les points dans leurs incertitudes. À utiliser quand y vient d’un modèle de mesure avec son bilan."
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Cada ponto pesa o inverso do quadrado da sua incerteza, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas ({nu} graus de liberdade)."
+msgstr "Chaque point est pondéré par l’inverse du carré de son incertitude, et le test du khi-deux est réussi : la courbe décrit les points dans leurs incertitudes ({nu} degrés de liberté)."
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Cada ponto pesa o inverso do quadrado da sua incerteza. O teste qui-quadrado falha: a curva não descreve os pontos dentro das suas incertezas, e o certificado não a imprime."
+msgstr "Chaque point est pondéré par l’inverse du carré de son incertitude. Le test du khi-deux échoue : la courbe ne décrit pas les points dans leurs incertitudes, et le certificat ne l’imprime pas."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Cada serviço usa o preço negociado nas calibrações novas do cliente."
@@ -10022,6 +10084,10 @@ msgstr "Scénario et point"
 msgid "Cenários de preview"
 msgstr "Scénarios d’aperçu"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Centro"
+msgstr "Centre"
+
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Centro de custo"
 msgstr "Centre de coûts"
@@ -10422,6 +10488,7 @@ msgstr "CFDI timbré"
 msgid "chave"
 msgstr "clé"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/builder/pooled-repeatability-section.tsx
@@ -11164,6 +11231,11 @@ msgstr "Colonne d’un tableau"
 msgid "Coluna que identifica o ponto"
 msgstr "Colonne qui identifie le point"
 
+#. placeholder {0}: column.label
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Coluna: {0}"
+msgstr "Colonne : {0}"
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Coluna: {table} / {columnName}"
 msgstr "Colonne : {table} / {columnName}"
@@ -11266,6 +11338,10 @@ msgstr "Avec la retenue de l’ISS par le client, le taux d’ISS du service est
 msgid "Com retenção do ISS pelo tomador, o endereço completo do cliente é obrigatório na nota."
 msgstr "Avec la retenue de l’ISS par le client, l’adresse complète du client est obligatoire sur la note."
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Com termo constante"
+msgstr "Avec terme constant"
+
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Com unidades diferentes, converta a fração percentual para essas unidades antes de preencher b."
 msgstr "Si les unités diffèrent, convertissez la fraction en pourcentage dans ces unités avant de remplir b."
@@ -11306,6 +11382,10 @@ msgstr "Comment l’entreprise paie l’IBS et la CBS à partir de 2027. C’est
 #: apps/web/src/features/settings/integrations/legal-invoice-section.tsx
 msgid "Como a fatura legal é emitida"
 msgstr "Comment la facture légale est émise"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Como a incerteza de y entra no ajuste. Não há escolha padrão: são dois modelos diferentes dos dados."
+msgstr "Comment l’incertitude de y entre dans l’ajustement. Il n’y a pas de choix par défaut : ce sont deux modèles différents des données."
 
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Como a incerteza é informada"
@@ -13481,6 +13561,15 @@ msgstr "CSD n° {0}, valide jusqu’au {until}"
 msgid "Ctrl"
 msgstr "Ctrl"
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Curva"
+msgstr "Courbe"
+
+#: apps/web/src/features/jobs/components/review-evidence-main.tsx
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Curvas ajustadas"
+msgstr "Courbes ajustées"
+
 #: apps/web/src/features/materials/components/columns.tsx
 #: apps/web/src/features/materials/new-page.tsx
 msgid "Custo"
@@ -14011,6 +14100,10 @@ msgstr "Déclaration de prestation de service"
 #: apps/web/src/features/nfse/nfse-declaration.tsx
 msgid "Declaração que será enviada"
 msgstr "Déclaration qui sera envoyée"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Declarada: a u_c do modelo em cada ponto"
+msgstr "Déclarée : la u_c du modèle en chaque point"
 
 #: apps/web/src/features/marks/accountability-page.tsx
 msgid "Declarado: nenhuma marca de selagem foi retirada."
@@ -17719,6 +17812,7 @@ msgid "Escale para CAPA se a causa precisar de ação corretiva."
 msgstr "Escaladez en CAPA si la cause exige une action corrective."
 
 #: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
 msgid "Escolha"
 msgstr "Choisir"
 
@@ -18129,6 +18223,10 @@ msgstr "Cette configuration utilise votre propre compte du service d’envoi."
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Esta conta já tem uma forma de entrar. Use a sua passkey ou receba um link por email para concluir o acesso."
 msgstr "Ce compte a déjà un moyen de connexion. Utilisez votre clé d’accès ou recevez un lien par courriel pour finaliser l’accès."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Esta curva só é salva e calculada depois de escolhidos o x, o y, a incerteza de y, o grau e o termo constante."
+msgstr "Cette courbe n’est enregistrée et calculée qu’une fois choisis x, y, l’incertitude de y, le degré et le terme constant."
 
 #: apps/web/src/features/nfse/confirm-nfse-dialog.tsx
 msgid "Esta é a declaração que será assinada com o certificado do laboratório e enviada ao sistema nacional. Confira cada valor."
@@ -20881,6 +20979,11 @@ msgstr "Exemples de formats"
 msgid "Fórmula (a + b·x)"
 msgstr "Formule (a + b·x)"
 
+#. placeholder {0}: formula.label ?? formula.outputKey
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Fórmula: {0}"
+msgstr "Formule : {0}"
+
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 msgid "Fórmula: {formulaName}"
 msgstr "Formule : {formulaName}"
@@ -21228,6 +21331,10 @@ msgstr "Grains, silo agréé : 1 an"
 msgid "Grãos, outros estabelecimentos: 2 anos"
 msgstr "Grains, autres établissements : 2 ans"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Grau do polinômio"
+msgstr "Degré du polynôme"
+
 #: apps/web/src/features/methods/builder/method-builder.tsx
 msgid "Graus"
 msgstr "Degrés"
@@ -21249,6 +21356,14 @@ msgstr "Nombre effectif de degrés de liberté (ν_eff)"
 #: apps/web/src/features/methods/builder/coverage-rule-choice.tsx
 msgid "Graus de liberdade em que k é tomado"
 msgstr "Degrés de liberté auxquels k est pris"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Graus de liberdade fracionários"
+msgstr "Degrés de liberté fractionnaires"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Graus de liberdade truncados"
+msgstr "Degrés de liberté tronqués"
 
 #: apps/web/src/features/marks/lot-page.tsx
 msgid "GRU"
@@ -22021,6 +22136,10 @@ msgstr "incertitude de la référence"
 msgid "Incerteza de cada limite (±d)"
 msgstr "Incertitude de chaque limite (±d)"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Incerteza de y"
+msgstr "Incertitude de y"
+
 #: apps/web/src/features/proficiency-tests/components/record-results-section.tsx
 msgid "Incerteza do lab. (U)"
 msgstr "Incertitude du labo (U)"
@@ -22066,6 +22185,7 @@ msgstr "Incertitude U"
 msgid "Incerteza U (g)"
 msgstr "Incertitude U (g)"
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
 #: apps/web/src/features/methods/runtime/evaluation-labels.ts
 msgid "Incerteza-padrão"
@@ -22228,6 +22348,10 @@ msgstr "Inférieure : {text}"
 #: apps/web/src/features/standards/components/standard-form-sections.tsx
 msgid "Infinito"
 msgstr "Infini"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Influências que os pontos partilham"
+msgstr "Influences que les points partagent"
 
 #: apps/web/src/features/settings/integrations/activity.tsx
 msgid "Info"
@@ -24819,6 +24943,11 @@ msgstr "Modèle GUM (moteur)"
 msgid "Modelo lido"
 msgstr "Modèle lu"
 
+#. placeholder {0}: model.label
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Modelo: {0}"
+msgstr "Modèle : {0}"
+
 #: apps/web/src/features/settings/registry.ts
 msgid "modelos"
 msgstr "modèles"
@@ -26179,6 +26308,10 @@ msgstr "Impossible d’envoyer le lien magique."
 #: apps/web/src/components/list/use-saved-views.ts
 msgid "Não foi possível excluir a visão"
 msgstr "Impossible de supprimer la vue"
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "Não foi possível fazer o ajuste {field}."
+msgstr "L’ajustement {field} n’a pas pu être fait."
 
 #: apps/web/src/features/service-orders/detail-page.tsx
 msgid "Não foi possível gerar a etiqueta"
@@ -28971,6 +29104,42 @@ msgstr "L’accès au service d’envoi a été refusé. Vérifiez la RESEND_API
 msgid "O acesso expirou ou foi revogado. Reconecte a integração."
 msgstr "L’accès a expiré ou a été révoqué. Reconnectez l’intégration."
 
+#: apps/web/src/features/jobs/render-failure-text.ts
+msgid "O ajuste “{fit}” não passa no teste qui-quadrado das incertezas declaradas (χ²obs = {chi}, maior que ν = {nu}): a curva não descreve os pontos dentro das suas incertezas, e o certificado não a imprime assim. Revise o grau do ajuste no método, ou as incertezas dos pontos, e reexecute a calibração."
+msgstr "L’ajustement « {fit} » échoue au test du khi-deux des incertitudes déclarées (χ²obs = {chi}, supérieur à ν = {nu}) : la courbe ne décrit pas les points dans leurs incertitudes, et le certificat ne l’imprime pas ainsi. Révisez le degré de l’ajustement dans la méthode, ou les incertitudes des points, et relancez l’étalonnage."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} declara a incerteza de cada ponto, que só o resultado de um modelo de medição tem: tome y de um modelo, ou estime a incerteza pelos resíduos."
+msgstr "L’ajustement {field} déclare l’incertitude de chaque point, que seul le résultat d’un modèle de mesure a : prenez y d’un modèle, ou estimez l’incertitude d’après les résidus."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} declara um centro, um ponto a avaliar ou uma probabilidade de abrangência que não é um número, ou mais de 64 pontos a avaliar."
+msgstr "L’ajustement {field} déclare un centre, un point à évaluer ou une probabilité de couverture qui n’est pas un nombre, ou plus de 64 points à évaluer."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} deixou de fora as linhas {rows}, em que x ou y não foram calculados."
+msgstr "L’ajustement {field} a laissé de côté les lignes {rows}, où x ou y n’a pas été calculé."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} diz que os pontos partilham {quantity}, que não é grandeza do modelo que dá y."
+msgstr "L’ajustement {field} dit que les points partagent {quantity}, qui n’est pas une grandeur du modèle qui donne y."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} lê as linhas de {table}, que não é uma tabela do método."
+msgstr "L’ajustement {field} lit les lignes de {table}, qui n’est pas un tableau de la méthode."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} não passa no teste qui-quadrado das incertezas declaradas: χ²obs = {chi} é maior que ν = {nu}. A curva não descreve os pontos dentro das suas incertezas; aumente o grau ou reveja as incertezas."
+msgstr "L’ajustement {field} échoue au test du khi-deux des incertitudes déclarées : χ²obs = {chi} est supérieur à ν = {nu}. La courbe ne décrit pas les points dans leurs incertitudes; augmentez le degré ou revoyez les incertitudes."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} precisa de pelo menos {minimum} pontos com x e y, e há {points}: ele não é feito, e o certificado não o traz."
+msgstr "L’ajustement {field} a besoin d’au moins {minimum} points avec x et y, et il y en a {points} : il n’est pas fait, et le certificat ne le porte pas."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} toma {axis} de {source}, que não é coluna, fórmula por ponto nem modelo por ponto de {table}."
+msgstr "L’ajustement {field} prend {axis} de {source}, qui n’est ni une colonne, ni une formule par point, ni un modèle par point de {table}."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O ajuste tem {points} pontos, mais que os {maximum} cujas observações e parâmetros cabem como grandezas de uma avaliação posterior; essas grandezas não foram fornecidas."
 msgstr "L’ajustement compte {points} points, plus que les {maximum} dont les observations et les paramètres tiennent comme grandeurs d’une évaluation ultérieure; ces grandeurs n’ont pas été fournies."
@@ -29219,6 +29388,10 @@ msgstr "Le certificat est émis sans le symbole d’accréditation et sans réf�
 #: apps/web/src/features/settings/certificate-release-page.tsx
 msgid "O certificado só é liberado depois do pagamento integral."
 msgstr "Le certificat n’est mis à disposition qu’après le paiement intégral."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "O certificado traz a curva"
+msgstr "Le certificat porte la courbe"
 
 #: apps/web/src/features/finance/einvoice-delivery/clearance-parts.tsx
 msgid "O CFDI foi emitido em parcelas ou a prazo (PPD): cada pagamento recebido pede o seu complemento, até o dia 5 do mês seguinte ao pagamento."
@@ -29729,6 +29902,10 @@ msgstr "Le fournisseur n’a pas encore été envoyé à l’ERP."
 #: apps/web/src/features/customer-groups/gestor-page.tsx
 msgid "O gestor do grupo acompanha todas as unidades em um único portal. Gerencie quem tem acesso e os convites pendentes."
 msgstr "Le gestionnaire du groupe suit toutes les succursales dans un seul portail. Gérez qui a accès et les invitations en attente."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O grau do ajuste {field} vai de 0 a 10, e é pelo menos 1 sem o termo constante."
+msgstr "Le degré de l’ajustement {field} va de 0 à 10, et vaut au moins 1 sans le terme constant."
 
 #: apps/web/src/features/customer-groups/page.tsx
 msgid "O grupo recebe um acesso próprio ao portal. Informe o e-mail do gestor para enviar o convite (opcional)."
@@ -30707,6 +30884,10 @@ msgstr "L’expéditeur des courriels aux clients"
 #: apps/web/src/features/settings/privacy-page.tsx
 msgid "O responsável pela privacidade, o aviso que os clientes leem no portal e os modelos de acordo de tratamento com os suboperadores desta instalação."
 msgstr "La personne responsable de la confidentialité, l’avis que les clients lisent dans le portail et les modèles d’entente de traitement avec les sous-traitants de cette installation."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "O resultado aproximado: uma coluna, uma fórmula por ponto, ou o resultado de um modelo de medição por ponto, com a sua incerteza."
+msgstr "Le résultat approché : une colonne, une formule par point, ou le résultat d’un modèle de mesure par point, avec son incertitude."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O resultado de {field} não arredonda para o valor esperado escrito."
@@ -32016,6 +32197,18 @@ msgstr "Les demandes envoyées par les clients sur le portail, et celles que le 
 msgid "Os pontos desta calibração não têm erro por ponto para comparar."
 msgstr "Les points de cet étalonnage n’ont pas d’erreur par point à comparer."
 
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Os pontos do cenário não determinam os {parameters} parâmetros do ajuste: há menos valores distintos de x do que parâmetros. Use mais pontos distintos no cenário ou um grau menor."
+msgstr "Les points du scénario ne déterminent pas les {parameters} paramètres de l’ajustement : il y a moins de valeurs distinctes de x que de paramètres. Utilisez plus de points distincts dans le scénario ou un degré plus faible."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "Os pontos não determinam os {parameters} parâmetros do ajuste: há menos valores distintos de x do que parâmetros. Meça mais pontos distintos ou reduza o grau do ajuste."
+msgstr "Les points ne déterminent pas les {parameters} paramètres de l’ajustement : il y a moins de valeurs distinctes de x que de paramètres. Mesurez plus de points distincts ou réduisez le degré de l’ajustement."
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Os pontos pesam o mesmo, e a incerteza é estimada pela dispersão deles em torno da curva, com n − p graus de liberdade. Use quando y não tem incerteza própria, ou quando a dispersão dos pontos é a melhor medida dela."
+msgstr "Les points ont le même poids, et l’incertitude est estimée d’après leur dispersion autour de la courbe, à n − p degrés de liberté. À utiliser quand y n’a pas d’incertitude propre, ou quand la dispersion des points en est la meilleure mesure."
+
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "os prazos de retenção"
 msgstr "les durées de conservation"
@@ -32186,6 +32379,10 @@ msgstr "Autre: saisir le fabricant et le modèle à la main"
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 msgid "Outros dados"
 msgstr "Autres données"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Outros pontos a avaliar"
+msgstr "Autres points à évaluer"
 
 #: apps/web/src/shared/legal-metrology/labels.ts
 msgid "Outros setores: frequência só recomendada, sem data legal"
@@ -32772,6 +32969,7 @@ msgstr "Arrêté depuis"
 msgid "Parágrafos"
 msgstr "Paragraphes"
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
 #: apps/web/src/features/spc/chart-page.tsx
 #: apps/web/src/features/spc/components/spc-chart-columns.tsx
 msgid "Parâmetro"
@@ -32788,6 +32986,10 @@ msgstr "Paramètres appliqués lors de l’étalonnage de l’instrument."
 #: apps/web/src/features/finance/document-activity.tsx
 msgid "Parâmetros atualizados"
 msgstr "Paramètres mis à jour"
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Parâmetros da curva"
+msgstr "Paramètres de la courbe"
 
 #: apps/web/src/features/finance/receivables/receivables-workspace-page.tsx
 msgid "parcela"
@@ -33163,6 +33365,10 @@ msgstr "a demandé une nouvelle émission"
 msgid "Pela incerteza-padrão"
 msgstr "Par l’incertitude-type"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Pela origem"
+msgstr "Par l’origine"
+
 #: apps/web/src/features/assets/catalog-form.ts
 msgid "Pela portaria digitada"
 msgstr "Selon le numéro d’acte saisi"
@@ -33186,6 +33392,10 @@ msgstr "Par la variance"
 #: apps/web/src/features/certificates/record-page.tsx
 msgid "Pelo QR code impresso no certificado"
 msgstr "Par le code QR imprimé sur le certificat"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Pelos resíduos: pesos iguais"
+msgstr "D’après les résidus : poids égaux"
 
 #: apps/web/src/features/marks/marks-layout.tsx
 msgid "Pendências"
@@ -33611,6 +33821,7 @@ msgid "Polling, sem webhooks"
 msgstr "Interrogation périodique, sans webhooks"
 
 #: apps/web/src/features/jobs/bench/bench-header.tsx
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
 #: apps/web/src/features/jobs/components/review-evidence-main.tsx
 #: apps/web/src/features/jobs/detail-model/point-results.ts
 #: apps/web/src/features/methods/components/validation-record-section.tsx
@@ -34438,6 +34649,7 @@ msgstr "Confidentialité"
 msgid "Probabilidade (p)"
 msgstr "Probabilité (p)"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Probabilidade de abrangência"
 msgstr "Probabilité de couverture"
@@ -36592,6 +36804,10 @@ msgstr "Règle de décision et critères"
 msgid "Regra de decisão:"
 msgstr "Règle de décision :"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Regra dos graus de liberdade"
+msgstr "Règle des degrés de liberté"
+
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Regra em uso: {countryName}"
 msgstr "Règle appliquée : {countryName}"
@@ -36907,6 +37123,10 @@ msgstr "Supprimer la configuration"
 #: apps/web/src/features/customers/components/customer-contacts.tsx
 msgid "Remover contato"
 msgstr "Supprimer le contact"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Remover curva"
+msgstr "Retirer la courbe"
 
 #: apps/web/src/features/proficiency-tests/plan-page.tsx
 msgid "Remover do plano"
@@ -37270,6 +37490,15 @@ msgstr "Exigences reconnues"
 #: apps/web/src/components/dynamic-specs-form.tsx
 msgid "Res…"
 msgstr "Rés…"
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Resíduo"
+msgstr "Résidu"
+
+#. placeholder {0}: curve.title
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Resíduos de {0}: o ponto menos o valor da curva, em cada ponto."
+msgstr "Résidus de {0} : le point moins la valeur de la courbe, en chaque point."
 
 #: apps/web/src/features/methods/template-spec.ts
 msgid "Resistência"
@@ -38031,6 +38260,7 @@ msgstr "Renouveler la clé"
 msgid "rótulo"
 msgstr "libellé"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
 #: apps/web/src/features/methods/builder/formula-editor.tsx
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/builder/measurement-model-editor.tsx
@@ -38970,6 +39200,10 @@ msgstr "Aucun contact"
 msgid "sem critérios definidos"
 msgstr "aucun critère défini"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Sem curva ajustada. Adicione uma para aproximar os resultados por uma equação."
+msgstr "Aucune courbe ajustée. Ajoutez-en une pour approcher les résultats par une équation."
+
 #: apps/web/src/features/finance/margin-dashboards-page.tsx
 msgid "Sem dados de margem ainda."
 msgstr "Aucune donnée de marge pour l’instant."
@@ -39066,6 +39300,10 @@ msgstr "Aucun courriel"
 #: apps/web/src/features/quality/nc-detail-page.tsx
 msgid "Sem e-mail cadastrado"
 msgstr "Aucun courriel au dossier"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Sem ele, a curva passa pela origem, como o erro de uma balança que zera antes de cada pesagem."
+msgstr "Sans lui, la courbe passe par l’origine, comme l’erreur d’une balance remise à zéro avant chaque pesée."
 
 #: apps/web/src/features/settings/integrations/unit-scope.tsx
 msgid "Sem ERP"
@@ -41040,6 +41278,10 @@ msgstr "Table de correspondance de la NFS-e nationale (Anexo VIII, version 1.02.
 msgid "Tabela de pontos"
 msgstr "Tableau de points"
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Tabela dos pontos"
+msgstr "Tableau des points"
+
 #: apps/web/src/features/methods/runtime/table-input-renderer.tsx
 msgid "Tabela sem colunas definidas."
 msgstr "Tableau sans colonnes définies."
@@ -41478,6 +41720,10 @@ msgstr "Fin"
 #: apps/web/src/features/methods/builder/certificate-content-section.tsx
 msgid "Termo"
 msgstr "Terme"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Termo constante"
+msgstr "Terme constant"
 
 #: apps/web/src/features/settings/accredited-scope-page.tsx
 msgid "Termo fixo (a)"
@@ -42301,6 +42547,10 @@ msgstr "TXT trouvés lors de la dernière vérification"
 msgid "U (expandida)"
 msgstr "U (élargie)"
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "U (k = {k})"
+msgstr "U (k = {k})"
+
 #: apps/web/src/features/methods/components/validation-record-section.tsx
 msgid "U da referência"
 msgstr "U de la référence"
@@ -42636,6 +42886,10 @@ msgstr "Une facturation par étalonnage, ou plusieurs étalonnages regroupés da
 msgid "Uma conta coletiva de devedores; o escritório de contabilidade a desdobra se quiser."
 msgstr "Un compte collectif de débiteurs; le cabinet comptable le ventile s’il le souhaite."
 
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Uma curva ajustada por mínimos quadrados aos pontos de uma tabela de calibração, como a aproximação do erro de indicação de uma balança por uma reta pela origem. O certificado pode trazer a equação, os parâmetros com as suas incertezas, a faixa em que ela vale e o valor aproximado em cada ponto."
+msgstr "Une courbe ajustée par moindres carrés aux points d’un tableau d’étalonnage, comme l’approximation de l’erreur d’indication d’une balance par une droite passant par l’origine. Le certificat peut porter l’équation, les paramètres avec leurs incertitudes, l’étendue où elle vaut et la valeur approchée en chaque point."
+
 #: apps/web/src/features/marks/display.ts
 msgid "Uma faixa tem no máximo 5.000 números"
 msgstr "Une plage contient au plus 5 000 numéros"
@@ -42907,6 +43161,14 @@ msgstr "Unité de la résolution"
 #: apps/web/src/features/settings/integrations/conta-azul-tabs.tsx
 msgid "Unidade de medida"
 msgstr "Unité de mesure"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Unidade de x"
+msgstr "Unité de x"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Unidade de y"
+msgstr "Unité de y"
 
 #: apps/web/src/features/customer-groups/unidades-page.tsx
 msgid "Unidade desvinculada"
@@ -43240,6 +43502,10 @@ msgstr "Utilisateurs du portail"
 msgid "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
 msgstr "v{latestQuoteVersion} · {latestQuoteStatusLabel}"
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Vale de {low} a {high}."
+msgstr "Vaut de {low} à {high}."
+
 #: apps/web/src/features/settings/organization/accreditations-section.tsx
 msgid "Vale para"
 msgstr "S’applique à"
@@ -43482,6 +43748,11 @@ msgctxt "measured value"
 msgid "Valor"
 msgstr "Valeur"
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgctxt "value of a fitted parameter"
+msgid "Valor"
+msgstr "Valeur"
+
 #: apps/web/src/features/settings/domain-setup.tsx
 msgid "Valor · prioridade {recordPriority}"
 msgstr "Valeur · priorité {recordPriority}"
@@ -43646,6 +43917,10 @@ msgstr "Valeurs de référence utilisées lors de la préparation des soumission
 #: apps/web/src/features/methods/builder/measurement-model-forms.ts
 msgid "Valores de várias fontes"
 msgstr "Valeurs de plusieurs sources"
+
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "Valores de x, separados por ponto e vírgula, em que a curva também dá o valor aproximado e a sua incerteza."
+msgstr "Valeurs de x, séparées par des points-virgules, où la courbe donne aussi la valeur approchée et son incertitude."
 
 #: apps/web/src/features/standards/detail-page.tsx
 msgid "Valores do certificado"
@@ -44846,6 +45121,11 @@ msgstr "WECO · point au-delà de 3σ"
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "x"
+msgstr "x"
+
 #: apps/web/src/features/spc/types.ts
 msgid "X̄-R (subgrupos)"
 msgstr "X̄-R (sous-groupes)"
@@ -44873,6 +45153,11 @@ msgstr "XML selon la norme européenne, syntaxe CII, accepté par les plateforme
 #: apps/web/src/features/finance/einvoice-display.ts
 msgid "XML no padrão europeu, sintaxe UBL, aceito pelas plataformas de faturação francesas."
 msgstr "XML selon la norme européenne, syntaxe UBL, accepté par les plateformes de facturation françaises."
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+#: apps/web/src/features/methods/builder/curve-fit-section.tsx
+msgid "y"
+msgstr "y"
 
 #: apps/web/src/features/methods/components/monte-carlo-validation-section.tsx
 msgid "y ± U: {gum}"

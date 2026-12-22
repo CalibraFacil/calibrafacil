@@ -31,6 +31,7 @@ import {
   renderReviewResult,
   type JobReviewModel,
 } from './review-render-helpers'
+import { FittedCurve } from './fitted-curves-section'
 import { JobSection } from './job-section'
 import {
   CalibrationIcon,
@@ -55,6 +56,7 @@ export function ReviewEvidenceMain({
     orderedReviewFormulas,
     reviewStandards,
     linkedResults,
+    fittedCurves,
   } = review
   const summaryUnit = displayUnitForReview('g')
   const withUnit = (label: string) =>
@@ -176,6 +178,21 @@ export function ReviewEvidenceMain({
               <Trans>Não há pontos de indicação para resumir.</Trans>
             </p>
           )}
+        </JobSection>
+      ) : null}
+
+      {fittedCurves.length > 0 ? (
+        <JobSection
+          surface={surface}
+          icon={CalibrationIcon}
+          title={t`Curvas ajustadas`}
+          description={t`A curva que o método ajusta aos pontos desta calibração, com os parâmetros, os pontos, os resíduos e o valor aproximado com a sua incerteza.`}
+        >
+          <div className="space-y-8">
+            {fittedCurves.map((curve) => (
+              <FittedCurve key={curve.key} curve={curve} />
+            ))}
+          </div>
         </JobSection>
       ) : null}
 

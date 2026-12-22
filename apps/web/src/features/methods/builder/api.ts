@@ -1,3 +1,5 @@
+import type { MethodCurveFit } from '@calibra-facil/schemas'
+import { completeCurveFits } from './curve-fit-forms'
 import { t } from '@lingui/core/macro'
 import { calibraApi } from '@/utils/api'
 import { glossaryNames } from '@/features/methods/runtime/method-names'
@@ -121,13 +123,16 @@ function normalizeFormulaList(value: unknown): Array<MethodNormalForm> {
   return []
 }
 
-function draftForServer(draft: MethodDraft): MethodDraft {
+function draftForServer(
+  draft: MethodDraft,
+): Omit<MethodDraft, 'curveFits'> & { curveFits: MethodCurveFit[] } {
   return {
     ...draft,
     measurementModels: draft.measurementModels.map(measurementModelForSaving),
     pooledRepeatabilities: draft.pooledRepeatabilities.map(
       pooledRepeatabilityForSaving,
     ),
+    curveFits: completeCurveFits(draft.curveFits),
     ...(draft.coverage
       ? { coverage: methodCoverageForSaving(draft.coverage) }
       : {}),

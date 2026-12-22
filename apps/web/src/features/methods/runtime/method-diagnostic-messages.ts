@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro'
-import { formatCoverageFactor } from '@calibra-facil/shared/decimal'
+import {
+  formatCoverageFactor,
+  formatGroupedUpToDecimalPlaces,
+} from '@calibra-facil/shared/decimal'
 import {
   isAwaitingInput,
   isMethodDiagnosticCode,
@@ -339,6 +342,46 @@ function codeText(
       return t`Não foi possível calcular ${field}.`
     case 'BLOCKING_ACCEPTANCE_CRITERION_FAILED':
       return diagnostic.message
+    case 'CURVE_FIT_TABLE_UNKNOWN': {
+      const table = named('table')
+      return t`O ajuste ${field} lê as linhas de ${table}, que não é uma tabela do método.`
+    }
+    case 'CURVE_FIT_SOURCE_UNKNOWN': {
+      const axis = detailText(diagnostic, 'axis')
+      const source = named('source')
+      const table = named('table')
+      return t`O ajuste ${field} toma ${axis} de ${source}, que não é coluna, fórmula por ponto nem modelo por ponto de ${table}.`
+    }
+    case 'CURVE_FIT_STATED_REQUIRES_MODEL':
+      return t`O ajuste ${field} declara a incerteza de cada ponto, que só o resultado de um modelo de medição tem: tome y de um modelo, ou estime a incerteza pelos resíduos.`
+    case 'CURVE_FIT_DEGREE_INVALID':
+      return t`O grau do ajuste ${field} vai de 0 a 10, e é pelo menos 1 sem o termo constante.`
+    case 'CURVE_FIT_VALUE_INVALID':
+      return t`O ajuste ${field} declara um centro, um ponto a avaliar ou uma probabilidade de abrangência que não é um número, ou mais de 64 pontos a avaliar.`
+    case 'CURVE_FIT_SHARED_QUANTITY_UNKNOWN': {
+      const quantity = named('quantity')
+      return t`O ajuste ${field} diz que os pontos partilham ${quantity}, que não é grandeza do modelo que dá y.`
+    }
+    case 'CURVE_FIT_POINTS_LEFT_OUT': {
+      const rows = detailText(diagnostic, 'rows')
+      return t`O ajuste ${field} deixou de fora as linhas ${rows}, em que x ou y não foram calculados.`
+    }
+    case 'CURVE_FIT_TOO_FEW_POINTS': {
+      const minimum = detailText(diagnostic, 'minimum')
+      const points = detailText(diagnostic, 'points')
+      return t`O ajuste ${field} precisa de pelo menos ${minimum} pontos com x e y, e há ${points}: ele não é feito, e o certificado não o traz.`
+    }
+    case 'CURVE_FIT_FAILED':
+      return t`Não foi possível fazer o ajuste ${field}.`
+    case 'CURVE_FIT_INCONSISTENT': {
+      const chi =
+        formatGroupedUpToDecimalPlaces(
+          detailText(diagnostic, 'chiSquared'),
+          3,
+        ) ?? ''
+      const nu = detailText(diagnostic, 'degreesOfFreedom')
+      return t`O ajuste ${field} não passa no teste qui-quadrado das incertezas declaradas: χ²obs = ${chi} é maior que ν = ${nu}. A curva não descreve os pontos dentro das suas incertezas; aumente o grau ou reveja as incertezas.`
+    }
     case 'ENGINE_CONTRACT_MISMATCH': {
       const compiled = detailText(diagnostic, 'compiledContractVersion')
       const running = detailText(diagnostic, 'runningContractVersion')

@@ -1236,28 +1236,38 @@ const CurveFitKeySchema = z
     ),
   );
 
-const CurveFitSourceSchema = z.discriminatedUnion("kind", [
-  z
-    .object({ kind: z.literal("column"), columnKey: CurveFitKeySchema })
-    .strict(),
-  z.object({ kind: z.literal("formula"), key: CurveFitKeySchema }).strict(),
-  z.object({ kind: z.literal("model"), key: CurveFitKeySchema }).strict(),
-]);
+function curveFitSourceSchema(message: string) {
+  return z.discriminatedUnion(
+    "kind",
+    [
+      z
+        .object({ kind: z.literal("column"), columnKey: CurveFitKeySchema })
+        .strict(),
+      z.object({ kind: z.literal("formula"), key: CurveFitKeySchema }).strict(),
+      z.object({ kind: z.literal("model"), key: CurveFitKeySchema }).strict(),
+    ],
+    { error: message },
+  );
+}
 
 export const MethodCurveFitSchema = z
   .object({
     key: CurveFitKeySchema,
     label: z.string().min(1, uiText("Rótulo é obrigatório")),
     tableKey: CurveFitKeySchema,
-    x: CurveFitSourceSchema,
-    y: CurveFitSourceSchema,
-    uncertainty: z.enum(["stated", "residuals"]),
+    x: curveFitSourceSchema(uiText("Escolha de onde vem o x da curva")),
+    y: curveFitSourceSchema(uiText("Escolha de onde vem o y da curva")),
+    uncertainty: z.enum(["stated", "residuals"], {
+      error: uiText("Escolha como a incerteza de y entra no ajuste"),
+    }),
     degree: z
-      .number()
+      .number({ error: uiText("Informe o grau do polinômio, de 0 a 10") })
       .int()
       .min(0, uiText("O grau vai de 0 a 10"))
       .max(10, uiText("O grau vai de 0 a 10")),
-    intercept: z.boolean(),
+    intercept: z.boolean({
+      error: uiText("Diga se a curva tem termo constante ou passa pela origem"),
+    }),
     center: z.union([z.string().min(1), z.number()]).optional(),
     evaluateAt: z.array(z.union([z.string().min(1), z.number()])).optional(),
     coverageProbability: z.union([z.string().min(1), z.number()]),

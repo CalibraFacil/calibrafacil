@@ -1389,6 +1389,96 @@ const SHOTS = [
     },
   },
   {
+    name: "metodo-curva-ajustada",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const opened = await openBuilder(browser, locale, weighingProduct(locale));
+      const section = opened.page.locator("#mb-ajustes");
+      return { ...opened, png: await crop(opened.page, section) };
+    },
+  },
+  {
+    name: "revisao-curva-ajustada",
+    dir: OUT_METHODS,
+    async run(browser, locale) {
+      const template =
+        templates.TEMPLATE_REGISTRY["weighing-instrument"].inLanguage(locale);
+      const product = weighingProduct(locale);
+      const scenario = template.previewScenarios.find(
+        (item) => item.key === "aproximacao_h1",
+      );
+      const inputs = scenario.inputs;
+      const compiled = compiledOf(product);
+      const job = fixtures.buildExecutableJobDetail({
+        status: "REVIEW",
+        methodSnapshot: {
+          ...fixtures.buildSimpleMethodSnapshot(),
+          methodName: product.name,
+          compiledMethod: compiled,
+          dataFields: product.dataFields,
+          formulas: product.formulas,
+          measurementModels: product.measurementModels,
+          curveFits: product.curveFits,
+        },
+        data: inputs,
+        results: JSON.parse(
+          JSON.stringify(
+            definition.buildOfficialExecutionResults(
+              definition.executeCompiledMethod(compiled, { inputs }, { engine }),
+            ),
+          ),
+        ),
+        standardsSnapshot: [],
+        performedAt: "2026-12-17T13:00:00.000Z",
+      });
+      const { context, unmocked } = await newContext(
+        browser,
+        locale,
+        [
+          [new RegExp(`/api/jobs/${JOB_PUBLIC_ID}$`), () => job],
+          [
+            /\/api\/jobs$/,
+            (_request, url) => {
+              const list = fixtures.buildJobsList();
+              return url.searchParams.get("status") === "REVIEW"
+                ? {
+                    ...list,
+                    data: list.data.slice(0, 1).map((row) => ({
+                      ...row,
+                      status: "REVIEW",
+                    })),
+                    total: 1,
+                  }
+                : { ...list, data: [], total: 0 };
+            },
+          ],
+          [/\/api\/standards$/, () => fixtures.buildStandardsList([])],
+        ],
+        MANAGED_LAB,
+      );
+      const page = await context.newPage();
+      page.on("pageerror", (error) =>
+        console.error("  page error:", error.message),
+      );
+      await page.goto(`${args.web}/dashboard/review?tab=calibrations`, {
+        waitUntil: "load",
+      });
+      const title = locale === "en" ? "Fitted curves" : "Curvas ajustadas";
+      const heading = page.getByText(title, { exact: true }).first();
+      await heading.waitFor({ timeout: 60_000 }).catch(async (error) => {
+        await page.screenshot({
+          path: `${args.out ?? "./"}failed-fitted-curve.png`,
+          fullPage: true,
+        });
+        console.error("  unmocked:", [...unmocked]);
+        throw error;
+      });
+      await sleep(1500);
+      const region = heading.locator("xpath=ancestor::section[1]");
+      return { context, page, unmocked, png: await crop(page, region) };
+    },
+  },
+  {
     name: "metodo-compilacao",
     dir: OUT_METHODS,
     async run(browser, locale) {

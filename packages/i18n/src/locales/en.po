@@ -1069,6 +1069,10 @@ msgid "Diga de onde vem a repetibilidade combinada: as séries, quantas leituras
 msgstr "Say where the pooled repeatability comes from: the series, how many readings each and when"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Diga se a curva tem termo constante ou passa pela origem"
+msgstr "Say whether the curve has a constant term or passes through zero"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgctxt "asset type esfigmomanometro"
 msgid "Digital"
 msgstr "Digital"
@@ -2289,6 +2293,18 @@ msgstr "Error in the issuer"
 msgctxt "asset type trena-escala"
 msgid "Escala/Régua"
 msgstr "Scale/rule"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha como a incerteza de y entra no ajuste"
+msgstr "Choose how the uncertainty of y enters the fit"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha de onde vem o x da curva"
+msgstr "Choose where the curve's x comes from"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "Escolha de onde vem o y da curva"
+msgstr "Choose where the curve's y comes from"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "Escolha feita com o contador para que o cliente aproveite o crédito cheio. A partir de 2027 o IBS e a CBS somam-se ao total da nota, que passa a ser maior que o valor cobrado."
@@ -4032,6 +4048,10 @@ msgid "Informe o endereço Peppol como esquema:identificador, por exemplo 0208:0
 msgstr "Enter the Peppol ID as scheme:identifier, for example 0208:0123456789"
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Informe o grau do polinômio, de 0 a 10"
+msgstr "Enter the degree of the polynomial, from 0 to 10"
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Informe o motivo"
 msgstr "Enter the reason"
 
@@ -4743,6 +4763,10 @@ msgstr "The scope of accreditation was not assessed for this calibration."
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O fim da validade vem depois do início"
 msgstr "The end of validity must come after the start"
+
+#: packages/i18n/src/ui-text.generated.ts
+msgid "O grau vai de 0 a 10"
+msgstr "The degree goes from 0 to 10"
 
 #: packages/i18n/src/ui-text.generated.ts
 msgid "O IBS e a CBS entram na guia única do Simples. O total da nota continua igual ao valor cobrado. É o caso da maioria dos laboratórios pequenos."

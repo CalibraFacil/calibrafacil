@@ -13,6 +13,7 @@ import {
   FIXED_FACTOR_RELIABLE_DEGREES_OF_FREEDOM,
   formatCoveragePercent,
   formatDecimalValue,
+  formatGroupedUpToDecimalPlaces,
   formatStatedDegreesOfFreedom,
 } from '@calibra-facil/shared/decimal'
 import { formatCalendarDate, formatList } from '@calibra-facil/shared/format'
@@ -158,6 +159,12 @@ function layoutGapText(gap: CertificateLayoutGap): string {
       const where = resultRowText(gap)
       const dof = formatStatedDegreesOfFreedom(gap.effectiveDegreesOfFreedom)
       return t`No ${where}, os graus de liberdade efetivos (${dof}) ficaram abaixo de 1, e o fator de abrangência é tomado nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, e reexecute a calibração.`
+    }
+    case 'curve_fit_inconsistent': {
+      const fit = gap.fit
+      const chi = formatGroupedUpToDecimalPlaces(gap.chiSquared, 3) ?? ''
+      const nu = gap.degreesOfFreedom
+      return t`O ajuste “${fit}” não passa no teste qui-quadrado das incertezas declaradas (χ²obs = ${chi}, maior que ν = ${nu}): a curva não descreve os pontos dentro das suas incertezas, e o certificado não a imprime assim. Revise o grau do ajuste no método, ou as incertezas dos pontos, e reexecute a calibração.`
     }
   }
 }

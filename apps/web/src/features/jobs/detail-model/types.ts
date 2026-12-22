@@ -59,6 +59,7 @@ export type ReviewMethodSnapshot = {
   dataFields?: ReviewMethodField[] | null
   formulas?: ReviewFormula[] | null
   measurementModels?: unknown[] | null
+  curveFits?: unknown[] | null
   validations?: unknown[] | null
 }
 

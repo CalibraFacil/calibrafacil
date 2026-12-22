@@ -25,6 +25,7 @@ import {
   reportedResultKinds,
 } from './display'
 import { phaseOutput, recordResults } from './reported-results'
+import { buildFittedCurves } from './fitted-curves'
 import { buildLinkedResults } from './linked-results'
 import { buildAcceptanceItems, buildAdjustmentSummaryRows } from './adjustments'
 import {
@@ -271,8 +272,10 @@ export function buildJobReviewModel(
     methodSnapshot.measurementModels,
     job?.results,
   )
+  const fittedCurves = buildFittedCurves(methodSnapshot.curveFits, job?.results)
   return {
     linkedResults,
+    fittedCurves,
     assetResolution,
     reviewDataFields,
     reviewFormulas,

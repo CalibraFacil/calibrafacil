@@ -75,7 +75,7 @@ export const OPERATOR_ERROR_REACH = {
   ERR_COVARIANCE_NOT_PSD: 'reachable',
   ERR_DEGREES_OF_FREEDOM_BELOW_ONE: 'reachable',
   ERR_DEPENDENCY_FAILED: 'reachable',
-  ERR_SINGULAR_DESIGN: 'unreachable',
+  ERR_SINGULAR_DESIGN: 'reachable',
   ERR_INTERNAL: 'reachable',
 } as const satisfies Record<ErrorCode, Reach>
 
@@ -179,6 +179,10 @@ export function operatorEngineErrorText(
       const symbol = quoted(detail.params.symbol)
       return t`As correlações informadas para ${symbol} são incompatíveis entre si.`
     }
+    case 'ERR_SINGULAR_DESIGN': {
+      const parameters = shown(detail.params.parameters)
+      return t`Os pontos não determinam os ${parameters} parâmetros do ajuste: há menos valores distintos de x do que parâmetros. Meça mais pontos distintos ou reduza o grau do ajuste.`
+    }
     case 'ERR_DEGREES_OF_FREEDOM_BELOW_ONE': {
       const nu = shown(detail.params.degreesOfFreedom)
       return t`Os graus de liberdade efetivos (${nu}) ficaram abaixo de 1, e o método toma k nos graus de liberdade truncados: nenhuma tabela tem um inteiro abaixo de 1. Faça mais leituras, que dão à repetibilidade mais graus de liberdade, ou reveja o orçamento de incerteza.`
@@ -227,7 +231,6 @@ export function operatorEngineErrorText(
     case 'ERR_SELF_RELATIONSHIP':
     case 'ERR_DUPLICATE_RELATIONSHIP':
     case 'ERR_DERIVED_QUANTITY':
-    case 'ERR_SINGULAR_DESIGN':
     case 'ERR_FORMULA_SYNTAX':
     case 'ERR_FORMULA_LIMIT':
     case 'ERR_UNKNOWN_FUNCTION':
@@ -319,6 +322,10 @@ export function authorEngineErrorText(
       const minimum = shown(detail.params.minimum)
       return t`São necessários ao menos ${minimum} itens aqui.`
     }
+    case 'ERR_SINGULAR_DESIGN': {
+      const parameters = shown(detail.params.parameters)
+      return t`Os pontos do cenário não determinam os ${parameters} parâmetros do ajuste: há menos valores distintos de x do que parâmetros. Use mais pontos distintos no cenário ou um grau menor.`
+    }
     case 'ERR_DEPENDENCY_FAILED':
     case 'ERR_DOMAIN':
     case 'ERR_DIVISION_BY_ZERO':
@@ -355,7 +362,6 @@ export function authorEngineErrorText(
     case 'ERR_OUT_OF_RANGE':
     case 'ERR_INVALID_PROBABILITY':
     case 'ERR_DERIVED_QUANTITY':
-    case 'ERR_SINGULAR_DESIGN':
       return null
     default: {
       const unhandled: never = detail

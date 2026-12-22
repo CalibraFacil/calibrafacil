@@ -1,3 +1,4 @@
+import { CurveFitSection } from './curve-fit-section'
 import { assetTypeLabel } from '@calibra-facil/shared/asset-type-catalog'
 import { i18n } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -768,6 +769,14 @@ export function MethodBuilder({
               onChange={(pooledRepeatabilities) =>
                 updateDraft({ pooledRepeatabilities })
               }
+            />
+
+            <CurveFitSection
+              curveFits={draft.curveFits}
+              inputs={draft.inputs}
+              formulas={draft.formulas}
+              measurementModels={draft.measurementModels}
+              onChange={(curveFits) => updateDraft({ curveFits })}
             />
 
             <SectionCard

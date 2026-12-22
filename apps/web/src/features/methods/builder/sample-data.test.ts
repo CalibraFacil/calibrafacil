@@ -148,6 +148,7 @@ function baseDraft(): MethodDraft {
     variables: [],
     formulas: [],
     measurementModels: [],
+    curveFits: [],
     pooledRepeatabilities: [],
     validations: [],
     uncertainty: [],

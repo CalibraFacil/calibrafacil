@@ -157,6 +157,49 @@ calibration did not allow it.
 
 ![The method editor's Pooled repeatability section, with the repeatability of the balance's history, sₚ 0.00012 g with 18 degrees of freedom and where it comes from; and, in a model, the quantity dI_rep of Type A by the pooled repeatability from the method's history, with three readings averaged now](./metodo-repetibilidade-combinada.en.webp)
 
+## Fitted curves
+
+A **fitted curve** approximates the results of a table of points by an equation, fitted by least
+squares in exact arithmetic by the engine. It is what EURAMET cg-18 v4.0 calls the approximation of
+the error of indication (C2.2): 8.3 lets the certificate state the errors "as discrete values and/or
+by an equation resulting from approximation". Under **Fitted curves**, each curve declares:
+
+| Field                               | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| :---------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Table of the points**             | Each row is a point (x, y)                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **x** and **y**                     | A column, a formula per point or the result of a model per point; a row whose x or y is not computed is left out, with a warning                                                                                                                                                                                                                                                                                                                       |
+| **Uncertainty of y**                | **Stated**: each point enters with the $u_c$ of the model that gives y and weighs $1/u^2$; the parameters have infinite degrees of freedom, and the chi-squared test ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) says whether the curve describes the points within their uncertainties. **From the residuals**: equal weights, and the uncertainty comes from the scatter about the curve, with $n - p$ degrees of freedom (GUM H.3). There is no default |
+| **Degree** and **Constant term**    | A polynomial of degree 0 to 10, with a constant term or through zero; no default                                                                                                                                                                                                                                                                                                                                                                       |
+| **Centre**                          | The powers are of $x - c$, like GUM H.3's $t - t_0$                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Influences the points share**     | The model's quantities common to all points (the reference standard)                                                                                                                                                                                                                                                                                                                                                                                   |
+| **The certificate shows the curve** | The equation, the parameters with their standard uncertainties, the range of x and the approximated value with $U$ at each point                                                                                                                                                                                                                                                                                                                       |
+
+![The Fitted curves section of the balance method's editor: the curve aproximacao_erro over the calibration points, x from the indication column, y from the error-of-indication model, stated uncertainty, degree 1 through zero, 95.45 % with truncated degrees of freedom, units in g, and the standards' mass, the buoyancy and the drift ticked as influences the points share](./metodo-curva-ajustada.en.webp)
+
+The balance model shipped with the product declares cg-18's approximation C2.2-16, $E(R) = a_1 R$,
+with each point's error and its $u_c$. With the four loads of example H1 (buoyancy from the
+temperature variation), it gives $a_1 = 6.709 \times 10^{-6}$, as H1.4/A prints. The uncertainty of
+$a_1$ comes out $1.2426 \times 10^{-6}$ where the guide prints $1.242 \times 10^{-6}$: the guide fits
+with its table's $u(E)$ rounded to three digits, and the method uses each point's unrounded $u_c$; with
+the table's values, the engine reproduces all three printed figures. In a calibration with a single
+point the curve is not made, and the certificate does not show it.
+
+The points of one calibration share influences, above all the standard: cg-18 (C2.2-3b) takes them as
+fully correlated, and admits ignoring them only where the indication's uncertainty dominates
+(C2.2-3d). The engine's fit takes the points as independent, as H1.4/A itself does. So the review and
+the certificate say how much of each point's variance comes from the shared influences (up to 87 % in
+the example) and that the curve's uncertainties do not include that correlation. A declared curve
+whose chi-squared test fails is not printed: the certificate is refused until the method or the
+uncertainties are revised.
+
+The calibration review shows the curve with the points, the residuals, the parameters and, at each
+point, the curve's value with its expanded uncertainty, rounded as the certificate rounds them:
+
+![The Fitted curves section in the calibration review: the equation f(x) = a₁·x, the range from 50.0004 g to 220.0014 g, the chi-squared test passed with 3 degrees of freedom, up to 87.2 % of a point's variance coming from the shared influences, the chart of the four points with the line, the residual chart, the parameter a₁ = 0.00000671 with standard uncertainty 0.00000124, and the table with the curve's value and U (k = 2.00) at each point](./revisao-curva-ajustada.en.webp)
+
+cg-18's uncertainty in use (7.4), which adds the reading's and the conditions of use to the curve's,
+is not computed: it depends on conditions the calibration does not measure.
+
 ## Linked models
 
 A model can read the result of another model of the method: in the quantity, **Uncertainty** →

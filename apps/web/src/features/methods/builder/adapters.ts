@@ -1,3 +1,4 @@
+import { completeCurveFits, curveFitForEditing } from './curve-fit-forms'
 import {
   measurementModelForEditing,
   methodCoverageForEditing,
@@ -36,6 +37,7 @@ export function methodDataToDraft(
     pooledRepeatabilities: (method.pooledRepeatabilities ?? []).map(
       pooledRepeatabilityForEditing,
     ),
+    curveFits: (method.curveFits ?? []).map(curveFitForEditing),
     ...(method.coverage
       ? { coverage: methodCoverageForEditing(method.coverage) }
       : {}),
@@ -62,6 +64,7 @@ export function draftToMethodSavePayload(
     pooledRepeatabilities: draft.pooledRepeatabilities.map(
       pooledRepeatabilityForSaving,
     ),
+    curveFits: completeCurveFits(draft.curveFits),
     coverage: draft.coverage ? methodCoverageForSaving(draft.coverage) : null,
     validations: draft.validations,
     uncertaintyParams: draft.uncertainty,
