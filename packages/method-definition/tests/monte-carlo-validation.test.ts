@@ -441,6 +441,8 @@ function block(
   return {
     trials: decimal("1000000"),
     seed: decimal("1"),
+    work: decimal("83000000"),
+    workLimit: decimal("1000000000"),
     median: decimal("0"),
     symmetricInterval: symmetric,
     shortestInterval: symmetric,
