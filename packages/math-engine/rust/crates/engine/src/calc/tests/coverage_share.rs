@@ -125,7 +125,9 @@ fn coverage_share() {
 }
 
 /// A batch's coverage factors are given back and charged again: every
-/// answer and its work are what they are alone, whatever came before it.
+/// answer and its work are what they are alone, whatever came before it,
+/// including a factor of another probability at the same degrees of freedom
+/// and of the same probability at others.
 #[test]
 fn the_batchs_factors_change_no_answer_and_no_work() {
     let requests = [
@@ -133,6 +135,10 @@ fn the_batchs_factors_change_no_answer_and_no_work() {
         r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"3","degreesOfFreedomRule":"truncated"}}"#,
         r#"{"op":"model.evaluate","input":{"formula":"a*b","quantities":{"a":{"estimate":"1","uncertainty":{"kind":"typeA","observations":["1","1.2","0.9","1.05"]}},"b":{"estimate":"2","uncertainty":{"kind":"standard","standardUncertainty":"0.01"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#,
         r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":1},{"x":2,"y":3},{"x":3,"y":2},{"x":4,"y":4},{"x":5,"y":5}],"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#,
+        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.99","degreesOfFreedom":"3","degreesOfFreedomRule":"truncated"}}"#,
+        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"4","degreesOfFreedomRule":"truncated"}}"#,
+        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.99","degreesOfFreedom":"4","degreesOfFreedomRule":"truncated"}}"#,
+        r#"{"op":"statistics.coverageFactor","input":{"coverageProbability":"0.95","degreesOfFreedom":"3","degreesOfFreedomRule":"truncated"}}"#,
     ];
     let batch = Engine::new();
     for request in requests {
