@@ -81,6 +81,11 @@ SOURCES = [
         "title": "EMPIR 17NRM05, Good practice in evaluating measurement uncertainty: Compendium of examples (van der Veen and Cox, eds., 2021)",
         "citation": "EMUE Compendium, 3.5 Simple additive model: calculation of the molar mass of phenol, pp. 12-14",
     },
+    {
+        "id": "cg18",
+        "title": "EURAMET Calibration Guide No. 18, Guidelines on the calibration of non-automatic weighing instruments, version 4.0 (11/2015)",
+        "citation": "EURAMET cg-18 v4.0, example H1 (H1.3/A option 1 with the alternative buoyancy contribution of 7.1.2-5e, and H1.4/A), pp. 63 and 66; the regression of C2.2-16a and C2.2-16c",
+    },
 ]
 
 
@@ -486,6 +491,28 @@ def emue_phenol():
     ]
 
 
+def cg18_h1():
+    loads = ["50.0004", "100.0006", "150.0009", "220.0014"]
+    errors = ["0.0004", "0.0007", "0.0010", "0.0013"]
+    uncertainties = ["0.000164", "0.000245", "0.000346", "0.000491"]
+    points = [{"x": i, "y": e, "standardUncertainty": u} for i, e, u in zip(loads, errors, uncertainties)]
+    note = "The error at zero load carries no information on a line through zero (C2.2-16a), so the request leaves it out; the uncertainties are those of the alternative buoyancy contribution (7.1.2-5e) of H1.3/A, which H1.4/A's regression uses"
+    return [
+        {
+            "id": "cg18-h1",
+            "source": "cg18",
+            "where": "H1.3/A and H1.4/A, pp. 63 and 66",
+            "title": "Error of indication of a balance approximated by a straight line through zero, E(R) = a1·R, weighted by 1/u²(E_j)",
+            "requests": [{"op": "curve.fit", "input": {"model": {"kind": "polynomial", "degree": 1, "intercept": False}, "points": points}}],
+            "checks": [
+                {"label": "a1", "request": 0, "figure": "parameters[0].value", "printed": "0.000006709", "compare": "rounded", "outcome": "reproduced", "note": note},
+                {"label": "u²(a1)", "request": 0, "figure": "covariance[0][0]", "printed": "0.000000000001543", "compare": "rounded", "outcome": "reproduced", "note": note},
+                {"label": "u(a1), the standard uncertainty of the error neglecting the offset, per gram of R", "request": 0, "figure": "parameters[0].standardUncertainty", "printed": "0.000001242", "compare": "rounded", "outcome": "reproduced", "note": note},
+            ],
+        }
+    ]
+
+
 def main():
     examples = (
         strd(sys.argv[1])
@@ -498,6 +525,7 @@ def main():
         + quam_a1()
         + tn1900_e4()
         + emue_phenol()
+        + cg18_h1()
     )
     document = {"sources": SOURCES, "examples": examples}
     (HERE / "ledger.json").write_text(json.dumps(document, ensure_ascii=False, indent=1) + "\n")
