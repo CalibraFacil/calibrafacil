@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { withFormatLocale } from "../format";
 import { formatDecimalValue } from "./display";
-import { readDecimalInput } from "./locale";
+import { formatDecimalInput, readDecimalInput } from "./locale";
 import {
   checkStatedCoverage,
   decimalPlacesOf,
@@ -304,6 +304,8 @@ describe("decimal input and display at their edges", () => {
       reason: "invalid",
     });
     expect(readDecimalInput("12")).toEqual({ ok: true, text: "12" });
+    expect(formatDecimalInput("1.5e3", "pt-BR")).toBe("1,5e3");
+    expect(formatDecimalInput("1.5e-12", "pt-BR")).toBe("1,5e-12");
   });
 
   it("prints zero and the screen's decimal point", () => {
