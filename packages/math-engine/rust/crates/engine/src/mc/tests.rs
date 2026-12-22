@@ -1213,3 +1213,71 @@ fn table_11_at_95_percent() {
     assert!(half > k95 * 30.0 && half < k95 * 38.0, "{half}");
     assert!((report.mean.unwrap() - 838.0).abs() < 4.0 * errors.estimate + 1e-3);
 }
+
+/// Every error of the Monte Carlo layer is written in words that name what
+/// went wrong, with its parameters, and every kind of trial failure has its
+/// stable name.
+#[test]
+fn every_error_is_written_in_words() {
+    use super::error::{FailureKind, McError, TrialFailure};
+    let first = TrialFailure {
+        kind: FailureKind::Domain,
+        site: "sqrt",
+    };
+    let cases = [
+        (McError::UnknownSymbol { name: "q".into() }, "q"),
+        (McError::DuplicateSymbol { name: "q".into() }, "q"),
+        (
+            McError::StreamCollision {
+                first: "a".into(),
+                second: "b".into(),
+            },
+            "b",
+        ),
+        (McError::InvalidFormula { reason: "arity" }, "arity"),
+        (McError::LiteralOverflow, "binary64"),
+        (McError::WorkExceeded { evaluated: 7 }, "7"),
+        (
+            McError::InvalidDistribution {
+                symbol: "x".into(),
+                reason: "width",
+            },
+            "width",
+        ),
+        (McError::InvalidCovariance { reason: "square" }, "square"),
+        (McError::InvalidOptions { reason: "trials" }, "trials"),
+        (
+            McError::ModelUndefined {
+                evaluated: 9,
+                failed: 3,
+                first,
+            },
+            "sqrt",
+        ),
+        (McError::NoValidTrials { evaluated: 5 }, "5"),
+        (
+            McError::TooFewTrials {
+                valid: 11,
+                needed: 12,
+            },
+            "12",
+        ),
+        (McError::OutOfMemory { trials: 13 }, "13"),
+        (McError::Internal { what: "defect" }, "defect"),
+    ];
+    for (error, word) in cases {
+        let text = error.to_string();
+        assert!(text.contains(word), "{error:?}: {text}");
+        let source: &dyn std::error::Error = &error;
+        assert!(source.source().is_none());
+    }
+    let names: Vec<&str> = [
+        FailureKind::DivisionByZero,
+        FailureKind::Domain,
+        FailureKind::NonFinite,
+    ]
+    .into_iter()
+    .map(FailureKind::as_str)
+    .collect();
+    assert_eq!(names, ["division_by_zero", "domain", "non_finite"]);
+}

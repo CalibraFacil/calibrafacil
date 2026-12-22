@@ -1863,3 +1863,63 @@ fn a_certificate_belongs_to_its_whole_argument() {
     assert!(wrong >= 4.0, "{wrong}");
     assert_eq!(certificates.count(), 2);
 }
+
+/// Every error of the second-order layer is written in words that name
+/// what went wrong, with its parameters; a Monte Carlo layer's error is
+/// carried as it is written.
+#[test]
+fn every_error_is_written_in_words() {
+    use crate::mc::McError;
+    use crate::second_order::error::SecondOrderError;
+    let cases = [
+        (
+            SecondOrderError::Formula(McError::LiteralOverflow),
+            "binary64",
+        ),
+        (SecondOrderError::UnknownSymbol { name: "q".into() }, "q"),
+        (SecondOrderError::DuplicateSymbol { name: "q".into() }, "q"),
+        (
+            SecondOrderError::InvalidInput {
+                symbol: "x".into(),
+                reason: "variance",
+            },
+            "variance",
+        ),
+        (
+            SecondOrderError::InvalidOptions { reason: "limit" },
+            "limit",
+        ),
+        (
+            SecondOrderError::TooManyInputs {
+                count: 300,
+                maximum: 256,
+            },
+            "256",
+        ),
+        (
+            SecondOrderError::InvalidFormula { reason: "arity" },
+            "arity",
+        ),
+        (SecondOrderError::LiteralOverflow, "binary64"),
+        (SecondOrderError::NonSmooth { function: "abs" }, "abs"),
+        (
+            SecondOrderError::WorkExceeded {
+                needed: 9,
+                limit: 8,
+            },
+            "9",
+        ),
+        (SecondOrderError::BudgetSpent, "budget"),
+        (SecondOrderError::Internal { what: "defect" }, "defect"),
+    ];
+    for (error, word) in cases {
+        let text = error.to_string();
+        assert!(text.contains(word), "{error:?}: {text}");
+        let source: &dyn std::error::Error = &error;
+        assert!(source.source().is_none());
+    }
+    assert_eq!(
+        SecondOrderError::from(McError::LiteralOverflow),
+        SecondOrderError::Formula(McError::LiteralOverflow)
+    );
+}
