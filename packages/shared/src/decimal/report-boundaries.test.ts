@@ -254,6 +254,18 @@ describe("above one hundred degrees of freedom k lies between the normal and the
 });
 
 describe("a fixed k is judged at the whole degrees of freedom", () => {
+  it("prints >100 for the degrees of freedom the engine took above one hundred", () => {
+    expect(
+      checkStatedCoverage(atFixedFactor("2", "150.5"), () => ({
+        coverageFactor: "1.976",
+        coverageDegreesOfFreedom: "150",
+      })),
+    ).toEqual({
+      ok: true,
+      stated: { coverageFactor: "2.00", effectiveDegreesOfFreedom: ">100" },
+    });
+  });
+
   it("asks the engine under the truncated rule", () => {
     const asked: string[] = [];
     expect(

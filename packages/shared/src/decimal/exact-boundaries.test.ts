@@ -27,6 +27,11 @@ import {
 } from "./index";
 
 describe("the limits of decimal text", () => {
+  it("reads a decimal written without its whole digits", () => {
+    expect(parseDecimal(".25")).toEqual(exactDecimal(false, 25n, -2));
+    expect(parseDecimal("-.125")).toEqual(exactDecimal(true, 125n, -3));
+  });
+
   it("reads an exponent up to the bound and refuses one beyond it", () => {
     expect(parseDecimal(`1e${MAX_DECIMAL_EXPONENT}`)).not.toBeNull();
     expect(parseDecimal(`1e${MAX_DECIMAL_EXPONENT + 1}`)).toBeNull();
