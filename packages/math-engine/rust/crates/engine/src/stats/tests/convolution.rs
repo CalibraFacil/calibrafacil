@@ -77,6 +77,32 @@ fn the_factors_are_the_references() {
             "0.1732050807568877293527446341505872",
             "1.674547126064326115734579251373317",
         ),
+        // Rests a thousandth and a hundredth of the dominant part, where most
+        // nodes of the closed forms are far in the normal tails.
+        (
+            Shape::Rectangular,
+            "0.5",
+            "0.001",
+            "0.8660249707720615138001862515048584",
+        ),
+        (
+            Shape::Triangular,
+            "0.9973",
+            "0.001",
+            "2.322213289494876545327311447410716",
+        ),
+        (
+            Shape::Rectangular,
+            "0.99",
+            "0.01",
+            "1.714821119997815874880155708521089",
+        ),
+        (
+            Shape::UShaped,
+            "0.9",
+            "0.01",
+            "1.395072968497960710222499212754635",
+        ),
     ];
     for (shape, p, ratio, expected) in rows {
         assert_eq!(factor(shape, p, ratio), expected, "{shape:?} {p} {ratio}");
