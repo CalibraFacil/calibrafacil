@@ -33,7 +33,7 @@
     "@calibra-facil/schemas": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
     "@simplewebauthn/server": "13.3.2",
-    "better-auth": "1.7.13",
+    "better-auth": "1.7.16",
     "drizzle-orm": "^0.45.2",
     "next": "16.4.6",
     "react": "^19.2.7",
