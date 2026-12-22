@@ -162,11 +162,11 @@ export const it: CertificateMessages = {
   conformityRuleCustomerAgreed:
     "Il moltiplicatore della banda di guardia è stato concordato con il cliente.",
   conformityRiskFalseAccept:
-    "In nessun punto la probabilità che un elemento accettato non sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; il limite è stato controllato con la distribuzione di ciascun risultato.",
+    "In nessun punto la probabilità che un elemento accettato non sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; la probabilità è stata calcolata in ciascun punto accettato, con la distribuzione del suo risultato e contando ciascun limite di tolleranza.",
   conformityRiskFalseReject:
-    "In nessun punto la probabilità che un elemento rifiutato sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; il limite è stato controllato con la distribuzione di ciascun risultato.",
+    "In nessun punto la probabilità che un elemento rifiutato sia conforme supera il {bound} %, il limite che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia; la probabilità è stata calcolata in ciascun punto rifiutato, con la distribuzione del suo risultato e contando ciascun limite di tolleranza.",
   conformityRiskNotClaimed:
-    "Il limite di rischio che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia presuppone una distribuzione normale dei risultati di misura e non vale in tutti i punti di questo certificato; per questo si dichiara la probabilità di conformità di ciascun punto.",
+    "Il limite di rischio che la ILAC-G8:09/2019 (tabella 1) associa a questa banda di guardia presuppone un solo limite di tolleranza e una distribuzione normale dei risultati di misura; il rischio calcolato in ciascun punto, con la distribuzione del suo risultato e contando ciascun limite di tolleranza, non resta entro tale limite in tutti i punti di questo certificato; per questo si dichiara la probabilità di conformità di ciascun punto.",
   conformanceProbabilityAt: "{point}: {percent} %",
   conformanceProbabilityBasis:
     "È la probabilità che il valore del misurando sia nell’intervallo di tolleranza (JCGM 106:2012, 7.1), calcolata con la distribuzione di ciascun risultato: la distribuzione t ai gradi di libertà a cui è stato preso il fattore di copertura, o la distribuzione del contributo che domina l’incertezza tipo composta (EA-4/02 M:2022, S9.14).",

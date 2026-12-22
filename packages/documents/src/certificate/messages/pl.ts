@@ -162,11 +162,11 @@ export const pl: CertificateMessages = {
   conformityRuleCustomerAgreed:
     "Mnożnik pasma ochronnego uzgodniono z klientem.",
   conformityRiskFalseAccept:
-    "W żadnym punkcie prawdopodobieństwo, że przyjęty obiekt jest niezgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; granicę zweryfikowano przy rozkładzie każdego wyniku.",
+    "W żadnym punkcie prawdopodobieństwo, że przyjęty obiekt jest niezgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; prawdopodobieństwo obliczono w każdym przyjętym punkcie przy rozkładzie jego wyniku, z uwzględnieniem każdej granicy tolerancji.",
   conformityRiskFalseReject:
-    "W żadnym punkcie prawdopodobieństwo, że odrzucony obiekt jest zgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; granicę zweryfikowano przy rozkładzie każdego wyniku.",
+    "W żadnym punkcie prawdopodobieństwo, że odrzucony obiekt jest zgodny, nie przekracza {bound} %, granicy, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu; prawdopodobieństwo obliczono w każdym odrzuconym punkcie przy rozkładzie jego wyniku, z uwzględnieniem każdej granicy tolerancji.",
   conformityRiskNotClaimed:
-    "Granica ryzyka, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu, zakłada rozkład normalny wyników pomiaru i nie jest spełniona we wszystkich punktach tego świadectwa; dlatego podaje się prawdopodobieństwo zgodności każdego punktu.",
+    "Granica ryzyka, którą ILAC-G8:09/2019 (tabela 1) przypisuje temu pasmu ochronnemu, zakłada jedną granicę tolerancji i rozkład normalny wyników pomiaru; ryzyko obliczone w każdym punkcie przy rozkładzie jego wyniku, z uwzględnieniem każdej granicy tolerancji, nie mieści się w tej granicy we wszystkich punktach tego świadectwa; dlatego podaje się prawdopodobieństwo zgodności każdego punktu.",
   conformanceProbabilityAt: "{point}: {percent} %",
   conformanceProbabilityBasis:
     "Jest to prawdopodobieństwo, że wartość wielkości mierzonej leży w przedziale tolerancji (JCGM 106:2012, 7.1), obliczone przy rozkładzie każdego wyniku: rozkładzie t przy liczbie stopni swobody, przy której wyznaczono współczynnik rozszerzenia, lub rozkładzie składowej dominującej w niepewności standardowej złożonej (EA-4/02 M:2022, S9.14).",

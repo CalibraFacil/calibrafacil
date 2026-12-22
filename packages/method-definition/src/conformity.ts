@@ -2,22 +2,20 @@ import {
   CONFORMITY_RESULTS_KEY,
   conformityMargin,
   decidePoint,
-  guardBandMultiplierOf,
   ilacGuardBandOf,
   type ConformityDistribution,
   type ConformityPoint,
   type ConformityRecord,
   type ConformityTable,
   type DecisionRule,
+  type PointDecision,
 } from "@calibra-facil/shared/decision-rule";
 import {
   ENGINE_WORKING_PRECISION,
-  absoluteDecimal,
   canonicalDecimalText,
   compareDecimalText,
   decimalOfRational,
   divideRationals,
-  multiplyDecimals,
   rationalOfDecimal,
   signOfDecimal,
   subtractDecimals,
@@ -149,29 +147,21 @@ export function conformanceProbability(
   return evaluate(engine, `${upper} - ${lower}`, values);
 }
 
-export function riskAtAcceptanceLimit(
-  engine: MethodEngine,
-  input: {
-    readonly multiplier: ExactDecimal;
-    readonly expandedUncertainty: string;
-    readonly combinedStandardUncertainty: string;
-    readonly distribution: ConformityDistribution;
-  },
+export function decisionRiskOf(
+  rule: DecisionRule,
+  decision: PointDecision,
+  probability: string | null,
 ): string | null {
-  const expanded = toExactDecimal(input.expandedUncertainty);
-  const u = toExactDecimal(input.combinedStandardUncertainty);
-  if (expanded === null || u === null || signOfDecimal(u) <= 0) return null;
-  const z = quotient(
-    multiplyDecimals(input.multiplier, absoluteDecimal(expanded)),
-    u,
-  );
-  const distribution = input.distribution;
-  if (distribution.kind === "student_t") {
-    return complement(studentCdf(engine, z, distribution.degreesOfFreedom));
+  if (rule.kind === "guarded_rejection") {
+    return decision === "fail" ? probability : null;
   }
-  return evaluate(engine, `1 - ${STANDARDIZED_CDF[distribution.kind]("z")}`, {
-    z,
-  });
+  return decision === "pass" ? complement(probability) : null;
+}
+
+function bearsRiskClaim(rule: DecisionRule, decision: PointDecision): boolean {
+  return rule.kind === "guarded_rejection"
+    ? decision === "fail"
+    : decision === "pass";
 }
 
 function truncatedDegreesOfFreedom(value: unknown): string | null {
@@ -278,7 +268,6 @@ function evaluateTable(
   const expanded = valuesOf(set.outputs.expanded_uncertainty, source);
   const combined = valuesOf(set.outputs.combined_standard_uncertainty, source);
   const degrees = valuesOf(set.outputs.effective_degrees_of_freedom, source);
-  const multiplier = guardBandMultiplierOf(rule);
   const points: ConformityPoint[] = [];
   values.forEach((value, row) => {
     if (value === null) return;
@@ -307,18 +296,7 @@ function evaluateTable(
             combinedStandardUncertainty,
             distribution,
           });
-    const risk =
-      distribution === null ||
-      combinedStandardUncertainty === null ||
-      expandedUncertainty === null ||
-      multiplier === null
-        ? null
-        : riskAtAcceptanceLimit(engine, {
-            multiplier,
-            expandedUncertainty,
-            combinedStandardUncertainty,
-            distribution,
-          });
+    const risk = decisionRiskOf(rule, decision, probability);
     points.push({
       row,
       value,
@@ -359,8 +337,10 @@ export function evaluateConformity(input: {
     points.length > 0 &&
     points.every(
       (point) =>
-        point.decisionRisk !== null &&
-        compareDecimalText(point.decisionRisk, band.bound) <= 0,
+        point.decision !== "undetermined" &&
+        (!bearsRiskClaim(input.rule, point.decision) ||
+          (point.decisionRisk !== null &&
+            compareDecimalText(point.decisionRisk, band.bound) <= 0)),
     );
   return {
     rule: input.rule,

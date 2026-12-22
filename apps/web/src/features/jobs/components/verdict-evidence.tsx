@@ -202,11 +202,11 @@ function claimText(record: ConformityRecord | null): string | null {
   if (record === null || record.ilacBound === null) return null
   const bound = conformancePercentText(record.ilacBound) ?? record.ilacBound
   if (!record.claimHolds) {
-    return t`O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe uma distribuição normal e não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto.`
+    return t`O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe um único limite de tolerância e uma distribuição normal; calculado em cada ponto, na distribuição do resultado e contando cada limite de tolerância, ele não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto.`
   }
   return record.risk === 'false_reject'
-    ? t`Risco de falsa rejeição de no máximo ${bound} em cada ponto, conferido na distribuição de cada resultado.`
-    : t`Risco de falsa aceitação de no máximo ${bound} em cada ponto, conferido na distribuição de cada resultado.`
+    ? t`Risco de falsa rejeição de no máximo ${bound} em cada ponto rejeitado, calculado na distribuição de cada resultado e contando cada limite de tolerância.`
+    : t`Risco de falsa aceitação de no máximo ${bound} em cada ponto aceito, calculado na distribuição de cada resultado e contando cada limite de tolerância.`
 }
 
 export function decisionRuleText(

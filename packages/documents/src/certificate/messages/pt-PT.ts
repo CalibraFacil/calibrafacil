@@ -162,11 +162,11 @@ export const ptPT: CertificateMessages = {
   conformityRuleCustomerAgreed:
     "O multiplicador da banda de guarda foi acordado com o cliente.",
   conformityRiskFalseAccept:
-    "Em nenhum ponto a probabilidade de o item aceite ser não conforme excede {bound} %, o limite que a ILAC-G8:09/2019 (Quadro 1) associa a esta banda de guarda; o limite foi verificado na distribuição de cada resultado.",
+    "Em nenhum ponto a probabilidade de o item aceite ser não conforme excede {bound} %, o limite que a ILAC-G8:09/2019 (Quadro 1) associa a esta banda de guarda; a probabilidade foi calculada em cada ponto aceite, na distribuição do seu resultado, contando cada limite de tolerância.",
   conformityRiskFalseReject:
-    "Em nenhum ponto a probabilidade de o item rejeitado ser conforme excede {bound} %, o limite que a ILAC-G8:09/2019 (Quadro 1) associa a esta banda de guarda; o limite foi verificado na distribuição de cada resultado.",
+    "Em nenhum ponto a probabilidade de o item rejeitado ser conforme excede {bound} %, o limite que a ILAC-G8:09/2019 (Quadro 1) associa a esta banda de guarda; a probabilidade foi calculada em cada ponto rejeitado, na distribuição do seu resultado, contando cada limite de tolerância.",
   conformityRiskNotClaimed:
-    "O limite de risco que a ILAC-G8:09/2019 (Quadro 1) associa a esta banda de guarda pressupõe uma distribuição normal dos resultados de medição e não se verifica em todos os pontos deste certificado; por isso é declarada a probabilidade de conformidade de cada ponto.",
+    "O limite de risco que a ILAC-G8:09/2019 (Quadro 1) associa a esta banda de guarda pressupõe um único limite de tolerância e uma distribuição normal dos resultados de medição; o risco calculado em cada ponto, na distribuição do seu resultado e contando cada limite de tolerância, não se mantém dentro desse limite em todos os pontos deste certificado; por isso é declarada a probabilidade de conformidade de cada ponto.",
   conformanceProbabilityAt: "{point}: {percent} %",
   conformanceProbabilityBasis:
     "É a probabilidade de o valor da mensuranda se encontrar no intervalo de tolerância (JCGM 106:2012, 7.1), calculada na distribuição de cada resultado: a distribuição t nos graus de liberdade em que o fator de expansão foi determinado, ou a distribuição da contribuição que domina a incerteza combinada (EA-4/02 M:2022, S9.14).",

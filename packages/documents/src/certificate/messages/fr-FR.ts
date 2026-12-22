@@ -162,11 +162,11 @@ export const frFR: CertificateMessages = {
   conformityRuleCustomerAgreed:
     "Le multiplicateur de la bande de garde a été convenu avec le client.",
   conformityRiskFalseAccept:
-    "En aucun point la probabilité qu’un article accepté soit non conforme ne dépasse {bound}\u00a0%, la limite que l’ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde\u202f; la limite a été vérifiée avec la distribution de chaque résultat.",
+    "En aucun point la probabilité qu’un article accepté soit non conforme ne dépasse {bound}\u00a0%, la limite que l’ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde\u202f; la probabilité a été calculée en chaque point accepté, avec la distribution de son résultat et en comptant chaque limite de tolérance.",
   conformityRiskFalseReject:
-    "En aucun point la probabilité qu’un article rejeté soit conforme ne dépasse {bound}\u00a0%, la limite que l’ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde\u202f; la limite a été vérifiée avec la distribution de chaque résultat.",
+    "En aucun point la probabilité qu’un article rejeté soit conforme ne dépasse {bound}\u00a0%, la limite que l’ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde\u202f; la probabilité a été calculée en chaque point rejeté, avec la distribution de son résultat et en comptant chaque limite de tolérance.",
   conformityRiskNotClaimed:
-    "La limite de risque que l’ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde suppose une distribution normale des résultats de mesure et n’est pas vérifiée en tous les points de ce certificat\u202f; la probabilité de conformité de chaque point est donc indiquée.",
+    "La limite de risque que l’ILAC-G8:09/2019 (tableau 1) associe à cette bande de garde suppose une seule limite de tolérance et une distribution normale des résultats de mesure\u202f; le risque calculé en chaque point, avec la distribution de son résultat et en comptant chaque limite de tolérance, ne reste pas sous cette limite en tous les points de ce certificat\u202f; la probabilité de conformité de chaque point est donc indiquée.",
   conformanceProbabilityAt: "{point}\u00a0: {percent}\u00a0%",
   conformanceProbabilityBasis:
     "C’est la probabilité que la valeur du mesurande se trouve dans l’intervalle de tolérance (JCGM 106:2012, 7.1), calculée avec la distribution de chaque résultat\u00a0: la loi de Student au nombre de degrés de liberté auquel le facteur d’élargissement a été pris, ou la distribution de la contribution qui domine l’incertitude-type composée (EA-4/02 M:2022, S9.14).",

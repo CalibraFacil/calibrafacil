@@ -130,7 +130,7 @@ describe('verdict row (spec §7.1 #9)', () => {
       },
     }
     expect(decisionRuleText(recorded, { decisionRule: rule })).toContain(
-      'supõe uma distribuição normal',
+      'supõe um único limite de tolerância',
     )
   })
 

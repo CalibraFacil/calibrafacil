@@ -162,11 +162,11 @@ export const de: CertificateMessages = {
   conformityRuleCustomerAgreed:
     "Der Faktor des Schutzbands wurde mit dem Kunden vereinbart.",
   conformityRiskFalseAccept:
-    "An keinem Punkt übersteigt die Wahrscheinlichkeit, dass ein angenommener Gegenstand nicht konform ist, {bound} %, die Grenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet; die Grenze wurde mit der Verteilung jedes Ergebnisses geprüft.",
+    "An keinem Punkt übersteigt die Wahrscheinlichkeit, dass ein angenommener Gegenstand nicht konform ist, {bound} %, die Grenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet; die Wahrscheinlichkeit wurde an jedem angenommenen Punkt mit der Verteilung seines Ergebnisses und unter Berücksichtigung jeder Toleranzgrenze berechnet.",
   conformityRiskFalseReject:
-    "An keinem Punkt übersteigt die Wahrscheinlichkeit, dass ein zurückgewiesener Gegenstand konform ist, {bound} %, die Grenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet; die Grenze wurde mit der Verteilung jedes Ergebnisses geprüft.",
+    "An keinem Punkt übersteigt die Wahrscheinlichkeit, dass ein zurückgewiesener Gegenstand konform ist, {bound} %, die Grenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet; die Wahrscheinlichkeit wurde an jedem zurückgewiesenen Punkt mit der Verteilung seines Ergebnisses und unter Berücksichtigung jeder Toleranzgrenze berechnet.",
   conformityRiskNotClaimed:
-    "Die Risikogrenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet, setzt eine Normalverteilung der Messergebnisse voraus und gilt nicht an jedem Punkt dieses Kalibrierscheins; deshalb wird die Konformitätswahrscheinlichkeit jedes Punktes angegeben.",
+    "Die Risikogrenze, die ILAC-G8:09/2019 (Tabelle 1) diesem Schutzband zuordnet, setzt eine einzige Toleranzgrenze und eine Normalverteilung der Messergebnisse voraus; das an jedem Punkt mit der Verteilung seines Ergebnisses und unter Berücksichtigung jeder Toleranzgrenze berechnete Risiko hält diese Grenze nicht an jedem Punkt dieses Kalibrierscheins ein; deshalb wird die Konformitätswahrscheinlichkeit jedes Punktes angegeben.",
   conformanceProbabilityAt: "{point}: {percent} %",
   conformanceProbabilityBasis:
     "Sie ist die Wahrscheinlichkeit, dass der Wert der Messgröße im Toleranzintervall liegt (JCGM 106:2012, 7.1), berechnet mit der Verteilung jedes Ergebnisses: der t-Verteilung bei den Freiheitsgraden, bei denen der Erweiterungsfaktor bestimmt wurde, oder der Verteilung des Beitrags, der die kombinierte Unsicherheit dominiert (EA-4/02 M:2022, S9.14).",

@@ -18,7 +18,6 @@ import {
   declaresToleranceLimits,
   evaluateConformity,
   executeCompiledMethod,
-  riskAtAcceptanceLimit,
   rowDistribution,
   statedResult,
   writtenFigureOf,
@@ -733,25 +732,6 @@ describe("a conformity probability needs a value and a positive uncertainty", ()
         distribution: { kind: "student_t", degreesOfFreedom: "x" },
       }),
     ).toBeNull();
-    const one = toExactDecimal("1");
-    if (one === null) throw new Error("1");
-    const risk = {
-      multiplier: one,
-      expandedUncertainty: "1",
-      combinedStandardUncertainty: "0.5",
-      distribution: NORMAL,
-    };
-    expect(
-      riskAtAcceptanceLimit(engine, { ...risk, expandedUncertainty: "x" }),
-    ).toBeNull();
-    for (const u of ["0", "-1", "x"]) {
-      expect(
-        riskAtAcceptanceLimit(engine, {
-          ...risk,
-          combinedStandardUncertainty: u,
-        }),
-      ).toBeNull();
-    }
   });
 
   it("takes a one-sided bounded distribution from its one limit", () => {

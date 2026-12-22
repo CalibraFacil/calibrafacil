@@ -162,11 +162,11 @@ export const nl: CertificateMessages = {
   conformityRuleCustomerAgreed:
     "De vermenigvuldigingsfactor van de beschermingsband is met de klant overeengekomen.",
   conformityRiskFalseAccept:
-    "In geen enkel punt is de kans dat een geaccepteerd item niet conform is groter dan {bound} %, de grens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt; de grens is gecontroleerd met de verdeling van elk resultaat.",
+    "In geen enkel punt is de kans dat een geaccepteerd item niet conform is groter dan {bound} %, de grens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt; de kans is in elk geaccepteerd punt berekend met de verdeling van het resultaat, met elke tolerantiegrens meegeteld.",
   conformityRiskFalseReject:
-    "In geen enkel punt is de kans dat een verworpen item conform is groter dan {bound} %, de grens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt; de grens is gecontroleerd met de verdeling van elk resultaat.",
+    "In geen enkel punt is de kans dat een verworpen item conform is groter dan {bound} %, de grens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt; de kans is in elk verworpen punt berekend met de verdeling van het resultaat, met elke tolerantiegrens meegeteld.",
   conformityRiskNotClaimed:
-    "De risicogrens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt, veronderstelt een normale verdeling van de meetresultaten en geldt niet in elk punt van dit certificaat; daarom wordt de conformiteitswaarschijnlijkheid van elk punt vermeld.",
+    "De risicogrens die ILAC-G8:09/2019 (tabel 1) aan deze beschermingsband verbindt, veronderstelt één tolerantiegrens en een normale verdeling van de meetresultaten; het risico, in elk punt berekend met de verdeling van het resultaat en met elke tolerantiegrens meegeteld, blijft niet in elk punt van dit certificaat binnen die grens; daarom wordt de conformiteitswaarschijnlijkheid van elk punt vermeld.",
   conformanceProbabilityAt: "{point}: {percent} %",
   conformanceProbabilityBasis:
     "Dit is de kans dat de waarde van de meetgrootheid in het tolerantie-interval ligt (JCGM 106:2012, 7.1), berekend met de verdeling van elk resultaat: de t-verdeling bij de vrijheidsgraden waarbij de dekkingsfactor is bepaald, of de verdeling van de bijdrage die de gecombineerde standaardonzekerheid domineert (EA-4/02 M:2022, S9.14).",

@@ -139,16 +139,23 @@ A função de distribuição t e as dessas três distribuições são do motor (
 e `formula.evaluate`), não de ponto flutuante do JavaScript; o quociente $(T - y)/u_c$ entra
 arredondado a 34 algarismos, como qualquer valor do motor.
 
-O mesmo cálculo dá o **risco no limite de aceitação** de cada ponto: a probabilidade de falsa
-aceitação (ou de falsa rejeição, na rejeição com banda) de um item medido exatamente no limite de
-aceitação, $1 - G(r \cdot U / u_c)$. O limite de risco da Tabela 1 da ILAC-G8 vale "para uma
-especificação de um lado e uma distribuição normal dos resultados" e $U$ a cerca de 95 %; o
-sistema confere esse risco ponto a ponto, na distribuição de cada resultado:
+O mesmo cálculo dá o **risco da decisão** de cada ponto. Num ponto aceito, é a probabilidade de
+que o item seja não conforme mesmo assim, $1 - p_c$, contando cada limite de tolerância (JCGM 106
+7.1.3); na rejeição com banda, num ponto rejeitado, é a probabilidade de que o item seja conforme,
+$p_c$. O limite de risco da Tabela 1 da ILAC-G8 vale "para uma especificação de um lado e uma
+distribuição normal dos resultados" e $U$ a cerca de 95 %. Contra um só limite, o risco no limite
+de aceitação é $1 - G(r \cdot U / u_c)$; quando o outro limite está a poucos $u_c$, a
+probabilidade além dele soma-se ao risco: com tolerância de ±1,1, $U = 1$ a $k = 2$ e um valor de
+0,1 no limite de aceitação, ele é 3,09 %, acima dos 2,5 % de $w = U$. O sistema confere o risco em
+cada ponto aceito (em cada ponto rejeitado, na rejeição com banda), na distribuição de cada
+resultado:
 
-- quando ele não passa do limite da Tabela 1 em nenhum ponto, o certificado declara o limite;
-- quando passa em algum ponto (uma t com poucos graus de liberdade e $r = 1{,}5$; uma
-  contribuição retangular dominante e $r = 0{,}83$), o certificado não declara o limite, diz por
-  quê e imprime a probabilidade de conformidade de cada ponto;
+- quando ele não passa do limite da Tabela 1 em nenhum desses pontos e todos os pontos foram
+  decididos, o certificado declara o limite;
+- quando passa em algum ponto (uma tolerância estreita de dois lados; uma t com poucos graus de
+  liberdade e $r = 1{,}5$; uma contribuição retangular dominante e $r = 0{,}83$) ou um ponto não
+  pôde ser decidido, o certificado não declara o limite, diz por quê e imprime a probabilidade de
+  conformidade de cada ponto;
 - um multiplicador acordado com o cliente não tem limite na Tabela 1, e o certificado não lhe
   atribui nenhum.
 

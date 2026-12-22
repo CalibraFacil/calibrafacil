@@ -13,8 +13,8 @@ import {
 
 import {
   conformanceProbability,
+  decisionRiskOf,
   evaluateConformity,
-  riskAtAcceptanceLimit,
 } from "../src";
 import { engine } from "./support";
 
@@ -26,12 +26,6 @@ function digits(value: string | null, significant: number): string {
   return plainDecimalText(
     roundToSignificantDigits(exact, significant, "half-even"),
   );
-}
-
-function multiplier(text: string) {
-  const exact = toExactDecimal(text);
-  if (exact === null) throw new Error(text);
-  return exact;
 }
 
 describe("conformance probability (JCGM 106:2012, clause 7)", () => {
@@ -124,37 +118,78 @@ describe("conformance probability (JCGM 106:2012, clause 7)", () => {
   });
 });
 
-describe("the specific risk at the acceptance limit (ILAC-G8:09/2019, Table 1)", () => {
-  const atKTwo = (r: string) =>
-    riskAtAcceptanceLimit(engine, {
-      multiplier: multiplier(r),
-      expandedUncertainty: "2",
+const GUARDED_AT_ONE: DecisionRule = {
+  kind: "guarded_acceptance",
+  guardBand: { basis: "ilac_g8", multiplier: "1" },
+  specification: "EMT",
+  conformanceProbabilityOnCertificate: false,
+};
+
+function acceptedRisk(input: {
+  value: string;
+  lowerLimit: string | null;
+  upperLimit: string | null;
+  combinedStandardUncertainty: string;
+  distribution: Parameters<typeof conformanceProbability>[1]["distribution"];
+}): string | null {
+  return decisionRiskOf(
+    GUARDED_AT_ONE,
+    "pass",
+    conformanceProbability(engine, input),
+  );
+}
+
+describe("the specific risk of an accepted item (ILAC-G8:09/2019, Table 1; JCGM 106:2012, 7.1.3)", () => {
+  const atAcceptanceLimit = (value: string) =>
+    acceptedRisk({
+      value,
+      lowerLimit: null,
+      upperLimit: "0",
       combinedStandardUncertainty: "1",
       distribution: NORMAL,
     });
 
-  it("each guard band of Table 1 meets its bound for a normal output with k = 2", () => {
+  it("each guard band of Table 1 meets its bound at its acceptance limit, for a single-sided limit and a normal output with k = 2", () => {
+    const acceptanceLimits: Record<string, string> = {
+      "3": "-6",
+      "1.5": "-3",
+      "1": "-2",
+      "0.83": "-1.66",
+    };
     for (const band of ILAC_G8_GUARD_BANDS.guarded_acceptance) {
-      const risk = atKTwo(band.multiplier);
+      const risk = atAcceptanceLimit(acceptanceLimits[band.multiplier] ?? "");
       expect(risk).not.toBeNull();
       expect(compareDecimalText(risk ?? "1", band.bound)).toBeLessThanOrEqual(
         0,
       );
     }
-    expect(digits(atKTwo("1"), 3)).toBe("0.0228");
-    expect(digits(atKTwo("1.5"), 3)).toBe("0.00135");
-    expect(digits(atKTwo("0.83"), 3)).toBe("0.0485");
-    expect(compareDecimalText(atKTwo("3") ?? "1", "0.000001")).toBe(-1);
+    expect(digits(atAcceptanceLimit("-2"), 3)).toBe("0.0228");
+    expect(digits(atAcceptanceLimit("-3"), 3)).toBe("0.00135");
+    expect(digits(atAcceptanceLimit("-1.66"), 3)).toBe("0.0485");
   });
 
   it("simple acceptance can falsely accept with probability one half, at the tolerance limit", () => {
-    expect(atKTwo(SIMPLE_ACCEPTANCE_BOUND.multiplier)).toBe("0.5");
+    expect(atAcceptanceLimit("0")).toBe("0.5");
+    expect(SIMPLE_ACCEPTANCE_BOUND.bound).toBe("0.5");
+  });
+
+  it("counts both limits: on the acceptance limit of a narrow two-sided tolerance the risk is 3.09 %, above the 2.5 % of w = U", () => {
+    const risk = acceptedRisk({
+      value: "0.1",
+      lowerLimit: "-1.1",
+      upperLimit: "1.1",
+      combinedStandardUncertainty: "0.5",
+      distribution: NORMAL,
+    });
+    expect(digits(risk, 3)).toBe("0.0309");
+    expect(compareDecimalText(risk ?? "0", "0.025")).toBe(1);
   });
 
   it("the 1.5 U band does not keep its bound for a t output with 2 degrees of freedom", () => {
-    const risk = riskAtAcceptanceLimit(engine, {
-      multiplier: multiplier("1.5"),
-      expandedUncertainty: "4.526550760081991",
+    const risk = acceptedRisk({
+      value: "-6.7898261401229865",
+      lowerLimit: null,
+      upperLimit: "0",
       combinedStandardUncertainty: "1",
       distribution: { kind: "student_t", degreesOfFreedom: "2" },
     });
@@ -163,21 +198,28 @@ describe("the specific risk at the acceptance limit (ILAC-G8:09/2019, Table 1)",
 
   it("with k from a dominant rectangular distribution, w = U keeps (1 − p)/2 and w = 0.83 U does not keep 5 %", () => {
     const rectangular = { kind: "rectangular", quantity: "r" } as const;
-    const k = "1.653";
-    const atOne = riskAtAcceptanceLimit(engine, {
-      multiplier: multiplier("1"),
-      expandedUncertainty: k,
-      combinedStandardUncertainty: "1",
-      distribution: rectangular,
-    });
-    expect(compareDecimalText(atOne ?? "1", "0.025")).toBe(-1);
-    const atPointEightThree = riskAtAcceptanceLimit(engine, {
-      multiplier: multiplier("0.83"),
-      expandedUncertainty: k,
-      combinedStandardUncertainty: "1",
-      distribution: rectangular,
-    });
-    expect(digits(atPointEightThree, 3)).toBe("0.104");
+    const at = (value: string) =>
+      acceptedRisk({
+        value,
+        lowerLimit: null,
+        upperLimit: "0",
+        combinedStandardUncertainty: "1",
+        distribution: rectangular,
+      });
+    expect(compareDecimalText(at("-1.653") ?? "1", "0.025")).toBe(-1);
+    expect(digits(at("-1.37199"), 3)).toBe("0.104");
+  });
+
+  it("is the probability of the decision the bound speaks of: nonconformity of an accepted item, conformity of a rejected one", () => {
+    expect(decisionRiskOf(GUARDED_AT_ONE, "pass", "0.97")).toBe("0.03");
+    expect(decisionRiskOf(GUARDED_AT_ONE, "fail", "0.97")).toBeNull();
+    const rejection: DecisionRule = {
+      ...GUARDED_AT_ONE,
+      kind: "guarded_rejection",
+    };
+    expect(decisionRiskOf(rejection, "fail", "0.01")).toBe("0.01");
+    expect(decisionRiskOf(rejection, "pass", "0.01")).toBeNull();
+    expect(decisionRiskOf(GUARDED_AT_ONE, "pass", null)).toBeNull();
   });
 });
 
@@ -284,5 +326,131 @@ describe("evaluateConformity", () => {
       "pass",
       "pass",
     ]);
+  });
+});
+
+describe("the claim of a Table 1 bound counts both limits at every accepted point", () => {
+  const roles = {
+    erro: "primary_result",
+    u_c: "combined_standard_uncertainty",
+    u_exp: "expanded_uncertainty",
+    veff: "effective_degrees_of_freedom",
+  } as const;
+  const methodWith = (limits: Record<string, string>) => ({
+    formulas: Object.entries({ ...roles, ...limits }).map(
+      ([outputKey, role]) => ({
+        outputKey,
+        scope: { kind: "table_row", tableKey: "pontos" },
+        reporting: { role },
+      }),
+    ),
+  });
+  const twoSided = methodWith({
+    inferior: "tolerance_lower_limit",
+    superior: "tolerance_upper_limit",
+  });
+  const guarded: DecisionRule = {
+    kind: "guarded_acceptance",
+    guardBand: { basis: "ilac_g8", multiplier: "1" },
+    specification: "EMT",
+    conformanceProbabilityOnCertificate: false,
+  };
+
+  it("tolerance ±1.1, U = 1 (k = 2, ν = ∞), value 0.1 on the acceptance limit: accepted with a risk of 3.09 %, so the 2.5 % bound is not claimed", () => {
+    const record = evaluateConformity({
+      engine,
+      rule: guarded,
+      method: twoSided,
+      results: {
+        erro: ["0.1"],
+        u_c: ["0.5"],
+        u_exp: ["1"],
+        veff: ["Infinity"],
+        inferior: ["-1.1"],
+        superior: ["1.1"],
+      },
+    });
+    const [point] = record.tables[0]?.points ?? [];
+    expect(point?.decision).toBe("pass");
+    expect(digits(point?.decisionRisk ?? null, 3)).toBe("0.0309");
+    expect(record.claimHolds).toBe(false);
+  });
+
+  it("the same point against a single upper limit keeps the bound, as before: 2.28 %", () => {
+    const record = evaluateConformity({
+      engine,
+      rule: guarded,
+      method: methodWith({ superior: "tolerance_upper_limit" }),
+      results: {
+        erro: ["0.1"],
+        u_c: ["0.5"],
+        u_exp: ["1"],
+        veff: ["Infinity"],
+        superior: ["1.1"],
+      },
+    });
+    const [point] = record.tables[0]?.points ?? [];
+    expect(digits(point?.decisionRisk ?? null, 3)).toBe("0.0228");
+    expect(record.claimHolds).toBe(true);
+  });
+
+  it("simple acceptance claims at most 50 % only where the other limit leaves it true", () => {
+    const simple: DecisionRule = {
+      kind: "simple_acceptance",
+      specification: "EMT",
+      conformanceProbabilityOnCertificate: false,
+    };
+    const narrow = evaluateConformity({
+      engine,
+      rule: simple,
+      method: twoSided,
+      results: {
+        erro: ["0"],
+        u_c: ["0.5"],
+        u_exp: ["1"],
+        veff: ["Infinity"],
+        inferior: ["-0.2"],
+        superior: ["0.2"],
+      },
+    });
+    expect(narrow.tables[0]?.points[0]?.decision).toBe("pass");
+    expect(digits(narrow.tables[0]?.points[0]?.decisionRisk ?? null, 3)).toBe(
+      "0.689",
+    );
+    expect(narrow.claimHolds).toBe(false);
+    const single = evaluateConformity({
+      engine,
+      rule: simple,
+      method: methodWith({ superior: "tolerance_upper_limit" }),
+      results: {
+        erro: ["0.2"],
+        u_c: ["0.5"],
+        u_exp: ["1"],
+        veff: ["Infinity"],
+        superior: ["0.2"],
+      },
+    });
+    expect(single.tables[0]?.points[0]?.decisionRisk).toBe("0.5");
+    expect(single.claimHolds).toBe(true);
+  });
+
+  it("a rejected point carries no false-accept risk, and a guarded rejection bounds the conformance probability of each rejected point", () => {
+    const record = evaluateConformity({
+      engine,
+      rule: { ...guarded, kind: "guarded_rejection" },
+      method: methodWith({ superior: "tolerance_upper_limit" }),
+      results: {
+        erro: ["2.1", "3"],
+        u_c: ["0.5", "0.5"],
+        u_exp: ["1", "1"],
+        veff: ["Infinity", "Infinity"],
+        superior: ["1.1", "1.1"],
+      },
+    });
+    const points = record.tables[0]?.points ?? [];
+    expect(points.map((point) => point.decision)).toEqual(["pass", "fail"]);
+    expect(points[0]?.decisionRisk).toBeNull();
+    expect(digits(points[1]?.decisionRisk ?? null, 3)).toBe("0.0000723");
+    expect(record.claimHolds).toBe(true);
   });
 });

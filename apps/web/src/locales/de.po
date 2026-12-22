@@ -30080,8 +30080,8 @@ msgid "O limite de chamadas foi atingido. A próxima execução tenta de novo."
 msgstr "Das Aufruflimit wurde erreicht. Die nächste Ausführung versucht es erneut."
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-msgid "O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe uma distribuição normal e não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto."
-msgstr "Die Risikogrenze, die ILAC-G8 diesem Schutzband zuordnet, setzt eine Normalverteilung voraus und gilt nicht an jedem Punkt; es gilt die Konformitätswahrscheinlichkeit jedes Punktes."
+msgid "O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe um único limite de tolerância e uma distribuição normal; calculado em cada ponto, na distribuição do resultado e contando cada limite de tolerância, ele não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto."
+msgstr "Die Risikogrenze, die ILAC-G8 diesem Schutzband zuordnet, setzt eine einzige Toleranzgrenze und eine Normalverteilung voraus; an jedem Punkt mit der Verteilung des Ergebnisses und unter Berücksichtigung jeder Toleranzgrenze berechnet, wird sie nicht an jedem Punkt eingehalten; es gilt die Konformitätswahrscheinlichkeit jedes Punktes."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O limite inferior informado é maior que o superior."
@@ -38217,12 +38217,12 @@ msgid "RFC genérico de cliente sem RFC próprio; o dígito verificador não se 
 msgstr "Generischer RFC für Kunden ohne eigenen RFC; die Prüfziffer gilt nicht."
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-msgid "Risco de falsa aceitação de no máximo {bound} em cada ponto, conferido na distribuição de cada resultado."
-msgstr "Risiko einer falschen Annahme von höchstens {bound} an jedem Punkt, geprüft mit der Verteilung jedes Ergebnisses."
+msgid "Risco de falsa aceitação de no máximo {bound} em cada ponto aceito, calculado na distribuição de cada resultado e contando cada limite de tolerância."
+msgstr "Risiko einer falschen Annahme von höchstens {bound} an jedem angenommenen Punkt, berechnet mit der Verteilung jedes Ergebnisses und unter Berücksichtigung jeder Toleranzgrenze."
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-msgid "Risco de falsa rejeição de no máximo {bound} em cada ponto, conferido na distribuição de cada resultado."
-msgstr "Risiko einer falschen Zurückweisung von höchstens {bound} an jedem Punkt, geprüft mit der Verteilung jedes Ergebnisses."
+msgid "Risco de falsa rejeição de no máximo {bound} em cada ponto rejeitado, calculado na distribuição de cada resultado e contando cada limite de tolerância."
+msgstr "Risiko einer falschen Zurückweisung von höchstens {bound} an jedem zurückgewiesenen Punkt, berechnet mit der Verteilung jedes Ergebnisses und unter Berücksichtigung jeder Toleranzgrenze."
 
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 msgid "Rodada"

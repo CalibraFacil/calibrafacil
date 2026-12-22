@@ -162,11 +162,11 @@ export const en: CertificateMessages = {
   conformityRuleCustomerAgreed:
     "The guard band multiplier was agreed with the customer.",
   conformityRiskFalseAccept:
-    "At no point does the probability that an accepted item is non-conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the bound was checked under the distribution of each result.",
+    "At no point does the probability that an accepted item is non-conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the probability was calculated at each accepted point under the distribution of its result, counting every tolerance limit.",
   conformityRiskFalseReject:
-    "At no point does the probability that a rejected item is conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the bound was checked under the distribution of each result.",
+    "At no point does the probability that a rejected item is conforming exceed {bound} %, the bound ILAC-G8:09/2019 (Table 1) attaches to this guard band; the probability was calculated at each rejected point under the distribution of its result, counting every tolerance limit.",
   conformityRiskNotClaimed:
-    "The risk bound ILAC-G8:09/2019 (Table 1) attaches to this guard band assumes a normal distribution of the measurement results and does not hold at every point of this certificate; the conformance probability of each point is therefore stated.",
+    "The risk bound ILAC-G8:09/2019 (Table 1) attaches to this guard band assumes a single tolerance limit and a normal distribution of the measurement results; the risk calculated at each point under the distribution of its result, counting every tolerance limit, does not keep that bound at every point of this certificate, so the conformance probability of each point is stated.",
   conformanceProbabilityAt: "{point}: {percent} %",
   conformanceProbabilityBasis:
     "It is the probability that the value of the measurand lies in the tolerance interval (JCGM 106:2012, 7.1), calculated under the distribution of each result: the t-distribution at the degrees of freedom the coverage factor was taken at, or the distribution of the contribution that dominates the combined uncertainty (EA-4/02 M:2022, S9.14).",

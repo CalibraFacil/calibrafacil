@@ -30080,8 +30080,8 @@ msgid "O limite de chamadas foi atingido. A próxima execução tenta de novo."
 msgstr "The call limit was reached. The next run tries again."
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-msgid "O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe uma distribuição normal e não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto."
-msgstr "The risk bound ILAC-G8 attaches to this guard band assumes a normal distribution and does not hold at every point; each point’s conformance probability applies."
+msgid "O limite de risco que a ILAC-G8 associa a esta banda de guarda supõe um único limite de tolerância e uma distribuição normal; calculado em cada ponto, na distribuição do resultado e contando cada limite de tolerância, ele não vale em todos os pontos; vale a probabilidade de conformidade de cada ponto."
+msgstr "The risk bound ILAC-G8 attaches to this guard band assumes a single tolerance limit and a normal distribution; calculated at each point, under the result's distribution and counting every tolerance limit, it does not hold at every point; each point's conformance probability applies."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "O limite inferior informado é maior que o superior."
@@ -38217,12 +38217,12 @@ msgid "RFC genérico de cliente sem RFC próprio; o dígito verificador não se 
 msgstr "Generic RFC for a customer without its own RFC; the check digit does not apply."
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-msgid "Risco de falsa aceitação de no máximo {bound} em cada ponto, conferido na distribuição de cada resultado."
-msgstr "Risk of false acceptance at most {bound} at each point, checked under the distribution of each result."
+msgid "Risco de falsa aceitação de no máximo {bound} em cada ponto aceito, calculado na distribuição de cada resultado e contando cada limite de tolerância."
+msgstr "Risk of false acceptance of at most {bound} at each accepted point, calculated under each result's distribution and counting every tolerance limit."
 
 #: apps/web/src/features/jobs/components/verdict-evidence.tsx
-msgid "Risco de falsa rejeição de no máximo {bound} em cada ponto, conferido na distribuição de cada resultado."
-msgstr "Risk of false rejection at most {bound} at each point, checked under the distribution of each result."
+msgid "Risco de falsa rejeição de no máximo {bound} em cada ponto rejeitado, calculado na distribuição de cada resultado e contando cada limite de tolerância."
+msgstr "Risk of false rejection of at most {bound} at each rejected point, calculated under each result's distribution and counting every tolerance limit."
 
 #: apps/web/src/features/proficiency-tests/components/pt-columns.tsx
 msgid "Rodada"

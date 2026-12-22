@@ -601,7 +601,7 @@ describe("buildCertificateLayoutData", () => {
         specification:
           "Erro máximo admissível da classe III (Portaria Inmetro 157/2022)",
         decisionRule:
-          "Aceitação com banda de guarda w = 1 × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): o resultado é conforme quando o valor medido está dentro do intervalo de tolerância e a pelo menos w de cada limite. Em nenhum ponto a probabilidade de que o item aceito seja não conforme excede 2,5 %, o limite que a ILAC-G8:09/2019 (Tabela 1) associa a esta banda de guarda; o limite foi verificado na distribuição de cada resultado.",
+          "Aceitação com banda de guarda w = 1 × U (ILAC-G8:09/2019, 4.2.2; JCGM 106:2012, 8.3.2): o resultado é conforme quando o valor medido está dentro do intervalo de tolerância e a pelo menos w de cada limite. Em nenhum ponto a probabilidade de que o item aceito seja não conforme excede 2,5 %, o limite que a ILAC-G8:09/2019 (Tabela 1) associa a esta banda de guarda; a probabilidade foi calculada em cada ponto aceito, na distribuição do seu resultado, contando cada limite de tolerância.",
       });
     });
 
@@ -622,7 +622,7 @@ describe("buildCertificateLayoutData", () => {
         buildCheckedLayoutData(withConformity(guarded, false, "0.025")),
       );
       expect(data.conformity?.decisionRule).toContain(
-        "supõe uma distribuição normal dos resultados de medição e não se verifica em todos os pontos",
+        "supõe um único limite de tolerância e uma distribuição normal dos resultados de medição; o risco calculado em cada ponto, na distribuição do seu resultado e contando cada limite de tolerância, não se mantém dentro desse limite em todos os pontos",
       );
       expect(data.conformity?.decisionRule).not.toContain("não excede");
       expect(data.conformity?.conformanceProbability).toMatch(
