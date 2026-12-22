@@ -158,12 +158,28 @@ fn the_joint_runs_covariance_is_about_the_means() {
         r#""secondOrder":false,"monteCarlo":{"kind":"fixed","trials":20000,"seed":5}"#,
         TWO,
     )));
-    let run = response.get("result").unwrap().get("monteCarlo").unwrap();
+    let result = response.get("result").unwrap();
+    let run = result.get("monteCarlo").unwrap();
     let (sample, errors) = (
         run.get("covariance").unwrap(),
         run.get("covarianceStandardError").unwrap(),
     );
+    let measurands = result.get("measurands").unwrap();
     let exact = [[0.01 + 0.0025 / 3.0, 0.01], [0.01, 0.01 + 0.0009]];
+    // The exact standard errors √((E[d_a² d_b²] − c²)/M) from the inputs'
+    // fourth moments: rs normal (variance 0.01), d1 rectangular (half-width
+    // 0.05: variance 0.0025/3, fourth moment 0.05⁴/5), d2 normal (0.0009).
+    let (r, a1, b2) = (0.01, 0.0025 / 3.0, 0.0009);
+    let m22 = [
+        [
+            3.0 * r * r + 6.0 * r * a1 + 0.000_006_25 / 5.0,
+            3.0 * r * r + r * b2 + a1 * r + a1 * b2,
+        ],
+        [
+            3.0 * r * r + r * b2 + a1 * r + a1 * b2,
+            3.0 * (r + b2) * (r + b2),
+        ],
+    ];
     for (a, row) in exact.iter().enumerate() {
         for (b, value) in row.iter().enumerate() {
             let s = number(sample.at(a).unwrap().at(b).unwrap());
@@ -172,7 +188,29 @@ fn the_joint_runs_covariance_is_about_the_means() {
                 e > 0.0 && (s - value).abs() <= 4.0 * e,
                 "[{a}][{b}]: {s} ± {e}"
             );
+            let expected = ((m22[a][b] - value * value) / 20000.0).sqrt();
+            assert!(
+                (e - expected).abs() <= 0.1 * expected,
+                "[{a}][{b}]: standard error {e}, exactly {expected}"
+            );
         }
+        // The diagonal is the variance the measurand's own run states, from
+        // the same draws with the same divisor M − 1.
+        let own = number(
+            measurands
+                .at(a)
+                .unwrap()
+                .get("monteCarlo")
+                .unwrap()
+                .get("standardDeviation")
+                .unwrap(),
+        );
+        let diagonal = number(sample.at(a).unwrap().at(a).unwrap());
+        assert!(
+            (diagonal - own * own).abs() <= 1e-5 * diagonal,
+            "[{a}][{a}]: {diagonal} against u² = {}",
+            own * own
+        );
     }
 }
 
