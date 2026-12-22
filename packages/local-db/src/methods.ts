@@ -26,6 +26,10 @@ export type LocalMethodsListData = {
     variableBindings: unknown[];
     formulas: unknown[];
     measurementModels: unknown[];
+    coverage: unknown | null;
+    pooledRepeatabilities: unknown[];
+    curveFits: unknown[];
+    monteCarloValidation: unknown | null;
     validations: unknown[];
     uncertaintyParams: unknown[];
     certificateContent: unknown | null;
@@ -282,6 +286,10 @@ function toLocalMethod(row: LocalMethodRow): LocalMethod {
     variableBindings: getArray(normalized, "variableBindings"),
     formulas: getArray(normalized, "formulas"),
     measurementModels: getArray(normalized, "measurementModels"),
+    coverage: normalized.coverage ?? null,
+    pooledRepeatabilities: getArray(normalized, "pooledRepeatabilities"),
+    curveFits: getArray(normalized, "curveFits"),
+    monteCarloValidation: normalized.monteCarloValidation ?? null,
     validations: getArray(normalized, "validations"),
     uncertaintyParams: getArray(normalized, "uncertaintyParams"),
     certificateContent: normalized.certificateContent ?? null,

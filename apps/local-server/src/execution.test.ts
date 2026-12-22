@@ -5,6 +5,7 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   compileMethodDraft,
+  runRecordedOfficialExecution,
   type CompiledMethod,
 } from "@calibra-facil/method-definition";
 
@@ -125,5 +126,49 @@ describe("executeLocalCompiledMethod — the snapshot is proved, not trusted", (
         fallbackResults: fallback,
       }),
     ).toBe(fallback);
+  });
+});
+
+describe("executeLocalCompiledMethod — the offline record is the cloud's", () => {
+  it("records, byte for byte, what the cloud's official execution records, conformity record included", () => {
+    const method = compiledMethod();
+    const methodSnapshot = {
+      compiledMethod: method,
+      dataFields: [
+        { kind: "scalar", key: "indication", label: "Indication" },
+        { kind: "scalar", key: "reference", label: "Reference" },
+      ],
+      certificateContent: {
+        decisionRule: {
+          kind: "simple_acceptance",
+          specification: "EMT",
+          conformanceProbabilityOnCertificate: false,
+        },
+      },
+    };
+    const data = {
+      indication: "10.03",
+      reference: "10",
+      ...certificatePoints(),
+    };
+    const local = executeLocalCompiledMethod({
+      engine: testMethodEngine,
+      methodSnapshot,
+      assetSnapshot: { specifications: {} },
+      data,
+      requireSuccess: true,
+    });
+    const cloud = runRecordedOfficialExecution(method, {
+      methodSnapshot,
+      data,
+      dataFields: methodSnapshot.dataFields,
+      assetSpecifications: {},
+      environmental: undefined,
+      standards: undefined,
+      calibrationPhases: undefined,
+      engine: testMethodEngine,
+    }).results;
+    expect(local).toHaveProperty("__conformity");
+    expect(JSON.stringify(local)).toBe(JSON.stringify(cloud));
   });
 });

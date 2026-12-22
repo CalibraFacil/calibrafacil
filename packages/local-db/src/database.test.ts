@@ -257,7 +257,7 @@ WHERE id = 'customer:123'
     database.close();
   });
 
-  it("preserves synced method measurement models in local method projections", () => {
+  it("preserves synced method measurement models, coverage, pooled repeatabilities, fitted curves and Monte Carlo record in local method projections", () => {
     const database = openLocalDatabase({ filePath: createTempDatabasePath() });
     const now = new Date("2026-01-15T10:00:00.000Z").toISOString();
     const measurementModels = [
@@ -278,6 +278,11 @@ WHERE id = 'customer:123'
         ],
       },
     ];
+
+    const coverage = { probability: "0.9545" };
+    const pooledRepeatabilities = [{ key: "rep", degreesOfFreedom: "20" }];
+    const curveFits = [{ key: "aproximacao", form: "linear" }];
+    const monteCarloValidation = { verdict: "validated", runs: [] };
 
     applySyncBootstrap(database, {
       serverTime: now,
@@ -319,6 +324,10 @@ WHERE id = 'customer:123'
           variableBindings: [],
           formulas: [],
           measurementModels,
+          coverage,
+          pooledRepeatabilities,
+          curveFits,
+          monteCarloValidation,
           validations: [],
           uncertaintyParams: [],
           certificateContent: null,
@@ -351,6 +360,10 @@ WHERE id = 'customer:123'
     expect(methods.data[0]).toMatchObject({
       id: 321,
       measurementModels,
+      coverage,
+      pooledRepeatabilities,
+      curveFits,
+      monteCarloValidation,
       compiledMethod: {
         measurementModels,
       },

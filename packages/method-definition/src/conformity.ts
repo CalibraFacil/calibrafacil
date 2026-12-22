@@ -2,6 +2,7 @@ import {
   CONFORMITY_RESULTS_KEY,
   conformityMargin,
   decidePoint,
+  decisionRuleOf,
   ilacGuardBandOf,
   type ConformityDistribution,
   type ConformityPoint,
@@ -36,6 +37,8 @@ import {
 } from "@calibra-facil/shared/measurement-report";
 import { isRecord } from "@calibra-facil/shared/record";
 import type { MethodEngine } from "./engine";
+import { runOfficialExecution } from "./execution-core";
+import type { CompiledMethod } from "./types";
 
 export { CONFORMITY_RESULTS_KEY };
 
@@ -358,4 +361,46 @@ export function declaresToleranceLimits(method: ReportedMethodLike): boolean {
       set.outputs.tolerance_lower_limit !== undefined ||
       set.outputs.tolerance_upper_limit !== undefined,
   );
+}
+
+export function withConformityRecord(params: {
+  readonly engine: MethodEngine;
+  readonly methodSnapshot: unknown;
+  readonly results: Record<string, unknown>;
+}): Record<string, unknown> {
+  const rule = decisionRuleOf(params.methodSnapshot);
+  if (rule === null) return params.results;
+  const snapshot = isRecord(params.methodSnapshot) ? params.methodSnapshot : {};
+  return {
+    ...params.results,
+    [CONFORMITY_RESULTS_KEY]: evaluateConformity({
+      engine: params.engine,
+      rule,
+      method: {
+        formulas: Array.isArray(snapshot.formulas) ? snapshot.formulas : [],
+        measurementModels: Array.isArray(snapshot.measurementModels)
+          ? snapshot.measurementModels
+          : [],
+      },
+      results: params.results,
+    }),
+  };
+}
+
+export function runRecordedOfficialExecution(
+  compiledMethod: CompiledMethod,
+  sources: Parameters<typeof runOfficialExecution>[1] & {
+    readonly methodSnapshot: unknown;
+  },
+): ReturnType<typeof runOfficialExecution> {
+  const { methodSnapshot, ...execution } = sources;
+  const official = runOfficialExecution(compiledMethod, execution);
+  return {
+    execution: official.execution,
+    results: withConformityRecord({
+      engine: sources.engine,
+      methodSnapshot,
+      results: official.results,
+    }),
+  };
 }

@@ -1,7 +1,7 @@
 import {
   parseCompiledMethod,
   reconcileCompiledMethodEngine,
-  runOfficialExecution,
+  runRecordedOfficialExecution,
   type CalibrationPhaseSnapshot,
   type MethodEngine,
 } from "@calibra-facil/method-definition";
@@ -49,7 +49,8 @@ export function executeLocalCompiledMethod(input: ExecutionInput) {
     engine,
   });
 
-  const { execution, results } = runOfficialExecution(compiledMethod, {
+  const { execution, results } = runRecordedOfficialExecution(compiledMethod, {
+    methodSnapshot: input.methodSnapshot,
     data: input.data,
     dataFields: input.methodSnapshot.dataFields,
     assetSpecifications: input.assetSnapshot.specifications,
