@@ -44,8 +44,8 @@ msgid "<0>u</0> informada"
 msgstr "<0>u</0> inserita"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A caixa de entrada com os avisos não lidos: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas."
-msgstr "La casella dei messaggi con gli avvisi non letti: tarature inviate in revisione, nuove richieste di taratura e non conformità registrate."
+msgid "A caixa de entrada com os avisos mais recentes: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas."
+msgstr "La casella dei messaggi con gli avvisi più recenti: tarature inviate in revisione, nuove richieste di taratura e non conformità registrate."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo."
@@ -76,8 +76,8 @@ msgid "A paleta de comandos aberta com a busca “E2”: um jogo de pesos padrã
 msgstr "La palette dei comandi aperta con la ricerca «E2»: una serie di masse campione, una massa campione da 1 kg e una non conformità, raggruppate per modulo."
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; e a seção 7, resultados da calibração em gramas: {results}."
-msgstr "La prima pagina del certificato CAL-2026-0054, dal titolo ai risultati: cliente Laticínios Coxilha Branca Ltda; articolo Balança Analítica Ohaus PX224, matricola GKKN33BSA, identificazione LCB-BAL-018; taratura il {date} presso il Laboratório Modelo; metodo di taratura di strumenti per pesare a funzionamento non automatico per errore di indicazione (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; il set di pesi campione E2, certificato LRM-0412/26, valido fino al {validUntil}; il QR code della verifica di autenticità, con l’indirizzo portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; e la sezione 7, risultati della taratura in grammi: {results}."
+msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/4a42bb79-7019-4a82-b77d-3be7732399ca; e a seção 7, resultados da calibração em gramas: {results}."
+msgstr "La prima pagina del certificato CAL-2026-0054, dal titolo ai risultati: cliente Laticínios Coxilha Branca Ltda; articolo Balança Analítica Ohaus PX224, matricola GKKN33BSA, identificazione LCB-BAL-018; taratura il {date} presso il Laboratório Modelo; metodo di taratura di strumenti per pesare a funzionamento non automatico per errore di indicazione (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; il set di pesi campione E2, certificato LRM-0412/26, valido fino al {validUntil}; il QR code della verifica di autenticità, con l’indirizzo portal.laboratorio-modelo.example/v/4a42bb79-7019-4a82-b77d-3be7732399ca; e la sezione 7, risultati della taratura in grammi: {results}."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."
@@ -130,10 +130,6 @@ msgstr "Ogni strumento mostra il certificato in vigore, con il PDF e il link di 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Cada laboratório vê só os seus dados"
 msgstr "Ogni laboratorio vede solo i propri dati"
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Cada marca é uma divisão da balança, {division} g."
-msgstr "Ogni tacca è una divisione della bilancia, {division} g."
 
 #: apps/site/src/components/landing/hero.tsx
 msgid "Calibração com os cálculos à vista"
@@ -447,6 +443,10 @@ msgstr "Il cliente scarica i certificati"
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "O cliente confere o certificado sozinho"
 msgstr "Il cliente verifica il certificato da solo"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "O ensaio de repetibilidade, com {load} g no prato, vale para os cinco pontos. Cada marca é uma divisão da balança, {division} g."
+msgstr "La prova di ripetibilità, con {load} g sul piatto, vale per tutti e cinque i punti. Ogni tacca è una divisione della bilancia, {division} g."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "O início de uma técnica: as calibrações devolvidas para correção, as vencidas e as com prazo nos próximos 7 dias, cada uma com o prazo e o próximo passo."

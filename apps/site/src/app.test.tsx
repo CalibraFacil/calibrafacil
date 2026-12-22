@@ -82,6 +82,7 @@ function coverageFactor(dof: number): string {
   return engine.coverageFactor({
     coverageProbability: String(COVERAGE_PROBABILITY),
     degreesOfFreedom: degreesOfFreedom(dof),
+    degreesOfFreedomRule: "truncated",
   }).coverageFactor;
 }
 
@@ -399,11 +400,11 @@ describe("home page", () => {
   it("describes the record's results as the lab app prints them", () => {
     const record = alts(section(html, "dia-a-dia"))[0];
     for (const row of [
-      "10,0000 g: erro 0,00000 g, U 0,00022 g, k 2,02",
-      "20,0000 g: erro 0,00000 g, U 0,00038 g, k 2,00",
-      "50,0000 g: erro −0,00011 g, U 0,00092 g, k 2,00",
+      "10,0000 g: erro 0,00000 g, U 0,00025 g, k 2,08",
+      "20,0000 g: erro −0,00010 g, U 0,00040 g, k 2,01",
+      "50,0000 g: erro −0,00011 g, U 0,00091 g, k 2,00",
       "100,0000 g: erro 0,0000 g, U 0,0018 g, k 2,00",
-      "200,0000 g: erro −0,0001 g, U 0,0036 g, k 2,00",
+      "200,0000 g: erro 0,0000 g, U 0,0036 g, k 2,00",
     ]) {
       expect(record).toContain(row);
     }
@@ -413,14 +414,14 @@ describe("home page", () => {
   it("shows each component's type, distribution, ν, u and share in the budget's cells", () => {
     const budget = section(html, "incerteza");
     expect(bodyRows(budget.slice(0, budget.indexOf("</table>")))).toEqual([
-      ["Repetibilidade u(δIrep)", "A", "Normal", "4", "0,045", "16,8 %"],
+      ["Repetibilidade u(δIrep)", "A", "Normal", "4", "0,071", "33,9 %"],
       [
         "Arredondamento no zero u(δIdig0)",
         "B",
         "Retangular",
         "∞",
         "0,029",
-        "7,0 %",
+        "5,7 %",
       ],
       [
         "Arredondamento na carga u(δIdigL)",
@@ -428,12 +429,12 @@ describe("home page", () => {
         "Retangular",
         "∞",
         "0,029",
-        "7,0 %",
+        "5,7 %",
       ],
-      ["Excentricidade u(δIecc)", "B", "Retangular", "∞", "0,012", "1,1 %"],
-      ["Padrões (certificado) u(δmc)", "B", "Normal", "∞", "0,013", "1,5 %"],
-      ["Empuxo do ar u(δmB)", "B", "u informada", "∞", "0,089", "66,5 %"],
-      ["Deriva dos padrões u(δmD)", "B", "u informada", "∞", "0,004", "0,1 %"],
+      ["Excentricidade u(δIecc)", "B", "Retangular", "∞", "0,006", "0,2 %"],
+      ["Padrões (certificado) u(δmc)", "B", "Normal", "∞", "0,010", "0,7 %"],
+      ["Empuxo do ar u(δmB)", "B", "u informada", "∞", "0,089", "53,8 %"],
+      ["Deriva dos padrões u(δmD)", "B", "Retangular", "∞", "0,004", "0,1 %"],
     ]);
   });
 
@@ -460,9 +461,9 @@ describe("home page", () => {
     ].map((match) => [text(match[1] ?? ""), text(match[2] ?? "")]);
 
     expect(results).toEqual([
-      ["U = k·uc", "±0,22 mg"],
-      ["uc", "0,109 mg"],
-      ["νeff", "141"],
+      ["U = k·uc", "±0,25 mg"],
+      ["uc", "0,121 mg"],
+      ["νeff", "34"],
       ["k (p ≈ 95,45 %)", fixed(BUDGET_POINT.k, 2)],
     ]);
   });
@@ -634,16 +635,25 @@ describe("the example calibration", () => {
             incerteza_padrao: point.standardExpanded,
             k_referencia: EXAMPLE_INPUTS.standardCoverageFactor,
             resolucao: EXAMPLE_INPUTS.resolution,
-            rep_1: point.repeatability[0],
-            rep_2: point.repeatability[1],
-            rep_3: point.repeatability[2],
-            rep_4: point.repeatability[3],
-            rep_5: point.repeatability[4],
-            excentricidade_max: point.eccentricity,
-            carga_excentricidade: EXAMPLE_INPUTS.eccentricityLoad,
             u_empuxo: point.buoyancy,
-            u_deriva: point.drift,
+            deriva: point.drift,
           })),
+          repetibilidade: [
+            {
+              carga: `${EXAMPLE_INPUTS.repeatabilityLoad} g`,
+              ...Object.fromEntries(
+                EXAMPLE_INPUTS.repeatability.map((reading, index) => [
+                  `leitura_${index + 1}`,
+                  reading,
+                ]),
+              ),
+            },
+          ],
+          excentricidade: EXAMPLE_INPUTS.eccentricityPositions.map(
+            (indicacao, index) => ({ posicao: String(index + 2), indicacao }),
+          ),
+          indicacao_centro: EXAMPLE_INPUTS.eccentricityCentre,
+          carga_excentricidade: EXAMPLE_INPUTS.eccentricityLoad,
         },
       },
       { engine },
@@ -652,67 +662,55 @@ describe("the example calibration", () => {
     expect(result.ok).toBe(true);
     expect(result.engine.engineVersion).toBe(ENGINE_VERSION);
 
-    const perPoint = (key: string, scale = 1000): number[] => {
-      const value = result.outputs[key];
-      if (!Array.isArray(value)) throw new Error(`${key} is not per point`);
-      return value.map((entry) => Number(entry) * scale);
-    };
-    const close = (actual: number[], expected: number[]) => {
-      expect(actual).toHaveLength(expected.length);
-      actual.forEach((value, index) =>
-        expect(relative(value, expected[index] ?? Number.NaN)).toBeLessThan(
+    const model = result.measurementModelResults.find(
+      (entry) => entry.key === "erro_indicacao",
+    );
+    const rows = model && Array.isArray(model.result) ? model.result : [];
+    expect(model?.degreesOfFreedomRule).toBe("truncated");
+    expect(rows).toHaveLength(POINTS.length);
+    const inMilligrams = (text: string | undefined) => Number(text) * 1000;
+    POINTS.forEach((point, index) => {
+      const row = rows[index];
+      const near = (actual: number, expected: number) =>
+        expect(relative(actual, expected), `${point.nominal} g`).toBeLessThan(
           1e-12,
+        );
+      near(inMilligrams(row?.value), point.error);
+      near(
+        inMilligrams(
+          row?.budget.find((line) => line.symbol === "dI_rep")
+            ?.standardUncertainty,
         ),
+        point.uRepeatability,
       );
-    };
-    close(
-      perPoint("erro"),
-      POINTS.map((point) => point.error),
-    );
-    close(
-      perPoint("u_repetibilidade"),
-      POINTS.map((point) => point.uRepeatability),
-    );
-    close(
-      perPoint("u_combinada"),
-      POINTS.map((point) => point.uc),
-    );
-    close(
-      perPoint("veff", 1),
-      POINTS.map((point) => point.veff),
-    );
-    close(
-      perPoint("fator_k", 1),
-      POINTS.map((point) => point.k),
-    );
-    close(
-      perPoint("u_expandida"),
-      POINTS.map((point) => point.expanded),
-    );
+      near(inMilligrams(row?.combinedStandardUncertainty), point.uc);
+      near(Number(row?.effectiveDegreesOfFreedom), point.veff);
+      near(Number(row?.coverageFactor), point.k);
+      near(inMilligrams(row?.expandedUncertainty), point.expanded);
+      expect(row?.coverageDegreesOfFreedom).toBe(
+        String(Math.floor(point.veff)),
+      );
+    });
 
-    const budgetIndex = POINTS.indexOf(BUDGET_POINT);
-    const entered: Record<string, number> = {
-      u_empuxo: BUDGET_POINT.buoyancy * 1000,
-      u_deriva: BUDGET_POINT.drift * 1000,
-    };
+    const budgetRow = rows[POINTS.indexOf(BUDGET_POINT)];
+    const uncertain = (budgetRow?.budget ?? [])
+      .filter((line) => Number(line.standardUncertainty) !== 0)
+      .map((line) => line.symbol);
+    expect(BUDGET.map((component) => component.key).sort()).toEqual(
+      uncertain.sort(),
+    );
     for (const component of BUDGET) {
-      const computed =
-        entered[component.key] ?? perPoint(component.key)[budgetIndex] ?? 0;
-      expect(relative(computed, component.u), component.key).toBeLessThan(
-        1e-12,
+      const line = budgetRow?.budget.find(
+        (entry) => entry.symbol === component.key,
       );
+      expect(
+        relative(inMilligrams(line?.standardUncertainty), component.u),
+        component.key,
+      ).toBeLessThan(1e-12);
     }
   });
 
-  it("uses the components of the template's model, in its order", () => {
-    const combined = template.productDefinition.formulas.find(
-      (formula) => formula.outputKey === "var_combinada",
-    );
-    const terms = (combined?.expression ?? "")
-      .split(" + ")
-      .map((term) => term.replace(/ \^ 2$/, "").replace(/^var_/, "u_"));
-
-    expect(terms).toEqual(BUDGET.map((component) => component.key));
+  it("is the template's measurand", () => {
     expect(template.governance?.measurand).toContain("E = indicação − m_ref");
   });
 
@@ -733,7 +731,7 @@ describe("the example calibration", () => {
         9,
       );
       const repeatability = engine.typeA({
-        observations: point.repeatability.map(String),
+        observations: EXAMPLE_INPUTS.repeatability.map(String),
       });
       expect(
         relative(
@@ -758,7 +756,7 @@ describe("the example calibration", () => {
       const veff = Number(welch.effectiveDegreesOfFreedom);
       expect(relative(veff, point.veff)).toBeLessThan(1e-9);
 
-      const k = Number(coverageFactor(Math.floor(veff)));
+      const k = Number(coverageFactor(veff));
       expect(relative(k, point.k)).toBeLessThan(1e-9);
       expect(relative(point.expanded, point.k * point.uc)).toBeLessThan(1e-12);
     }

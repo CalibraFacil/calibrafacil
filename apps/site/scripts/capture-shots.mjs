@@ -396,6 +396,9 @@ const recordUrl = () => `${args.web}/dashboard/jobs/${required("job")}`;
 
 async function recordReady(page) {
   await page.locator("main table tbody tr").nth(4).waitFor();
+  await page.waitForFunction(
+    () => document.querySelector("main [aria-busy='true']") === null,
+  );
   await still(page);
 }
 

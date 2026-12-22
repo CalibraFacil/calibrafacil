@@ -44,8 +44,8 @@ msgid "<0>u</0> informada"
 msgstr "<0>u</0> wie eingegeben"
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A caixa de entrada com os avisos não lidos: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas."
-msgstr "Der Posteingang mit ungelesenen Hinweisen: zur Prüfung eingereichte Kalibrierungen, neue Kalibrieranfragen und erfasste Nichtkonformitäten."
+msgid "A caixa de entrada com os avisos mais recentes: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas."
+msgstr "Der Posteingang mit den neuesten Hinweisen: zur Prüfung eingereichte Kalibrierungen, neue Kalibrieranfragen und erfasste Nichtkonformitäten."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A lista de calibrações filtrada pelo prazo nos próximos 7 dias e agrupada por situação, com as abas por situação, um chip de filtro e as calibrações em revisão, cada uma com o instrumento, o cliente e o prazo."
@@ -76,8 +76,8 @@ msgid "A paleta de comandos aberta com a busca “E2”: um jogo de pesos padrã
 msgstr "Die Befehlspalette mit der Suche „E2“: ein Gewichtssatz, ein 1-kg-Normalgewicht und eine Nichtkonformität, nach Modul gruppiert."
 
 #: apps/site/src/components/landing/shots.ts
-msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; e a seção 7, resultados da calibração em gramas: {results}."
-msgstr "Die erste Seite des Kalibrierscheins CAL-2026-0054, vom Titel bis zu den Ergebnissen: Kunde Laticínios Coxilha Branca Ltda; Gegenstand Balança Analítica Ohaus PX224, Seriennummer GKKN33BSA, Kennung LCB-BAL-018; kalibriert am {date} im Laboratório Modelo; Methode: Kalibrierung nichtselbsttätiger Waagen über die Messabweichung der Anzeige (EURAMET cg-18); Umgebung bei {temperature} °C und {humidity}; der Gewichtssatz E2, Kalibrierschein LRM-0412/26, gültig bis {validUntil}; der QR-Code zur Echtheitsprüfung mit der Adresse portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; und Abschnitt 7, die Kalibrierergebnisse in Gramm: {results}."
+msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/4a42bb79-7019-4a82-b77d-3be7732399ca; e a seção 7, resultados da calibração em gramas: {results}."
+msgstr "Die erste Seite des Kalibrierscheins CAL-2026-0054, vom Titel bis zu den Ergebnissen: Kunde Laticínios Coxilha Branca Ltda; Gegenstand Balança Analítica Ohaus PX224, Seriennummer GKKN33BSA, Kennung LCB-BAL-018; kalibriert am {date} im Laboratório Modelo; Methode: Kalibrierung nichtselbsttätiger Waagen über die Messabweichung der Anzeige (EURAMET cg-18); Umgebung bei {temperature} °C und {humidity}; der Gewichtssatz E2, Kalibrierschein LRM-0412/26, gültig bis {validUntil}; der QR-Code zur Echtheitsprüfung mit der Adresse portal.laboratorio-modelo.example/v/4a42bb79-7019-4a82-b77d-3be7732399ca; und Abschnitt 7, die Kalibrierergebnisse in Gramm: {results}."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A seção 7 do certificado, os resultados em gramas, com o ponto, o erro e a incerteza expandida U: {results}."
@@ -130,10 +130,6 @@ msgstr "Jedes Messgerät zeigt den gültigen Kalibrierschein, mit dem PDF und de
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Cada laboratório vê só os seus dados"
 msgstr "Jedes Labor sieht nur seine eigenen Daten"
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Cada marca é uma divisão da balança, {division} g."
-msgstr "Jeder Strich ist ein Teilungsschritt der Waage, {division} g."
 
 #: apps/site/src/components/landing/hero.tsx
 msgid "Calibração com os cálculos à vista"
@@ -447,6 +443,10 @@ msgstr "Der Kunde lädt die Kalibrierscheine herunter"
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "O cliente confere o certificado sozinho"
 msgstr "Der Kunde prüft den Kalibrierschein selbst"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "O ensaio de repetibilidade, com {load} g no prato, vale para os cinco pontos. Cada marca é uma divisão da balança, {division} g."
+msgstr "Die Wiederholbarkeitsprüfung mit {load} g auf der Waagschale gilt für alle fünf Punkte. Jeder Strich ist ein Teilungsschritt der Waage, {division} g."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "O início de uma técnica: as calibrações devolvidas para correção, as vencidas e as com prazo nos próximos 7 dias, cada uma com o prazo e o próximo passo."
