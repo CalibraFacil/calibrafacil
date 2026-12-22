@@ -38,6 +38,7 @@ export const API_ERROR_CODES = [
   "environmental_justification_required",
   "scope_violation",
   "unexamined_first_order_doubt",
+  "weight_unfit_for_nominal_bound",
   "certificate_refused",
   "standard_expired",
   "standard_not_found",

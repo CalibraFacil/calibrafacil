@@ -172,6 +172,7 @@ async function jobExecutionRefusal(
     case "standards_refused":
     case "asset_unavailable":
     case "record_incomplete":
+    case "weight_unfit":
     case "competence_missing":
     case "certificate_refused":
       return result.error;

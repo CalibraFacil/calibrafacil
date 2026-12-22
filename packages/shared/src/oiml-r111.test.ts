@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { canonicalDecimalText, parseDecimal } from "./decimal";
+import { withFormatLocale } from "./format";
 import {
   OIML_R111_CLASSES,
   OIML_R111_MAXIMUM_PERMISSIBLE_ERRORS_MG,
@@ -9,6 +10,8 @@ import {
   oimlR111ClassOf,
   oimlR111MaximumPermissibleErrorMg,
   weightFitness,
+  unfitCompositionWeights,
+  weightFitnessFigure,
 } from "./oiml-r111";
 
 function mpe(nominal: string, weightClass: (typeof OIML_R111_CLASSES)[number]) {
@@ -173,5 +176,82 @@ describe("OIML R 111-1:2004 5.2: U (k = 2) of a weight's conventional mass is at
         maxError: "0.0005",
       }),
     ).toEqual({ kind: "unknown", reason: "no_uncertainty" });
+  });
+});
+
+describe("a weight in a job's composition, against the bound its method takes", () => {
+  const dataFields = [
+    {
+      key: "pontos",
+      type: "table",
+      columns: [
+        { key: "carga", type: "number" },
+        {
+          key: "composicao",
+          type: "text",
+          massComposition: { referenceBasis: "nominal_tolerance" },
+        },
+      ],
+    },
+  ];
+  const composition = (uncertainty: string) => ({
+    kind: "mass_standard_composition",
+    items: [
+      {
+        nominal: "100",
+        unit: "g",
+        uncertainty,
+        coverageFactor: 2,
+        profileClass: "E2",
+      },
+    ],
+  });
+
+  it("finds a weight whose U at k = 2 exceeds a third of its class MPE in a nominal-tolerance column, with its row", () => {
+    const unfit = unfitCompositionWeights(dataFields, {
+      pontos: [
+        { carga: "50", composicao: composition("0.00002") },
+        { carga: "100", composicao: composition("0.00006") },
+      ],
+    });
+    expect(unfit).toEqual([
+      expect.objectContaining({
+        table: "pontos",
+        row: 1,
+        column: "composicao",
+        basis: "nominal_tolerance",
+        weightClass: "E2",
+      }),
+    ]);
+  });
+
+  it("states the basis a certificate-basis column declares, and reads nothing from a column with no composition", () => {
+    const certificate = [
+      {
+        ...dataFields[0],
+        columns: [
+          {
+            key: "composicao",
+            massComposition: { referenceBasis: "certificate" },
+          },
+        ],
+      },
+    ];
+    expect(
+      unfitCompositionWeights(certificate, {
+        pontos: [{ composicao: composition("0.00006") }],
+      }).map((weight) => weight.basis),
+    ).toEqual(["certificate"]);
+    expect(unfitCompositionWeights(dataFields, { pontos: [{}] })).toEqual([]);
+    expect(unfitCompositionWeights(null, null)).toEqual([]);
+  });
+
+  it("prints the figure at two significant digits, ties to even, in the reader's notation", () => {
+    expect(weightFitnessFigure("0.05333333333333333333333333333333333")).toBe(
+      "0,053",
+    );
+    expect(withFormatLocale("en", () => weightFitnessFigure("0.0533333"))).toBe(
+      "0.053",
+    );
   });
 });

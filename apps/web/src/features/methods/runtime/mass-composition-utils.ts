@@ -24,6 +24,7 @@ import {
 import {
   nominalMassInMilligrams,
   weightFitness,
+  weightFitnessFigure,
 } from '@calibra-facil/shared/oiml-r111'
 import { toRecord } from '@calibra-facil/shared/record'
 
@@ -311,8 +312,8 @@ export function weightFitnessWarnings(
     if (fitness.kind !== 'exceeds') return []
     const nominal = item.nominal
     const weightClass = fitness.weightClass ?? '—'
-    const uncertainty = fitness.uncertaintyAtTwoMg
-    const limit = fitness.limitMg
+    const uncertainty = weightFitnessFigure(fitness.uncertaintyAtTwoMg)
+    const limit = weightFitnessFigure(fitness.limitMg)
     const sentence = t`O peso ${nominal} (classe ${weightClass}) tem incerteza expandida ${uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe (${limit} mg).`
     return [
       atNominal

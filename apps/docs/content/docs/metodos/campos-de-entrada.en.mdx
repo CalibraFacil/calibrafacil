@@ -66,8 +66,11 @@ publishing is refused). Under **Columns**, each column has:
     (the sum of the nominals and the sum of the maximum errors; the certificate's uncertainty
     does not enter). The two are never added together. A weight whose expanded uncertainty, for
     $k = 2$, exceeds one third of its class's maximum error (OIML R 111-1, 5.2) is flagged in
-    the composition and in the review: used at its nominal value, the maximum error is not a
-    valid limit for it;
+    the composition; under the **Nominal value** basis, where the maximum error is not a valid
+    limit for it, the server refuses the calibration's submission for review and its approval,
+    in the app, through the public API and through the desktop app's sync, with a sentence that
+    states the weight, the uncertainty and the limit. Under the **Certificate value** basis the
+    flag stays a warning;
   - **Reading**: a reading of the instrument; a table's readings are numbered in column order;
   - **Position of the load**: the position of each row of the eccentricity test (only in that
     table);

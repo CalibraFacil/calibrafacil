@@ -205,6 +205,15 @@ export const jobDecisionRoutes = createRouter<PublicApiRouteEnv>()
                 },
               }),
             };
+          case "weight_unfit":
+            return {
+              status: 422,
+              body: buildPublicApiError({
+                code: result.error.code,
+                message: result.error.message,
+                details: result.error.details,
+              }),
+            };
           case "unexamined_doubts":
             return {
               status: 422,

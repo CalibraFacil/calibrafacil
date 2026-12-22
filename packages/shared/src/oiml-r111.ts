@@ -5,13 +5,16 @@ import {
   decimalOfRational,
   divideRationals,
   exactDecimal,
+  localizeDecimalText,
   multiplyDecimals,
   parseDecimal,
   plainDecimalText,
   rationalOfDecimal,
+  roundToSignificantDigits,
   toExactDecimal,
   type ExactDecimal,
 } from "./decimal";
+import { isRecord } from "./record";
 import { convertMassValue } from "./mass-units";
 
 export const OIML_R111_CLASSES = [
@@ -270,4 +273,107 @@ export function weightFitness(input: WeightFitnessInput): WeightFitness {
     ),
     basis: tableError === null ? "stated_error" : "class_table",
   };
+}
+
+export const WEIGHT_FITNESS_SIGNIFICANT_DIGITS = 2;
+
+export function weightFitnessFigure(milligrams: string): string {
+  const exact = toExactDecimal(milligrams);
+  if (exact === null) return milligrams;
+  return localizeDecimalText(
+    plainDecimalText(
+      roundToSignificantDigits(
+        exact,
+        WEIGHT_FITNESS_SIGNIFICANT_DIGITS,
+        "half-even",
+      ),
+    ),
+  );
+}
+
+export type CompositionReferenceBasis = "certificate" | "nominal_tolerance";
+
+export type UnfitCompositionWeight = {
+  readonly table: string;
+  readonly row: number;
+  readonly column: string;
+  readonly basis: CompositionReferenceBasis;
+  readonly nominal: string;
+  readonly unit: string;
+  readonly weightClass: OimlR111Class | null;
+  readonly uncertaintyAtTwoMg: string;
+  readonly limitMg: string;
+};
+
+function compositionColumns(
+  dataFields: unknown,
+): { table: string; column: string; basis: CompositionReferenceBasis }[] {
+  if (!Array.isArray(dataFields)) return [];
+  return dataFields.flatMap((field) => {
+    if (!isRecord(field) || typeof field.key !== "string") return [];
+    const table = field.key;
+    const columns = Array.isArray(field.columns) ? field.columns : [];
+    return columns.flatMap((column) => {
+      if (!isRecord(column) || typeof column.key !== "string") return [];
+      const config = isRecord(column.massComposition)
+        ? column.massComposition
+        : null;
+      if (config === null) return [];
+      return [
+        {
+          table,
+          column: column.key,
+          basis:
+            config.referenceBasis === "nominal_tolerance"
+              ? ("nominal_tolerance" as const)
+              : ("certificate" as const),
+        },
+      ];
+    });
+  });
+}
+
+export function unfitCompositionWeights(
+  dataFields: unknown,
+  data: unknown,
+): UnfitCompositionWeight[] {
+  if (!isRecord(data)) return [];
+  return compositionColumns(dataFields).flatMap(({ table, column, basis }) => {
+    const rows = Array.isArray(data[table]) ? data[table] : [];
+    return rows.flatMap((row, index) => {
+      const cell = isRecord(row) ? row[column] : null;
+      if (
+        !isRecord(cell) ||
+        cell.kind !== "mass_standard_composition" ||
+        !Array.isArray(cell.items)
+      ) {
+        return [];
+      }
+      return cell.items.flatMap((item) => {
+        if (!isRecord(item)) return [];
+        const fitness = weightFitness({
+          nominal: item.nominal,
+          unit: item.unit,
+          uncertainty: item.uncertainty,
+          coverageFactor: item.coverageFactor,
+          maxError: item.maxError,
+          weightClass: item.profileClass,
+        });
+        if (fitness.kind !== "exceeds") return [];
+        return [
+          {
+            table,
+            row: index,
+            column,
+            basis,
+            nominal: String(item.nominal),
+            unit: typeof item.unit === "string" ? item.unit : "",
+            weightClass: fitness.weightClass,
+            uncertaintyAtTwoMg: fitness.uncertaintyAtTwoMg,
+            limitMg: fitness.limitMg,
+          },
+        ];
+      });
+    });
+  });
 }

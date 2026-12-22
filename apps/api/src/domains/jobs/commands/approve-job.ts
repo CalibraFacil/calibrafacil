@@ -1,4 +1,6 @@
 import type { AuditFact } from "@calibra-facil/contracts/audit-facts";
+import { nominalBoundWeightRefusal } from "./weight-fitness-refusal";
+import type { DomainError } from "../../../lib/domain-errors";
 import type { CertificateLayoutGap } from "@calibra-facil/contracts/certificate-render-failure";
 import {
   engineCoverageFactorOf,
@@ -119,6 +121,7 @@ export type ApproveJobResult =
       scopeVerdict: ScopeVerdict;
     }
   | { status: "unexamined_doubts"; doubts: FirstOrderDoubtCode[] }
+  | { status: "weight_unfit"; error: DomainError }
   | {
       status: "approved";
       job: JobRow;
@@ -364,6 +367,17 @@ export async function approveJob(
             status: "environmental_justification_required",
             environmentalSnapshot: existing.environmentalSnapshot,
           },
+        };
+      }
+
+      const unfitWeight = nominalBoundWeightRefusal(
+        existing.methodSnapshot.dataFields,
+        existing.data,
+      );
+      if (unfitWeight) {
+        return {
+          kind: "refused",
+          result: { status: "weight_unfit", error: unfitWeight },
         };
       }
 

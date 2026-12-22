@@ -73,6 +73,8 @@ export function approvalRefusalError(
           },
         },
       );
+    case "weight_unfit":
+      return result.error;
     case "unexamined_doubts":
       return unprocessable(
         "unexamined_first_order_doubt",

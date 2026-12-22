@@ -98,6 +98,15 @@ export function publicApiJobExecutionRefusal(
           message: result.reason,
         }),
       };
+    case "weight_unfit":
+      return {
+        status: 422,
+        body: buildPublicApiError({
+          code: result.error.code,
+          message: result.error.message,
+          details: result.error.details,
+        }),
+      };
     case "invalid_performed_at":
     case "asset_unavailable":
     case "record_incomplete":

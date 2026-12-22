@@ -65,8 +65,10 @@ Em **Colunas**, cada coluna tem:
     com o erro máximo como limite retangular** (a soma dos nominais e a soma dos erros máximos;
     a incerteza do certificado não entra). Os dois nunca somam juntos. Um peso cuja incerteza
     expandida, para $k = 2$, passa de um terço do erro máximo da sua classe (OIML R 111-1, 5.2) é
-    apontado na composição e na revisão: usado no nominal, o erro máximo não vale como limite
-    para ele;
+    apontado na composição; com a base **Valor nominal**, em que o erro máximo não vale como
+    limite para ele, o servidor recusa o envio da calibração para revisão e a sua aprovação, pelo
+    aplicativo, pela API pública e pela sincronização do aplicativo de mesa, com a frase que diz o
+    peso, a incerteza e o limite. Com a base **Valor do certificado** o aviso fica só como aviso;
   - **Leitura**: uma leitura do instrumento; as leituras de uma tabela são numeradas na ordem
     das colunas;
   - **Posição da carga**: a posição de cada linha do ensaio de excentricidade (só nessa tabela);

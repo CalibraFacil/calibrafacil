@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro'
 
 import { parseNumericValue } from '@calibra-facil/shared'
-import { weightFitness } from '@calibra-facil/shared/oiml-r111'
+import {
+  weightFitness,
+  weightFitnessFigure,
+} from '@calibra-facil/shared/oiml-r111'
 
 import type { StandardFormData } from './forms'
 
@@ -108,8 +111,8 @@ export function describeStandardWarnings(
     if (fitness.kind !== 'exceeds') continue
     const nominal = weight.nominal
     const weightClass = fitness.weightClass ?? '—'
-    const uncertainty = fitness.uncertaintyAtTwoMg
-    const limit = fitness.limitMg
+    const uncertainty = weightFitnessFigure(fitness.uncertaintyAtTwoMg)
+    const limit = weightFitnessFigure(fitness.limitMg)
     warnings.push({
       field: 'certifiedValues',
       message: t`O peso ${nominal} (classe ${weightClass}) tem incerteza expandida ${uncertainty} mg para k = 2, acima de um terço do erro máximo admissível da classe (${limit} mg). Usado no valor nominal com o erro máximo como limite, esse limite não vale para ele; use o valor do certificado com a incerteza.`,

@@ -80,6 +80,12 @@ export async function desktopExecutionRefusal(
         code: "CALIBRATION_RECORD_INCOMPLETE",
         reason: result.error.message,
       };
+    case "weight_unfit":
+      return {
+        ok: false,
+        code: "DOMAIN_VALIDATION_FAILED",
+        reason: result.error.message,
+      };
     case "official_execution_failed":
       return desktopOfficialExecutionRejection(result.failure);
     case "competence_missing":
