@@ -23,17 +23,19 @@ pub enum Operation {
     StatisticsNormalQuantile,
     StatisticsWelchSatterthwaite,
     ModelEvaluateJoint,
+    CurveFit,
 }
 
 impl Operation {
     /// Every operation, in the order of SPEC.md, section 8.
-    pub const ALL: [Operation; 13] = [
+    pub const ALL: [Operation; 14] = [
         Operation::Info,
         Operation::FormulaCheck,
         Operation::FormulaEvaluate,
         Operation::FormulaEvaluateSteps,
         Operation::ModelEvaluate,
         Operation::ModelEvaluateJoint,
+        Operation::CurveFit,
         Operation::UncertaintyTypeA,
         Operation::UncertaintyTypeB,
         Operation::StatisticsCoverageFactor,
@@ -53,6 +55,7 @@ impl Operation {
             Operation::FormulaEvaluateSteps => "formula.evaluateSteps",
             Operation::ModelEvaluate => "model.evaluate",
             Operation::ModelEvaluateJoint => "model.evaluateJoint",
+            Operation::CurveFit => "curve.fit",
             Operation::UncertaintyTypeA => "uncertainty.typeA",
             Operation::UncertaintyTypeB => "uncertainty.typeB",
             Operation::StatisticsCoverageFactor => "statistics.coverageFactor",
@@ -616,6 +619,85 @@ pub struct JointRequest {
     pub coverage: Coverage,
 }
 
+/// The model of `curve.fit` (SPEC.md 4.5): linear in its parameters.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FitModel {
+    /// `Σ_k b_k (x − center)^k`, `k` from 0 (or 1 without an intercept) to
+    /// `degree`.
+    Polynomial {
+        degree: u64,
+        intercept: bool,
+        center: Decimal,
+    },
+    /// `b_0 + Σ_j b_j x_j` (`b_0` only with an intercept), over `regressors`
+    /// regressors.
+    Linear { regressors: usize, intercept: bool },
+}
+
+impl FitModel {
+    /// The number of parameters.
+    #[must_use]
+    pub fn parameters(&self) -> usize {
+        let (terms, intercept) = match self {
+            FitModel::Polynomial {
+                degree, intercept, ..
+            } => (usize::try_from(*degree).unwrap_or(usize::MAX), *intercept),
+            FitModel::Linear {
+                regressors,
+                intercept,
+            } => (*regressors, *intercept),
+        };
+        terms.saturating_add(usize::from(intercept))
+    }
+}
+
+/// Where a fit is read: `x` of a polynomial, the regressors of a linear model.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FitX {
+    Scalar(Decimal),
+    Vector(Vec<Decimal>),
+}
+
+/// One point of `curve.fit`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitPoint {
+    pub x: FitX,
+    pub y: Decimal,
+    /// A relative weight (the residuals model); `None` when no point has one,
+    /// or when every point's is exactly 1 (the same input).
+    pub weight: Option<Decimal>,
+    /// The standard uncertainty of `y` (the stated model).
+    pub standard_uncertainty: Option<Decimal>,
+}
+
+/// `curve.fit`: a least-squares fit of a model linear in its parameters
+/// (SPEC.md 4.5).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitRequest {
+    pub model: FitModel,
+    /// At least the parameters (stated model) or one more (residuals model).
+    pub points: Vec<FitPoint>,
+    /// Where the fitted value and its uncertainty are asked for.
+    pub evaluate_at: Vec<FitX>,
+    /// The coverage of the predictions' expanded uncertainties, when asked.
+    pub coverage: Option<Coverage>,
+    /// One name per parameter, resolved (`b0`, `b1`, … by default).
+    pub parameter_names: Vec<String>,
+    /// The prefix of the observations' names (`y` by default).
+    pub observation_prefix: String,
+}
+
+impl FitRequest {
+    /// Whether the uncertainties of `y` are stated (every point has one) and
+    /// not estimated from the residuals.
+    #[must_use]
+    pub fn stated(&self) -> bool {
+        self.points
+            .first()
+            .is_some_and(|point| point.standard_uncertainty.is_some())
+    }
+}
+
 /// `uncertainty.typeB`: any source but Type A.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeBRequest {
@@ -685,6 +767,7 @@ pub enum Request {
     StatisticsNormalQuantile(NormalQuantileRequest),
     StatisticsWelchSatterthwaite(WelchSatterthwaiteRequest),
     ModelEvaluateJoint(Box<JointRequest>),
+    CurveFit(Box<FitRequest>),
 }
 
 impl Request {
@@ -705,6 +788,7 @@ impl Request {
             Request::StatisticsNormalQuantile(_) => Operation::StatisticsNormalQuantile,
             Request::StatisticsWelchSatterthwaite(_) => Operation::StatisticsWelchSatterthwaite,
             Request::ModelEvaluateJoint(_) => Operation::ModelEvaluateJoint,
+            Request::CurveFit(_) => Operation::CurveFit,
         }
     }
 }

@@ -201,9 +201,11 @@ fn a_request_contract_1_1_could_make_keeps_its_fingerprint() {
         let decoded = crate::protocol::decode_request(request.as_bytes()).unwrap();
         crate::protocol::input_canonical_json(&decoded, Some("x")).unwrap()
     };
+    // The second-order assessment off: contract 1.3 changed what it
+    // computes (its bounds), so a request with it on names 1.3.
     let model = |source: &str| {
         format!(
-            r#"{{"op":"model.evaluate","input":{{"formula":"x","quantities":{{"x":{{"estimate":1,"uncertainty":{source}}}}},"coverageFactor":2}}}}"#
+            r#"{{"op":"model.evaluate","options":{{"secondOrder":false}},"input":{{"formula":"x","quantities":{{"x":{{"estimate":1,"uncertainty":{source}}}}},"coverageFactor":2}}}}"#
         )
     };
     let by_root = canonical(&model(r#"{"kind":"standard","standardUncertainty":"0.1"}"#));
@@ -217,6 +219,10 @@ fn a_request_contract_1_1_could_make_keeps_its_fingerprint() {
         r#"{"kind":"trapezoidal","halfWidth":1,"beta":"0.5"}"#,
     ));
     assert!(trapezoid.contains(r#""contract":"1.2""#), "{trapezoid}");
+    let assessed = canonical(
+        r#"{"op":"model.evaluate","input":{"formula":"x","quantities":{"x":{"estimate":1,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"}}},"coverageFactor":2}}"#,
+    );
+    assert!(assessed.contains(r#""contract":"1.3""#), "{assessed}");
 }
 
 /// GUM-6 (JCGM GUM-6:2020) 10.5, "calibrated resistors in series": ten

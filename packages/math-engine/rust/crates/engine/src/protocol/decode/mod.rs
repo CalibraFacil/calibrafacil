@@ -17,6 +17,7 @@
 //! is known before the first byte is read, comes before everything.
 
 mod common;
+mod fit;
 mod model;
 mod monte_carlo;
 mod stats;
@@ -262,6 +263,7 @@ fn input_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Request> {
         Operation::StatisticsStudentTCdf => stats::student_t_cdf(reader),
         Operation::StatisticsNormalQuantile => stats::normal_quantile(reader),
         Operation::StatisticsWelchSatterthwaite => stats::welch_satterthwaite(reader),
+        Operation::CurveFit => fit::fit(reader),
     }
 }
 

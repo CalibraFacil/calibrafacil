@@ -275,6 +275,19 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
             r#"{"quantities":["a"]}"#,
         ),
         (
+            r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":"2.1"},{"x":2,"y":"3.9"},{"x":3,"y":"6.2"}]}}"#.to_owned(),
+            DiagnosticCode::FitSharedDegreesOfFreedom,
+            r#"{"degreesOfFreedom":"1","observations":"3"}"#,
+        ),
+        (
+            {
+                let points: Vec<String> = (0..256).map(|i| format!(r#"{{"x":{i},"y":{}}}"#, i * 2 + i % 3)).collect();
+                format!(r#"{{"op":"curve.fit","input":{{"model":{{"kind":"polynomial","degree":1}},"points":[{}]}}}}"#, points.join(","))
+            },
+            DiagnosticCode::FitQuantitiesOmitted,
+            r#"{"points":"256","maximum":"254"}"#,
+        ),
+        (
             // A literal binary64 rounds to zero: the run would report a
             // distribution of zeros beside a GUM result that is not zero.
             request(
@@ -341,7 +354,7 @@ fn the_table_drives_every_diagnostic_of_the_protocol() {
         .map(|code| code.as_str())
         .collect();
     assert!(missing.is_empty(), "not driven: {missing:?}");
-    assert_eq!(DiagnosticCode::ALL.len(), 24);
+    assert_eq!(DiagnosticCode::ALL.len(), 26);
 }
 
 #[test]

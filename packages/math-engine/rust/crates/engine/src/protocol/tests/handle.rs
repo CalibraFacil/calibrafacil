@@ -30,7 +30,7 @@ fn every_operation_is_answered_with_a_well_formed_success() {
         assert_eq!(parsed.get("ok"), Some(&J::Bool(true)), "{name}: {response}");
         let result = parsed.get("result").unwrap();
         if name == "info" {
-            assert_eq!(result.get("contractVersion").and_then(J::str), Some("1.2"));
+            assert_eq!(result.get("contractVersion").and_then(J::str), Some("1.3"));
             assert_eq!(
                 result.get("engineVersion").and_then(J::str),
                 Some("1.0.0-test")
@@ -38,7 +38,7 @@ fn every_operation_is_answered_with_a_well_formed_success() {
             let J::Arr(operations) = result.get("operations").unwrap() else {
                 panic!()
             };
-            assert_eq!(operations.len(), 13);
+            assert_eq!(operations.len(), 14);
             assert!(operations.contains(&J::Str("formula.evaluateSteps".into())));
             let limits = result.get("limits").unwrap();
             assert_eq!(limits.get("steps").and_then(J::str), Some("4096"));

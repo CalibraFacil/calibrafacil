@@ -385,6 +385,33 @@ impl Calculator for Mock {
                     })),
                 )
             }
+            Request::CurveFit(fit) => {
+                let p = fit.parameter_names.len();
+                (
+                    None,
+                    ResultBody::Fit(Box::new(crate::protocol::FitResult {
+                        parameters: fit
+                            .parameter_names
+                            .iter()
+                            .map(|name| crate::protocol::FitParameter {
+                                name: name.clone(),
+                                value: s("1"),
+                                standard_uncertainty: s("0.1"),
+                            })
+                            .collect(),
+                        covariance: vec![vec![s("0.01"); p]; p],
+                        correlation: vec![vec![Some(s("1")); p]; p],
+                        degrees_of_freedom: s("Infinity"),
+                        residual_degrees_of_freedom: 1,
+                        residual_sum_of_squares: s("0.5"),
+                        residual_standard_deviation: None,
+                        r_squared: Some(s("0.99")),
+                        predictions: Vec::new(),
+                        observations: None,
+                        stated: None,
+                    })),
+                )
+            }
             Request::ModelEvaluateJoint(joint) => {
                 let n = joint.measurands.len();
                 let measurands = joint
@@ -608,6 +635,10 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         (
             "statistics.welchSatterthwaite",
             r#"{"op":"statistics.welchSatterthwaite","input":{"terms":{"x":{"scaledUncertainty":"0.3","degreesOfFreedom":"9"},"y":{"scaledUncertainty":"-0.2"}},"correlations":[{"between":["x","y"],"value":"0.4"}]}}"#.into(),
+        ),
+        (
+            "curve.fit",
+            r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":"2.1"},{"x":2,"y":"3.9"},{"x":3,"y":"6.2"}],"evaluateAt":["2.5"]}}"#.into(),
         ),
     ]
 }

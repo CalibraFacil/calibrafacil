@@ -299,6 +299,83 @@ pub struct JointResult {
     pub correlation: Vec<Vec<Option<String>>>,
 }
 
+/// One parameter of a fit.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitParameter {
+    pub name: String,
+    pub value: String,
+    pub standard_uncertainty: String,
+}
+
+/// Where a prediction of a fit is made, as the request gave it (canonical
+/// text): `x` of a polynomial, or the regressors of a linear model.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FitAt {
+    Scalar(String),
+    Vector(Vec<String>),
+}
+
+/// The fitted value at a stated point and its standard uncertainty, and,
+/// when the request states a coverage, the coverage factor, the degrees of
+/// freedom it was taken at and the expanded uncertainty.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitPrediction {
+    pub at: FitAt,
+    pub value: String,
+    pub standard_uncertainty: String,
+    pub coverage_factor: Option<String>,
+    pub coverage_degrees_of_freedom: Option<String>,
+    pub expanded_uncertainty: Option<String>,
+}
+
+/// One observation as a quantity of a later request: its estimate, its
+/// standard uncertainty (stated) or variance (from the residuals), and its
+/// degrees of freedom.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitObservation {
+    pub name: String,
+    pub estimate: String,
+    /// `Ok(u)` for a `standardUncertainty`, `Err(v)` for a `variance`.
+    pub uncertainty: Result<String, String>,
+    pub degrees_of_freedom: String,
+}
+
+/// One parameter as a quantity stated by its influences: its estimate and
+/// its sensitivity to each observation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitStated {
+    pub name: String,
+    pub estimate: String,
+    pub sensitivities: Vec<(String, String)>,
+}
+
+/// `curve.fit` (SPEC.md 4.5).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FitResult {
+    pub parameters: Vec<FitParameter>,
+    /// The covariance matrix of the parameters, rows in their order.
+    pub covariance: Vec<Vec<String>>,
+    /// Their correlation coefficients; `None` beside a variance of zero.
+    pub correlation: Vec<Vec<Option<String>>>,
+    /// The degrees of freedom of the parameters' uncertainties: `n − p` when
+    /// they are estimated from the residuals, `Infinity` when stated.
+    pub degrees_of_freedom: String,
+    /// `n − p`.
+    pub residual_degrees_of_freedom: u64,
+    /// `Σ w_i r_i²`: with stated uncertainties, the observed chi-squared.
+    pub residual_sum_of_squares: String,
+    /// `√(Σ w_i r_i² / (n − p))`, for uncertainties estimated from the
+    /// residuals; `None` with stated ones.
+    pub residual_standard_deviation: Option<String>,
+    /// `1 − RSS/TSS`; `None` when the total sum of squares is zero.
+    pub r_squared: Option<String>,
+    pub predictions: Vec<FitPrediction>,
+    /// The fit as quantities of a later request (`None` when the
+    /// observations and parameters together exceed 256 quantities).
+    pub observations: Option<Vec<FitObservation>>,
+    pub stated: Option<Vec<FitStated>>,
+}
+
 /// The result of one operation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResultBody {
@@ -313,6 +390,7 @@ pub enum ResultBody {
     Cdf(CdfResult),
     WelchSatterthwaite(WelchSatterthwaiteResult),
     Joint(Box<JointResult>),
+    Fit(Box<FitResult>),
 }
 
 /// What the calculation layer hands back for a request that has a result.

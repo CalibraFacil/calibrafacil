@@ -176,7 +176,11 @@ fn floor_log10(num: &BigInt, den: &BigInt, work: &mut Work) -> Result<i64, RealE
 /// power of ten). Then `r = isqrt(floor(A/B)) = floor(sqrt(A/B))`, a 34-digit
 /// integer, and `sqrt(A/B)` is above, at or below `r + 1/2` as `4A` is above,
 /// at or below `(2r + 1)²·B`: an exact comparison, ties to the even `r`.
-fn sqrt_rn34(num: &BigInt, den: &BigInt, work: &mut Work) -> Result<Decimal34, RealError> {
+pub(crate) fn sqrt_rn34(
+    num: &BigInt,
+    den: &BigInt,
+    work: &mut Work,
+) -> Result<Decimal34, RealError> {
     let exponent = floor_log10(num, den, work)?;
     let half = exponent.checked_div_euclid(2).unwrap_or(0);
     let s = 33_i64.saturating_sub(half);

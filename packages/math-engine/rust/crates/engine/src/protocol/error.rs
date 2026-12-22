@@ -104,6 +104,7 @@ error_codes! {
     CovarianceNotPsd, "ERR_COVARIANCE_NOT_PSD", Calculation;
     DegreesOfFreedomBelowOne, "ERR_DEGREES_OF_FREEDOM_BELOW_ONE", Calculation;
     DependencyFailed, "ERR_DEPENDENCY_FAILED", Calculation;
+    SingularDesign, "ERR_SINGULAR_DESIGN", Calculation;
     Internal, "ERR_INTERNAL", Calculation;
 }
 
@@ -478,6 +479,10 @@ pub fn render_message(code: ErrorCode, params: &Params) -> String {
         ErrorCode::DependencyFailed => format!(
             "The step uses \"{}\", an earlier step that failed.",
             text(params, "step")
+        ),
+        ErrorCode::SingularDesign => format!(
+            "The points do not determine the {} parameters of the model: its normal equations are singular.",
+            text(params, "parameters")
         ),
         ErrorCode::Internal => format!(
             "An internal check failed at {}; this is a defect of the engine.",

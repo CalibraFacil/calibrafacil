@@ -89,6 +89,8 @@ diagnostic_codes! {
     MonteCarloUndefinedDraws, "DIAG_MONTE_CARLO_UNDEFINED_DRAWS", Warning;
     MonteCarloUnavailable, "DIAG_MONTE_CARLO_UNAVAILABLE", Warning;
     MonteCarloNormalMarginals, "DIAG_MONTE_CARLO_NORMAL_MARGINALS", Warning;
+    FitSharedDegreesOfFreedom, "DIAG_FIT_SHARED_DEGREES_OF_FREEDOM", Warning;
+    FitQuantitiesOmitted, "DIAG_FIT_QUANTITIES_OMITTED", Info;
 }
 
 /// One diagnostic of a result.

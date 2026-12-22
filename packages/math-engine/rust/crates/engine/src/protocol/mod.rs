@@ -49,17 +49,17 @@ pub use handle::{Calculator, handle, internal_error, respond};
 pub use limits::{CONTRACT_VERSION, FormulaLimits, Limit};
 pub use path::{field_path, index_path};
 pub use request::{
-    Bound, Coverage, CoverageFactorRequest, Deviation, Dof, DofRule, FormulaCheckRequest,
-    FormulaEvaluateRequest, FormulaEvaluateStepsRequest, JointOptions, JointRequest, Measurand,
-    MetaValue, ModelOptions, ModelRequest, MonteCarlo, NormalQuantileRequest, Operation, Quantity,
-    QuantityMeta, Relationship, RelationshipKind, Request, Step, StudentTCdfRequest,
-    StudentTQuantileRequest, TypeARequest, TypeBRequest, Uncertainty, UncertaintyKind,
-    WelchSatterthwaiteRequest, WelchTerm,
+    Bound, Coverage, CoverageFactorRequest, Deviation, Dof, DofRule, FitModel, FitPoint,
+    FitRequest, FitX, FormulaCheckRequest, FormulaEvaluateRequest, FormulaEvaluateStepsRequest,
+    JointOptions, JointRequest, Measurand, MetaValue, ModelOptions, ModelRequest, MonteCarlo,
+    NormalQuantileRequest, Operation, Quantity, QuantityMeta, Relationship, RelationshipKind,
+    Request, Step, StudentTCdfRequest, StudentTQuantileRequest, TypeARequest, TypeBRequest,
+    Uncertainty, UncertaintyKind, WelchSatterthwaiteRequest, WelchTerm,
 };
 pub use response::{
-    BudgetEntry, CdfResult, CoverageFactorResult, Evaluated, FormulaCheckResult,
-    FormulaEvaluateResult, FormulaEvaluateStepsResult, Interval, JointResult, McCheck,
-    MeasurandResult, ModelResult, MonteCarloResult, QuantileResult, ResultBody, SecondOrderResult,
-    StepOutcome, SyntaxNode, SyntaxOperator, SyntaxTree, TypeAResult, TypeBResult,
-    WelchSatterthwaiteResult,
+    BudgetEntry, CdfResult, CoverageFactorResult, Evaluated, FitAt, FitObservation, FitParameter,
+    FitPrediction, FitResult, FitStated, FormulaCheckResult, FormulaEvaluateResult,
+    FormulaEvaluateStepsResult, Interval, JointResult, McCheck, MeasurandResult, ModelResult,
+    MonteCarloResult, QuantileResult, ResultBody, SecondOrderResult, StepOutcome, SyntaxNode,
+    SyntaxOperator, SyntaxTree, TypeAResult, TypeBResult, WelchSatterthwaiteResult,
 };

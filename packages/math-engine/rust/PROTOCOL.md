@@ -1,4 +1,4 @@
-# The engine's wire protocol, version 1.2
+# The engine's wire protocol, version 1.3
 
 What a request and a response look like, which errors and diagnostics exist, how fingerprints are made, and which limits hold. [`SPEC.md`](./SPEC.md) says what the engine computes; this file says how it is asked and how it answers (SPEC sections 5, 8, 9 and 10, and the data of sections 3, 4, 6 and 7). Where the two differ, SPEC wins and this file is wrong. The code is `crates/engine/src/v1/protocol/`; tests there read the tables of this file and fail when the code and the file disagree.
 
@@ -68,6 +68,7 @@ The reader looks at every byte of a request at most three times (the request; th
 | `statistics.studentTCdf` | no | 4.7 |
 | `statistics.normalQuantile` | no | 4.7 |
 | `statistics.welchSatterthwaite` | no | 4.7 |
+| `curve.fit` | no | a least-squares fit of a model linear in its parameters (4.8) |
 
 The `message` of an error is English rendered from `code` and `params` by one function; it is not part of anything that is hashed. The `result` of a success holds, besides the members of section 5, `diagnostics`, `inputFingerprint`, `resultFingerprint` and `build` (`{ "engineVersion": … }`, section 8); `info`'s holds none of them. A host that knows the SHA-256 of the module it loaded records it as `build.moduleSha256` beside `build.engineVersion` (the module cannot hold its own digest, section 8.2).
 
@@ -246,18 +247,47 @@ A **term** is `{ "scaledUncertainty": decimal, "degreesOfFreedom": decimal or "I
 
 The correlations pass **the same positive-semidefinite check as a model's** (SPEC 4.1), a calculation: over the terms whose scaled uncertainty is not zero, the matrix of the correlations as given is accepted when no eigenvalue is below −10⁻³⁰; a refusal is `ERR_COVARIANCE_NOT_PSD` naming the term of the smallest index m, in the UTF-16 order of the symbols, for which the matrix of the terms up to m already fails. A combined variance below zero is refused the same way, naming the first term whose contribution is negative.
 
+### 4.8 `curve.fit`
+
+A least-squares fit of a calibration curve: a model linear in its parameters, fitted to points (x, y) by ordinary or weighted least squares in exact arithmetic (SPEC 4.5).
+
+| Field | Type | Required | Rule |
+| --- | --- | --- | --- |
+| `input.model` | tagged object (below) | yes | the model |
+| `input.points` | array of 2 to 1 000 points (below) | yes | at least as many as the parameters with stated uncertainties, one more when they are estimated from the residuals (`ERR_TOO_FEW_ITEMS` at `input.points`, `minimum`, found where `input` ends) |
+| `input.evaluateAt` | array of at most 64 decimals | no | a polynomial model's x at which the fitted value and its uncertainty are given; an unknown field for a linear model, found where `input` ends |
+| `input.evaluateAtRegressors` | array of at most 64 arrays of decimals | no | a linear model's regressors at which the fitted value is given, each of the model's length; an unknown field for a polynomial model |
+| `input.coverageProbability`, `input.degreesOfFreedomRule`, `input.coverageFactor` | as for `model.evaluate` | no | the coverage of the predictions' expanded uncertainties: a probability with its rule, or a factor; neither gives no expanded uncertainty. The rule without a probability is `ERR_MISSING_FIELD` at `input.coverageProbability` |
+| `input.parameterNames` | array of distinct symbols | no | one per parameter, in the order of the model's terms (`ERR_TOO_FEW_ITEMS` or `ERR_COLLECTION_TOO_LARGE`, found where `input` ends); absent: `b0`, `b1`, … by the power of each term (`b1`, … for a polynomial without an intercept), `b0` for a linear model's intercept and `b1`, … for its regressors. A name that is an observation's (below) is `ERR_DUPLICATE_ITEM` at it |
+| `input.observationPrefix` | symbol of at most 250 bytes | no | the observations' names in the fit's `quantities` are this and their 1-based index; absent: `y` |
+
+`model` is tagged by `kind`:
+
+| `kind` | Field | Type | Required | Rule |
+| --- | --- | --- | --- | --- |
+| `polynomial` | `degree` | integer | yes | 0 to 10; at least 1 without an intercept (`ERR_OUT_OF_RANGE`) |
+| `polynomial` | `intercept` | boolean | no | default `true`: the term of power 0 |
+| `polynomial` | `center` | decimal | no | default 0: the terms are the powers of x − center (GUM H.3's t − t₀) |
+| `linear` | `regressors` | integer | yes | 1 to 10: y = b0 + Σ_j b_j x_j |
+| `linear` | `intercept` | boolean | no | default `true`: the term b0 |
+
+A **point** is `{ "x" or "regressors", "y", "weight" or "standardUncertainty" }`: `x` (decimal) for a polynomial model and `regressors` (an array of the model's `regressors` decimals) for a linear one, the other being an unknown field and the one missing `ERR_MISSING_FIELD`, found where `input` ends; `y` (decimal, required, where the point ends); and how the uncertainty of y enters, one model for every point (SPEC 4.5): `standardUncertainty` (decimal above 0), stated; or `weight` (decimal above 0), a relative weight, the uncertainty estimated from the residuals; or neither, unit weights, the uncertainty estimated from the residuals. The two members on one point are `ERR_EXCLUSIVE_FIELDS` at the second; the first point decides for all: a later point without its member is `ERR_MISSING_FIELD` at it, one with a member the first lacks is `ERR_UNKNOWN_FIELD` at it, found where `input` ends. Weights that are all exactly 1 are the unweighted fit, one input. There is no member for an uncertainty of x: errors in variables are not fitted (SPEC 4.5).
+
+What the calculation does: the normal equations of the points in exact arithmetic, refused when they are singular (`ERR_SINGULAR_DESIGN` at `input.points`: the points do not determine the parameters); then every figure of section 5, each RN34 of its exact value.
+
 ## 5. Results
 
 Every value is a string produced by the number layer (RN34 text, SPEC section 2.3) unless said otherwise; a count is decimal text written by the protocol. An absent value is a missing member; infinite degrees of freedom are the text `Infinity`; a value that does not exist is `null`.
 
 | `op` | Members of `result` |
 | --- | --- |
-| `info` | `contractVersion`, `engineVersion`, `operations` (all thirteen), `limits` (section 10, every value decimal text), `formulaLimits` (`default`, `ceiling`) |
+| `info` | `contractVersion`, `engineVersion`, `operations` (all fourteen), `limits` (section 10, every value decimal text), `formulaLimits` (`default`, `ceiling`) |
 | `formula.check` | `variables` (in UTF-16 order), `nodeCount`, `depth`, `normalForm` (string, 8.1), `tree` (below; absent when `options.tree` is `false`) |
 | `formula.evaluate` | `value` |
 | `formula.evaluateSteps` | `steps`: one entry per step, in the order of the request (below) |
 | `model.evaluate` | `value`, `combinedVariance` (u_c², exact, written by the text rule), `combinedStandardUncertainty`, `effectiveDegreesOfFreedom` (`Infinity` when infinite), `coverageFactor`, `coverageProbability` (absent when the model fixes k), `coverageDegreesOfFreedom` (the degrees of freedom k was taken at, after the rule: an integer under `truncated`, the reported ν_eff under `fractional`, `Infinity` when infinite; absent when the model fixes k), `expandedUncertainty`, `budget`, `secondOrder` (absent when not made), `monteCarlo` (absent when not asked, and absent with `DIAG_MONTE_CARLO_UNAVAILABLE` when it is not reported) |
 | `model.evaluateJoint` | `measurands`: one entry per measurand, in order, `name` then the members of `model.evaluate`'s result but `monteCarlo`, then its own `diagnostics`; `covariance`: the matrix of the results' covariances, an array of rows in the order of the measurands (u_c² on the diagonal), each exact and written by the text rule; `correlation`: the matrix of their correlation coefficients, `null` in the row and column of a measurand whose variance is zero (SPEC 4.4) |
+| `curve.fit` | `parameters` (one `{ name, value, standardUncertainty }` per parameter, in the order of the model's terms), `covariance` (their covariance matrix, rows in that order), `correlation` (their correlation coefficients, `null` beside a variance of zero), `degreesOfFreedom` (of the parameters' uncertainties: n − p when estimated from the residuals, `Infinity` when stated), `residualDegreesOfFreedom` (n − p), `residualSumOfSquares` (Σ w_i r_i²: with stated uncertainties the observed chi-squared, for the method's test of consistency), `residualStandardDeviation` (√(Σ w_i r_i²/(n − p)); absent with stated uncertainties), `rSquared` (1 − RSS/TSS, weighted, TSS about the weighted mean with an intercept and about zero without one; absent when TSS is zero), `predictions` (one `{ x or regressors, value, standardUncertainty }` per point asked, with `coverageFactor`, `coverageDegreesOfFreedom` and `expandedUncertainty` when the request states a coverage; `coverageDegreesOfFreedom` absent for a fixed factor), `quantities` (the fit as quantities of a later request, SPEC 4.5: each observation `{ estimate, uncertainty: { kind: standard, standardUncertainty or variance }, degreesOfFreedom }` and each parameter `{ estimate, uncertainty: { kind: influences, sensitivities } }`, to be merged into a later request's `quantities`; absent with `DIAG_FIT_QUANTITIES_OMITTED` when the observations and the parameters pass 256). Every value is RN34 of its exact value |
 | `uncertainty.typeA` | `count`, `mean`, `sampleVariance`, `sampleStandardDeviation`, `varianceOfMean` (s²/m), `standardUncertainty`, `degreesOfFreedom` |
 | `uncertainty.typeB` | `halfWidth` (absent for a standard or normal source), `variance`, `standardUncertainty` |
 | `statistics.coverageFactor` | `coverageFactor`, `coverageDegreesOfFreedom` (the degrees of freedom after the rule, `Infinity` when infinite) |
@@ -338,6 +368,7 @@ One enum, `ErrorCode`, 50 codes. **Request** codes are raised by the request lay
 | `ERR_COVARIANCE_NOT_PSD` | calculation | the matrix of correlations, over the quantities whose variance is not zero, has an eigenvalue below −10⁻³⁰; or the combined variance is below zero (SPEC 4.1; for `statistics.welchSatterthwaite`, 4.7). The path is the list of relationships, `input.relationships` (`input.correlations` for `statistics.welchSatterthwaite`): the fault is of the relationships together, not of one entry | `symbol` (text): for the matrix, the quantity of the smallest index m, in budget order, for which the matrix of the quantities up to m already fails; for the variance, the first quantity whose contribution is negative |
 | `ERR_DEGREES_OF_FREEDOM_BELOW_ONE` | calculation | the truncated rule (4.4, 4.7) meets degrees of freedom below 1: no t table has a lower integer, and taking 1 would understate k (SPEC 4.3). The path is `input.degreesOfFreedomRule` | `degreesOfFreedom` (decimal: the reported ν_eff, or the degrees of freedom given) |
 | `ERR_DEPENDENCY_FAILED` | calculation | a step of a worksheet names an earlier step that failed (4.3.1); the path is the step's formula | `step` (text: the failed name) |
+| `ERR_SINGULAR_DESIGN` | calculation | the normal equations of a fit are singular, decided exactly: the points do not determine the parameters (fewer distinct x than the polynomial's parameters, a regressor that is a combination of others); the path is `input.points` | `parameters` (decimal: the number of parameters) |
 | `ERR_INTERNAL` | calculation | a check the engine's own code should make impossible failed; never a panic | `site` (text) |
 
 **A syntax error** names the first fault in the text, by these reasons and offsets (bytes from 0). A number token is the longest prefix the RFC 8259 grammar reads, and a literal is `true`, `false` or `null` whole: a value's type is known when its token has been read, so `tru` is a syntax error and not a boolean, while `[1 2]` where a number is expected is a wrong type at `[`, which comes before the fault at `2`.
@@ -409,6 +440,7 @@ One enum, `ErrorCode`, 50 codes. **Request** codes are raised by the request lay
 | a statistics operation | the input it computes from: `input.coverageProbability`, `input.cumulativeProbability`, `input.t`; `input.observations` for `uncertainty.typeA`; `input` for `uncertainty.typeB` |
 | the second-order assessment's work limit | `options.secondOrder` (`ERR_WORK_EXCEEDED`) |
 | Monte Carlo | `options.monteCarlo`, or the option or input named in 4.4 |
+| a fit: its points, the normal equations, the parameters and their uncertainties | `input.points`; a prediction's value and uncertainty at `input.evaluateAt[i]` (`input.evaluateAtRegressors[i]`); its coverage factor at `input.coverageProbability` (`input.coverageFactor`), the truncated rule below 1 degree of freedom at `input.degreesOfFreedomRule` |
 
 `ERR_WORK_EXCEEDED`, `ERR_RESULT_RANGE` and `ERR_ROUNDING_UNDECIDED` take the path of the row the calculation was in when it happened. `ERR_INTERNAL` has the empty path.
 
@@ -441,6 +473,8 @@ A diagnostic is `{ "code", "severity", "params" }`. The severity belongs to the 
 | `DIAG_MONTE_CARLO_MOMENTS_UNDEFINED` | info | 7 | a t input with 4 degrees of freedom or fewer: the moments it lacks are absent (mean and standard deviation at 2 or fewer, skewness at 3 or fewer, excess kurtosis at 4 or fewer) | `quantity` (text), `degreesOfFreedom` (decimal) |
 | `DIAG_MONTE_CARLO_UNDEFINED_DRAWS` | warning | 7 | the model was undefined in some trials | `count` (decimal), `trials` (decimal) |
 | `DIAG_MONTE_CARLO_NORMAL_MARGINALS` | warning | 7 | quantities joined by a relationship are drawn from one multivariate Gaussian (SPEC 7), and some of them state another distribution of their own (rectangular, triangular, U-shaped, trapezoidal, curvilinear trapezoid, or a Student t: a standard, normal or Type A source with finite degrees of freedom): the run took their marginals as normal, with the stated covariances. A quantity of variance zero is not named | `quantities` (list of text, in budget order) |
+| `DIAG_FIT_SHARED_DEGREES_OF_FREEDOM` | warning | 4.5 | a fit's uncertainties are estimated from the residuals and it states its observations as quantities: each observation's uncertainty comes from the one residual standard deviation, with n − p degrees of freedom, so a later Welch–Satterthwaite sum that takes them as independent estimates overstates ν_eff (up to n·(n − p)); the fit's own predictions have n − p | `degreesOfFreedom` (decimal: n − p), `observations` (decimal: n) |
+| `DIAG_FIT_QUANTITIES_OMITTED` | info | 4.5 | the fit's observations and parameters together pass the 256 quantities of a request, and its `quantities` are not given | `points` (decimal: n), `maximum` (decimal: the most points whose fit would state them, 256 − p) |
 | `DIAG_MONTE_CARLO_UNAVAILABLE` | warning | 7 | no run is reported and `monteCarlo` is absent: binary64 does not hold the model, or the model is undefined in every trial; the GUM result stands | `reason` (one of `precision`: the check of binary64 below fails; `overflow`: a literal, a parameter of an input, the value or a first-order term is beyond the range of binary64, or the estimate or u_c is above 2^1013; `undefined`: the model is undefined in every trial, or in so many that fewer remain than the coverage interval needs) |
 
 **The checks of the binary64 assessment** (SPEC 6). The assessment is reported only when both pass; otherwise `DIAG_SECOND_ORDER_UNAVAILABLE` with `reason: "precision"` and no `secondOrder`. The first is also the check of a Monte Carlo run (SPEC 7, 4.4), made by its own binary64 pass (the value at the estimates and one pass of first-order jets per differentiated quantity) whether or not the assessment is made.
@@ -462,7 +496,7 @@ SHA-256, as 64 lower-case hex digits, of the canonical JSON of this document (me
 
 | Member | Written for | Value |
 | --- | --- | --- |
-| `contract` | every operation | `"1.1"` when the document holds nothing contract 1.1 did not define, `"1.2"` otherwise (below) |
+| `contract` | every operation | `"1.1"`, `"1.2"` or `"1.3"`: the oldest contract whose computation of the document is the current one (below) |
 | `op` | every operation | the operation name |
 | `formula` | `formula.check`, `formula.evaluate`, `model.evaluate` | the formula's normal form, a string produced by the formula layer (below). A worksheet and a joint evaluation have no `formula` member: their normal forms are in their steps and measurands |
 | `options` | `model.evaluate`, `model.evaluateJoint` | `secondOrder` (boolean, resolved), `monteCarlo` when asked: `kind`, and `trials`, `significantDigits`, `seed`, `coverageProbability` and `maxTrials` when given (an absent `maxTrials` is the model's own cap and stays absent: the model that determines it is in this document; section 1), as decimal text |
@@ -493,8 +527,9 @@ So `(a+b)+c` is `a+b+c`, `a+(b+c)` is `a+(b+c)`, `-(2^2)` is `-2^2`, `(-2)^2` is
 | `statistics.studentTCdf` | `t`, `degreesOfFreedom` |
 | `statistics.normalQuantile` | `cumulativeProbability` |
 | `statistics.welchSatterthwaite` | `terms`: symbol → `{ scaledUncertainty, degreesOfFreedom }` (absent resolved to `Infinity`); `correlations`: array of `{ between: [low, high], value }` sorted by pair |
+| `curve.fit` | `model`: `{ kind, degree, intercept, center }` or `{ kind, regressors, intercept }`, the defaults resolved; `points`: the array in the order given of `{ x or regressors, y, weight?, standardUncertainty? }` (weights that are all 1 are not written); `evaluateAt` or `evaluateAtRegressors` when not empty; the coverage when given, as for `model.evaluate`; `parameterNames` and `observationPrefix`, resolved |
 
-**The contract member.** Contract 1.2 adds to 1.1 without changing what any request 1.1 could make computes, so such a request keeps its fingerprint: the member is `"1.1"` unless the document holds something 1.1 did not define, which is any of: the operation `model.evaluateJoint`; a source `trapezoidal`, `curvilinearTrapezoid` or `influences`; a `typeA` source by its standard deviation or variance; `averagedReadings` (written only when it is not the count of the observations); a `standard` source written by its `variance` (below). Then it is `"1.2"`.
+**The contract member.** A request an earlier contract could make keeps its fingerprint unless contract 1.3 changed what it computes. The member is `"1.3"` for a document that holds the operation `curve.fit`; a `model.evaluate` with the second-order assessment on (`secondOrder` `true`, the default), with `monteCarlo`, or with relationships declared; or a `model.evaluateJoint` with the second-order assessment on or relationships declared: contract 1.3 proves the second-order bounds and assesses correlated inputs, changes every Monte Carlo comparison, and reports the dominant-contribution diagnostic under relationships. Otherwise it is `"1.2"` for a document that holds something 1.1 did not define, which is any of: the operation `model.evaluateJoint`; a source `trapezoidal`, `curvilinearTrapezoid` or `influences`; a `typeA` source by its standard deviation or variance; `averagedReadings` (written only when it is not the count of the observations); a `standard` source written by its `variance` (below); and `"1.1"` for the rest.
 
 An uncertainty source is `{ kind, … }` with the members of its variant as in 4.5, except that **a standard deviation is written as itself when its square root is rational and as its variance otherwise**: `standardUncertainty` of a `standard` source given as `variance` `0.01` is written `standardUncertainty` `0.1`, and `variance` `0.02` is written `variance` (a decimal has a rational root only when it is the square of a decimal, so the root written is exact); the same for `standardDeviation` and `variance` of a `typeA` source. So one number given either way is one input, and a variance whose root no decimal holds is kept exact. **A bound is always written `halfWidth`**: the half-width given, or the exact `(upper − lower)/2` of the limits given (`limits: { lower: -1, upper: 1 }` and `halfWidth: 1` are one input); an array `observations` in the order given. **Not in the fingerprint**: `unit`, `source`, `certificateId`, `calibrationDate`, `notes`, `metadata`, the order of members and of quantities, whitespace, the spelling of a number or of a string (an escape), whether a bound came as limits, the engine's version, the module's digest.
 
@@ -594,6 +629,11 @@ Enforced when the request is read, by constants of `limits.rs`; no request or op
 | `monteCarloMaxTrials` | 10000000 | |
 | `monteCarloMaxSignificantDigits` | 4 | |
 | `monteCarloWork` | 500000000 | the most work a Monte Carlo run may cost, in units of one arithmetic instruction (4.4) |
+| `fitPoints` | 1000 | points of a fit (4.8) |
+| `fitDegree` | 10 | the highest degree of a polynomial fit |
+| `fitRegressors` | 10 | regressors of a linear fit |
+| `fitEvaluations` | 64 | points a fit's predictions are asked at |
+| `fitPrefixBytes` | 250 | the prefix of a fit's observation names |
 
 The exact-value limit (numerator and denominator below 2^16384), the work budget, the Ziv precision cap and the module's memory ceiling of SPEC section 10 belong to the layers that enforce them; they report `ERR_RESULT_RANGE`, `ERR_WORK_EXCEEDED` and `ERR_ROUNDING_UNDECIDED`.
 

@@ -11,6 +11,7 @@ mod coverage_rule;
 mod diagnostics;
 mod dominant;
 mod errors;
+mod fit;
 mod fuzz;
 mod joint;
 mod monte_carlo;

@@ -4,7 +4,12 @@
 //! step.
 
 /// The version of the contract of SPEC.md that these requests and responses follow.
-pub const CONTRACT_VERSION: &str = "1.2";
+pub const CONTRACT_VERSION: &str = "1.3";
+
+/// The contract an input fingerprint names when its canonical document holds
+/// something contract 1.2 added to 1.1 and nothing whose computation contract
+/// 1.3 changed or added (SPEC.md 9).
+pub const CONTRACT_VERSION_1_2: &str = "1.2";
 
 /// The contract an input fingerprint names when its canonical document holds
 /// nothing that contract 1.1 did not define (SPEC.md 9): a request 1.1 could
@@ -61,6 +66,18 @@ pub const MAX_AVERAGED_READINGS: u64 = 1_000_000_000;
 /// (`second_order::MAX_NODES`, `mc::program::MAX_NODES`) with room for the
 /// linear terms a Monte Carlo run adds (at most 256 of 4 nodes).
 pub const MAX_COMPOSED_NODES: usize = 65_536;
+/// Points of a fit (`curve.fit`): exact normal equations over them cost
+/// `O(n p²)` exact operations on values that grow with the powers of `x`.
+pub const MAX_FIT_POINTS: usize = 1000;
+/// The highest degree of a polynomial fit (NIST's Filip set has degree 10).
+pub const MAX_FIT_DEGREE: u64 = 10;
+/// The most regressors of a linear fit (NIST's Longley set has six).
+pub const MAX_FIT_REGRESSORS: usize = 10;
+/// The points a fit's predictions may be asked at.
+pub const MAX_FIT_EVALUATIONS: usize = 64;
+/// The longest prefix of a fit's observation names: a name is the prefix and
+/// a 1-based index of at most four digits, a symbol of at most 256 bytes.
+pub const MAX_FIT_PREFIX_BYTES: usize = 250;
 /// Free metadata entries of one quantity.
 pub const MAX_METADATA_ENTRIES: usize = 32;
 /// Steps of a worksheet (`formula.evaluateSteps`). The request size and the
@@ -97,7 +114,7 @@ pub const MC_WORK_LIMIT: u64 = 500_000_000;
 pub use crate::tree::{FormulaLimits, Limit};
 
 /// Every boundary limit as `(name, value)`, for `info` and for `PROTOCOL.md`.
-pub const BOUNDARY_LIMITS: [(&str, usize); 25] = [
+pub const BOUNDARY_LIMITS: [(&str, usize); 30] = [
     ("requestBytes", MAX_REQUEST_BYTES),
     ("nestingDepth", MAX_NESTING_DEPTH),
     ("keyBytes", MAX_KEY_BYTES),
@@ -123,4 +140,9 @@ pub const BOUNDARY_LIMITS: [(&str, usize); 25] = [
     ("monteCarloMaxTrials", 10_000_000),
     ("monteCarloMaxSignificantDigits", 4),
     ("monteCarloWork", 500_000_000),
+    ("fitPoints", MAX_FIT_POINTS),
+    ("fitDegree", 10),
+    ("fitRegressors", MAX_FIT_REGRESSORS),
+    ("fitEvaluations", MAX_FIT_EVALUATIONS),
+    ("fitPrefixBytes", MAX_FIT_PREFIX_BYTES),
 ];

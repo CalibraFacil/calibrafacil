@@ -21,11 +21,11 @@ use super::canon::{Canon, canonical_json, cmp_utf16};
 use super::decimal::Decimal;
 use super::encode::{body_members, diagnostic_canon};
 use super::error::{ErrorCode, Layer, Outcome, Params, ProtocolError};
-use super::limits::{CONTRACT_VERSION, CONTRACT_VERSION_1_1};
+use super::limits::{CONTRACT_VERSION, CONTRACT_VERSION_1_1, CONTRACT_VERSION_1_2};
 use super::path::{field_path, index_path};
 use super::request::{
-    Bound, Coverage, Deviation, Dof, FormulaEvaluateStepsRequest, JointRequest, MonteCarlo,
-    Operation, Quantity, Relationship, Request, Uncertainty,
+    Bound, Coverage, Deviation, Dof, FitModel, FitRequest, FitX, FormulaEvaluateStepsRequest,
+    JointRequest, MonteCarlo, Operation, Quantity, Relationship, Request, Uncertainty,
 };
 use super::response::{Evaluated, FormulaEvaluateStepsResult, JointResult, ResultBody};
 use super::syntax_tree::check_tree;
@@ -283,10 +283,29 @@ fn numbers_by_symbol(values: &BTreeMap<String, Decimal>) -> Canon {
     )
 }
 
-/// The members of a request's `input`, and whether they hold anything
-/// contract 1.1 did not define.
-fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, bool) {
+/// The input document's level of the contract (SPEC.md 9).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Level {
+    /// Nothing contract 1.1 did not define.
+    One,
+    /// Something contract 1.2 added, nothing 1.3 changed or added.
+    Two,
+    /// Something contract 1.3 added, or whose computation it changed.
+    Three,
+}
+
+/// Whether contract 1.3 changed what a model request computes (SPEC.md 9):
+/// the second-order assessment (its bounds proved, correlated inputs
+/// assessed), a Monte Carlo run (its comparisons), or declared relationships
+/// (the dominant-contribution diagnostic and the assessment).
+fn model_changed(second_order: bool, monte_carlo: bool, relationships: bool) -> bool {
+    second_order || monte_carlo || relationships
+}
+
+/// The members of a request's `input`, and the contract level they hold.
+fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, Level) {
     let mut newer = false;
+    let mut changed = false;
     let members = match request {
         Request::Info => Vec::new(),
         Request::FormulaCheck(check) => {
@@ -305,6 +324,11 @@ fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, bool) {
         Request::ModelEvaluate(model) => {
             let (quantities, uses) = quantities_canon(&model.quantities);
             newer = uses;
+            changed = model_changed(
+                model.options.second_order,
+                model.options.monte_carlo.is_some(),
+                !model.relationships.is_empty(),
+            );
             let mut members = vec![
                 ("quantities", quantities),
                 ("relationships", relationships_canon(&model.relationships)),
@@ -378,8 +402,96 @@ fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, bool) {
             ),
             ("correlations", correlations_canon(&welch.correlations)),
         ],
+        Request::CurveFit(fit) => {
+            changed = true;
+            fit_members(fit)
+        }
     };
-    (members, newer)
+    let level = if changed {
+        Level::Three
+    } else if newer {
+        Level::Two
+    } else {
+        Level::One
+    };
+    (members, level)
+}
+
+fn fit_x(x: &FitX) -> (&'static str, Canon) {
+    match x {
+        FitX::Scalar(value) => ("x", number(value)),
+        FitX::Vector(values) => (
+            "regressors",
+            Canon::Array(values.iter().map(number).collect()),
+        ),
+    }
+}
+
+/// The `input` of `curve.fit`: the model with its defaults resolved, the
+/// points in order, the predictions asked for (when any), the coverage (when
+/// given), and the names, resolved.
+fn fit_members(fit: &FitRequest) -> Vec<(&'static str, Canon)> {
+    let model = match &fit.model {
+        FitModel::Polynomial {
+            degree,
+            intercept,
+            center,
+        } => object(vec![
+            ("kind", Canon::str("polynomial")),
+            ("degree", whole(*degree)),
+            ("intercept", Canon::Bool(*intercept)),
+            ("center", number(center)),
+        ]),
+        FitModel::Linear {
+            regressors,
+            intercept,
+        } => object(vec![
+            ("kind", Canon::str("linear")),
+            (
+                "regressors",
+                whole(u64::try_from(*regressors).unwrap_or(u64::MAX)),
+            ),
+            ("intercept", Canon::Bool(*intercept)),
+        ]),
+    };
+    let points = Canon::Array(
+        fit.points
+            .iter()
+            .map(|point| {
+                let mut members = vec![fit_x(&point.x), ("y", number(&point.y))];
+                push_optional(&mut members, "weight", &point.weight);
+                push_optional(
+                    &mut members,
+                    "standardUncertainty",
+                    &point.standard_uncertainty,
+                );
+                object(members)
+            })
+            .collect(),
+    );
+    let mut members = vec![("model", model), ("points", points)];
+    if !fit.evaluate_at.is_empty() {
+        let name = match fit.evaluate_at.first() {
+            Some(FitX::Vector(_)) => "evaluateAtRegressors",
+            _ => "evaluateAt",
+        };
+        members.push((
+            name,
+            Canon::Array(fit.evaluate_at.iter().map(|x| fit_x(x).1).collect()),
+        ));
+    }
+    if let Some(coverage) = &fit.coverage {
+        coverage_members(&mut members, coverage);
+    }
+    members.push((
+        "parameterNames",
+        Canon::strings(fit.parameter_names.iter().cloned()),
+    ));
+    members.push((
+        "observationPrefix",
+        Canon::str(fit.observation_prefix.as_str()),
+    ));
+    members
 }
 
 /// The steps of a worksheet: `{ name, formula: normal form }`, or `{ name,
@@ -412,9 +524,9 @@ fn input_document(request: &Request, normal_form: Option<&str>) -> Outcome<Canon
         return Err(internal("fingerprint.measurandForms"));
     }
     let operation = request.operation();
-    let (input, newer) = input_members(request);
+    let (input, level) = input_members(request);
     let mut members: Vec<(&'static str, Canon)> = vec![
-        ("contract", Canon::str(contract(newer))),
+        ("contract", Canon::str(contract(level))),
         ("op", Canon::str(operation.name())),
     ];
     if operation.has_formula() {
@@ -435,14 +547,15 @@ fn input_document(request: &Request, normal_form: Option<&str>) -> Outcome<Canon
     Ok(object(members))
 }
 
-/// The contract an input document names (SPEC.md 9): 1.1 for a document
-/// that holds nothing contract 1.1 did not define, so that a request 1.1
-/// could make keeps its fingerprint, and the current contract otherwise.
-fn contract(newer: bool) -> &'static str {
-    if newer {
-        CONTRACT_VERSION
-    } else {
-        CONTRACT_VERSION_1_1
+/// The contract an input document names (SPEC.md 9): the oldest contract
+/// whose computation of the document is the current one, so that a request
+/// an earlier contract could make keeps its fingerprint unless contract 1.3
+/// changed what it computes.
+fn contract(level: Level) -> &'static str {
+    match level {
+        Level::One => CONTRACT_VERSION_1_1,
+        Level::Two => CONTRACT_VERSION_1_2,
+        Level::Three => CONTRACT_VERSION,
     }
 }
 
@@ -475,8 +588,17 @@ fn joint_input_document(joint: &JointRequest, forms: &[&str]) -> Outcome<Canon> 
         ),
     ];
     coverage_members(&mut input, &joint.coverage);
+    let level = if model_changed(
+        joint.options.second_order,
+        false,
+        !joint.relationships.is_empty(),
+    ) {
+        Level::Three
+    } else {
+        Level::Two
+    };
     Ok(object(vec![
-        ("contract", Canon::str(CONTRACT_VERSION)),
+        ("contract", Canon::str(contract(level))),
         ("op", Canon::str(Operation::ModelEvaluateJoint.name())),
         (
             "options",
@@ -574,6 +696,7 @@ fn body_matches(operation: Operation, body: &ResultBody) -> bool {
                 ResultBody::WelchSatterthwaite(_)
             )
             | (Operation::ModelEvaluateJoint, ResultBody::Joint(_))
+            | (Operation::CurveFit, ResultBody::Fit(_))
     )
 }
 

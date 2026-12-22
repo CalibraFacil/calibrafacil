@@ -39,6 +39,7 @@
 
 pub(crate) mod convert;
 mod errors;
+mod fit;
 mod formula_ops;
 mod joint;
 mod model;
@@ -133,6 +134,7 @@ impl Engine {
                 stats_ops::welch_satterthwaite(welch, work)
             }
             Request::ModelEvaluateJoint(joint) => joint::evaluate(joint, work),
+            Request::CurveFit(request) => fit::fit(request, work),
         }
     }
 }
