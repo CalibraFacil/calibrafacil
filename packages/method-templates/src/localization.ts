@@ -269,6 +269,18 @@ function visitTemplateSource(
           ),
         }
       : {}),
+    ...(source.curveFits
+      ? {
+          curveFits: source.curveFits.map((fit, index) =>
+            withText(
+              fit,
+              "label",
+              `curveFit.${idOf(fit, "key", index)}.label`,
+              visit,
+            ),
+          ),
+        }
+      : {}),
     ...(source.certificateContent
       ? {
           certificateContent: visitCertificateContent(

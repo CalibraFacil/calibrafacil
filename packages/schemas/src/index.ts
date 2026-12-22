@@ -1226,6 +1226,60 @@ export type MethodPooledRepeatability = z.infer<
   typeof MethodPooledRepeatabilitySchema
 >;
 
+const CurveFitKeySchema = z
+  .string()
+  .min(1, uiText("Chave é obrigatória"))
+  .regex(
+    /^[a-zA-Z][a-zA-Z0-9_]*$/,
+    uiText(
+      "Chave deve começar com letra e conter apenas letras, números e underscore",
+    ),
+  );
+
+const CurveFitSourceSchema = z.discriminatedUnion("kind", [
+  z
+    .object({ kind: z.literal("column"), columnKey: CurveFitKeySchema })
+    .strict(),
+  z.object({ kind: z.literal("formula"), key: CurveFitKeySchema }).strict(),
+  z.object({ kind: z.literal("model"), key: CurveFitKeySchema }).strict(),
+]);
+
+export const MethodCurveFitSchema = z
+  .object({
+    key: CurveFitKeySchema,
+    label: z.string().min(1, uiText("Rótulo é obrigatório")),
+    tableKey: CurveFitKeySchema,
+    x: CurveFitSourceSchema,
+    y: CurveFitSourceSchema,
+    uncertainty: z.enum(["stated", "residuals"]),
+    degree: z
+      .number()
+      .int()
+      .min(0, uiText("O grau vai de 0 a 10"))
+      .max(10, uiText("O grau vai de 0 a 10")),
+    intercept: z.boolean(),
+    center: z.union([z.string().min(1), z.number()]).optional(),
+    evaluateAt: z.array(z.union([z.string().min(1), z.number()])).optional(),
+    coverageProbability: z.union([z.string().min(1), z.number()]),
+    degreesOfFreedomRule: z.enum(DEGREES_OF_FREEDOM_RULES),
+    sharedQuantities: z.array(CurveFitKeySchema).optional(),
+    xUnit: z.string().optional(),
+    outputUnit: z.string().optional(),
+    reporting: z
+      .object({ includeInCertificate: z.boolean() })
+      .strict()
+      .optional(),
+    metadata: z
+      .record(
+        z.string(),
+        z.union([z.string(), z.number(), z.boolean(), z.null()]),
+      )
+      .optional(),
+  })
+  .strict();
+
+export type MethodCurveFit = z.infer<typeof MethodCurveFitSchema>;
+
 export const CreateMethodSchema = z.object({
   assetTypeId: z.coerce.number().nullable().optional(),
   name: z.string().min(2, uiText("Nome deve ter pelo menos 2 caracteres")),
@@ -1238,6 +1292,7 @@ export const CreateMethodSchema = z.object({
   measurementModels: z.array(MethodMeasurementModelSchema).default([]),
   coverage: MethodCoverageSchema.nullable().optional(),
   pooledRepeatabilities: z.array(MethodPooledRepeatabilitySchema).default([]),
+  curveFits: z.array(MethodCurveFitSchema).default([]),
   validations: z.array(MethodValidationSchema).default([]),
   uncertaintyParams: z.array(MethodTypeBComponentSchema).default([]),
   certificateContent: MethodCertificateContentSchema.nullable().optional(),

@@ -48,6 +48,7 @@ export type StoredMethodVersion = {
   measurementModels: unknown;
   coverage: unknown;
   pooledRepeatabilities: unknown;
+  curveFits: unknown;
   validations: unknown;
   certificateContent: unknown;
   methodFingerprint: string | null;
@@ -112,6 +113,7 @@ export function storedDraft(method: StoredMethodVersion): MethodDraft {
     measurementModels: method.measurementModels,
     coverage: method.coverage ?? undefined,
     pooledRepeatabilities: method.pooledRepeatabilities,
+    curveFits: method.curveFits,
     validations: method.validations,
   });
 }

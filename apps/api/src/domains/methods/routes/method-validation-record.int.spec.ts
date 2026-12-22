@@ -42,6 +42,7 @@ async function seedPublishedWeighing(withEvidence: boolean): Promise<{
     measurementModels: definition.measurementModels,
     coverage: definition.coverage ?? null,
     pooledRepeatabilities: [],
+    curveFits: definition.curveFits,
     validations: [],
     certificateContent: definition.certificateContent ?? null,
     methodFingerprint: null,

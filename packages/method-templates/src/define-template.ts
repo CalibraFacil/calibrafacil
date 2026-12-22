@@ -4,6 +4,7 @@ import type {
 } from "@calibra-facil/method-definition";
 import {
   MethodCertificateContentSchema,
+  MethodCurveFitSchema,
   MethodFormulaSchema,
   MethodInputFieldSchema,
   MethodMeasurementModelSchema,
@@ -56,6 +57,7 @@ export function buildTemplateSourceDraft(
       ...(source.measurementModels
         ? { measurementModels: source.measurementModels }
         : {}),
+      ...(source.curveFits ? { curveFits: source.curveFits } : {}),
       coverage: source.coverage ?? null,
       validations: [],
       metadata: {
@@ -108,6 +110,7 @@ function templateInLanguage(
       formulas: MethodFormulaSchema.array().parse(localized.formulas),
       measurementModels:
         MethodMeasurementModelSchema.array().parse(measurementModels),
+      curveFits: MethodCurveFitSchema.array().parse(localized.curveFits ?? []),
       coverage: localized.coverage ?? null,
       validations: [],
       uncertaintyParams: [],

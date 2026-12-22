@@ -299,6 +299,7 @@ function methodRecordToDraft(method: {
   measurementModels?: unknown;
   coverage?: unknown;
   pooledRepeatabilities?: unknown;
+  curveFits?: unknown;
   validations: unknown;
 }): MethodDraft {
   return coerceMethodDraft({
@@ -314,6 +315,7 @@ function methodRecordToDraft(method: {
     measurementModels: method.measurementModels,
     coverage: method.coverage ?? undefined,
     pooledRepeatabilities: method.pooledRepeatabilities,
+    curveFits: method.curveFits,
     validations: method.validations,
   });
 }
@@ -805,6 +807,7 @@ mount(methodsRouter, PREFIX, methodEndpoints.get, async (c, { params }) => {
         measurementModels: calibrationMethod.measurementModels,
         coverage: calibrationMethod.coverage,
         pooledRepeatabilities: calibrationMethod.pooledRepeatabilities,
+        curveFits: calibrationMethod.curveFits,
         validations: calibrationMethod.validations,
         uncertaintyParams: calibrationMethod.uncertaintyParams,
         certificateContent: calibrationMethod.certificateContent,
@@ -895,6 +898,7 @@ mount(
             measurementModels: input.measurementModels,
             coverage: input.coverage ?? null,
             pooledRepeatabilities: input.pooledRepeatabilities,
+            curveFits: input.curveFits,
             validations: input.validations,
             uncertaintyParams: input.uncertaintyParams,
             certificateContent: input.certificateContent ?? null,
@@ -1001,6 +1005,7 @@ mount(
             variableBindings: def.variableBindings,
             formulas: def.formulas,
             measurementModels: def.measurementModels,
+            curveFits: def.curveFits,
             coverage: def.coverage,
             validations: def.validations,
             uncertaintyParams: def.uncertaintyParams,
@@ -1133,6 +1138,13 @@ mount(
         if (input.coverage !== undefined) {
           updateData.coverage = input.coverage;
           changes.coverage = { old: existing.coverage, new: input.coverage };
+        }
+        if (input.curveFits !== undefined) {
+          updateData.curveFits = input.curveFits;
+          changes.curveFits = {
+            old: existing.curveFits,
+            new: input.curveFits,
+          };
         }
         if (input.pooledRepeatabilities !== undefined) {
           updateData.pooledRepeatabilities = input.pooledRepeatabilities;
@@ -2055,6 +2067,7 @@ mount(
             measurementModels: existing.measurementModels ?? [],
             coverage: existing.coverage,
             pooledRepeatabilities: existing.pooledRepeatabilities ?? [],
+            curveFits: existing.curveFits ?? [],
             validations: normalizeMethodValidationsInput(existing.validations),
             uncertaintyParams: existing.uncertaintyParams,
             certificateContent: existing.certificateContent,
