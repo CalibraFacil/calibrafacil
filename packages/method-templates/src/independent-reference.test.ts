@@ -225,3 +225,30 @@ describe("the force example reproduces the digits EURAMET cg-4 v3.0 prints in An
     });
   }
 });
+
+describe("the humidity example reproduces the digits DKD-R 5-8 prints in Appendix A for the climatic chamber at 80 % and 20 °C", () => {
+  const printed: Readonly<Record<string, string>> = {
+    "temperatura_gas.estimate": "19.940",
+    "temperatura_gas.standardUncertainty": "0.135",
+    "ponto_orvalho_camara.estimate": "16.248",
+    "ponto_orvalho_camara.standardUncertainty": "0.084",
+    "ur_camara.estimate": "79.28",
+    "ur_camara.sensitivity.Td_S": "5.06",
+    "ur_camara.standardUncertainty": "0.79",
+    "erro_ur.budget.dT_sht_x": "0.28",
+    "erro_ur.estimate": "0.6",
+    "erro_ur.standardUncertainty": "0.84",
+    "erro_ur.coverageFactor": "2.00",
+    "erro_ur.expandedUncertainty": "1.7",
+  };
+  const figures =
+    REFERENCE["humidity-magnus"]?.["camara_80ur_dkd_r_5_8"]?.figures ?? {};
+  for (const [name, written] of Object.entries(printed)) {
+    it(`${name} = ${written}`, () => {
+      const value = figures[name];
+      expect(value).toBeDefined();
+      if (value === undefined) return;
+      expect(roundsToWrittenFigure(value, written)).toBe(true);
+    });
+  }
+});

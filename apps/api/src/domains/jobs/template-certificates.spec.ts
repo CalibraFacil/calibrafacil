@@ -760,18 +760,32 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
     ]);
   });
 
-  it("F: the humidity points are labelled by the dew point in °C, not in %RH", () => {
+  it("F: the humidity points are labelled by the nominal relative humidity, the error is in %rh, and the reference humidity is printed", () => {
+    const template = byKey("humidity-magnus");
+    const [scenario] = template.previewScenarios;
+    const inputs = scenario?.inputs ?? {};
+    const rows = Array.isArray(inputs.pontos_umidade)
+      ? inputs.pontos_umidade
+      : [];
+    const [row] = rows;
     const data = printed(
-      attempt(byKey("humidity-magnus"), {
+      attempt(template, {
+        ...inputs,
         pontos_umidade: [
-          { temperatura: 23, ponto_orvalho: 12, leitura_ur: 50.5 },
-          { temperatura: 23, ponto_orvalho: -5, leitura_ur: 20.1 },
+          row,
+          { ...row, ur_nominal: 50, leitura_ur: 50.5, ponto_orvalho: 9.3 },
         ],
       }),
     );
-    const rows = data.resultTables.flatMap((table) => table.rows);
-    expect(rows.map((row) => row.point)).toEqual(["12,0 °C", "-5,00 °C"]);
-    expect(data.resultTables[0]?.unit).toBe("%RH");
+    const table = data.resultTables[0];
+    const tableRows = data.resultTables.flatMap((item) => item.rows);
+    expect(tableRows.map((item) => item.point)).toEqual([
+      "80,0 %rh",
+      "50,0 %rh",
+    ]);
+    expect(table?.unit).toBe("%rh");
+    expect(tableRows[0]?.error).toBe("0,6");
+    expect(tableRows[0]?.expandedUncertainty).toBe("1,7");
   });
 
   it("G: the weighing certificate labels a point by its nominal load", () => {

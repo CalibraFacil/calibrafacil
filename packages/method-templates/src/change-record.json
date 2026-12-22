@@ -233,6 +233,20 @@
           "U": "1.540580244582753768576007193459053"
         },
         "change": "Engine 1.2.0 (contract 1.2) adds uncertainty sources and a joint evaluation that the template does not use; no figure moves, to the last digit."
+      },
+      {
+        "templateVersion": 4,
+        "scenario": "camara_80ur_dkd_r_5_8",
+        "engine": "1.2.0",
+        "commit": "",
+        "figures": {
+          "value": "0.61619827620631910108429853227786",
+          "u_c": "0.8394578025143125355558834709992533",
+          "nu_eff": "1962302.815534223147993099550390543",
+          "k": "2.000003717918334633557159642251504",
+          "U": "1.678918726064180190270141291738488"
+        },
+        "change": "The method is the calibration of a hygrometer by comparison in a climatic chamber of DKD-R 5-8 (10/2019) Appendix A, in four linked models (gas temperature, dew point, reference RH, error), with the chamber's homogeneity and stability, the standards' certificates, drift and influences, the instrument's resolution, hysteresis, heat dissipation and self-heating, and the saturation vapour pressure over water of Hardy (1998, ITS-90) in place of Magnus. The readings enter with their number, so k is Student's t at the truncated ν_eff at 0.9545 instead of a fixed 2. Its example is the guideline's chamber at 80 % and 20 °C, reproduced to the printed digits (T 19.940 °C, u 0.135 K; T_d 16.248 °C, u 0.084 K; reference RH 79.28 %, u 0.79 %; E 0.6 %, u 0.84 %, U 1.7 %). The earlier example (air 23 °C, dew point 12 °C: E 0.5456 %rh, u_c 0.7703 %rh, k 2, U 1.5406 %rh) is gone."
       }
     ],
     "weighing-instrument": [

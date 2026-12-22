@@ -1,120 +1,281 @@
 import type { TemplateTranslation } from "../../types";
 
 export const es: TemplateTranslation = {
-  name: "Calibración de termohigrómetros (HR) por error de indicación",
+  name: "Calibración de higrómetro (HR) por comparación en cámara climática",
   description:
-    "Calibración de termohigrómetros en humedad relativa por comparación con una referencia de punto de rocío. La HR de referencia se calcula como HR = 100·e_w(t_d)/e_w(t) con la fórmula de Magnus (WMO CIMO Anexo 4.B, sobre agua, válida de −45 a 60 °C); el error de indicación es E = HR indicada − HR de referencia. La incertidumbre estándar combinada se propaga con el motor GUM a través de los términos exp() (EA-4/02) e incluye un término de aproximación de la propia fórmula de Magnus (límite de desviación rectangular). El factor de cobertura es k = 2: como todas las entradas son de tipo B, ν_eff = ∞ (EA-4/02 Anexo E) y la Tabla E.1 da k = 2.00. Borrador pendiente de revisión metrológica.",
+    "Calibración de higrómetros y termohigrómetros en humedad relativa por comparación en cámara climática, frente a un termómetro patrón y un higrómetro de punto de rocío patrón, como la guía DKD-R 5-8 (PTB/DKD, 2019) la describe y la calcula en el ejemplo de cámara climática de su Apéndice A. Cuatro modelos enlazados: la temperatura del gas en la cámara, el punto de rocío en la cámara, la HR de referencia calculada por la ecuación de la presión de vapor de saturación sobre agua en la escala ITS-90 (Hardy, 1998) y el error de indicación E = HR indicada − HR de referencia. Cada uno cuenta el certificado, la resolución, la interpolación y la deriva de su patrón, la homogeneidad y la estabilidad de la cámara y, en el ítem, la resolución, la histéresis, la disipación de calor y el autocalentamiento. Factor de cobertura k por Welch–Satterthwaite y t de Student al 95,45 %. Borrador pendiente de revisión metrológica.",
   "field.pontos_umidade.label": "Puntos de calibración de humedad",
-  "field.pontos_umidade.column.temperatura.label": "Temperatura del aire (t)",
+  "field.pontos_umidade.column.ur_nominal.label": "Punto de humedad relativa",
+  "field.pontos_umidade.column.temperatura.label":
+    "Temperatura media de el termómetro patrón",
+  "field.pontos_umidade.column.s_temperatura.label":
+    "Desviación típica de las lecturas de el termómetro patrón",
+  "field.pontos_umidade.column.n_temperatura.label":
+    "Número de lecturas de el termómetro patrón",
+  "field.pontos_umidade.column.correcao_termometro.label":
+    "Corrección del certificado de el termómetro patrón",
+  "field.pontos_umidade.column.incerteza_termometro.label":
+    "Incertidumbre expandida del certificado de el termómetro patrón (U)",
+  "field.pontos_umidade.column.k_termometro.label":
+    "Factor k del certificado de el termómetro patrón",
   "field.pontos_umidade.column.ponto_orvalho.label":
-    "Punto de rocío de referencia (t_d)",
-  "field.pontos_umidade.column.leitura_ur.label": "Humedad relativa indicada",
-  "formula.es_t.label":
-    "Presión de vapor de saturación a la temperatura del aire (e_w(t))",
-  "formula.es_td.label": "Presión de vapor en el punto de rocío (e_w(t_d))",
+    "Punto de rocío medio del higrómetro de punto de rocío patrón",
+  "field.pontos_umidade.column.s_orvalho.label":
+    "Desviación típica de las lecturas de el higrómetro de punto de rocío",
+  "field.pontos_umidade.column.n_orvalho.label":
+    "Número de lecturas de el higrómetro de punto de rocío",
+  "field.pontos_umidade.column.correcao_espelho.label":
+    "Corrección del certificado de el higrómetro de punto de rocío",
+  "field.pontos_umidade.column.incerteza_espelho.label":
+    "Incertidumbre expandida del certificado de el higrómetro de punto de rocío (U)",
+  "field.pontos_umidade.column.k_espelho.label":
+    "Factor k del certificado de el higrómetro de punto de rocío",
+  "field.pontos_umidade.column.inomogeneidade_t.label":
+    "Inhomogeneidad espacial de la temperatura en la cámara (semiamplitud)",
+  "field.pontos_umidade.column.instabilidade_t.label":
+    "Inestabilidad temporal de la temperatura en la cámara (semiamplitud)",
+  "field.pontos_umidade.column.radiacao.label":
+    "Influencia de la radiación en la temperatura (semiamplitud)",
+  "field.pontos_umidade.column.inomogeneidade_td.label":
+    "Inhomogeneidad espacial del punto de rocío en la cámara (semiamplitud)",
+  "field.pontos_umidade.column.instabilidade_td.label":
+    "Inestabilidad temporal del punto de rocío en la cámara (semiamplitud)",
+  "field.pontos_umidade.column.leitura_ur.label":
+    "Humedad relativa media indicada",
+  "field.pontos_umidade.column.s_ur.label":
+    "Desviación típica de las lecturas de el instrumento",
+  "field.pontos_umidade.column.n_ur.label":
+    "Número de lecturas de el instrumento",
+  "field.pontos_umidade.column.histerese_ur.label":
+    "Diferencia entre las indicaciones descendente y ascendente (0 sin secuencia de histéresis)",
+  "field.resolucao_termometro.label": "Resolución de el termómetro patrón",
+  "field.interpolacao_termometro.label":
+    "Interpolación entre los puntos de calibración de el termómetro patrón (semiamplitud)",
+  "field.deriva_termometro.label":
+    "Deriva de el termómetro patrón desde su calibración (semiamplitud)",
+  "field.conexao_termometro.label":
+    "Técnica de conexión de el termómetro patrón (semiamplitud)",
+  "field.termoeletrica_termometro.label":
+    "Tensiones termoeléctricas parásitas de el termómetro patrón (semiamplitud)",
+  "field.dissipacao_termometro.label":
+    "Disipación de calor de el termómetro patrón (semiamplitud)",
+  "field.autoaquecimento_termometro.label":
+    "Autocalentamiento de el termómetro patrón (semiamplitud)",
+  "field.histerese_termometro.label":
+    "Histéresis de el termómetro patrón (semiamplitud)",
+  "field.resolucao_espelho.label":
+    "Resolución de el higrómetro de punto de rocío",
+  "field.interpolacao_espelho.label":
+    "Interpolación entre los puntos de calibración de el higrómetro de punto de rocío (semiamplitud)",
+  "field.deriva_espelho.label":
+    "Deriva de el higrómetro de punto de rocío desde su calibración (semiamplitud)",
+  "field.repetibilidade_espelho.label":
+    "Repetibilidad de el higrómetro de punto de rocío (semiamplitud)",
+  "field.coef_ambiente_espelho.label":
+    "Dependencia del punto de rocío medido de la temperatura ambiente del cabezal de medida",
+  "field.faixa_ambiente_espelho.label":
+    "Intervalo de temperatura ambiente cubierto por la calibración del cabezal (semiamplitud)",
+  "field.perda_pressao.label":
+    "Pérdida de presión en la línea de muestreo del higrómetro de punto de rocío",
+  "field.incerteza_perda_pressao.label":
+    "Incertidumbre de la pérdida de presión (semiamplitud)",
+  "field.sensibilidade_pressao.label":
+    "Sensibilidad del punto de rocío a la presión en el espejo",
+  "field.resolucao_ur.label":
+    "Resolución de la indicación de humedad del instrumento",
+  "field.dissipacao_item.label":
+    "Disipación de calor del sensor del instrumento (semiamplitud)",
+  "field.autoaquecimento_item.label":
+    "Autocalentamiento del sensor del instrumento (semiamplitud)",
+  "field.aproximacao_formula.label":
+    "Error de la ecuación de presión de vapor y redondeo de la HR calculada (semiamplitud)",
   "formula.ur_referencia.label": "HR de referencia",
+  "model.temperatura_gas.label": "Temperatura del gas en la cámara (T_S)",
+  "model.temperatura_gas.quantity.T_i.label":
+    "Media de las lecturas de el termómetro patrón",
+  "model.temperatura_gas.quantity.dT_cal.label":
+    "Calibración de el termómetro patrón",
+  "model.temperatura_gas.quantity.dT_res.label":
+    "Resolución de el termómetro patrón",
+  "model.temperatura_gas.quantity.dT_int.label":
+    "Interpolación entre los puntos de calibración",
+  "model.temperatura_gas.quantity.dT_dri.label":
+    "Deriva de el termómetro patrón",
+  "model.temperatura_gas.quantity.dT_con.label": "Técnica de conexión",
+  "model.temperatura_gas.quantity.dT_thv.label":
+    "Tensiones termoeléctricas parásitas",
+  "model.temperatura_gas.quantity.dT_htd.label":
+    "Disipación de calor de el termómetro patrón",
+  "model.temperatura_gas.quantity.dT_sht.label":
+    "Autocalentamiento de el termómetro patrón",
+  "model.temperatura_gas.quantity.dT_hys.label":
+    "Histéresis de el termómetro patrón",
+  "model.temperatura_gas.quantity.dT_inho.label":
+    "Inhomogeneidad espacial de la temperatura en la cámara",
+  "model.temperatura_gas.quantity.dT_rad.label": "Influencia de la radiación",
+  "model.temperatura_gas.quantity.dT_insta.label":
+    "Inestabilidad temporal de la temperatura en la cámara",
+  "model.ponto_orvalho_camara.label": "Punto de rocío en la cámara (T_d,S)",
+  "model.ponto_orvalho_camara.quantity.Td_i.label":
+    "Media de las lecturas de el higrómetro de punto de rocío",
+  "model.ponto_orvalho_camara.quantity.dTd_cal.label":
+    "Calibración de el higrómetro de punto de rocío",
+  "model.ponto_orvalho_camara.quantity.dTd_res.label":
+    "Resolución de el higrómetro de punto de rocío",
+  "model.ponto_orvalho_camara.quantity.dTd_int.label":
+    "Interpolación entre los puntos de calibración",
+  "model.ponto_orvalho_camara.quantity.dTd_dri.label":
+    "Deriva de el higrómetro de punto de rocío",
+  "model.ponto_orvalho_camara.quantity.dTd_rep.label":
+    "Repetibilidad de el higrómetro de punto de rocío",
+  "model.ponto_orvalho_camara.quantity.c_amb.label":
+    "Dependencia de la temperatura ambiente del cabezal",
+  "model.ponto_orvalho_camara.quantity.dT_amb.label":
+    "Temperatura ambiente del cabezal",
+  "model.ponto_orvalho_camara.quantity.c_p.label":
+    "Sensibilidad del punto de rocío a la presión",
+  "model.ponto_orvalho_camara.quantity.dp_linha.label":
+    "Pérdida de presión en la línea de muestreo",
+  "model.ponto_orvalho_camara.quantity.dTd_inho.label":
+    "Inhomogeneidad espacial del punto de rocío en la cámara",
+  "model.ponto_orvalho_camara.quantity.dTd_inst.label":
+    "Inestabilidad temporal del punto de rocío en la cámara",
+  "model.ur_camara.label": "HR de referencia en la cámara (U_w,S)",
+  "model.ur_camara.quantity.T_S.label": "Temperatura del gas en la cámara",
+  "model.ur_camara.quantity.Td_S.label": "Punto de rocío en la cámara",
+  "model.ur_camara.quantity.dU_formula.label":
+    "Ecuación de presión de vapor y redondeo",
   "model.erro_ur.label": "Error de indicación de HR (E)",
+  "model.erro_ur.quantity.U_i.label":
+    "Media de las indicaciones del instrumento",
+  "model.erro_ur.quantity.dU_res.label":
+    "Resolución de la indicación del instrumento",
+  "model.erro_ur.quantity.dU_hys.label": "Histéresis de el instrumento",
+  "model.erro_ur.quantity.dT_htd_x.label":
+    "Disipación de calor del sensor del instrumento",
+  "model.erro_ur.quantity.dT_sht_x.label":
+    "Autocalentamiento del sensor del instrumento",
+  "model.erro_ur.quantity.T_S.label": "Temperatura del gas en la cámara",
+  "model.erro_ur.quantity.Td_S.label": "Punto de rocío en la cámara",
+  "model.erro_ur.quantity.dU_formula.label":
+    "Ecuación de presión de vapor y redondeo",
   "certificate.section.0.title": "MÉTODO",
   "certificate.section.0.paragraph.0":
-    "La HR de referencia se calcula a partir del punto de rocío y de la temperatura del aire con la fórmula de Magnus (WMO CIMO Anexo 4.B): HR = 100·e_w(t_d)/e_w(t), con e_w(T) = 6.112·exp(17.62·T/(243.12+T)) hPa. El error de indicación es E = HR indicada − HR de referencia. La fórmula sobre agua es válida de −45 a 60 °C (WMO Anexo 4.B); por debajo de 0 °C se aplica el conjunto sobre hielo, fuera del alcance de este método.",
+    "El instrumento se calibra por comparación en cámara climática, junto con un termómetro patrón y un higrómetro de punto de rocío patrón, según la guía DKD-R 5-8. La HR de referencia se calcula a partir de la temperatura del gas y del punto de rocío en la cámara, corregidos por los certificados de los patrones y, en el punto de rocío, por la pérdida de presión en la línea de muestreo, con la ecuación de la presión de vapor de saturación sobre agua en la escala ITS-90 (Hardy, 1998): HR = 100 · e_w(T_d) / e_w(T). El error de indicación es E = HR indicada − HR de referencia. La ecuación sobre agua vale para puntos de rocío por encima de 0 °C; por debajo, la superficie del espejo puede ser hielo y el método no se aplica.",
   "certificate.section.1.title": "CONVENCIONES",
   "certificate.section.1.item.0.term": "e_w",
   "certificate.section.1.item.0.definition":
-    "Presión de vapor de saturación sobre agua (Magnus, WMO Anexo 4.B, válida de −45 a 60 °C).",
-  "certificate.section.1.item.1.term": "t_d",
-  "certificate.section.1.item.1.definition": "Punto de rocío de referencia.",
-  "certificate.section.1.item.2.term": "E",
-  "certificate.section.1.item.2.definition":
-    "Error de indicación de HR (indicada − referencia).",
-  "certificate.section.1.item.3.term": "U",
+    "Presión de vapor de saturación sobre agua (Hardy, 1998, escala ITS-90).",
+  "certificate.section.1.item.1.term": "T",
+  "certificate.section.1.item.1.definition":
+    "Temperatura del gas en la cámara.",
+  "certificate.section.1.item.2.term": "T_d",
+  "certificate.section.1.item.2.definition": "Punto de rocío en la cámara.",
+  "certificate.section.1.item.3.term": "E",
   "certificate.section.1.item.3.definition":
-    "Incertidumbre expandida (U = k·u_c, k = 2).",
-  "certificate.section.1.item.4.term": "k",
+    "Error de indicación de HR (indicada − referencia).",
+  "certificate.section.1.item.4.term": "U",
   "certificate.section.1.item.4.definition":
-    "Factor de cobertura igual a 2 (todas las entradas son de tipo B, ν_eff = ∞; EA-4/02 §5.1, Anexo E, Tabla E.1).",
+    "Incertidumbre expandida (U = k·u_c), con k declarado junto con el resultado.",
   "certificate.section.2.title": "INCERTIDUMBRE DE MEDIDA",
   "certificate.section.2.paragraph.0":
-    "La incertidumbre estándar combinada se propaga según la EA-4/02 a partir de las incertidumbres de entrada (HR indicada, temperatura, punto de rocío) a través de los términos exp() de la fórmula de Magnus, y se le suma la incertidumbre de aproximación de la propia fórmula (límite de desviación modelado como distribución rectangular).",
+    "La incertidumbre típica combinada se determinó según la guía DKD-R 5-8 y la EA-4/02, propagando por la ecuación de la HR las incertidumbres de la temperatura del gas y del punto de rocío en la cámara (media de las lecturas de los patrones, certificados, resolución, interpolación, deriva y demás influencias de los patrones, homogeneidad espacial y estabilidad temporal de la cámara, radiación, dependencia ambiental y pérdida de presión del higrómetro de punto de rocío) y sumando la incertidumbre de la ecuación de presión de vapor y las contribuciones del instrumento (media de las lecturas, resolución, histéresis, disipación de calor y autocalentamiento).",
   "certificate.section.2.paragraph.1":
-    "La incertidumbre expandida es U = k·u_c con k = 2. Como todas las magnitudes de entrada son de tipo B, los grados de libertad efectivos son infinitos (EA-4/02 Anexo E) y la Tabla E.1 da k = 2.00, condición compatible con el §5.1 (distribución normal e incertidumbre confiable).",
+    "La incertidumbre expandida es U = k·u_c, con el factor de cobertura k determinado a partir de los grados de libertad efectivos (Welch–Satterthwaite) y de la distribución t de Student para una probabilidad de cobertura de aproximadamente el 95,45 % (EA-4/02 Apéndice E). Con muchas lecturas k es 2,00, el factor que usa la DKD-R 5-8; con pocas lecturas k aumenta, como la guía pide para diez lecturas o menos.",
+  "certificate.section.2.paragraph.2":
+    "La histéresis del instrumento solo entra cuando la secuencia de calibración la examina (puntos ascendentes y descendentes); la secuencia usada es la indicada en el certificado.",
   "certificate.section.3.item.0":
     "Los resultados se refieren exclusivamente al instrumento calibrado, en el momento de la calibración.",
   "certificate.section.3.item.1":
     "Este certificado no tiene validez para fines de metrología legal.",
-  "scenario.ponto_23C_orvalho12C.label":
-    "Punto: aire 23 °C, rocío 12 °C, indicado 50.5 %RH (dentro del dominio, −45…60 °C)",
-  "scenario.envelope_90C.label":
-    "Caso extremo (FUERA DEL DOMINIO −45…60 °C): aire 90 °C, rocío 85 °C; solo prueba numérica del motor",
+  "scenario.camara_80ur_dkd_r_5_8.label":
+    "DKD-R 5-8, Apéndice A, cámara climática: 80 %rh a 20 °C, 60 lecturas de cada instrumento",
+  "scenario.camara_80ur_tres_leituras.label":
+    "El mismo punto con tres lecturas del instrumento y desviación típica de 1,2 %rh: k sale de la distribución t",
   "governance.summary":
-    "Calibración de termohigrómetro (humedad relativa) por error de indicación con una referencia de punto de rocío, mediante la fórmula de Magnus de presión de vapor de saturación (válida de −45 a 60 °C sobre agua). La incertidumbre estándar se propaga a través de los términos exp() del motor GUM (sin coeficientes de sensibilidad derivados a mano) e incluye un término de aproximación de la propia fórmula. El factor k = 2 está DECIDIDO: todas las entradas son de tipo B, por lo que ν_eff = ∞ y la Tabla E.1 de la EA-4/02 da k = 2.00. BORRADOR pendiente de revisión metrológica.",
+    "Calibración de higrómetro en humedad relativa por comparación en cámara climática frente a termómetro patrón e higrómetro de punto de rocío patrón, como la guía DKD-R 5-8 la describe; el balance reproduce el ejemplo de cámara climática de su Apéndice A. La orientación de la Cgcre para temperatura y humedad (DOQ-CGCRE-009) pide cámara climática o generador de humedad y no trae ejemplo de humedad. BORRADOR pendiente de revisión metrológica.",
   "governance.measurand":
-    "E = HR indicada − HR de referencia; HR_ref = 100·e_w(t_d)/e_w(t) por Magnus (WMO CIMO Anexo 4.B, sobre agua, −45 a 60 °C)",
+    "E = HR indicada − HR de referencia; HR de referencia = 100·e_w(T_d,S)/e_w(T_S), con T_S y T_d,S la temperatura del gas y el punto de rocío en la cámara (DKD-R 5-8)",
   "governance.source.0.section":
-    "Anexo 4.B — presión de saturación sobre agua e_w(t) = 6.112·exp(17.62·t/(243.12 + t)) hPa, válida de −45 a 60 °C; HR = 100·e'_w(p,t_d)/e'_w(p,t)",
-  "governance.source.0.title": "WMO No. 8 (Guía de la CIMO)",
-  "governance.source.0.edition": "ed. 2018 (Vol. I)",
+    "Apéndice A, calibración en cámara climática (Tablas 4 a 7); dispositivo de calibración; ítems electrónicos; secuencias de calibración",
+  "governance.source.0.title": "DKD-R 5-8",
+  "governance.source.0.edition":
+    "10/2019, revisión 0 (PTB, DOI 10.7795/550.20190214EN)",
   "governance.source.1.section":
-    "página oficial de la guía (acceso a los volúmenes/capítulos)",
-  "governance.source.1.title":
-    "WMO No. 8 (Guía de la CIMO) — página del programa",
-  "governance.source.1.edition": "OMM/CIMO",
+    "higrómetros calibrados en cámara climática o generador de humedad; higrómetro de condensación como referencia; evaluación de la distribución y la estabilidad de la cámara",
+  "governance.source.1.title": "DOQ-CGCRE-009",
+  "governance.source.1.edition": "revisión 07 (abr. 2020)",
   "governance.source.2.section":
-    "error relativo máximo de 0.597 % del conjunto 6.112/17.62/243.12 sobre agua (−40 a 50 °C) — fuente del término de aproximación, NO de la WMO",
+    "presión de vapor de saturación sobre agua, coeficientes ITS-90 g0 a g7",
   "governance.source.2.title":
-    "Alduchov & Eskridge (1996), J. Appl. Meteor. 35:601",
-  "governance.source.2.edition": "Tabla III (conjunto SA90)",
-  "governance.source.3.section":
-    "k=2 para una distribución normal y confiable + Anexo E (tipo B ⇒ ν=∞) + Tabla E.1 (ν=∞ ⇒ k=2.00)",
+    "Hardy, ITS-90 formulations for vapor pressure, frostpoint temperature, dewpoint temperature, and enhancement factors in the range −100 to +100 °C",
+  "governance.source.2.edition":
+    "Third International Symposium on Humidity & Moisture, 1998",
+  "governance.source.3.section": "Apéndice E (ec. E.1 + Tabla E.1)",
   "governance.source.3.title": "EA-4/02",
   "governance.source.3.edition": "M:2022",
-  "governance.conformance.0.ref": "WMO No. 8 Anexo 4.B",
+  "governance.conformance.0.ref": "DKD-R 5-8, Apéndice A (modelo)",
   "governance.conformance.0.note":
-    "Modelo: HR_ref = 100·e_w(t_d)/e_w(t) (presión de vapor real en el punto de rocío de referencia t_d sobre la de saturación a la temperatura del aire t); E = HR_ind − HR_ref. El multiplicador 6.112 hPa y el factor de mejora f(p) se cancelan en el cociente.",
-  "governance.conformance.1.ref": "WMO No. 8 Anexo 4.B",
+    "La guía calcula en cuatro pasos, cada uno con su balance: la temperatura del gas en la cámara (Tabla 4), el punto de rocío en la cámara (Tabla 5), la HR de referencia calculada de ambos (Tabla 6) y el error de indicación del instrumento (Tabla 7). El método tiene un modelo de medida por paso, y los dos últimos leen los anteriores: el motor los evalúa juntos, con las covarianzas, de modo que la incertidumbre del error es la propagación de todas las contribuciones de base.",
+  "governance.conformance.1.ref": "DKD-R 5-8 (cámara climática)",
   "governance.conformance.1.note":
-    "Dominio de validez: la fórmula sobre agua vale de −45 a 60 °C (fase pura). Por debajo de 0 °C hay un conjunto distinto sobre hielo (6.112·exp(22.46·t/(272.62 + t)), de −65 a 0 °C), no modelado aquí.",
-  "governance.conformance.2.ref": "Alduchov & Eskridge (1996) Tabla III",
+    "La homogeneidad espacial y la estabilidad temporal de la cámara entran por separado para la temperatura y para el punto de rocío, cada una rectangular con la mayor diferencia respecto al punto de referencia en el volumen de calibración y la mayor variación en 30 min tras el régimen estacionario; la radiación entra por la diferencia entre termómetros de emisividades distintas. Son valores de la caracterización de la cámara, por punto.",
+  "governance.conformance.2.ref": "DKD-R 5-8 (patrones)",
   "governance.conformance.2.note":
-    "El conjunto 6.112/17.62/243.12 es el de Sonntag-1990 (SA90); su error relativo máximo es 0.597 % entre −40 y 50 °C (peor caso cerca de −35 °C). Es un LÍMITE de desviación, modelado como semiamplitud rectangular a = 0.597 % ⇒ u = a/√3 (ν = ∞) sobre la HR de referencia. Ese número NO figura en el anexo de la WMO.",
-  "governance.conformance.3.ref": "EA-4/02 M:2022 Anexo E + Tabla E.1",
+    "Termómetro patrón: media de las lecturas (tipo A), certificado (corrección y U/k), resolución, interpolación entre puntos de calibración, deriva, técnica de conexión, tensiones termoeléctricas, disipación de calor, autocalentamiento e histéresis. Higrómetro de punto de rocío: media, certificado, resolución, interpolación, deriva, repetibilidad, dependencia de la temperatura ambiente del cabezal y pérdida de presión en la línea de muestreo, corregida y con su incertidumbre.",
+  "governance.conformance.3.ref":
+    "DKD-R 5-8 y Hardy (1998) (ecuación de la HR)",
   "governance.conformance.3.note":
-    "Factor de cobertura DECIDIDO: como ninguna entrada es de tipo A con pocas observaciones, la EA-4/02 considera la estimación suficientemente confiable; al ser todas de tipo B, ν_eff = ∞ (Anexo E) y la Tabla E.1 da k = 2.00, compatible con el k = 2 que la EA-4/02 admite para una distribución normal y confiable. Por eso k se fija en 2 en el modelo.",
-  "governance.conformance.4.ref": "EA-4/02 M:2022",
+    "La HR de referencia es 100·e_w(T_d)/e_w(T), con la ecuación de Wexler para la presión de vapor de saturación sobre agua con los coeficientes ITS-90 de Hardy (1998). Con ella el ejemplo de la guía da 79,28 %rh, como imprime la Tabla 6; la fórmula de Magnus que usaba el método daba 79,31 %rh. El factor de mejora se cancela en el cociente cuando la presión es la misma (la guía lo desprecia por la misma razón). La incertidumbre de la ecuación y el redondeo de la HR calculada entran como un término rectangular, 0,1 %rh en el ejemplo de la guía. Las sensibilidades son las derivadas de la ecuación en el punto: 4,91 y 5,06 %rh/K a 19,94 °C, donde la guía imprime 4,92 %rh/K para la temperatura, tomada a 20 °C; las contribuciones (0,66 y 0,42 %rh) son las de la guía.",
+  "governance.conformance.4.ref": "DKD-R 5-8 (temperaturas correlacionadas)",
   "governance.conformance.4.note":
-    "La incertidumbre estándar se propaga desde las entradas (HR indicada, temperatura, punto de rocío) a través de los términos exp() de la fórmula de Magnus, sumada al término de aproximación; la expandida es U = k·u_c (sensibilidades simbólicas, sin coeficientes derivados a mano).",
-  "governance.verificar.0.ref": "Alduchov & Eskridge (1996) Tabla III",
+    "En el método la temperatura del gas y el punto de rocío proceden de dos instrumentos independientes, como en la guía. Cuando un mismo termómetro, o una misma calibración, entra en ambas medidas, el término común es una magnitud que comparten los dos modelos (el editor de modelos permite declararla compartida), y la covarianza de las dos temperaturas entra en la HR de referencia.",
+  "governance.conformance.5.ref": "DKD-R 5-8 (instrumento)",
+  "governance.conformance.5.note":
+    "Del instrumento entran la media de las lecturas (tipo A, con el número de lecturas), la resolución, la histéresis (semiamplitud igual a la mitad de la diferencia entre las indicaciones descendente y ascendente, cuando la secuencia la examina; cero en las secuencias que no la examinan), la disipación de calor y el autocalentamiento del sensor, estos dos propagados por la sensibilidad de la HR a la temperatura.",
+  "governance.conformance.6.ref": "DKD-R 5-8 y EA-4/02 (factor de cobertura)",
+  "governance.conformance.6.note":
+    "La guía toma k = 2 con 60 lecturas de cada instrumento y dice que, con diez lecturas o menos, puede ser necesario un factor de la distribución t. Con las lecturas como datos, un k = 2 fijo deja de valer para pocas lecturas (EA-4/02); el método declara la probabilidad del 95,45 % y la regla truncada, y k sale de la distribución t en los grados de libertad efectivos: 2,00 en el ejemplo de la guía, mayor con tres lecturas.",
+  "governance.conformance.7.ref":
+    "EA-4/02 y NIT-DICLA-021 (grados de libertad de k)",
+  "governance.conformance.7.note":
+    "Regla declarada para los grados de libertad del factor de cobertura: truncada. El factor k de la distribución t se toma en los grados de libertad efectivos truncados al entero inmediatamente inferior, como prescriben la EA-4/02 y la NIT-DICLA-021 para la lectura de su tabla de factores de cobertura y como admite la GUM; el certificado imprime ese entero. Este método está escrito para laboratorios acreditados según las reglas de EA o de la Cgcre; fuera de ellas, la GUM también admite la regla fraccionaria, que el laboratorio puede declarar en el método.",
+  "governance.verificar.0.ref": "DKD-R 5-8 (cámara climática)",
   "governance.verificar.0.item":
-    "VALOR por confirmar: la semiamplitud del término de aproximación de Magnus (c_aprox). Valor predeterminado 0.597 % (límite máximo de −40 a 50 °C, conjunto SA90), rectangular ⇒ u = a/√3, ν = ∞. En puntos de uso típicos la desviación es menor que ese peor caso: el metrólogo puede justificar un valor menor. Atribuido a Alduchov & Eskridge, NO a la WMO.",
-  "governance.verificar.1.ref": "WMO No. 8 Anexo 4.B",
+    "VALORES a introducir por punto: la inhomogeneidad espacial y la inestabilidad temporal de la temperatura y del punto de rocío y la influencia de la radiación, de la caracterización de la cámara en el volumen de calibración. No use los valores del ejemplo.",
+  "governance.verificar.1.ref": "DKD-R 5-8 (patrones)",
   "governance.verificar.1.item":
-    "Los coeficientes de Magnus (6.112 hPa, 17.62, 243.12 °C) coinciden EXACTAMENTE con el conjunto sobre agua del Anexo 4.B: no deben modificarse.",
-  "governance.verificar.2.ref": "WMO No. 8 Anexo 4.B",
+    "Las correcciones y las incertidumbres expandidas de los patrones proceden de sus certificados en el punto; los términos de resolución, interpolación, deriva y demás influencias de los patrones proceden del historial y de la investigación del laboratorio.",
+  "governance.verificar.2.ref": "DKD-R 5-8 (instrumento)",
   "governance.verificar.2.item":
-    "Dominio de validez: este método cubre solo la fase sobre agua, de −45 a 60 °C. Por debajo de 0 °C se usa el conjunto sobre hielo (fuera del alcance). Mantenga los puntos de calibración dentro de −45 a 60 °C.",
+    "Autocalentamiento y disipación de calor del sensor: determínelos como describe la guía (lecturas justo después de encender y tras 30 min, o con caudales distintos; retirada gradual del sensor). Con el sensor y 1 m de cable dentro de la cámara, la disipación puede ser cero.",
+  "governance.verificar.3.ref": "DKD-R 5-8 (secuencias)",
   "governance.verificar.3.item":
-    "Las incertidumbres estándar de entrada son valores representativos provisionales (defínalas a partir de los certificados del higrómetro de espejo enfriado / termómetro / resolución del equipo).",
-  "governance.verificar.4.ref": "EA-4/02 M:2022 Anexo E",
+    "Histéresis: introduzca la diferencia entre las indicaciones descendente y ascendente cuando la secuencia la examina; con la media de las dos direcciones como indicación, la mitad de esa diferencia entra como semiamplitud rectangular. En las secuencias sin retorno, introduzca 0 y declare la secuencia en el certificado.",
+  "governance.verificar.4.ref": "Hardy (1998)",
   "governance.verificar.4.item":
-    "k = 2 está decidido (todas las entradas de tipo B ⇒ ν_eff = ∞ ⇒ la Tabla E.1 da 2.00), no supuesto. Si en algún momento entra un término de tipo A con pocas observaciones (p. ej. una columna de lecturas repetidas), elimine el coverageFactor fijo para que el motor derive k por t de Student (ν_eff).",
+    "Dominio: la ecuación sobre agua vale para puntos de rocío por encima de 0 °C. Por debajo de 0 °C el espejo puede formar hielo; el método no cubre el punto de escarcha.",
   "governance.verificar.5.item":
-    "Supuesto t_d ≈ t_agua; sin término de gradiente de temperatura entre el sensor y la referencia.",
-  "governance.verificar.6.item":
-    "Resolución e inestabilidad a corto plazo de la lectura del equipo.",
-  "governance.verificar.7.item":
-    "Incertidumbre estándar del termómetro de referencia.",
-  "governance.verificar.8.item":
-    "Incertidumbre estándar del higrómetro de espejo enfriado de referencia.",
-  "governance.verificar.9.item":
     "El campo procedureCode usa un guion (—) como marcador de posición; defina el código del procedimiento del laboratorio en el contenido del certificado.",
-  "governance.omitted.0.appliesWhen": "temperatura por debajo de 0 °C",
-  "governance.omitted.0.ref": "WMO No. 8 Anexo 4.B",
+  "governance.omitted.0.appliesWhen": "punto de rocío por debajo de 0 °C",
+  "governance.omitted.0.ref": "Hardy (1998) (sobre hielo)",
   "governance.omitted.0.component":
-    "Coeficientes de Magnus sobre hielo (conjunto de coeficientes distinto)",
+    "Presión de vapor sobre hielo y distinción entre rocío y escarcha en el espejo",
   "governance.omitted.1.appliesWhen":
-    "gradiente térmico relevante entre el sensor y la referencia",
-  "governance.omitted.1.ref": "WMO No. 8 Anexo 4.B",
+    "calibración fuera de cámara climática con termómetro e higrómetro de punto de rocío",
+  "governance.omitted.1.ref": "DKD-R 5-8 (generador de humedad)",
   "governance.omitted.1.component":
-    "Término de gradiente de temperatura (supuesto t_d ≈ t_agua)",
+    "Referencia por generador de dos presiones o de flujos mezclados, o por patrones de trabajo de HR, con los términos propios de cada uno (Apéndice A, segundo y tercer ejemplos)",
+  "governance.omitted.2.appliesWhen":
+    "presiones distintas en el espejo y en la cámara más allá de la pérdida de presión corregida",
+  "governance.omitted.2.ref": "DKD-R 5-8 (presión absoluta)",
+  "governance.omitted.2.component":
+    "Presión absoluta en los factores de mejora, que la guía desprecia por sus sensibilidades muy pequeñas",
+  "governance.omitted.3.appliesWhen":
+    "instrumento leído por su salida analógica",
+  "governance.omitted.3.ref": "DKD-R 5-8 (señales analógicas)",
+  "governance.omitted.3.component":
+    "Multímetro y escala de un instrumento con salida analógica (4 mA a 20 mA, 0 V a 10 V)",
   "governance.workedExample.source":
-    "Recalculado de forma independiente: packages/method-templates/reference/independent-reference.py (fracciones exactas y mpmath, sin código del producto) a partir de las fórmulas y las entradas del ejemplo; la prueba verifica con él cada número declarado",
+    "DKD-R 5-8 (10/2019), Apéndice A, calibración en cámara climática a 80 %rh y 20 °C, Tablas 4 a 7; los dígitos que imprime la guía (temperatura, punto de rocío, HR de referencia, sus incertidumbres, el error, u y U) se comprueban con la referencia independiente packages/method-templates/reference/independent-reference.py",
 };

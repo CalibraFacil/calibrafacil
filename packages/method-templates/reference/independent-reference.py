@@ -267,41 +267,90 @@ def gum(model, estimates, uncertainties, degrees):
     return model(**estimates), sqrt(variance), nu_eff
 
 
-def magnus(t):
-    return mpf("6.112") * exp(mpf("17.62") * t / (mpf("243.12") + t))
+HARDY_WATER = [mpf("-2836.5744"), mpf("-6028.076559"), mpf("19.54263612"), mpf("-0.02737830188"), mpf("0.000016261698"), mpf("0.00000000070229056"), mpf("-0.00000000000018680009")]
 
 
-def humidity(row):
-    t = mpf(F(row["temperatura"]).numerator) / F(row["temperatura"]).denominator
-    td = to_mp(F(row["ponto_orvalho"]))
+def log_saturation_pressure(t):
+    kelvin = t + mpf("273.15")
+    return sum(g * kelvin ** (i - 2) for i, g in enumerate(HARDY_WATER)) + mpf("2.7150305") * mp.log(kelvin)
 
-    def model(leitura_ur, temperatura, ponto_orvalho, c_aprox):
-        return leitura_ur - c_aprox * 100 * magnus(ponto_orvalho) / magnus(temperatura)
 
-    estimates = {
-        "leitura_ur": to_mp(F(row["leitura_ur"])),
-        "temperatura": t,
-        "ponto_orvalho": td,
-        "c_aprox": mpf(1),
+def relative_humidity(dew_point, gas):
+    return 100 * exp(log_saturation_pressure(dew_point) - log_saturation_pressure(gas))
+
+
+def humidity(inputs, p):
+    row = inputs["pontos_umidade"][0]
+    m = lambda value: to_mp(F(value))
+    rect = lambda half: m(half) / sqrt(3)
+    n_t, n_d, n_u = int(row["n_temperatura"]), int(row["n_orvalho"]), int(row["n_ur"])
+    base = {
+        "T_i": (m(row["temperatura"]), m(row["s_temperatura"]) / sqrt(n_t), n_t - 1),
+        "dT_cal": (m(row["correcao_termometro"]), m(row["incerteza_termometro"]) / m(row["k_termometro"]), None),
+        "dT_res": (mpf(0), rect(F(inputs["resolucao_termometro"]) / 2), None),
+        "dT_int": (mpf(0), rect(inputs["interpolacao_termometro"]), None),
+        "dT_dri": (mpf(0), rect(inputs["deriva_termometro"]), None),
+        "dT_con": (mpf(0), rect(inputs["conexao_termometro"]), None),
+        "dT_thv": (mpf(0), rect(inputs["termoeletrica_termometro"]), None),
+        "dT_htd": (mpf(0), rect(inputs["dissipacao_termometro"]), None),
+        "dT_sht": (mpf(0), rect(inputs["autoaquecimento_termometro"]), None),
+        "dT_hys": (mpf(0), rect(inputs["histerese_termometro"]), None),
+        "dT_inho": (mpf(0), rect(row["inomogeneidade_t"]), None),
+        "dT_rad": (mpf(0), rect(row["radiacao"]), None),
+        "dT_insta": (mpf(0), rect(row["instabilidade_t"]), None),
+        "Td_i": (m(row["ponto_orvalho"]), m(row["s_orvalho"]) / sqrt(n_d), n_d - 1),
+        "dTd_cal": (m(row["correcao_espelho"]), m(row["incerteza_espelho"]) / m(row["k_espelho"]), None),
+        "dTd_res": (mpf(0), rect(F(inputs["resolucao_espelho"]) / 2), None),
+        "dTd_int": (mpf(0), rect(inputs["interpolacao_espelho"]), None),
+        "dTd_dri": (mpf(0), rect(inputs["deriva_espelho"]), None),
+        "dTd_rep": (mpf(0), rect(inputs["repetibilidade_espelho"]), None),
+        "dT_amb": (mpf(0), rect(inputs["faixa_ambiente_espelho"]), None),
+        "dp_linha": (m(inputs["perda_pressao"]), rect(inputs["incerteza_perda_pressao"]), None),
+        "dTd_inho": (mpf(0), rect(row["inomogeneidade_td"]), None),
+        "dTd_inst": (mpf(0), rect(row["instabilidade_td"]), None),
+        "dU_formula": (mpf(0), rect(inputs["aproximacao_formula"]), None),
+        "U_i": (m(row["leitura_ur"]), m(row["s_ur"]) / sqrt(n_u), n_u - 1),
+        "dU_res": (mpf(0), rect(F(inputs["resolucao_ur"]) / 2), None),
+        "dU_hys": (mpf(0), rect(abs(F(row["histerese_ur"])) / 2), None),
+        "dT_htd_x": (mpf(0), rect(inputs["dissipacao_item"]), None),
+        "dT_sht_x": (mpf(0), rect(inputs["autoaquecimento_item"]), None),
     }
-    uncertainties = {
-        "leitura_ur": mpf("0.2"),
-        "temperatura": mpf("0.1"),
-        "ponto_orvalho": mpf("0.2"),
-        "c_aprox": mpf("0.00597") / sqrt(3),
-    }
-    value, u_c, nu = gum(model, estimates, uncertainties, {})
-    k = mpf(2)
-    return {
-        "es_t": magnus(t),
-        "es_td": magnus(td),
-        "ur_referencia": 100 * magnus(td) / magnus(t),
-        "erro_ur.estimate": value,
-        "erro_ur.standardUncertainty": u_c,
-        "erro_ur.effectiveDegreesOfFreedom": nu,
-        "erro_ur.coverageFactor": k,
-        "erro_ur.expandedUncertainty": k * u_c,
-    }
+    c_amb = m(inputs["coef_ambiente_espelho"])
+    c_p = m(inputs["sensibilidade_pressao"])
+    gas_terms = ["T_i", "dT_cal", "dT_res", "dT_int", "dT_dri", "dT_con", "dT_thv", "dT_htd", "dT_sht", "dT_hys", "dT_inho", "dT_rad", "dT_insta"]
+
+    def gas(q):
+        return sum(q[name] for name in gas_terms)
+
+    def dew(q):
+        return q["Td_i"] + q["dTd_cal"] + q["dTd_res"] + q["dTd_int"] + q["dTd_dri"] + q["dTd_rep"] + c_amb * q["dT_amb"] + c_p * q["dp_linha"] + q["dTd_inho"] + q["dTd_inst"]
+
+    def reference(q):
+        return relative_humidity(dew(q), gas(q)) + q["dU_formula"]
+
+    def error(q):
+        return q["U_i"] + q["dU_res"] + q["dU_hys"] - (relative_humidity(dew(q), gas(q) + q["dT_htd_x"] + q["dT_sht_x"]) + q["dU_formula"])
+
+    estimates = {name: value for name, (value, _, _) in base.items()}
+    uncertainties = {name: u for name, (_, u, _) in base.items()}
+    degrees = {name: nu for name, (_, _, nu) in base.items() if nu is not None}
+    figures = {}
+    for key, function in (("temperatura_gas", gas), ("ponto_orvalho_camara", dew), ("ur_camara", reference), ("erro_ur", error)):
+        value, u_c, nu = gum(lambda **q: function(q), estimates, uncertainties, degrees)
+        k = model_coverage_factor(p, nu, "truncated")
+        figures[f"{key}.estimate"] = value
+        figures[f"{key}.standardUncertainty"] = u_c
+        figures[f"{key}.effectiveDegreesOfFreedom"] = nu
+        figures[f"{key}.coverageFactor"] = k
+        figures[f"{key}.expandedUncertainty"] = k * u_c
+    t_corrected = m(row["temperatura"]) + m(row["correcao_termometro"])
+    td_corrected = m(row["ponto_orvalho"]) + m(row["correcao_espelho"]) + c_p * m(inputs["perda_pressao"])
+    figures["ur_referencia"] = relative_humidity(td_corrected, t_corrected)
+    delta = mpf(10) ** -20
+    figures["ur_camara.sensitivity.T_S"] = (relative_humidity(td_corrected, t_corrected + delta) - relative_humidity(td_corrected, t_corrected - delta)) / (2 * delta)
+    figures["ur_camara.sensitivity.Td_S"] = (relative_humidity(td_corrected + delta, t_corrected) - relative_humidity(td_corrected - delta, t_corrected)) / (2 * delta)
+    figures["erro_ur.budget.dT_sht_x"] = abs(figures["ur_camara.sensitivity.T_S"]) * uncertainties["dT_sht_x"]
+    return figures
 
 
 def tanaka(t):
@@ -356,6 +405,11 @@ def volume(row, p):
     }
 
 
+HUMIDITY_ROW = {"ur_nominal": "80", "temperatura": "19.95", "s_temperatura": "0.07745966692414833770358530799564800", "n_temperatura": "60", "correcao_termometro": "-0.01", "incerteza_termometro": "0.02", "k_termometro": "2", "ponto_orvalho": "16.19", "s_orvalho": "0.07745966692414833770358530799564800", "n_orvalho": "60", "correcao_espelho": "-0.02", "incerteza_espelho": "0.05", "k_espelho": "2", "inomogeneidade_t": "0.2", "instabilidade_t": "0.1", "radiacao": "0.05", "inomogeneidade_td": "0.05", "instabilidade_td": "0.1", "leitura_ur": "79.9", "s_ur": "0.3098386676965933508143412319825920", "n_ur": "60", "histerese_ur": "0"}
+
+HUMIDITY_SCALARS = {"resolucao_termometro": "0.01", "interpolacao_termometro": "0.02", "deriva_termometro": "0.01", "conexao_termometro": "0.001", "termoeletrica_termometro": "0.001", "dissipacao_termometro": "0", "autoaquecimento_termometro": "0.03", "histerese_termometro": "0.01", "resolucao_espelho": "0.01", "interpolacao_espelho": "0.02", "deriva_espelho": "0.05", "repetibilidade_espelho": "0.05", "coef_ambiente_espelho": "0.005", "faixa_ambiente_espelho": "5", "perda_pressao": "5", "incerteza_perda_pressao": "1", "sensibilidade_pressao": "0.0156", "resolucao_ur": "0.1", "dissipacao_item": "0", "autoaquecimento_item": "0.1", "aproximacao_formula": "0.1"}
+
+
 SCENARIOS = {
     "force-indication": {
         "whole": True,
@@ -399,10 +453,17 @@ SCENARIOS = {
         },
     },
     "humidity-magnus": {
-        "table": "pontos_umidade",
-        "compute": humidity,
+        "whole": True,
+        "compute": lambda inputs: humidity(inputs, "0.9545"),
         "scenarios": {
-            "ponto_23C_orvalho12C": {"temperatura": "23", "ponto_orvalho": "12", "leitura_ur": "50.5"},
+            "camara_80ur_dkd_r_5_8": {
+                "pontos_umidade": [HUMIDITY_ROW],
+                **HUMIDITY_SCALARS,
+            },
+            "camara_80ur_tres_leituras": {
+                "pontos_umidade": [{**HUMIDITY_ROW, "s_ur": "1.2", "n_ur": "3"}],
+                **HUMIDITY_SCALARS,
+            },
         },
     },
     "weighing-instrument": {

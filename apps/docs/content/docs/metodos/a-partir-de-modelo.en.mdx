@@ -18,22 +18,24 @@ page has three steps: **Template**, **Context** and **Confirmation**.
 Only templates whose metrology context is complete appear in the catalogue. There are six
 today:
 
-| Template (name in English)                                                         | Quantity            | How it calculates  | Sources cited                                                       | Example                                          |
-| :--------------------------------------------------------------------------------- | :------------------ | :----------------- | :------------------------------------------------------------------ | :----------------------------------------------- |
-| Calibration of a non-automatic weighing instrument (NAWI) by error of indication   | **Mass**            | GUM model (engine) | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14                     | Reproduces the guide (cg-18, Appendix H1, 100 g) |
-| Calibration of a force-measuring instrument in industrial use by direct comparison | **Force**           | GUM model (engine) | EURAMET cg-4 v3.0, EA-4/02 M:2022                                   | Reproduces the guide (cg-4, Annex B, 2 kN)       |
-| Multimeter calibration (DC voltage) by error of indication                         | **Voltage (DC)**    | GUM model (engine) | EURAMET cg-15 v3.0, EA-4/02 M:2022 (Supplement 2, S9)               | Recomputed independently                         |
-| Tachometer calibration by error of indication                                      | **Frequency / RPM** | GUM model (engine) | EA-4/02 M:2022 (there is no EURAMET guide for the field)            | Recomputed independently                         |
-| Gravimetric volume calibration (glassware)                                         | **Volume**          | GUM model (engine) | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022                   | Recomputed independently                         |
-| Thermohygrometer calibration (RH) by error of indication                           | **Humidity**        | GUM model (engine) | WMO No. 8 (Annex 4.B), Alduchov and Eskridge (1996), EA-4/02 M:2022 | Recomputed independently                         |
+| Template (name in English)                                                         | Quantity            | How it calculates  | Sources cited                                               | Example                                                       |
+| :--------------------------------------------------------------------------------- | :------------------ | :----------------- | :---------------------------------------------------------- | :------------------------------------------------------------ |
+| Calibration of a non-automatic weighing instrument (NAWI) by error of indication   | **Mass**            | GUM model (engine) | EURAMET cg-18 v4.0, EA-4/02 M:2022, UKAS LAB 14             | Reproduces the guide (cg-18, Appendix H1, 100 g)              |
+| Calibration of a force-measuring instrument in industrial use by direct comparison | **Force**           | GUM model (engine) | EURAMET cg-4 v3.0, EA-4/02 M:2022                           | Reproduces the guide (cg-4, Annex B, 2 kN)                    |
+| Multimeter calibration (DC voltage) by error of indication                         | **Voltage (DC)**    | GUM model (engine) | EURAMET cg-15 v3.0, EA-4/02 M:2022 (Supplement 2, S9)       | Recomputed independently                                      |
+| Tachometer calibration by error of indication                                      | **Frequency / RPM** | GUM model (engine) | EA-4/02 M:2022 (there is no EURAMET guide for the field)    | Recomputed independently                                      |
+| Gravimetric volume calibration (glassware)                                         | **Volume**          | GUM model (engine) | EURAMET cg-19 v4.1, ISO 4787:2010, EA-4/02 M:2022           | Recomputed independently                                      |
+| Calibration of a hygrometer (RH) by comparison in a climatic chamber               | **Humidity**        | GUM model (engine) | DKD-R 5-8:2019, DOQ-CGCRE-009, Hardy (1998), EA-4/02 M:2022 | Reproduces the guide (DKD-R 5-8, Appendix A, chamber at 80 %) |
 
-The coverage factor also follows each template's guide. In the mass, force, tachometer and
-multimeter templates, $k$ comes from the effective degrees of freedom (Welch-Satterthwaite) and
-Student's t distribution at 95.45 %, because repeatability rests on few readings (EA-4/02 §5.3 and
-Appendix E); for the multimeter it is also what EURAMET cg-15 v3.0 recommends (§5.2.3.4, Note).
-The humidity template uses $k = 2$ because every input is
-Type B ($\nu_{\text{eff}} = \infty$). The volume template propagates through its GUM model at
-95 %.
+The coverage factor also follows each template's guide. In the mass, force, tachometer,
+multimeter and humidity templates, $k$ comes from the effective degrees of freedom
+(Welch-Satterthwaite) and Student's t distribution at 95.45 %, because repeatability may rest on few
+readings (EA-4/02 §5.3 and Appendix E); for the multimeter it is also what EURAMET cg-15 v3.0
+recommends (§5.2.3.4, Note). For humidity, with the 60 readings of the DKD-R 5-8 example, $k$ is
+2.00, the guide's factor; with few readings it grows. The force template is the industrial case of
+EURAMET cg-4 (calibration against a reference force, Annex B), not the ISO 376 classification. The
+humidity template chains four linked models (gas temperature, dew point, reference RH and error),
+as the guide's four steps. The volume template propagates through its GUM model at 95 %.
 
 Each catalogue card shows the name, the quantity, the measurement model (for example
 `E = indication − m_ref`), the **Sources**, how many items there are **to verify** and how many

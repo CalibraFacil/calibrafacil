@@ -90,6 +90,18 @@ Template version 2 → 3; scenario `ponto_23C_orvalho12C`.
 
 The fixed k = 2 declares the probability it gives, 0.9545 (ILAC-P14:09/2020 5.2; NIT-DICLA-021 A.6.1.1); the numbers do not move beyond the last binary64 digit of the old engine. Commits: 8a2717e58.
 
+Template version 3 → 4, engine 1.2.0; scenario `ponto_23C_orvalho12C` → `camara_80ur_dkd_r_5_8`.
+
+| Figure | Version 3 (`ponto_23C_orvalho12C`) | Version 4 (`camara_80ur_dkd_r_5_8`) |
+| :----- | ---------------------------------: | ----------------------------------: |
+| value  |                           0.545639 |                            0.616198 |
+| u_c    |                            0.77029 |                            0.839458 |
+| nu_eff |                                  ∞ |                         1.96230e+06 |
+| k      |                                  2 |                                   2 |
+| U      |                            1.54058 |                             1.67892 |
+
+The method is the calibration of a hygrometer by comparison in a climatic chamber of DKD-R 5-8 (10/2019), Appendix A, in four linked models (gas temperature, dew point, reference RH, error of indication), with the saturation vapour pressure over water of Hardy (1998, ITS-90 coefficients) in place of the Magnus formula. The example is the guideline's chamber at 80 % and 20 °C, reproduced to the printed digits (T 19.940 °C, u 0.135 K; T_d 16.248 °C, u 0.084 K; reference RH 79.28 %, u 0.79 %; E 0.6 %, u 0.84 %, U 1.7 %). The readings enter with their number, so k is Student's t at the truncated ν_eff (2.0000037 here) instead of a fixed 2; with three readings of the instrument (the second scenario) it is 2.23.
+
 ## weighing-instrument
 
 Template version 3 → 6; scenario `ponto_100g_h1`.

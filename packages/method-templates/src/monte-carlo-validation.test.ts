@@ -142,7 +142,6 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
 
   it.each([
     ["volume-glassware", 2],
-    ["humidity-magnus", 2],
     ["weighing-instrument", 1],
   ] as const)(
     "%s: the GUM interval falls short of the Monte Carlo one at an endpoint beyond δ and the run's error; with no doubt in the diagnostics that is recorded, and a doubted method would be refused",
@@ -164,6 +163,32 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
     },
     120_000,
   );
+
+  it("humidity (DKD-R 5-8 climatic chamber): the GUM interval is the wider one for each of the four linked models, and with three readings of the instrument its repeatability has no standard deviation, so the comparison cannot be made", () => {
+    const result = validate(templateDraft("humidity-magnus"));
+    expect(result.doubts).toEqual([]);
+    expect(result.assessments).toHaveLength(8);
+    const [guide, threeReadings] = [
+      result.assessments.slice(0, 4),
+      result.assessments.slice(4),
+    ];
+    for (const assessment of guide) {
+      expect(assessment.outcome).toBe("conservative");
+    }
+    expect(threeReadings.slice(0, 3).map((item) => item.outcome)).toEqual([
+      "conservative",
+      "conservative",
+      "conservative",
+    ]);
+    expect(threeReadings[3]).toMatchObject({
+      outcome: "notComparable",
+      reason: "noStandardDeviation",
+      quantities: ["U_i"],
+    });
+    expect(result.record.verdict).toBe("notComparable");
+    expect(result.undoubtedApproval).toBeNull();
+    expect(result.doubtedApproval).toBeNull();
+  }, 120_000);
 
   it("volume (EURAMET cg-19 Example 1): both endpoints short, by about 0.00125 mL against δ = 0.0005 mL", () => {
     const [first] = validate(templateDraft("volume-glassware")).assessments;

@@ -23,7 +23,7 @@ function lastEntry(key: string): Record<string, unknown> | null {
 
 describe("the numerical change record of the templates (src/change-record.json)", () => {
   it.each(Object.entries(TEMPLATE_REGISTRY))(
-    "%s: the figures of its own example are the last ones recorded, so a change to them needs an entry",
+    "%s: the figures of its own example (its primary result) are the last ones recorded, so a change to them needs an entry",
     (key, template) => {
       const compiled = compileMethodDraft(
         {
@@ -33,7 +33,13 @@ describe("the numerical change record of the templates (src/change-record.json)"
         { engine },
       );
       if (!compiled.ok) throw new Error(`${key} does not compile`);
-      const [model] = compiled.previewResults[0]?.measurementModelResults ?? [];
+      const primary = compiled.method.measurementModels.find(
+        (candidate) => candidate.reporting?.role === "primary_result",
+      );
+      const results = compiled.previewResults[0]?.measurementModelResults ?? [];
+      const model =
+        results.find((candidate) => candidate.key === primary?.key) ??
+        results[0];
       const [row] = Array.isArray(model?.result)
         ? model.result
         : model

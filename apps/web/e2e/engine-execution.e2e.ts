@@ -262,7 +262,7 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
   }) => {
     const template = TEMPLATE_REGISTRY['humidity-magnus']
     const [scenario] = template.previewScenarios
-    const rows = scenario?.inputs.pontos_umidade
+    const { pontos_umidade: rows, ...scalars } = scenario?.inputs ?? {}
     const row = Array.isArray(rows) ? rows[0] : undefined
     if (!row || typeof row !== 'object') throw new Error('no scenario row')
     const stored = Object.fromEntries(
@@ -279,7 +279,12 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
         formulas: template.productDefinition.formulas,
         measurementModels: template.productDefinition.measurementModels,
       },
-      data: { pontos_umidade: [stored] },
+      data: {
+        ...Object.fromEntries(
+          Object.entries(scalars).map(([key, value]) => [key, String(value)]),
+        ),
+        pontos_umidade: [stored],
+      },
     })
 
     const { violations } = await openExecution(page, job)
@@ -288,34 +293,34 @@ test.describe('the execution screen on the 1.0 engine, under the production CSP'
     })
     await expect(reading).toBeVisible()
     await reading.click()
-    await reading.fill('50,5')
+    await reading.fill('79,9')
     await reading.press('Tab')
 
     await expect(
       page.getByText('Aguardando as leituras deste ponto.'),
     ).toHaveCount(0)
-    await expect(page.getByText('ν_eff = ∞').first()).toBeVisible()
+    await expect(page.getByText('ν_eff = >100').first()).toBeVisible()
 
     await page.getByRole('button', { name: /^Resultados/ }).click()
     const value = page
       .locator('div')
       .filter({ hasText: /^Erro de indicação de UR \(E\)-?\d/ })
       .first()
-    await expect(value).toContainText('0,545639')
+    await expect(value).toContainText('0,616198')
     const expanded = page
       .locator('div')
       .filter({
         hasText: /^Erro de indicação de UR \(E\) · incerteza expandida/,
       })
       .first()
-    await expect(expanded).toContainText('1,54058')
+    await expect(expanded).toContainText('1,67891')
     const factor = page
       .locator('div')
       .filter({
         hasText: /^Erro de indicação de UR \(E\) · fator de abrangência/,
       })
       .first()
-    await expect(factor).toContainText('2')
+    await expect(factor).toContainText('2,00')
     expect(violations).toEqual([])
   })
 
