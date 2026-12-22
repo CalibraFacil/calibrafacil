@@ -112,6 +112,23 @@
           "U": "10.67274266478508258632370134015253"
         },
         "change": "The example's three readings were built backwards from the mean error and the repeatability EURAMET cg-4 v3.0 Annex B prints at 2 kN (mean + w, mean + w, mean − 2w: 2009.28, 2009.28 and 2007.84 N), which returned the printed 0.44 % and 0.024 % by construction. They are now the readings the guide's own three series errors give at that force, 0.43 %, 0.41 % and 0.49 % of 2000 N: 2008.6, 2008.2 and 2009.8 N. The mean error is 8.8667 N, 0.443 % where the guide prints 0.44 % (the mean of its printed series, rounded); the repeatability 0.4807 N, 0.0240 %, as printed; w_c 0.2668 % and W 0.534 % (k = 2) as printed. The method's figures: E 8.8667 N (was 8.8 N), u_c 5.33615 N (was 5.33608 N), ν_eff 30360 (was 30546), k 2.000085 and U 10.6727 N (was 10.6726 N); the independent reference gives the same to every digit."
+      },
+      {
+        "templateVersion": 8,
+        "scenario": "ponto_2kN_cg4_anexo_b",
+        "engine": "1.4.0",
+        "commits": [
+          "chore(math-engine)!: engine 1.4.0, contract 1.4, the module rebuilt and pinned",
+          "fix(math-engine)!: model.estimate's maximumWork is every trial at its bound"
+        ],
+        "figures": {
+          "value": "8.866666666666666666666666666666667",
+          "u_c": "5.3361450921469933775577740035895",
+          "nu_eff": "30359.79701368343195266272189349112",
+          "k": "2.000084795387547038394460596760472",
+          "U": "10.67274266478508258632370134015253"
+        },
+        "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
       }
     ],
     "frequency-indication": [
@@ -209,6 +226,23 @@
           "U": "1.932173430580914698012726541866933"
         },
         "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "ponto_1500rpm",
+        "engine": "1.4.0",
+        "commits": [
+          "chore(math-engine)!: engine 1.4.0, contract 1.4, the module rebuilt and pinned",
+          "fix(math-engine)!: model.estimate's maximumWork is every trial at its bound"
+        ],
+        "figures": {
+          "value": "2",
+          "u_c": "0.8164965809277260327324280249019638",
+          "nu_eff": "8",
+          "k": "2.366419499743067783254442152733751",
+          "U": "1.932173430580914698012726541866933"
+        },
+        "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
       }
     ],
     "electrical-indication": [
@@ -290,6 +324,23 @@
           "U": "0.005172065215717188433793078286090106"
         },
         "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "ponto_10V",
+        "engine": "1.4.0",
+        "commits": [
+          "chore(math-engine)!: engine 1.4.0, contract 1.4, the module rebuilt and pinned",
+          "fix(math-engine)!: model.estimate's maximumWork is every trial at its bound"
+        ],
+        "figures": {
+          "value": "0.002",
+          "u_c": "0.002581988897471611256786176933188266",
+          "nu_eff": "800",
+          "k": "2.003132244597134190701250041659278",
+          "U": "0.005172065215717188433793078286090106"
+        },
+        "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
       }
     ],
     "volume-glassware": [
@@ -386,6 +437,23 @@
           "U": "0.01830878946021274309491786605800811"
         },
         "change": "The template is rebuilt on what EURAMET cg-19 v4.1 does: the result is the mean of the n fills, with u(δV_rep) = s(V₀)/√n from the fills' own volumes and ν = n − 1 (6.3.9, equation 15); the balance, thermometer, meniscus (6.3.7.1, 7.1.1.7), air and weight densities and expansion coefficient are inputs of the calibration, not the 1000 mL example's constants. Each fill used to be its own result with u_rep = s/√10 and the flask's meniscus. The example moves from the 1000 mL flask (now a test with the guide's data, its s(V₀) of ten fills declared as a pooled repeatability: u 0.017 mL, ν 19, U 0.036 mL) to a 10 mL pipette with three fills, recomputed independently: V₀ 10.0000 mL, u_c 0.00404 mL, ν_eff 2.07, k 4.53, U 0.018 mL, where the old template printed U 0.036 mL for each fill."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "pipeta_10mL_tres_enchimentos",
+        "engine": "1.4.0",
+        "commits": [
+          "chore(math-engine)!: engine 1.4.0, contract 1.4, the module rebuilt and pinned",
+          "fix(math-engine)!: model.estimate's maximumWork is every trial at its bound"
+        ],
+        "figures": {
+          "value": "10.00000148525736077421238069536939",
+          "u_c": "0.004044755141524384214699732936493929",
+          "nu_eff": "2.072229121932539172342132348536474",
+          "k": "4.526550760081991160832494975507102",
+          "U": "0.01830878946021274309491786605800811"
+        },
+        "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
       }
     ],
     "humidity-magnus": [
@@ -482,6 +550,23 @@
           "U": "1.678918726064180190270141291738488"
         },
         "change": "Below a 0 °C dew point the mirror may carry dew or frost (DKD-R 5-8:2019 5.3.3: between −36 °C and 0 °C either can form, the corresponding equation must be used, and the distinction ensured). The method said it did not apply there and computed over water anyway. The operator now states the layer; the numerator of the reference humidity is Hardy's (1998) saturation vapour pressure over water (equation 2) or over ice (equation 3) accordingly, the humidity always relative to saturation over water (DKD-R 5-8 equation 5), and a point below 0 °C without the statement is refused with a sentence. At 20 °C and a frost point of −3.54 °C the reference humidity is 19.513 %rh over ice against 20.198 %rh over water. The dew branch is the same expression as before, and no figure of the example moves."
+      },
+      {
+        "templateVersion": 5,
+        "scenario": "camara_80ur_dkd_r_5_8",
+        "engine": "1.4.0",
+        "commits": [
+          "chore(math-engine)!: engine 1.4.0, contract 1.4, the module rebuilt and pinned",
+          "fix(math-engine)!: model.estimate's maximumWork is every trial at its bound"
+        ],
+        "figures": {
+          "value": "0.61619827620631910108429853227786",
+          "u_c": "0.8394578025143125355558834709992533",
+          "nu_eff": "1962302.815534223147993099550390543",
+          "k": "2.000003717918334633557159642251504",
+          "U": "1.678918726064180190270141291738488"
+        },
+        "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
       }
     ],
     "weighing-instrument": [
@@ -645,6 +730,23 @@
           "U": "0.001800422711667145262316259841253149"
         },
         "change": "The template's buoyancy note says that this template takes buoyancy as a normal standard uncertainty (k following Student, about 2.00), while the mass-balance method takes it as rectangular (EURAMET cg-18 v4.0 7.1.2-5d), where k may be 1.65 and U about 17 % smaller for the same budget (cg-18 B3 and B4 permit both). No figure moves."
+      },
+      {
+        "templateVersion": 12,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.4.0",
+        "commits": [
+          "chore(math-engine)!: engine 1.4.0, contract 1.4, the module rebuilt and pinned",
+          "fix(math-engine)!: model.estimate's maximumWork is every trial at its bound"
+        ],
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001378357415342716837695513886242",
+          "nu_eff": "15538.5093814291835264862593809336",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800422711667145262316259841253149"
+        },
+        "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
       }
     ]
   }

@@ -149,7 +149,7 @@ describe("execution fingerprints", () => {
     expect(execution.inputFingerprint).toBe(
       fingerprintJson(
         {
-          contract: "1.3",
+          contract: "1.4",
           methodFingerprint: method.methodFingerprint,
           calls: [call.inputFingerprint],
         },
