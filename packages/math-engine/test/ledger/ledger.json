@@ -22,8 +22,28 @@
   },
   {
    "id": "gum",
-   "title": "JCGM 100:2008 (GUM), Annex H.2",
-   "citation": "JCGM 100:2008, H.2 Simultaneous resistance and reactance measurement, Tables H.2 and H.3, pp. 86-87"
+   "title": "JCGM 100:2008 (GUM), Annex H.2 and H.3",
+   "citation": "JCGM 100:2008, H.2 Simultaneous resistance and reactance measurement, Tables H.2 and H.3, pp. 86-87; H.3 Calibration of a thermometer, Table H.6 and H.3.3 to H.3.4, pp. 89-92"
+  },
+  {
+   "id": "strdlinear",
+   "title": "NIST Statistical Reference Datasets, linear regression",
+   "citation": "NIST StRD, https://www.itl.nist.gov/div898/strd/lls/ (Norris, Pontius, NoInt1, NoInt2, Filip, Longley, Wampler1 to 5; certified values computed with 500-digit arithmetic, given to 15 significant digits)"
+  },
+  {
+   "id": "quam",
+   "title": "Eurachem/CITAC Guide CG 4, Quantifying Uncertainty in Analytical Measurement, third edition (QUAM:2012.P1), Appendix A",
+   "citation": "QUAM:2012.P1, Example A1, Preparation of a calibration standard, Table A1.1, p. 35"
+  },
+  {
+   "id": "tn1900",
+   "title": "NIST Technical Note 1900, Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results (Possolo, 2015)",
+   "citation": "NIST TN 1900, Example E4 Pitot tube, pp. 32-33"
+  },
+  {
+   "id": "emue",
+   "title": "EMPIR 17NRM05, Good practice in evaluating measurement uncertainty: Compendium of examples (van der Veen and Cox, eds., 2021)",
+   "citation": "EMUE Compendium, 3.5 Simple additive model: calculation of the molar mass of phenol, pp. 12-14"
   }
  ],
  "examples": [
@@ -9898,6 +9918,3056 @@
      "printed": "0.993",
      "compare": "rounded",
      "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "gum-h3",
+   "source": "gum",
+   "where": "H.3.3 and H.3.4, Table H.6, pp. 90-92",
+   "title": "Calibration of a thermometer: a straight line fitted by least squares, t0 = 20 °C, and the predicted correction at 30 °C",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 1,
+       "center": "20"
+      },
+      "points": [
+       {
+        "x": "21.521",
+        "y": "-0.171"
+       },
+       {
+        "x": "22.012",
+        "y": "-0.169"
+       },
+       {
+        "x": "22.512",
+        "y": "-0.166"
+       },
+       {
+        "x": "23.003",
+        "y": "-0.159"
+       },
+       {
+        "x": "23.507",
+        "y": "-0.164"
+       },
+       {
+        "x": "23.999",
+        "y": "-0.165"
+       },
+       {
+        "x": "24.513",
+        "y": "-0.156"
+       },
+       {
+        "x": "25.002",
+        "y": "-0.157"
+       },
+       {
+        "x": "25.503",
+        "y": "-0.159"
+       },
+       {
+        "x": "26.010",
+        "y": "-0.161"
+       },
+       {
+        "x": "26.511",
+        "y": "-0.160"
+       }
+      ],
+      "evaluateAt": [
+       "30",
+       "21.521",
+       "22.012",
+       "22.512",
+       "23.003",
+       "23.507",
+       "23.999",
+       "24.513",
+       "25.002",
+       "25.503",
+       "26.010",
+       "26.511"
+      ],
+      "parameterNames": [
+       "y1",
+       "y2"
+      ],
+      "observationPrefix": "b"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "y1 (°C)",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "-0.1712",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(y1) (°C)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "0.0029",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "y2",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "0.00218",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(y2)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "0.00067",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "r(y1, y2)",
+     "request": 0,
+     "figure": "correlation[0][1]",
+     "printed": "-0.930",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s (°C)",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "0.0035",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(30 °C) (°C)",
+     "request": 0,
+     "figure": "predictions[0].value",
+     "printed": "-0.1494",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "u_c[b(30 °C)] (°C)",
+     "request": 0,
+     "figure": "predictions[0].standardUncertainty",
+     "printed": "0.0041",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_1) (°C)",
+     "request": 0,
+     "figure": "predictions[1].value",
+     "printed": "-0.1679",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_2) (°C)",
+     "request": 0,
+     "figure": "predictions[2].value",
+     "printed": "-0.1668",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_3) (°C)",
+     "request": 0,
+     "figure": "predictions[3].value",
+     "printed": "-0.1657",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_4) (°C)",
+     "request": 0,
+     "figure": "predictions[4].value",
+     "printed": "-0.1646",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_5) (°C)",
+     "request": 0,
+     "figure": "predictions[5].value",
+     "printed": "-0.1635",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_6) (°C)",
+     "request": 0,
+     "figure": "predictions[6].value",
+     "printed": "-0.1625",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_7) (°C)",
+     "request": 0,
+     "figure": "predictions[7].value",
+     "printed": "-0.1614",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_8) (°C)",
+     "request": 0,
+     "figure": "predictions[8].value",
+     "printed": "-0.1603",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_9) (°C)",
+     "request": 0,
+     "figure": "predictions[9].value",
+     "printed": "-0.1592",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_10) (°C)",
+     "request": 0,
+     "figure": "predictions[10].value",
+     "printed": "-0.1581",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "b(t_11) (°C)",
+     "request": 0,
+     "figure": "predictions[11].value",
+     "printed": "-0.1570",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Norris",
+   "source": "strdlinear",
+   "where": "Norris.dat, certified values",
+   "title": "Norris: 36 observations, 2 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 1
+      },
+      "points": [
+       {
+        "x": "0.2",
+        "y": "0.1"
+       },
+       {
+        "x": "337.4",
+        "y": "338.8"
+       },
+       {
+        "x": "118.2",
+        "y": "118.1"
+       },
+       {
+        "x": "884.6",
+        "y": "888.0"
+       },
+       {
+        "x": "10.1",
+        "y": "9.2"
+       },
+       {
+        "x": "226.5",
+        "y": "228.1"
+       },
+       {
+        "x": "666.3",
+        "y": "668.5"
+       },
+       {
+        "x": "996.3",
+        "y": "998.5"
+       },
+       {
+        "x": "448.6",
+        "y": "449.1"
+       },
+       {
+        "x": "777.0",
+        "y": "778.9"
+       },
+       {
+        "x": "558.2",
+        "y": "559.2"
+       },
+       {
+        "x": "0.4",
+        "y": "0.3"
+       },
+       {
+        "x": "0.6",
+        "y": "0.1"
+       },
+       {
+        "x": "775.5",
+        "y": "778.1"
+       },
+       {
+        "x": "666.9",
+        "y": "668.8"
+       },
+       {
+        "x": "338.0",
+        "y": "339.3"
+       },
+       {
+        "x": "447.5",
+        "y": "448.9"
+       },
+       {
+        "x": "11.6",
+        "y": "10.8"
+       },
+       {
+        "x": "556.0",
+        "y": "557.7"
+       },
+       {
+        "x": "228.1",
+        "y": "228.3"
+       },
+       {
+        "x": "995.8",
+        "y": "998.0"
+       },
+       {
+        "x": "887.6",
+        "y": "888.8"
+       },
+       {
+        "x": "120.2",
+        "y": "119.6"
+       },
+       {
+        "x": "0.3",
+        "y": "0.3"
+       },
+       {
+        "x": "0.3",
+        "y": "0.6"
+       },
+       {
+        "x": "556.8",
+        "y": "557.6"
+       },
+       {
+        "x": "339.1",
+        "y": "339.3"
+       },
+       {
+        "x": "887.2",
+        "y": "888.0"
+       },
+       {
+        "x": "999.0",
+        "y": "998.5"
+       },
+       {
+        "x": "779.0",
+        "y": "778.9"
+       },
+       {
+        "x": "11.1",
+        "y": "10.2"
+       },
+       {
+        "x": "118.3",
+        "y": "117.6"
+       },
+       {
+        "x": "229.2",
+        "y": "228.9"
+       },
+       {
+        "x": "669.1",
+        "y": "668.4"
+       },
+       {
+        "x": "448.9",
+        "y": "449.2"
+       },
+       {
+        "x": "0.5",
+        "y": "0.2"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "-0.262323073774029",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "0.232818234301152",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "1.00211681802045",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "0.000429796848199937",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "0.884796396144373",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.999993745883712",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Pontius",
+   "source": "strdlinear",
+   "where": "Pontius.dat, certified values",
+   "title": "Pontius: 40 observations, 3 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 2
+      },
+      "points": [
+       {
+        "x": "150000",
+        "y": "0.11019"
+       },
+       {
+        "x": "300000",
+        "y": "0.21956"
+       },
+       {
+        "x": "450000",
+        "y": "0.32949"
+       },
+       {
+        "x": "600000",
+        "y": "0.43899"
+       },
+       {
+        "x": "750000",
+        "y": "0.54803"
+       },
+       {
+        "x": "900000",
+        "y": "0.65694"
+       },
+       {
+        "x": "1050000",
+        "y": "0.76562"
+       },
+       {
+        "x": "1200000",
+        "y": "0.87487"
+       },
+       {
+        "x": "1350000",
+        "y": "0.98292"
+       },
+       {
+        "x": "1500000",
+        "y": "1.09146"
+       },
+       {
+        "x": "1650000",
+        "y": "1.20001"
+       },
+       {
+        "x": "1800000",
+        "y": "1.30822"
+       },
+       {
+        "x": "1950000",
+        "y": "1.41599"
+       },
+       {
+        "x": "2100000",
+        "y": "1.52399"
+       },
+       {
+        "x": "2250000",
+        "y": "1.63194"
+       },
+       {
+        "x": "2400000",
+        "y": "1.73947"
+       },
+       {
+        "x": "2550000",
+        "y": "1.84646"
+       },
+       {
+        "x": "2700000",
+        "y": "1.95392"
+       },
+       {
+        "x": "2850000",
+        "y": "2.06128"
+       },
+       {
+        "x": "3000000",
+        "y": "2.16844"
+       },
+       {
+        "x": "150000",
+        "y": "0.11052"
+       },
+       {
+        "x": "300000",
+        "y": "0.22018"
+       },
+       {
+        "x": "450000",
+        "y": "0.32939"
+       },
+       {
+        "x": "600000",
+        "y": "0.43886"
+       },
+       {
+        "x": "750000",
+        "y": "0.54798"
+       },
+       {
+        "x": "900000",
+        "y": "0.65739"
+       },
+       {
+        "x": "1050000",
+        "y": "0.76596"
+       },
+       {
+        "x": "1200000",
+        "y": "0.87474"
+       },
+       {
+        "x": "1350000",
+        "y": "0.98300"
+       },
+       {
+        "x": "1500000",
+        "y": "1.09150"
+       },
+       {
+        "x": "1650000",
+        "y": "1.20004"
+       },
+       {
+        "x": "1800000",
+        "y": "1.30818"
+       },
+       {
+        "x": "1950000",
+        "y": "1.41613"
+       },
+       {
+        "x": "2100000",
+        "y": "1.52408"
+       },
+       {
+        "x": "2250000",
+        "y": "1.63159"
+       },
+       {
+        "x": "2400000",
+        "y": "1.73965"
+       },
+       {
+        "x": "2550000",
+        "y": "1.84696"
+       },
+       {
+        "x": "2700000",
+        "y": "1.95445"
+       },
+       {
+        "x": "2850000",
+        "y": "2.06177"
+       },
+       {
+        "x": "3000000",
+        "y": "2.16829"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "0.000673565789473684",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "0.000107938612033077",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "0.000000732059160401003",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "0.000000000157817399981659",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "-0.00000000000000316081871345029",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "0.0000000000000000486652849992036",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "0.000205177424076185",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.999999900178537",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-NoInt1",
+   "source": "strdlinear",
+   "where": "NoInt1.dat, certified values",
+   "title": "NoInt1: 11 observations, 1 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 1,
+       "intercept": false
+      },
+      "points": [
+       {
+        "x": "60",
+        "y": "130"
+       },
+       {
+        "x": "61",
+        "y": "131"
+       },
+       {
+        "x": "62",
+        "y": "132"
+       },
+       {
+        "x": "63",
+        "y": "133"
+       },
+       {
+        "x": "64",
+        "y": "134"
+       },
+       {
+        "x": "65",
+        "y": "135"
+       },
+       {
+        "x": "66",
+        "y": "136"
+       },
+       {
+        "x": "67",
+        "y": "137"
+       },
+       {
+        "x": "68",
+        "y": "138"
+       },
+       {
+        "x": "69",
+        "y": "139"
+       },
+       {
+        "x": "70",
+        "y": "140"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "2.07438016528926",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "0.0165289256198347",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "3.56753034006338",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.999365492298663",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-NoInt2",
+   "source": "strdlinear",
+   "where": "NoInt2.dat, certified values",
+   "title": "NoInt2: 3 observations, 1 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 1,
+       "intercept": false
+      },
+      "points": [
+       {
+        "x": "4",
+        "y": "3"
+       },
+       {
+        "x": "5",
+        "y": "4"
+       },
+       {
+        "x": "6",
+        "y": "4"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "0.727272727272727",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "0.0420827318078432",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "0.369274472937998",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.993348115299335",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Filip",
+   "source": "strdlinear",
+   "where": "Filip.dat, certified values",
+   "title": "Filip: 82 observations, 11 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 10
+      },
+      "points": [
+       {
+        "x": "-6.860120914",
+        "y": "0.8116"
+       },
+       {
+        "x": "-4.324130045",
+        "y": "0.9072"
+       },
+       {
+        "x": "-4.358625055",
+        "y": "0.9052"
+       },
+       {
+        "x": "-4.358426747",
+        "y": "0.9039"
+       },
+       {
+        "x": "-6.955852379",
+        "y": "0.8053"
+       },
+       {
+        "x": "-6.661145254",
+        "y": "0.8377"
+       },
+       {
+        "x": "-6.355462942",
+        "y": "0.8667"
+       },
+       {
+        "x": "-6.118102026",
+        "y": "0.8809"
+       },
+       {
+        "x": "-7.115148017",
+        "y": "0.7975"
+       },
+       {
+        "x": "-6.815308569",
+        "y": "0.8162"
+       },
+       {
+        "x": "-6.519993057",
+        "y": "0.8515"
+       },
+       {
+        "x": "-6.204119983",
+        "y": "0.8766"
+       },
+       {
+        "x": "-5.853871964",
+        "y": "0.8885"
+       },
+       {
+        "x": "-6.109523091",
+        "y": "0.8859"
+       },
+       {
+        "x": "-5.79832982",
+        "y": "0.8959"
+       },
+       {
+        "x": "-5.482672118",
+        "y": "0.8913"
+       },
+       {
+        "x": "-5.171791386",
+        "y": "0.8959"
+       },
+       {
+        "x": "-4.851705903",
+        "y": "0.8971"
+       },
+       {
+        "x": "-4.517126416",
+        "y": "0.9021"
+       },
+       {
+        "x": "-4.143573228",
+        "y": "0.909"
+       },
+       {
+        "x": "-3.709075441",
+        "y": "0.9139"
+       },
+       {
+        "x": "-3.499489089",
+        "y": "0.9199"
+       },
+       {
+        "x": "-6.300769497",
+        "y": "0.8692"
+       },
+       {
+        "x": "-5.953504836",
+        "y": "0.8872"
+       },
+       {
+        "x": "-5.642065153",
+        "y": "0.89"
+       },
+       {
+        "x": "-5.031376979",
+        "y": "0.891"
+       },
+       {
+        "x": "-4.680685696",
+        "y": "0.8977"
+       },
+       {
+        "x": "-4.329846955",
+        "y": "0.9035"
+       },
+       {
+        "x": "-3.928486195",
+        "y": "0.9078"
+       },
+       {
+        "x": "-8.56735134",
+        "y": "0.7675"
+       },
+       {
+        "x": "-8.363211311",
+        "y": "0.7705"
+       },
+       {
+        "x": "-8.107682739",
+        "y": "0.7713"
+       },
+       {
+        "x": "-7.823908741",
+        "y": "0.7736"
+       },
+       {
+        "x": "-7.522878745",
+        "y": "0.7775"
+       },
+       {
+        "x": "-7.218819279",
+        "y": "0.7841"
+       },
+       {
+        "x": "-6.920818754",
+        "y": "0.7971"
+       },
+       {
+        "x": "-6.628932138",
+        "y": "0.8329"
+       },
+       {
+        "x": "-6.323946875",
+        "y": "0.8641"
+       },
+       {
+        "x": "-5.991399828",
+        "y": "0.8804"
+       },
+       {
+        "x": "-8.781464495",
+        "y": "0.7668"
+       },
+       {
+        "x": "-8.663140179",
+        "y": "0.7633"
+       },
+       {
+        "x": "-8.473531488",
+        "y": "0.7678"
+       },
+       {
+        "x": "-8.247337057",
+        "y": "0.7697"
+       },
+       {
+        "x": "-7.971428747",
+        "y": "0.77"
+       },
+       {
+        "x": "-7.676129393",
+        "y": "0.7749"
+       },
+       {
+        "x": "-7.352812702",
+        "y": "0.7796"
+       },
+       {
+        "x": "-7.072065318",
+        "y": "0.7897"
+       },
+       {
+        "x": "-6.774174009",
+        "y": "0.8131"
+       },
+       {
+        "x": "-6.478861916",
+        "y": "0.8498"
+       },
+       {
+        "x": "-6.159517513",
+        "y": "0.8741"
+       },
+       {
+        "x": "-6.835647144",
+        "y": "0.8061"
+       },
+       {
+        "x": "-6.53165267",
+        "y": "0.846"
+       },
+       {
+        "x": "-6.224098421",
+        "y": "0.8751"
+       },
+       {
+        "x": "-5.910094889",
+        "y": "0.8856"
+       },
+       {
+        "x": "-5.598599459",
+        "y": "0.8919"
+       },
+       {
+        "x": "-5.290645224",
+        "y": "0.8934"
+       },
+       {
+        "x": "-4.974284616",
+        "y": "0.894"
+       },
+       {
+        "x": "-4.64454848",
+        "y": "0.8957"
+       },
+       {
+        "x": "-4.290560426",
+        "y": "0.9047"
+       },
+       {
+        "x": "-3.885055584",
+        "y": "0.9129"
+       },
+       {
+        "x": "-3.408378962",
+        "y": "0.9209"
+       },
+       {
+        "x": "-3.13200249",
+        "y": "0.9219"
+       },
+       {
+        "x": "-8.726767166",
+        "y": "0.7739"
+       },
+       {
+        "x": "-8.66695597",
+        "y": "0.7681"
+       },
+       {
+        "x": "-8.511026475",
+        "y": "0.7665"
+       },
+       {
+        "x": "-8.165388579",
+        "y": "0.7703"
+       },
+       {
+        "x": "-7.886056648",
+        "y": "0.7702"
+       },
+       {
+        "x": "-7.588043762",
+        "y": "0.7761"
+       },
+       {
+        "x": "-7.283412422",
+        "y": "0.7809"
+       },
+       {
+        "x": "-6.995678626",
+        "y": "0.7961"
+       },
+       {
+        "x": "-6.691862621",
+        "y": "0.8253"
+       },
+       {
+        "x": "-6.392544977",
+        "y": "0.8602"
+       },
+       {
+        "x": "-6.067374056",
+        "y": "0.8809"
+       },
+       {
+        "x": "-6.684029655",
+        "y": "0.8301"
+       },
+       {
+        "x": "-6.378719832",
+        "y": "0.8664"
+       },
+       {
+        "x": "-6.065855188",
+        "y": "0.8834"
+       },
+       {
+        "x": "-5.752272167",
+        "y": "0.8898"
+       },
+       {
+        "x": "-5.132414673",
+        "y": "0.8964"
+       },
+       {
+        "x": "-4.811352704",
+        "y": "0.8963"
+       },
+       {
+        "x": "-4.098269308",
+        "y": "0.9074"
+       },
+       {
+        "x": "-3.66174277",
+        "y": "0.9119"
+       },
+       {
+        "x": "-3.2644011",
+        "y": "0.9228"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "-1467.48961422980",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "298.084530995537",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "-2772.17959193342",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "559.779865474950",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "-2316.37108160893",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "466.477572127796",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B3",
+     "request": 0,
+     "figure": "parameters[3].value",
+     "printed": "-1127.97394098372",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B3)",
+     "request": 0,
+     "figure": "parameters[3].standardUncertainty",
+     "printed": "227.204274477751",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B4",
+     "request": 0,
+     "figure": "parameters[4].value",
+     "printed": "-354.478233703349",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B4)",
+     "request": 0,
+     "figure": "parameters[4].standardUncertainty",
+     "printed": "71.6478660875927",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B5",
+     "request": 0,
+     "figure": "parameters[5].value",
+     "printed": "-75.1242017393757",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B5)",
+     "request": 0,
+     "figure": "parameters[5].standardUncertainty",
+     "printed": "15.2897178747400",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B6",
+     "request": 0,
+     "figure": "parameters[6].value",
+     "printed": "-10.8753180355343",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B6)",
+     "request": 0,
+     "figure": "parameters[6].standardUncertainty",
+     "printed": "2.23691159816033",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B7",
+     "request": 0,
+     "figure": "parameters[7].value",
+     "printed": "-1.06221498588947",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B7)",
+     "request": 0,
+     "figure": "parameters[7].standardUncertainty",
+     "printed": "0.221624321934227",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B8",
+     "request": 0,
+     "figure": "parameters[8].value",
+     "printed": "-0.0670191154593408",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B8)",
+     "request": 0,
+     "figure": "parameters[8].standardUncertainty",
+     "printed": "0.0142363763154724",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B9",
+     "request": 0,
+     "figure": "parameters[9].value",
+     "printed": "-0.00246781078275479",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B9)",
+     "request": 0,
+     "figure": "parameters[9].standardUncertainty",
+     "printed": "0.000535617408889821",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B10",
+     "request": 0,
+     "figure": "parameters[10].value",
+     "printed": "-0.0000402962525080404",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B10)",
+     "request": 0,
+     "figure": "parameters[10].standardUncertainty",
+     "printed": "0.00000896632837373868",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "0.00334801051324544",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.996727416185620",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Longley",
+   "source": "strdlinear",
+   "where": "Longley.dat, certified values",
+   "title": "Longley: 16 observations, 7 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "linear",
+       "regressors": 6
+      },
+      "points": [
+       {
+        "regressors": [
+         "83.0",
+         "234289",
+         "2356",
+         "1590",
+         "107608",
+         "1947"
+        ],
+        "y": "60323"
+       },
+       {
+        "regressors": [
+         "88.5",
+         "259426",
+         "2325",
+         "1456",
+         "108632",
+         "1948"
+        ],
+        "y": "61122"
+       },
+       {
+        "regressors": [
+         "88.2",
+         "258054",
+         "3682",
+         "1616",
+         "109773",
+         "1949"
+        ],
+        "y": "60171"
+       },
+       {
+        "regressors": [
+         "89.5",
+         "284599",
+         "3351",
+         "1650",
+         "110929",
+         "1950"
+        ],
+        "y": "61187"
+       },
+       {
+        "regressors": [
+         "96.2",
+         "328975",
+         "2099",
+         "3099",
+         "112075",
+         "1951"
+        ],
+        "y": "63221"
+       },
+       {
+        "regressors": [
+         "98.1",
+         "346999",
+         "1932",
+         "3594",
+         "113270",
+         "1952"
+        ],
+        "y": "63639"
+       },
+       {
+        "regressors": [
+         "99.0",
+         "365385",
+         "1870",
+         "3547",
+         "115094",
+         "1953"
+        ],
+        "y": "64989"
+       },
+       {
+        "regressors": [
+         "100.0",
+         "363112",
+         "3578",
+         "3350",
+         "116219",
+         "1954"
+        ],
+        "y": "63761"
+       },
+       {
+        "regressors": [
+         "101.2",
+         "397469",
+         "2904",
+         "3048",
+         "117388",
+         "1955"
+        ],
+        "y": "66019"
+       },
+       {
+        "regressors": [
+         "104.6",
+         "419180",
+         "2822",
+         "2857",
+         "118734",
+         "1956"
+        ],
+        "y": "67857"
+       },
+       {
+        "regressors": [
+         "108.4",
+         "442769",
+         "2936",
+         "2798",
+         "120445",
+         "1957"
+        ],
+        "y": "68169"
+       },
+       {
+        "regressors": [
+         "110.8",
+         "444546",
+         "4681",
+         "2637",
+         "121950",
+         "1958"
+        ],
+        "y": "66513"
+       },
+       {
+        "regressors": [
+         "112.6",
+         "482704",
+         "3813",
+         "2552",
+         "123366",
+         "1959"
+        ],
+        "y": "68655"
+       },
+       {
+        "regressors": [
+         "114.2",
+         "502601",
+         "3931",
+         "2514",
+         "125368",
+         "1960"
+        ],
+        "y": "69564"
+       },
+       {
+        "regressors": [
+         "115.7",
+         "518173",
+         "4806",
+         "2572",
+         "127852",
+         "1961"
+        ],
+        "y": "69331"
+       },
+       {
+        "regressors": [
+         "116.9",
+         "554894",
+         "4007",
+         "2827",
+         "130081",
+         "1962"
+        ],
+        "y": "70551"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "-3482258.63459582",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "890420.383607373",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "15.0618722713733",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "84.9149257747669",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "-0.0358191792925910",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "0.0334910077722432",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B3",
+     "request": 0,
+     "figure": "parameters[3].value",
+     "printed": "-2.02022980381683",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B3)",
+     "request": 0,
+     "figure": "parameters[3].standardUncertainty",
+     "printed": "0.488399681651699",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B4",
+     "request": 0,
+     "figure": "parameters[4].value",
+     "printed": "-1.03322686717359",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B4)",
+     "request": 0,
+     "figure": "parameters[4].standardUncertainty",
+     "printed": "0.214274163161675",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B5",
+     "request": 0,
+     "figure": "parameters[5].value",
+     "printed": "-0.0511041056535807",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B5)",
+     "request": 0,
+     "figure": "parameters[5].standardUncertainty",
+     "printed": "0.226073200069370",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B6",
+     "request": 0,
+     "figure": "parameters[6].value",
+     "printed": "1829.15146461355",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B6)",
+     "request": 0,
+     "figure": "parameters[6].standardUncertainty",
+     "printed": "455.478499142212",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "304.854073561965",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.995479004577296",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Wampler1",
+   "source": "strdlinear",
+   "where": "Wampler1.dat, certified values",
+   "title": "Wampler1: 21 observations, 6 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 5
+      },
+      "points": [
+       {
+        "x": "0",
+        "y": "1"
+       },
+       {
+        "x": "1",
+        "y": "6"
+       },
+       {
+        "x": "2",
+        "y": "63"
+       },
+       {
+        "x": "3",
+        "y": "364"
+       },
+       {
+        "x": "4",
+        "y": "1365"
+       },
+       {
+        "x": "5",
+        "y": "3906"
+       },
+       {
+        "x": "6",
+        "y": "9331"
+       },
+       {
+        "x": "7",
+        "y": "19608"
+       },
+       {
+        "x": "8",
+        "y": "37449"
+       },
+       {
+        "x": "9",
+        "y": "66430"
+       },
+       {
+        "x": "10",
+        "y": "111111"
+       },
+       {
+        "x": "11",
+        "y": "177156"
+       },
+       {
+        "x": "12",
+        "y": "271453"
+       },
+       {
+        "x": "13",
+        "y": "402234"
+       },
+       {
+        "x": "14",
+        "y": "579195"
+       },
+       {
+        "x": "15",
+        "y": "813616"
+       },
+       {
+        "x": "16",
+        "y": "1118481"
+       },
+       {
+        "x": "17",
+        "y": "1508598"
+       },
+       {
+        "x": "18",
+        "y": "2000719"
+       },
+       {
+        "x": "19",
+        "y": "2613660"
+       },
+       {
+        "x": "20",
+        "y": "3368421"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B3",
+     "request": 0,
+     "figure": "parameters[3].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B3)",
+     "request": 0,
+     "figure": "parameters[3].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B4",
+     "request": 0,
+     "figure": "parameters[4].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B4)",
+     "request": 0,
+     "figure": "parameters[4].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B5",
+     "request": 0,
+     "figure": "parameters[5].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B5)",
+     "request": 0,
+     "figure": "parameters[5].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Wampler2",
+   "source": "strdlinear",
+   "where": "Wampler2.dat, certified values",
+   "title": "Wampler2: 21 observations, 6 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 5
+      },
+      "points": [
+       {
+        "x": "0",
+        "y": "1.00000"
+       },
+       {
+        "x": "1",
+        "y": "1.11111"
+       },
+       {
+        "x": "2",
+        "y": "1.24992"
+       },
+       {
+        "x": "3",
+        "y": "1.42753"
+       },
+       {
+        "x": "4",
+        "y": "1.65984"
+       },
+       {
+        "x": "5",
+        "y": "1.96875"
+       },
+       {
+        "x": "6",
+        "y": "2.38336"
+       },
+       {
+        "x": "7",
+        "y": "2.94117"
+       },
+       {
+        "x": "8",
+        "y": "3.68928"
+       },
+       {
+        "x": "9",
+        "y": "4.68559"
+       },
+       {
+        "x": "10",
+        "y": "6.00000"
+       },
+       {
+        "x": "11",
+        "y": "7.71561"
+       },
+       {
+        "x": "12",
+        "y": "9.92992"
+       },
+       {
+        "x": "13",
+        "y": "12.75603"
+       },
+       {
+        "x": "14",
+        "y": "16.32384"
+       },
+       {
+        "x": "15",
+        "y": "20.78125"
+       },
+       {
+        "x": "16",
+        "y": "26.29536"
+       },
+       {
+        "x": "17",
+        "y": "33.05367"
+       },
+       {
+        "x": "18",
+        "y": "41.26528"
+       },
+       {
+        "x": "19",
+        "y": "51.16209"
+       },
+       {
+        "x": "20",
+        "y": "63.00000"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "0.100000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "0.0100000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B3",
+     "request": 0,
+     "figure": "parameters[3].value",
+     "printed": "0.00100000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B3)",
+     "request": 0,
+     "figure": "parameters[3].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B4",
+     "request": 0,
+     "figure": "parameters[4].value",
+     "printed": "0.000100000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B4)",
+     "request": 0,
+     "figure": "parameters[4].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B5",
+     "request": 0,
+     "figure": "parameters[5].value",
+     "printed": "0.0000100000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B5)",
+     "request": 0,
+     "figure": "parameters[5].standardUncertainty",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "0.000000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Wampler3",
+   "source": "strdlinear",
+   "where": "Wampler3.dat, certified values",
+   "title": "Wampler3: 21 observations, 6 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 5
+      },
+      "points": [
+       {
+        "x": "0",
+        "y": "760"
+       },
+       {
+        "x": "1",
+        "y": "-2042"
+       },
+       {
+        "x": "2",
+        "y": "2111"
+       },
+       {
+        "x": "3",
+        "y": "-1684"
+       },
+       {
+        "x": "4",
+        "y": "3888"
+       },
+       {
+        "x": "5",
+        "y": "1858"
+       },
+       {
+        "x": "6",
+        "y": "11379"
+       },
+       {
+        "x": "7",
+        "y": "17560"
+       },
+       {
+        "x": "8",
+        "y": "39287"
+       },
+       {
+        "x": "9",
+        "y": "64382"
+       },
+       {
+        "x": "10",
+        "y": "113159"
+       },
+       {
+        "x": "11",
+        "y": "175108"
+       },
+       {
+        "x": "12",
+        "y": "273291"
+       },
+       {
+        "x": "13",
+        "y": "400186"
+       },
+       {
+        "x": "14",
+        "y": "581243"
+       },
+       {
+        "x": "15",
+        "y": "811568"
+       },
+       {
+        "x": "16",
+        "y": "1121004"
+       },
+       {
+        "x": "17",
+        "y": "1506550"
+       },
+       {
+        "x": "18",
+        "y": "2002767"
+       },
+       {
+        "x": "19",
+        "y": "2611612"
+       },
+       {
+        "x": "20",
+        "y": "3369180"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "2152.32624678170",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "2363.55173469681",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "779.343524331583",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B3",
+     "request": 0,
+     "figure": "parameters[3].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B3)",
+     "request": 0,
+     "figure": "parameters[3].standardUncertainty",
+     "printed": "101.475507550350",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B4",
+     "request": 0,
+     "figure": "parameters[4].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B4)",
+     "request": 0,
+     "figure": "parameters[4].standardUncertainty",
+     "printed": "5.64566512170752",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B5",
+     "request": 0,
+     "figure": "parameters[5].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B5)",
+     "request": 0,
+     "figure": "parameters[5].standardUncertainty",
+     "printed": "0.112324854679312",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "2360.14502379268",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.999995559025820",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Wampler4",
+   "source": "strdlinear",
+   "where": "Wampler4.dat, certified values",
+   "title": "Wampler4: 21 observations, 6 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 5
+      },
+      "points": [
+       {
+        "x": "0",
+        "y": "75901"
+       },
+       {
+        "x": "1",
+        "y": "-204794"
+       },
+       {
+        "x": "2",
+        "y": "204863"
+       },
+       {
+        "x": "3",
+        "y": "-204436"
+       },
+       {
+        "x": "4",
+        "y": "253665"
+       },
+       {
+        "x": "5",
+        "y": "-200894"
+       },
+       {
+        "x": "6",
+        "y": "214131"
+       },
+       {
+        "x": "7",
+        "y": "-185192"
+       },
+       {
+        "x": "8",
+        "y": "221249"
+       },
+       {
+        "x": "9",
+        "y": "-138370"
+       },
+       {
+        "x": "10",
+        "y": "315911"
+       },
+       {
+        "x": "11",
+        "y": "-27644"
+       },
+       {
+        "x": "12",
+        "y": "455253"
+       },
+       {
+        "x": "13",
+        "y": "197434"
+       },
+       {
+        "x": "14",
+        "y": "783995"
+       },
+       {
+        "x": "15",
+        "y": "608816"
+       },
+       {
+        "x": "16",
+        "y": "1370781"
+       },
+       {
+        "x": "17",
+        "y": "1303798"
+       },
+       {
+        "x": "18",
+        "y": "2205519"
+       },
+       {
+        "x": "19",
+        "y": "2408860"
+       },
+       {
+        "x": "20",
+        "y": "3444321"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "215232.624678170",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "236355.173469681",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "77934.3524331583",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B3",
+     "request": 0,
+     "figure": "parameters[3].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B3)",
+     "request": 0,
+     "figure": "parameters[3].standardUncertainty",
+     "printed": "10147.5507550350",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B4",
+     "request": 0,
+     "figure": "parameters[4].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B4)",
+     "request": 0,
+     "figure": "parameters[4].standardUncertainty",
+     "printed": "564.566512170752",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B5",
+     "request": 0,
+     "figure": "parameters[5].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B5)",
+     "request": 0,
+     "figure": "parameters[5].standardUncertainty",
+     "printed": "11.2324854679312",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "236014.502379268",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.957478440825662",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "strd-Wampler5",
+   "source": "strdlinear",
+   "where": "Wampler5.dat, certified values",
+   "title": "Wampler5: 21 observations, 6 parameters",
+   "requests": [
+    {
+     "op": "curve.fit",
+     "input": {
+      "model": {
+       "kind": "polynomial",
+       "degree": 5
+      },
+      "points": [
+       {
+        "x": "0",
+        "y": "7590001"
+       },
+       {
+        "x": "1",
+        "y": "-20479994"
+       },
+       {
+        "x": "2",
+        "y": "20480063"
+       },
+       {
+        "x": "3",
+        "y": "-20479636"
+       },
+       {
+        "x": "4",
+        "y": "25231365"
+       },
+       {
+        "x": "5",
+        "y": "-20476094"
+       },
+       {
+        "x": "6",
+        "y": "20489331"
+       },
+       {
+        "x": "7",
+        "y": "-20460392"
+       },
+       {
+        "x": "8",
+        "y": "18417449"
+       },
+       {
+        "x": "9",
+        "y": "-20413570"
+       },
+       {
+        "x": "10",
+        "y": "20591111"
+       },
+       {
+        "x": "11",
+        "y": "-20302844"
+       },
+       {
+        "x": "12",
+        "y": "18651453"
+       },
+       {
+        "x": "13",
+        "y": "-20077766"
+       },
+       {
+        "x": "14",
+        "y": "21059195"
+       },
+       {
+        "x": "15",
+        "y": "-19666384"
+       },
+       {
+        "x": "16",
+        "y": "26348481"
+       },
+       {
+        "x": "17",
+        "y": "-18971402"
+       },
+       {
+        "x": "18",
+        "y": "22480719"
+       },
+       {
+        "x": "19",
+        "y": "-17866340"
+       },
+       {
+        "x": "20",
+        "y": "10958421"
+       }
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "B0",
+     "request": 0,
+     "figure": "parameters[0].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B0)",
+     "request": 0,
+     "figure": "parameters[0].standardUncertainty",
+     "printed": "21523262.4678170",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B1",
+     "request": 0,
+     "figure": "parameters[1].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B1)",
+     "request": 0,
+     "figure": "parameters[1].standardUncertainty",
+     "printed": "23635517.3469681",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B2",
+     "request": 0,
+     "figure": "parameters[2].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B2)",
+     "request": 0,
+     "figure": "parameters[2].standardUncertainty",
+     "printed": "7793435.24331583",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B3",
+     "request": 0,
+     "figure": "parameters[3].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B3)",
+     "request": 0,
+     "figure": "parameters[3].standardUncertainty",
+     "printed": "1014755.07550350",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B4",
+     "request": 0,
+     "figure": "parameters[4].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B4)",
+     "request": 0,
+     "figure": "parameters[4].standardUncertainty",
+     "printed": "56456.6512170752",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "B5",
+     "request": 0,
+     "figure": "parameters[5].value",
+     "printed": "1.00000000000000",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "s(B5)",
+     "request": 0,
+     "figure": "parameters[5].standardUncertainty",
+     "printed": "1123.24854679312",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "residual standard deviation",
+     "request": 0,
+     "figure": "residualStandardDeviation",
+     "printed": "23601450.2379268",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "R²",
+     "request": 0,
+     "figure": "rSquared",
+     "printed": "0.00224668921574940",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "quam-a1",
+   "source": "quam",
+   "where": "Example A1, Summary and Table A1.1, p. 35",
+   "title": "Cadmium calibration standard, c = 1000·m·P/V, from the values and standard uncertainties of Table A1.1",
+   "requests": [
+    {
+     "op": "model.evaluate",
+     "options": {
+      "secondOrder": false
+     },
+     "input": {
+      "formula": "1000*m*P/V",
+      "quantities": {
+       "m": {
+        "estimate": "100.28",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "0.05"
+        }
+       },
+       "P": {
+        "estimate": "0.9999",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "0.000058"
+        }
+       },
+       "V": {
+        "estimate": "100.0",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "0.07"
+        }
+       }
+      },
+      "coverageFactor": "2"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "c(Cd) (mg/L)",
+     "request": 0,
+     "figure": "value",
+     "printed": "1002.7",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "u_c(c(Cd)) (mg/L)",
+     "request": 0,
+     "figure": "combinedStandardUncertainty",
+     "printed": "0.9",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "tn1900-e4",
+   "source": "tn1900",
+   "where": "E4, p. 33",
+   "title": "Pitot tube, R_s = 287.058 J/(kg K); the standard uncertainties are half the printed expanded ones, as the example takes them",
+   "requests": [
+    {
+     "op": "model.evaluate",
+     "options": {
+      "secondOrder": false
+     },
+     "input": {
+      "formula": "sqrt(2*D*287.058*T/p)",
+      "quantities": {
+       "D": {
+        "estimate": "1993",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "12.5"
+        }
+       },
+       "p": {
+        "estimate": "101400",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "1050"
+        }
+       },
+       "T": {
+        "estimate": "292.8",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "0.055"
+        }
+       }
+      },
+      "coverageFactor": "2"
+     }
+    },
+    {
+     "op": "model.evaluate",
+     "options": {
+      "secondOrder": false
+     },
+     "input": {
+      "formula": "sqrt(D*287.058*T/p)",
+      "quantities": {
+       "D": {
+        "estimate": "1993",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "12.5"
+        }
+       },
+       "p": {
+        "estimate": "101400",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "1050"
+        }
+       },
+       "T": {
+        "estimate": "292.8",
+        "uncertainty": {
+         "kind": "standard",
+         "standardUncertainty": "0.055"
+        }
+       }
+      },
+      "coverageFactor": "2"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "v (m/s), the equation as printed",
+     "request": 0,
+     "figure": "value",
+     "printed": "40.64",
+     "compare": "rounded",
+     "outcome": "defect",
+     "note": "The printed v = 40.64 m/s and u(v) = 0.25 m/s satisfy v = √(Δ·R_s·T/p): the equation the example states, v = √(2Δ·R_s·T/p) (Bernoulli's, v = √(2Δ/ρ) with ρ = p/(R_s·T)), gives 57.48 m/s and 0.35 m/s, √2 times as much, at the stated Δ = 1.993 kPa. The second request, the equation without the factor 2, reproduces both printed figures, so they were computed so (or with half the stated Δ)"
+    },
+    {
+     "label": "u(v) (m/s), the equation as printed",
+     "request": 0,
+     "figure": "combinedStandardUncertainty",
+     "printed": "0.25",
+     "compare": "rounded",
+     "outcome": "defect",
+     "note": "The printed v = 40.64 m/s and u(v) = 0.25 m/s satisfy v = √(Δ·R_s·T/p): the equation the example states, v = √(2Δ·R_s·T/p) (Bernoulli's, v = √(2Δ/ρ) with ρ = p/(R_s·T)), gives 57.48 m/s and 0.35 m/s, √2 times as much, at the stated Δ = 1.993 kPa. The second request, the equation without the factor 2, reproduces both printed figures, so they were computed so (or with half the stated Δ)"
+    },
+    {
+     "label": "v (m/s), without the factor 2",
+     "request": 1,
+     "figure": "value",
+     "printed": "40.64",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    },
+    {
+     "label": "u(v) (m/s), without the factor 2",
+     "request": 1,
+     "figure": "combinedStandardUncertainty",
+     "printed": "0.25",
+     "compare": "rounded",
+     "outcome": "reproduced"
+    }
+   ]
+  },
+  {
+   "id": "emue-phenol",
+   "source": "emue",
+   "where": "3.5, p. 14",
+   "title": "Molar mass of phenol, M = 6 A(C) + 6 A(H) + A(O), each a rectangular distribution between IUPAC's limits",
+   "requests": [
+    {
+     "op": "model.evaluate",
+     "options": {
+      "secondOrder": false
+     },
+     "input": {
+      "formula": "6*C + 6*H + O",
+      "quantities": {
+       "C": {
+        "estimate": "12.0106",
+        "uncertainty": {
+         "kind": "rectangular",
+         "limits": {
+          "lower": "12.0096",
+          "upper": "12.0116"
+         }
+        }
+       },
+       "H": {
+        "estimate": "1.007975",
+        "uncertainty": {
+         "kind": "rectangular",
+         "limits": {
+          "lower": "1.00784",
+          "upper": "1.00811"
+         }
+        }
+       },
+       "O": {
+        "estimate": "15.9994",
+        "uncertainty": {
+         "kind": "rectangular",
+         "limits": {
+          "lower": "15.99903",
+          "upper": "15.99977"
+         }
+        }
+       }
+      },
+      "coverageProbability": "0.95",
+      "degreesOfFreedomRule": "fractional"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "label": "M (g/mol)",
+     "request": 0,
+     "figure": "value",
+     "printed": "94.1108",
+     "compare": "rounded",
+     "outcome": "reproduced",
+     "note": "The compendium reports the Monte Carlo method's mean and standard deviation (M = 100 000); the GUM uncertainty framework's estimate and u_c, which the engine computes exactly, agree with them to the printed digits"
+    },
+    {
+     "label": "u(M) (g/mol)",
+     "request": 0,
+     "figure": "combinedStandardUncertainty",
+     "printed": "0.0035",
+     "compare": "rounded",
+     "outcome": "reproduced",
+     "note": "The compendium reports the Monte Carlo method's mean and standard deviation (M = 100 000); the GUM uncertainty framework's estimate and u_c, which the engine computes exactly, agree with them to the printed digits"
     }
    ]
   }

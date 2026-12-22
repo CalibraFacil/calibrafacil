@@ -194,7 +194,7 @@ Several measurands over one table of quantities, each result as `model.evaluate`
 | `options.formulaLimits` | object | no | applies to each measurand's formula on its own |
 | `options.secondOrder` | boolean | no | default `true`: the assessment of SPEC 6, for each measurand |
 
-There is no `monteCarlo` option: a joint Monte Carlo run (JCGM 102 7) is not made by this version (SPEC 4.4).
+There is no `monteCarlo` option: a joint Monte Carlo run (JCGM 102 7) is not made by this version; SPEC 4.4 says why and gives the design.
 
 What the calculation does, in this order: each measurand's formula is read, and a name that is neither a quantity nor an earlier measurand is `ERR_UNKNOWN_IDENTIFIER` at `input.measurands[k].formula`; a quantity that no measurand uses (directly, or through an `influences` quantity one uses) is `ERR_UNUSED_QUANTITY`; the sources and relationships of every quantity are resolved (each refusal at its path, as for `model.evaluate`); each measurand's formula is composed, the earlier measurands and the `influences` quantities written into it (SPEC 4.4), at most `composedNodes` nodes, else `ERR_FORMULA_LIMIT` (`limit` `maxAstNodes`, `maximum` 65536) at its formula; then each measurand is evaluated as `model.evaluate` evaluates its composed formula over its own quantities (those the composed formula uses) and the relationships between them, and its errors are at `input.measurands[k].formula` where `model.evaluate`'s would be at `input.formula`.
 
