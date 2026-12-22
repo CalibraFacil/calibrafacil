@@ -505,11 +505,13 @@ async function mockApi(context, routes) {
   return unmocked;
 }
 
-function baseRoutes() {
+const MANAGED_LAB = { ...LAB, members: [{ userId: "user-1", role: "admin" }] };
+
+function baseRoutes(lab = LAB) {
   return [
     [/\/api\/auth\/lab\/get-session$/, () => session()],
-    [/\/api\/auth\/lab\/organization\/list$/, () => [LAB]],
-    [/\/api\/auth\/lab\/organization\/get-full-organization$/, () => LAB],
+    [/\/api\/auth\/lab\/organization\/list$/, () => [lab]],
+    [/\/api\/auth\/lab\/organization\/get-full-organization$/, () => lab],
     [/\/api\/notifications\/unread-count$/, () => ({ count: 0 })],
     [/\/api\/notifications$/, () => ({ data: [], total: 0 })],
     [
@@ -523,7 +525,7 @@ function baseRoutes() {
   ];
 }
 
-async function newContext(browser, locale, routes) {
+async function newContext(browser, locale, routes, lab = LAB) {
   const context = await browser.newContext({
     viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: SCALE,
@@ -539,7 +541,7 @@ async function newContext(browser, locale, routes) {
       window.localStorage.setItem("theme", "light");
     } catch {}
   }, locale);
-  const unmocked = await mockApi(context, [...baseRoutes(), ...routes]);
+  const unmocked = await mockApi(context, [...baseRoutes(lab), ...routes]);
   return { context, unmocked };
 }
 
@@ -1302,16 +1304,21 @@ const SHOTS = [
         id: METHOD_ID,
         publicId: fixtures.fixturePublicId(METHOD_ID),
       };
-      const { context, unmocked } = await newContext(browser, locale, [
+      const { context, unmocked } = await newContext(
+        browser,
+        locale,
         [
-          new RegExp(
-            `/api/methods/(${METHOD_ID}|${fixtures.fixturePublicId(METHOD_ID)})$`,
-          ),
-          () => record,
+          [
+            new RegExp(
+              `/api/methods/(${METHOD_ID}|${fixtures.fixturePublicId(METHOD_ID)})$`,
+            ),
+            () => record,
+          ],
+          [/\/api\/methods\/[^/]+\/audit$/, () => ({ data: [] })],
+          [/\/api\/asset-types/, () => ({ data: [], total: 0 })],
         ],
-        [/\/api\/methods\/[^/]+\/audit$/, () => ({ data: [] })],
-        [/\/api\/asset-types/, () => ({ data: [], total: 0 })],
-      ]);
+        MANAGED_LAB,
+      );
       const page = await context.newPage();
       page.on("pageerror", (error) =>
         console.error("  page error:", error.message),
@@ -1341,6 +1348,15 @@ const SHOTS = [
       });
       await page.setViewportSize({ width: 1900, height: HEIGHT });
       await sleep(1200);
+      await page
+        .getByRole("button", {
+          name:
+            locale === "en"
+              ? "Record the laboratory’s validation"
+              : "Registrar a validação do laboratório",
+        })
+        .click();
+      await sleep(800);
       const region = page
         .getByText(
           locale === "en" ? "Validation record" : "Registro de validação",
