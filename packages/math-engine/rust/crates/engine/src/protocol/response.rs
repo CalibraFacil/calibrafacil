@@ -285,7 +285,8 @@ pub enum EstimateResult {
         /// The trials the run may have: a fixed run's, an adaptive run's cap.
         trials: u64,
         work_limit: u64,
-        /// The most the run can spend, at most `work_limit`.
+        /// The most the run can spend: `trials` times `trial_work_bound`,
+        /// at most `work_limit`.
         maximum_work: u64,
     },
     /// The `reason` a run would not be reported (`DIAG_MONTE_CARLO_UNAVAILABLE`).
