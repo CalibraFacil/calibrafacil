@@ -183,7 +183,7 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
 ];
 
-export const ENGINE_VERSION = "1.3.0";
+export const ENGINE_VERSION = "1.4.0";
 
 export function fixed(value: number, digits: number): string {
   return value.toFixed(digits).replace(".", decimalSeparator());
