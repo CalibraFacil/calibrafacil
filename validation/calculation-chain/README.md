@@ -115,3 +115,71 @@ Template version 3 → 6; scenario `ponto_100g_h1`.
 | U      |   0.00180042 |   0.00180042 |
 
 The budget is the EURAMET cg-18 v4.0 7.1 model the engine propagates, reproducing Appendix H1; the certificate also states the standard deviation of one indication and the eccentricity test (cg-18 8.3; DOQ-CGCRE-097 10.4.1), which moves no number here. Commits: a26c58f74, 9dcb98e9e.
+
+## Mutation testing of the exact chain
+
+A mutation test changes one operator, literal or condition of the code at a time and runs the package's own tests against each change ("mutant"). A mutant the tests do not notice is either equivalent (it cannot change any result the code can be given) or a gap (a behaviour no test holds). Every mutant that survived the first run was classified; each gap was closed with a test, and the equivalent ones are listed below with the reason.
+
+Scope: every file of `packages/shared/src/decimal` (the exact decimals, rationals, report rounding and the stated-coverage check); in `packages/jobs-core/src/certificate`, the five files that decide what a certificate states about coverage and conformity (`stated-coverage.ts`, `coverage-statement.ts`, `conformity-statement.ts`, `point-labels.ts`, `reference-quantiles.ts`); in `packages/method-definition`, the five files the coverage, degrees of freedom and conformity of a method go through (`coverage.ts`, `degrees-of-freedom.ts`, `conformity.ts`, `stated-result.ts`, `decimal.ts`). The rest of those two packages (the compiler, the layout and the document templates) was not mutated.
+
+| Area                         | Mutants | Score before | Score after | Killed | Timed out | Survived | No coverage |
+| :--------------------------- | ------: | -----------: | ----------: | -----: | --------: | -------: | ----------: |
+| shared `decimal`             |    1448 |      84.94 % |     92.27 % |   1325 |        11 |       96 |          16 |
+| jobs-core certificate (five) |     671 |      52.53 % |     95.07 % |    637 |         0 |       23 |          10 |
+| method-definition (five)     |     698 |      59.03 % |     92.26 % |    640 |         4 |       50 |           4 |
+
+The score is (killed + timed out) / (all − errors). Before: shared 1204 killed, 26 timed out, 139 survived, 79 without coverage; jobs-core 692 mutants, 357 killed, 6 timed out, 157 survived, 171 without coverage, 1 error; method-definition 408 killed, 4 timed out, 188 survived, 98 without coverage. jobs-core has 21 mutants fewer after: the reference quantiles no spec read were removed (commit 091f66f46), not tested; its one error is a blanked quantile that stops the test run before it starts, which counts as neither killed nor survived.
+
+### Gaps closed
+
+- shared (commits 5f2c370d1, 3a388fa54, c4ac904e2): the exponent and text-length bounds of a decimal; a decimal written without whole digits (`.25`); rounding toward zero of a negative value; when the canonical text switches to scientific notation; the zero denominator and the sign of a rational; the truncated rule refusing a k that is not the one at the truncated ν_eff (the check passed any k before a test held it); k above 100 degrees of freedom between the normal factor and the t factor at 100, both ends included, and the nearer end named when it lies outside; a fixed k judged under the truncated rule, and printed as `>100` when the engine took more than 100 degrees of freedom; the engine having no k for a ν; grouped and as-recorded formatting; a reading's decimals against its resolution and the uncertainty's last digit; a resolution down to 10⁻¹²; infinite degrees of freedom read from the whole text; an unsigned or two-digit exponent printed back from decimal input.
+- method-definition (commits 7c329eb7c, c82db5de1): the path and details of every coverage diagnostic, which the editor uses to place and write the message; a measurement model's fixed factor below the normal factor, on the model's own field; the normal factor bound for a declared probability, refused without a probability and not counted as reading a fixed factor; every rounded function, `floor`, `ceil`, `round` and the t quantile's degrees of freedom, integer and non-integer powers, negation, sums, any call argument and a chain of formulas in any order, for the truncation warning; a stated result fingerprinted by its numbers and not its labels; a conformity distribution read from the model the expanded uncertainty names, the first well-formed dominance diagnostic, the stated or truncated ν_eff; no conformance probability or risk without a value, a positive uncertainty, a distribution or a positive guard band; the ILAC bound claimed only when every point keeps it, the bound itself included (simple acceptance at exactly one half).
+- jobs-core (commits 5ebe11c90, 4ea5fb8ee, 5616e6b21): every refusal of the stated coverage (an undeclared role once per role, the coverage not recorded once, an uncomputed figure, U not k·u_c, k not the declared factor, k not the probability's, a fixed k too small, a dominant non-normal contribution under a fixed k, ν_eff below one), each with its row and point; the order of result sets (method table, then before, after, no phase); a model's coverage read from its own model, from a list or a single result, under either rule; each coverage sentence (one fixed k only when every row carries it, per point normal or t, the dominant distribution only when it is one for every row with one k, the kept-Student note only with a stated probability); the conformity statement (outcomes in order with point labels and the numbered fallback, each decision rule, the customer-agreed note, the bound claimed or not, conformance probabilities only when the rule asks or the bound is not claimed); an instrument's resolution converted to the point's unit as a difference (0.1 °C is 0.18 °F).
+
+### Equivalent mutants left
+
+shared `decimal`:
+
+- `exact.ts` 28, 29 (`< 0n` to `<= 0n`: negating zero is zero); 44 (an exponent that is not a safe integer is refused by the exponent bound anyway); 50, 60, 63, 72, 73, 75 (the regular expression always defines those groups, and `Number("")` is 0); 132, 137, 269, 321 (the zero and exponent-zero shortcuts return what the general path returns); 207–213 (the sign and leading-digit shortcuts of the comparison give the order the digit comparison gives); 235 (with no remainder the half-even branch returns the quotient); 247, 284, 291, 293 (equal exponents: no division happens); 272 (the carry check cannot be reached when the value already has the target exponent); 325 (`exponent >= 0` with a zero exponent prints the same digits); 337 (an adjusted exponent of zero never reaches scientific notation); 366 (an empty rounding rule falls through to half-even).
+- `rational.ts` 23 (empty rule, as above); 27, 28, 47, 57, 133, 135, 153, 155 (boundaries at zero where both sides give the same value or the same normalised sign); 63 (the first element of a split always exists); 148–150 (an exact power of ten terminates and is handled before).
+- `report.ts` 69–72 (the cache of the minus sign; every supported locale writes it before the digit); 122, 124 (a grouped negative value keeps its hyphen-minus in every supported locale; a split always has a whole part); 197, 220, 509, 555, 562, 572–574, 631, 637, 638 (guards made redundant by an earlier guard: a value or statement already known to be present); 283 (rounding to an exponent the value already meets); 340, 346 (a non-infinite reading is treated as finite whatever its tag; a normalised 100 never has exponent zero); 360, 361 (`∞` and `>100` contain no decimal point to localise); 645 (k equal to the lower end is already inside the range); 649 (under the truncated rule the engine returns a whole ν, so the fractional loop prints the same); 667, 668 (a zero candidate has no factor; a truncated candidate is already toward zero); 729, 734, 775 (the declared factor is read only for the factor kind).
+- `locale.ts` 19, 71 (destructuring defaults of groups that always exist); 24, 29 (the exponent text always starts with `e` and holds only digits); 68 (a non-string never matches the written-decimal pattern). `display.ts` 21 (only the comparison with `,` matters), 28 (zero prints `0` through the general path).
+
+jobs-core certificate:
+
+- `coverage-statement.ts` 72, 101, 137, 177 and `conformity-statement.ts` 127 (the percentage of a recorded probability or bound is never empty); 75, 149, 150, 189, 195 (a single distinct value is defined; no rows means no statement); 155, 159 (the distribution is typed to the three names, so the fallback cannot be taken).
+- `conformity-statement.ts` 96 (the multiplier is not printed under simple acceptance); 164, 165 (a missing record leaves an empty specification, refused by the same test).
+- `point-labels.ts` 19, 25, 35, 43 and `stated-coverage.ts` 46, 52, 53, 101, 184, 194, 207, 353 (defaults for fields the snapshot types require or the set filter guarantees; a substituted non-record element is skipped the same way).
+
+method-definition:
+
+- `conformity.ts` 81, 92 (the engine returns one outcome per request); 96, 99, 122, 134, 135 (a missing or invalid figure gives `null` on both paths); 203 (a non-array is treated as no diagnostics either way); 301, 312, 313 (a missing u_c already leaves no distribution; a missing U already gives no risk).
+- `coverage.ts` 38 (the normal factor at infinite ν is never "below one"); 53, 55 (binding the normal factor when no formula reads it changes nothing); 66, 75, 93, 96, 97 (an unreadable claim is skipped by the next guard); 154, 203 (a substituted default is not a role or the written argument); 102, 142, 162, 173, 186, 194, 211–213, 230 and `degrees-of-freedom.ts` 122 (the English diagnostic message: the app writes each sentence from the code, path and details, and shows the message only for an unknown code).
+- `degrees-of-freedom.ts` 36, 45, 81 (a variable never matches the integer pattern; a literal never depends on rounding; an absent position yields no argument either way). `decimal.ts` 32, 45 (canonical text exists for every text the fault check accepts; a non-string is never decimal text).
+
+### How to reproduce
+
+Stryker 10.1.1 with `@stryker-mutator/vitest-runner` 10.1.1 and vitest 4.1.12, installed with npm in a directory outside the repository (nothing is added to the workspace or its lockfile). Run from the package directory, with the time zone fixed and webstorage off, one configuration per area, for example for shared:
+
+```bash
+cd packages/shared
+TZ=UTC NODE_OPTIONS=--no-experimental-webstorage \
+  node <stryker-dir>/node_modules/@stryker-mutator/core/bin/stryker.js run <config>.json
+```
+
+```json
+{
+  "testRunner": "vitest",
+  "mutate": ["src/decimal/*.ts", "!src/decimal/*.test.ts"],
+  "vitest": { "related": false, "configFile": "<vitest-config>.mjs" },
+  "reporters": ["clear-text", "json", "progress"],
+  "concurrency": 4,
+  "coverageAnalysis": "perTest",
+  "tsconfigFile": "stryker-no-tsconfig.json",
+  "plugins": [
+    "<stryker-dir>/node_modules/@stryker-mutator/vitest-runner/dist/src/index.js"
+  ]
+}
+```
+
+`tsconfigFile` names a file that does not exist, so Stryker does not load the `typescript` package, which the repository does not have (it type-checks with tsrs). The vitest configuration given to Stryker is the package's own with these test files left out: in shared, `src/format.test.ts`, `src/date-only.test.ts` and `src/picked-days.test.ts`, which depend on the machine's time zone and test no decimal code; in jobs-core, `src/asset-type-document-text.spec.ts` and `src/nfse-danfse.spec.ts`, which read files of sibling packages that Stryker's sandbox (a copy of the package alone) does not have. For jobs-core and method-definition, `mutate` lists the five files named above, and jobs-core's vitest configuration keeps the React plugin of its own.
