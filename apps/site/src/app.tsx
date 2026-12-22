@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
 
 import { ClosingSection } from "@/components/landing/closing-section";
@@ -11,11 +11,10 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { NotFound } from "@/components/landing/not-found";
 import { RunSection } from "@/components/landing/run-section";
+import { StatementSection } from "@/components/landing/statement-section";
 import { UncertaintySection } from "@/components/landing/uncertainty-section";
-import { useReveal } from "@/lib/reveal";
 
 function Layout({ children }: { children: ReactNode }) {
-  useReveal();
   return (
     <>
       <a
@@ -36,14 +35,16 @@ function Layout({ children }: { children: ReactNode }) {
 }
 
 export function HomePage() {
+  const [pointIndex, setPointIndex] = useState(0);
   return (
     <Layout>
-      <Hero />
-      <UncertaintySection />
+      <Hero onChoose={setPointIndex} />
+      <StatementSection />
+      <UncertaintySection pointIndex={pointIndex} onChoose={setPointIndex} />
       <CertificateSection />
+      <DailySection />
       <FieldSection />
       <LabSection />
-      <DailySection />
       <RunSection />
       <ClosingSection />
     </Layout>

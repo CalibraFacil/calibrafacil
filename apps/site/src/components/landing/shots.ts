@@ -14,7 +14,6 @@ import {
 import type { ShotSpec } from "./shot";
 
 const WIDE_SIZES = "(min-width: 1200px) 1136px, calc(100vw - 64px)";
-const TABLET_SIZES = "calc(100vw - 48px)";
 const PHONE_SIZES = "calc(100vw - 32px)";
 
 function pointLabel(referenceGrams: number): string {
@@ -35,7 +34,7 @@ function day(isoDate: string, style: "date" | "date-long" = "date"): string {
   return formatCalendarDate(`${isoDate}T00:00:00Z`, style);
 }
 
-export function recordShot(): ShotSpec {
+function recordDescription(): string {
   const largestPoint = POINTS[POINTS.length - 1];
   const largest = formatUncertaintyGrams(largestPoint?.expanded ?? 0);
   const largestNominal = pointLabel(largestPoint?.mRef ?? 0);
@@ -43,17 +42,41 @@ export function recordShot(): ShotSpec {
   const kMin = fixed(Math.min(...factors), 2);
   const kMax = fixed(Math.max(...factors), 2);
   const results = recordResults();
+  return t`O registro da calibração CAL-2026-0054 no sistema do laboratório, na etapa do certificado: Balança Analítica Ohaus PX224, LCB-BAL-018, série GKKN33BSA, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0054 emitido; maior incerteza expandida ±${largest} g, no ponto de ${largestNominal} g, com k de ${kMin} a ${kMax}. Resultados por ponto: ${results}.`;
+}
+
+export function deskShot(): ShotSpec {
   return {
-    alt: t`O registro da calibração CAL-2026-0054 no sistema do laboratório, na etapa do certificado: Balança Analítica Ohaus PX224, LCB-BAL-018, série GKKN33BSA, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0054 emitido; maior incerteza expandida ±${largest} g, no ponto de ${largestNominal} g, com k de ${kMin} a ${kMax}. Resultados por ponto: ${results}.`,
-    ...RECORD_VARIANTS,
+    alt: t`Numa mesa de madeira gasta em um laboratório de calibração, um notebook mostra no CalibraFácil o certificado CAL-2026-0054 emitido; ao lado, um celular com a página pública de verificação, o certificado impresso, uma caneta e uma xícara de café.`,
+    phone: {
+      name: "desk-phone",
+      width: 1200,
+      height: 1200,
+      widths: [800, 1200],
+      sizes: "100vw",
+    },
+    desktop: {
+      name: "desk",
+      width: 2688,
+      height: 1344,
+      widths: [1344, 2688],
+      sizes: "(min-width: 1920px) 1856px, 100vw",
+    },
   };
 }
 
 export function appShot(): ShotSpec {
   const shell = t`O sistema do laboratório, com o menu lateral de Operações aberto.`;
   return {
-    alt: `${shell} ${recordShot().alt}`,
-    phone: RECORD_VARIANTS.phone,
+    alt: `${shell} ${recordDescription()}`,
+    phone: {
+      name: "record-phone",
+      width: 1029,
+      height: 3297,
+      heights: { es: 3237 },
+      widths: [686, 1029],
+      sizes: PHONE_SIZES,
+    },
     desktop: {
       name: "app",
       width: 2432,
@@ -102,32 +125,6 @@ export function inboxShot(): ShotSpec {
   };
 }
 
-const RECORD_VARIANTS = {
-  desktop: {
-    name: "record",
-    width: 2272,
-    height: 1652,
-    widths: [1136, 2272],
-    sizes: WIDE_SIZES,
-  },
-  tablet: {
-    name: "record-tablet",
-    width: 1440,
-    height: 2116,
-    heights: { "pt-BR": 2068 },
-    widths: [720, 1440],
-    sizes: TABLET_SIZES,
-  },
-  phone: {
-    name: "record-phone",
-    width: 1029,
-    height: 3297,
-    heights: { es: 3237 },
-    widths: [686, 1029],
-    sizes: PHONE_SIZES,
-  },
-} satisfies Omit<ShotSpec, "alt">;
-
 export function portalShot(): ShotSpec {
   return {
     alt: t`A lista de instrumentos no portal do cliente da Laticínios Coxilha Branca Ltda, pela próxima calibração, a começar pelos vencidos: o termômetro LCB-TDG-001, o tacômetro LCB-TAC-001, a balança LCB-BAL-030, os termo-higrômetros LCB-THG-001 e LCB-THG-002 e a balança LCB-BAL-029.`,
@@ -160,7 +157,6 @@ const PORTAL_VARIANTS = {
 } satisfies Omit<ShotSpec, "alt">;
 
 const CALIBRATED_ON = "2026-12-10";
-const ISSUED_ON = "2026-12-10";
 
 export function verificationShot(): ShotSpec {
   const date = day(CALIBRATED_ON);
@@ -179,14 +175,6 @@ const VERIFICATION_VARIANTS = {
     widths: [440, 880],
     sizes: "440px",
   },
-  tablet: {
-    name: "verify-tablet",
-    width: 1440,
-    height: 1046,
-    heights: { "fr-CA": 1086, es: 1086 },
-    widths: [720, 1440],
-    sizes: TABLET_SIZES,
-  },
   phone: {
     name: "verify-phone",
     width: 1029,
@@ -196,21 +184,6 @@ const VERIFICATION_VARIANTS = {
     sizes: PHONE_SIZES,
   },
 } satisfies Omit<ShotSpec, "alt">;
-
-export function portalCertificateShot(): ShotSpec {
-  const date = day(ISSUED_ON, "date-long");
-  return {
-    alt: t`No portal, a linha do tempo da balança LCB-BAL-018: certificado emitido CAL-2026-0054, de ${date}, com os botões para baixar o PDF e copiar o link de verificação.`,
-    desktop: {
-      name: "portal-cert",
-      width: 724,
-      height: 284,
-      heights: { "fr-CA": 348, es: 348 },
-      widths: [362, 724],
-      sizes: "362px",
-    },
-  };
-}
 
 export function certificateResults(): readonly {
   point: string;
@@ -228,8 +201,9 @@ export function certificateResults(): readonly {
   }));
 }
 
-const SHEET_SIZES = "600px";
 const PHONE_SHEET_SIZES = "calc(100vw - 64px)";
+
+const SHEET_SIZES = "(min-width: 1264px) 600px, 58vw";
 
 export function certificatePage(): ShotSpec {
   const date = day(CALIBRATED_ON);

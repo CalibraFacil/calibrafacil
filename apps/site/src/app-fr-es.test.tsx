@@ -42,9 +42,9 @@ function section(html: string, id: string): string {
 describe("French home page", () => {
   it("speaks Canadian French", () => {
     const visible = text(FR);
-    expect(visible).toContain("De la demande au certificat vérifiable");
+    expect(visible).toContain("L’étalonnage, calculs à l’appui");
     expect(visible).toContain("Votre laboratoire, sur votre serveur");
-    expect(visible).not.toContain("Do pedido ao");
+    expect(visible).not.toContain("Calibração com");
     expect(visible).not.toContain("Seu laboratório");
   });
 
@@ -84,9 +84,9 @@ describe("French home page", () => {
 describe("Spanish home page", () => {
   it("speaks Spanish", () => {
     const visible = text(ES);
-    expect(visible).toContain("De la solicitud al certificado verificable");
+    expect(visible).toContain("Calibración con los cálculos a la vista");
     expect(visible).toContain("Su laboratorio, en su servidor");
-    expect(visible).not.toContain("Do pedido ao");
+    expect(visible).not.toContain("Calibração com");
   });
 
   it("writes numbers the Latin American way (es-419): a decimal point", () => {
@@ -192,23 +192,6 @@ describe("the verification page's description", () => {
     );
     expect(section(ES, "certificado")).toContain(
       "el idioma del certificado, español de México",
-    );
-  });
-});
-
-describe("the certificate's caption", () => {
-  it("names the page's language and the other three", () => {
-    expect(text(section(FR, "certificado"))).toContain(
-      "Le certificat CAL-2026-0054 en français canadien,",
-    );
-    expect(text(section(FR, "certificado"))).toContain(
-      "en portugais, en anglais et en espagnol",
-    );
-    expect(text(section(ES, "certificado"))).toContain(
-      "El certificado CAL-2026-0054 en español de México,",
-    );
-    expect(text(section(ES, "certificado"))).toContain(
-      "en portugués, inglés y francés",
     );
   });
 });

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { i18n, type MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -12,155 +12,45 @@ import {
   VolumetricFlaskIcon,
   WeighingScaleIcon,
 } from "@calibra-facil/ui/metrology-icons";
-import { decimalSeparator } from "@calibra-facil/shared/format";
 import { cn } from "@calibra-facil/ui/utils";
 
 import { REPOSITORY_URL, VALIDATION_URL } from "@/lib/site";
 
 import {
   BUDGET,
-  BUDGET_POINT,
   COVERAGE_PROBABILITY,
   ENGINE_VERSION,
+  EXAMPLE_INPUTS,
+  POINTS,
   fixed,
   localDecimal,
-  share,
   type BudgetComponent,
+  type ExamplePoint,
 } from "./calibration-example";
-import { Drawing, GumSymbol, NUMERIC, percent } from "./drawing";
+import { GumSymbol, NUMERIC, percent } from "./drawing";
+import {
+  MAX_DIVISIONS,
+  loadEngine,
+  readingText,
+  recompute,
+  recordedDivisions,
+  recordedResult,
+  type PointResult,
+} from "./live-budget";
 import {
   formatCombinedMg,
   formatUncertaintyMg,
   truncatedDof,
 } from "./report-format";
-import {
-  Band,
-  Cell,
-  CellCaption,
-  CellGroup,
-  CellMedia,
-  SectionHeading,
-} from "./section";
-
-function resultItems(): {
-  key: string;
-  label: ReactNode;
-  value: string;
-  unit?: string;
-}[] {
-  const probability = coverageProbability();
-  return [
-    {
-      key: "uc",
-      label: (
-        <>
-          <i>u</i>
-          <sub>c</sub>
-        </>
-      ),
-      value: formatCombinedMg(BUDGET_POINT.uc),
-      unit: "mg",
-    },
-    {
-      key: "veff",
-      label: (
-        <>
-          <i>ν</i>
-          <sub>eff</sub>
-        </>
-      ),
-      value: truncatedDof(BUDGET_POINT.veff),
-    },
-    {
-      key: "k",
-      label: (
-        <>
-          <i>k</i> (<i>p</i> ≈ {probability})
-        </>
-      ),
-      value: fixed(BUDGET_POINT.k, 2),
-    },
-    {
-      key: "U",
-      label: (
-        <>
-          <i>U</i> = <i>k</i>·<i>u</i>
-          <sub>c</sub>
-        </>
-      ),
-      value: formatUncertaintyMg(BUDGET_POINT.expanded),
-      unit: "mg",
-    },
-  ];
-}
+import { BODY, Band, EXTERNAL, SectionHead, TEXT_LINK } from "./section";
 
 function coverageProbability(): string {
   return percent(fixed(COVERAGE_PROBABILITY * 100, 2));
 }
 
-function DisplayNumber({ value }: { value: string }) {
-  const separator = decimalSeparator();
-  const [whole, fraction] = value.split(separator);
-  if (fraction === undefined) return <>{value}</>;
-  return (
-    <>
-      {whole}
-      <span className="mx-[0.035em]">{separator}</span>
-      {fraction}
-    </>
-  );
+function degreesOfFreedom(veff: number): string {
+  return Number.isFinite(veff) ? truncatedDof(veff) : "∞";
 }
-
-function Result() {
-  return (
-    <dl className="flex flex-wrap items-end gap-x-8 gap-y-5 sm:gap-x-12">
-      {resultItems().map((item) => {
-        const expanded = item.key === "U";
-        return (
-          <div
-            key={item.key}
-            className={cn(
-              "min-w-0",
-              expanded ? "order-first basis-full" : "pb-1",
-            )}
-          >
-            <dt className="text-[0.8125rem] whitespace-nowrap text-tx-2 [&_sub]:text-[0.6875rem]">
-              {item.label}
-            </dt>
-            <dd
-              className={cn(
-                "mt-1 text-tx",
-                expanded
-                  ? "font-sans text-[clamp(4rem,2rem+7vw,8.5rem)] leading-[0.92] font-semibold tracking-[-0.032em] whitespace-nowrap"
-                  : "font-sans text-xl font-medium whitespace-nowrap",
-              )}
-            >
-              {expanded ? <span className="mr-[0.06em]">±</span> : null}
-              {expanded ? <DisplayNumber value={item.value} /> : item.value}
-              {item.unit ? (
-                <span
-                  className={cn(
-                    "font-normal text-tx-2",
-                    expanded
-                      ? "ml-1 text-[0.28em] font-medium tracking-normal"
-                      : "text-sm",
-                  )}
-                >
-                  {" "}
-                  {item.unit}
-                </span>
-              ) : null}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
-}
-
-const LARGEST_SHARE = Math.max(
-  ...BUDGET.map((component) => share(component, BUDGET_POINT.uc)),
-);
 
 const DISTRIBUTIONS: Record<
   NonNullable<BudgetComponent["distribution"]>,
@@ -170,126 +60,369 @@ const DISTRIBUTIONS: Record<
   Retangular: msg`Retangular`,
 };
 
-function BudgetTable() {
-  const { uc, nominal } = BUDGET_POINT;
+type EngineState = "recorded" | "loading" | "live" | "failed";
+
+function PointPicker({
+  pointIndex,
+  onChoose,
+}: {
+  pointIndex: number;
+  onChoose: (index: number) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={t`Ponto da calibração`}
+      className="grid grid-cols-5 border-b border-line"
+    >
+      {POINTS.map((point, index) => (
+        <button
+          key={point.nominal}
+          type="button"
+          aria-pressed={index === pointIndex}
+          onClick={() => onChoose(index)}
+          className={cn(
+            "relative h-14 cursor-pointer text-[0.9375rem] font-medium whitespace-nowrap text-tx-2 transition-colors duration-150 ease-out outline-none after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-transparent hover:text-tx focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+            index === pointIndex && "text-tx after:bg-tx",
+          )}
+        >
+          {point.nominal} g
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const DIVISION_MARKS = Array.from(
+  { length: MAX_DIVISIONS * 2 + 1 },
+  (_, index) => index - MAX_DIVISIONS,
+);
+
+function Reading({
+  point,
+  number,
+  divisions,
+  onChange,
+}: {
+  point: ExamplePoint;
+  number: number;
+  divisions: number;
+  onChange: (divisions: number) => void;
+}) {
+  const value = localDecimal(readingText(point, divisions).replace(".", ","));
+  return (
+    <label className="grid lg:py-2.5 grid-cols-[1.25rem_minmax(0,1fr)_6.25rem] items-center gap-3">
+      <span className="text-[0.8125rem] text-tx-2 tabular-nums">{number}</span>
+      <span className="relative block">
+        <span
+          aria-hidden
+          className="absolute inset-x-[6px] top-1/2 flex -translate-y-1/2 justify-between"
+        >
+          {DIVISION_MARKS.map((mark) => (
+            <span
+              key={mark}
+              className={cn(
+                "w-px bg-line-2",
+                mark === 0 ? "h-4 bg-tx-3" : "my-auto h-2",
+              )}
+            />
+          ))}
+        </span>
+        <input
+          type="range"
+          min={-MAX_DIVISIONS}
+          max={MAX_DIVISIONS}
+          step={1}
+          value={divisions}
+          onChange={(event) => onChange(Number(event.currentTarget.value))}
+          aria-label={t`Leitura ${number}`}
+          aria-valuetext={`${value} g`}
+          className="c-range relative block"
+        />
+      </span>
+      <span className="text-right text-[0.9375rem] font-medium text-tx tabular-nums">
+        {value} g
+      </span>
+    </label>
+  );
+}
+
+function Figure({ label, value }: { label: ReactNode; value: ReactNode }) {
   return (
     <div>
-      <table className="w-full border-collapse text-[0.8125rem] normal-nums sm:text-sm">
-        <caption className="border-b border-line px-5 py-4 text-left text-xs text-tx-2 sm:px-8 sm:text-[0.8125rem]">
-          <span className="font-medium text-tx">
-            <Trans>Orçamento do ponto de {nominal} g</Trans>
-          </span>
-          <span className="max-sm:hidden">
+      <dt className="text-[0.8125rem] whitespace-nowrap text-tx-2 [&_sub]:text-[0.6875rem]">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-lg font-medium whitespace-nowrap text-tx tabular-nums">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function Result({ result }: { result: PointResult }) {
+  const probability = coverageProbability();
+  return (
+    <dl className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+      <div>
+        <dt className="text-[0.8125rem] text-tx-2 [&_sub]:text-[0.6875rem]">
+          <i>U</i> = <i>k</i>·<i>u</i>
+          <sub>c</sub>
+        </dt>
+        <dd className="mt-1 text-[clamp(3.75rem,2.2rem+6.4vw,8rem)] leading-[0.9] font-medium tracking-[-0.055em] whitespace-nowrap text-tx tabular-nums">
+          ±{formatUncertaintyMg(result.expanded)}
+          <span className="ml-[0.12em] text-[0.3em] font-medium tracking-normal text-tx-2">
             {" "}
-            · <i>E</i> = <i>I</i> − <i>m</i>
-            <sub>ref</sub> ·{" "}
-            <span className="whitespace-nowrap">EURAMET cg-18</span>
+            mg
           </span>
-        </caption>
-        <thead>
-          <tr className="text-left text-xs text-tx-2">
-            <th scope="col" className="py-3 pr-2 pl-5 font-medium sm:pl-8">
-              <Trans>Componente</Trans>
-            </th>
-            <th scope="col" className="px-1.5 py-2.5 text-center font-medium">
-              <Trans>Tipo</Trans>
-            </th>
-            <th scope="col" className="px-2 py-2.5 font-medium max-md:hidden">
-              <Trans>Distribuição</Trans>
-            </th>
-            <th
-              scope="col"
-              className="px-2 py-2.5 text-right font-medium max-sm:hidden"
-            >
+        </dd>
+      </div>
+      <div className="flex gap-x-8 sm:gap-x-10">
+        <Figure
+          label={
+            <>
+              <i>u</i>
+              <sub>c</sub>
+            </>
+          }
+          value={`${formatCombinedMg(result.uc)} mg`}
+        />
+        <Figure
+          label={
+            <>
               <i>ν</i>
-            </th>
-            <th
-              scope="col"
-              className="px-2 py-2.5 text-right font-medium whitespace-nowrap"
-            >
-              <i>u</i> (mg)
-            </th>
-            <th
-              scope="col"
-              className="py-3 pr-5 pl-2 font-medium sm:w-[38%] sm:pr-8"
-            >
-              <Trans>Contribuição</Trans>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {BUDGET.map((component) => {
-            const contribution = share(component, uc);
-            return (
-              <tr key={component.key} className="border-t border-line">
-                <td className="py-2.5 pr-2 pl-5 leading-snug text-tx sm:py-3 sm:pl-8">
-                  {i18n._(component.source)}{" "}
-                  <span className="ml-1 text-tx-2 max-sm:hidden">
-                    <GumSymbol symbol={component.symbol} />
+              <sub>eff</sub>
+            </>
+          }
+          value={degreesOfFreedom(result.veff)}
+        />
+        <Figure
+          label={
+            <>
+              <i>k</i> (<i>p</i> ≈ {probability})
+            </>
+          }
+          value={fixed(result.k, 2)}
+        />
+      </div>
+    </dl>
+  );
+}
+
+function shareOf(u: number, uc: number): number {
+  return ((u * u) / (uc * uc)) * 100;
+}
+
+function BudgetTable({
+  point,
+  result,
+}: {
+  point: ExamplePoint;
+  result: PointResult;
+}) {
+  const nominal = point.nominal;
+  return (
+    <table className="w-full border-collapse text-[0.8125rem] sm:text-sm">
+      <caption className="sr-only">
+        <Trans>Orçamento do ponto de {nominal} g</Trans>
+      </caption>
+      <thead>
+        <tr className="text-left text-xs text-tx-2">
+          <th scope="col" className="py-2 pr-2 font-medium">
+            <Trans>Componente</Trans>
+          </th>
+          <th scope="col" className="px-2 py-2 text-center font-medium">
+            <Trans>Tipo</Trans>
+          </th>
+          <th scope="col" className="px-2 py-2 font-medium max-xl:hidden">
+            <Trans>Distribuição</Trans>
+          </th>
+          <th
+            scope="col"
+            className="px-2 py-2 text-right font-medium max-sm:hidden"
+          >
+            <i>ν</i>
+          </th>
+          <th
+            scope="col"
+            className="px-2 py-2 text-right font-medium whitespace-nowrap"
+          >
+            <i>u</i> (mg)
+          </th>
+          <th scope="col" className="w-[30%] py-2 pl-3 font-medium">
+            <Trans>Contribuição</Trans>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {BUDGET.map((component) => {
+          const u = result.components[component.key] ?? 0;
+          const contribution = shareOf(u, result.uc);
+          return (
+            <tr key={component.key} className="border-t border-line">
+              <td className="py-2.5 pr-2 leading-snug text-tx">
+                {i18n._(component.source)}{" "}
+                <span className="ml-1 text-tx-2 max-md:hidden">
+                  <GumSymbol symbol={component.symbol} />
+                </span>
+              </td>
+              <td className="px-2 py-2.5 text-center text-tx-2">
+                {component.type}
+              </td>
+              <td className="px-2 py-2.5 whitespace-nowrap text-tx-2 max-xl:hidden">
+                {component.distribution ? (
+                  i18n._(DISTRIBUTIONS[component.distribution])
+                ) : (
+                  <Trans>
+                    <i>u</i> informada
+                  </Trans>
+                )}
+              </td>
+              <td
+                className={cn(
+                  NUMERIC,
+                  "px-2 py-2.5 text-right text-tx-2 max-sm:hidden",
+                )}
+              >
+                {Number.isFinite(component.dof) ? component.dof : "∞"}
+              </td>
+              <td className={cn(NUMERIC, "px-2 py-2.5 text-right text-tx")}>
+                {fixed(u, 3)}
+              </td>
+              <td className="py-2.5 pl-3">
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden className="block h-2 min-w-0 flex-1">
+                    <span
+                      className="c-bar block h-full w-full rounded-[2px] bg-signal"
+                      style={{ transform: `scaleX(${contribution / 100})` }}
+                    />
                   </span>
-                </td>
-                <td className="px-1.5 py-2.5 text-center">
                   <span
                     className={cn(
                       NUMERIC,
-                      "inline-flex size-5 items-center justify-center rounded border text-[0.6875rem] font-medium",
-                      "border-line-2 text-tx-2",
+                      "w-12 shrink-0 text-right text-xs whitespace-nowrap text-tx-2",
                     )}
                   >
-                    {component.type}
+                    {percent(fixed(contribution, 1))}
                   </span>
-                </td>
-                <td className="px-2 py-2.5 whitespace-nowrap text-tx-2 max-md:hidden">
-                  {component.distribution ? (
-                    i18n._(DISTRIBUTIONS[component.distribution])
-                  ) : (
-                    <Trans>
-                      <i>u</i> informada
-                    </Trans>
-                  )}
-                </td>
-                <td
-                  className={cn(
-                    NUMERIC,
-                    "px-2 py-2.5 text-right text-tx-2 max-sm:hidden",
-                  )}
-                >
-                  {Number.isFinite(component.dof) ? component.dof : "∞"}
-                </td>
-                <td className={cn(NUMERIC, "px-2 py-2.5 text-right text-tx")}>
-                  {fixed(component.u, 3)}
-                </td>
-                <td className="py-2.5 pr-5 pl-2 sm:pr-8">
-                  {component.u === 0 ? (
-                    <span className="text-xs text-tx-2">
-                      <Trans>zero neste ponto</Trans>
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2.5">
-                      <span aria-hidden className="c-track max-sm:hidden">
-                        <span
-                          className="c-bar"
-                          style={{
-                            width: `${(contribution / LARGEST_SHARE) * 100}%`,
-                          }}
-                        />
-                      </span>
-                      <span
-                        className={cn(
-                          NUMERIC,
-                          "w-11 shrink-0 text-right text-xs whitespace-nowrap text-tx-2",
-                        )}
-                      >
-                        {percent(fixed(contribution, 1))}
-                      </span>
-                    </span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                </span>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function EngineStatus({ state }: { state: EngineState }) {
+  const version = ENGINE_VERSION;
+  if (state === "loading") return <Trans>Carregando o motor de cálculo…</Trans>;
+  if (state === "live") {
+    return (
+      <Trans>Recalculado agora pelo motor {version}, neste navegador</Trans>
+    );
+  }
+  if (state === "failed") {
+    return (
+      <Trans>
+        O motor não carregou neste navegador. Os números são os do certificado.
+      </Trans>
+    );
+  }
+  return (
+    <Trans>As leituras do certificado, calculadas pelo motor {version}</Trans>
+  );
+}
+
+function preloadEngine() {
+  void loadEngine().catch(() => undefined);
+}
+
+function Calculator({ point }: { point: ExamplePoint }) {
+  const recorded = recordedDivisions(point);
+  const [divisions, setDivisions] = useState(recorded);
+  const [result, setResult] = useState(() => recordedResult(point));
+  const [engineState, setEngineState] = useState<EngineState>("recorded");
+  const division = localDecimal(
+    String(EXAMPLE_INPUTS.resolution).replace(".", ","),
+  );
+  const latest = useRef(divisions);
+  const changed = divisions.some((value, index) => value !== recorded[index]);
+
+  const restore = (state: EngineState) => {
+    latest.current = recorded;
+    setDivisions(recorded);
+    setResult(recordedResult(point));
+    setEngineState(state);
+  };
+
+  const change = (index: number, value: number) => {
+    const next = divisions.map((current, position) =>
+      position === index ? value : current,
+    );
+    latest.current = next;
+    setDivisions(next);
+    if (engineState !== "live") setEngineState("loading");
+    loadEngine().then(
+      (engine) => {
+        if (latest.current !== next) return;
+        setResult(recompute(engine, point, next));
+        setEngineState("live");
+      },
+      () => {
+        if (latest.current === next) restore("failed");
+      },
+    );
+  };
+
+  return (
+    <div className="grid lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      <div
+        onPointerEnter={preloadEngine}
+        onFocus={preloadEngine}
+        className="flex flex-col p-5 max-lg:border-b max-lg:border-line sm:p-8 lg:border-r lg:border-line"
+      >
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="mb-1 p-0 text-[0.9375rem] font-medium text-tx">
+            <Trans>As cinco leituras da balança</Trans>
+          </legend>
+          <p className="mb-3 text-[0.8125rem] leading-[1.6] text-tx-2">
+            <Trans>Cada marca é uma divisão da balança, {division} g.</Trans>
+          </p>
+          {divisions.map((value, index) => (
+            <Reading
+              key={DIVISION_MARKS[index]}
+              point={point}
+              number={index + 1}
+              divisions={value}
+              onChange={(next) => change(index, next)}
+            />
+          ))}
+        </fieldset>
+        <div className="mt-auto pt-5">
+          <button
+            type="button"
+            disabled={!changed}
+            onClick={() => restore("recorded")}
+            className={cn(
+              TEXT_LINK,
+              "min-h-9 cursor-pointer text-[0.875rem] disabled:cursor-default disabled:text-tx-3 disabled:no-underline",
+            )}
+          >
+            <Trans>Voltar às leituras do certificado</Trans>
+          </button>
+        </div>
+      </div>
+      <div className="min-w-0 p-5 sm:p-8">
+        <Result result={result} />
+        <p role="status" className="mt-4 text-[0.8125rem] text-tx-2">
+          <EngineStatus state={engineState} />
+        </p>
+        <div className="mt-6 sm:mt-8">
+          <BudgetTable point={point} result={result} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -313,251 +446,16 @@ export const DOSSIER_URL = `${VALIDATION_URL}/v${ENGINE_VERSION}`;
 
 export const ENGINE_PIN_URL = `${REPOSITORY_URL}/blob/main/packages/math-engine/rust/reproduce-wasm.mjs`;
 
-const parse = (value: string) => Number(value.replace(",", "."));
-const CHART = {
-  width: 560,
-  height: 240,
-  left: 40,
-  right: 20,
-  top: 30,
-  bottom: 44,
-};
-const K_MIN = 1.85;
-const K_MAX = 3.55;
-const LOG_MIN = Math.log10(3);
-const LOG_MAX = Math.log10(500);
-const PLOT_RIGHT = CHART.width - CHART.right - 44;
-function chartX(dof: number): number {
-  if (!Number.isFinite(dof)) return CHART.width - CHART.right - 6;
-  const span = PLOT_RIGHT - CHART.left - 6;
-  return (
-    CHART.left + 6 + ((Math.log10(dof) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * span
-  );
-}
-function chartY(k: number): number {
-  const span = CHART.height - CHART.top - CHART.bottom;
-  return CHART.top + (1 - (k - K_MIN) / (K_MAX - K_MIN)) * span;
-}
-
-function CoverageChart() {
-  const probability = coverageProbability();
-  const nominal = BUDGET_POINT.nominal;
-  const veff = Math.floor(BUDGET_POINT.veff);
-  const k = fixed(BUDGET_POINT.k, 2);
-  const exampleX = chartX(BUDGET_POINT.veff);
-  const exampleY = chartY(BUDGET_POINT.k);
-  const axisY = CHART.height - CHART.bottom;
-  const labelY = chartY(2.28);
-  const breakX = PLOT_RIGHT + 18;
-  return (
-    <Drawing
-      label={t`Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = ${probability}: os valores do motor coincidem, com três casas, com os de uma referência independente em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de ${nominal} g desta página, com ν_eff = ${veff} e k = ${k}.`}
-    >
-      <svg
-        viewBox={`0 0 ${CHART.width} ${CHART.height}`}
-        className="block h-auto w-full"
-        aria-hidden
-      >
-        {[2, 2.5, 3, 3.5].map((gridline) => (
-          <g key={gridline}>
-            <line
-              x1={CHART.left}
-              x2={CHART.width - CHART.right}
-              y1={chartY(gridline)}
-              y2={chartY(gridline)}
-              stroke="var(--c-line)"
-            />
-            <text
-              x={CHART.left - 10}
-              y={chartY(gridline) + 4}
-              textAnchor="end"
-              className="fill-tx-2 text-[11px] tabular-nums"
-            >
-              {fixed(gridline, 1)}
-            </text>
-          </g>
-        ))}
-        <line
-          x1={CHART.left}
-          x2={breakX - 7}
-          y1={axisY}
-          y2={axisY}
-          stroke="var(--c-line-2)"
-        />
-        <line
-          x1={breakX + 7}
-          x2={CHART.width - CHART.right}
-          y1={axisY}
-          y2={axisY}
-          stroke="var(--c-line-2)"
-        />
-        <g stroke="var(--c-tx-2)" strokeWidth="1">
-          <line x1={breakX - 5} x2={breakX - 1} y1={axisY + 5} y2={axisY - 5} />
-          <line x1={breakX + 1} x2={breakX + 5} y1={axisY + 5} y2={axisY - 5} />
-        </g>
-        {COVERAGE_FACTORS.map((row) => (
-          <g key={row.dof}>
-            <line
-              x1={chartX(row.dof)}
-              x2={chartX(row.dof)}
-              y1={axisY}
-              y2={axisY + 4}
-              stroke="var(--c-line-2)"
-            />
-            <text
-              x={chartX(row.dof)}
-              y={axisY + 18}
-              textAnchor="middle"
-              className="fill-tx-2 text-[11px] tabular-nums"
-            >
-              {Number.isFinite(row.dof) ? row.dof : "∞"}
-            </text>
-            <circle
-              cx={chartX(row.dof)}
-              cy={chartY(parse(row.engine))}
-              r="3.5"
-              fill="var(--c-tx)"
-            />
-          </g>
-        ))}
-        <text
-          x={CHART.width - CHART.right}
-          y={CHART.height - 4}
-          textAnchor="end"
-          className="fill-tx-2 text-[12px]"
-        >
-          <Trans>
-            <tspan fontStyle="italic">ν</tspan>, escala logarítmica
-          </Trans>
-        </text>
-        <text
-          x={CHART.left - 10}
-          y={12}
-          textAnchor="end"
-          className="fill-tx-2 text-[12px] italic"
-        >
-          k
-        </text>
-        <line
-          x1={exampleX}
-          x2={exampleX}
-          y1={labelY + 6}
-          y2={exampleY - 7}
-          stroke="var(--c-signal)"
-          strokeWidth="1.25"
-        />
-        <circle cx={exampleX} cy={exampleY} r="5" fill="var(--c-signal)" />
-        <text
-          x={exampleX}
-          y={labelY}
-          textAnchor="middle"
-          className="fill-tx text-[13px]"
-        >
-          {BUDGET_POINT.nominal} g: <tspan fontStyle="italic">ν</tspan>
-          <tspan fontSize="10" dy="3">
-            eff
-          </tspan>
-          <tspan dy="-3"> = {Math.floor(BUDGET_POINT.veff)}, </tspan>
-          <tspan fontStyle="italic">k</tspan> = {fixed(BUDGET_POINT.k, 2)}
-        </text>
-      </svg>
-    </Drawing>
-  );
-}
-
 function Validation() {
   const version = ENGINE_VERSION;
-  const nominal = BUDGET_POINT.nominal;
   const probability = coverageProbability();
   return (
-    <CellGroup
-      columns={2}
-      className="mt-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
-    >
-      <Cell className="max-sm:hidden">
-        <CellMedia className="px-5 pt-8 sm:px-8 sm:pt-10">
-          <CoverageChart />
-          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-tx-2">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-tx" />
-              <Trans>Referência e motor {version}: o mesmo valor</Trans>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-signal" />
-              <Trans>Esta calibração, {nominal} g</Trans>
-            </span>
-          </p>
-        </CellMedia>
-        <CellCaption
-          lead={<Trans>O motor refaz cada número</Trans>}
-          link={{ href: ENGINE_PIN_URL, label: t`O teste que fixa o motor` }}
-        >
-          <Trans>
-            Com as entradas guardadas na calibração, o motor {version}, fixado
-            por hash, chega aos mesmos valores, até a última casa.
-          </Trans>
-        </CellCaption>
-      </Cell>
-      <Cell index={1}>
-        <CellMedia className="px-5 pt-6 sm:px-8 sm:pt-9">
-          <table className="w-full border-collapse text-[0.8125rem] normal-nums">
-            <caption className="sr-only">
-              <Trans>
-                Fator de abrangência k para p = {probability}, com três casas:
-                referência independente e motor {version}
-              </Trans>
-            </caption>
-            <thead>
-              <tr className="text-xs text-tx-2">
-                <th scope="col" className="py-2 pr-2 text-left font-medium">
-                  <i>ν</i>
-                </th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">
-                  <Trans>Referência</Trans>
-                </th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">
-                  <Trans>Motor</Trans>
-                </th>
-                <th scope="col" className="py-2 pl-2 text-right font-medium">
-                  <span className="sr-only">
-                    <Trans>Confere</Trans>
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className={NUMERIC}>
-              {COVERAGE_FACTORS.map((row) => (
-                <tr key={row.dof} className="border-t border-line">
-                  <td className="py-1.5 pr-2 text-tx-2">
-                    {Number.isFinite(row.dof) ? row.dof : "∞"}
-                  </td>
-                  <td className="px-2 py-1.5 text-right text-tx">
-                    {localDecimal(row.reference)}
-                  </td>
-                  <td className="px-2 py-1.5 text-right text-tx">
-                    {localDecimal(row.engine)}
-                  </td>
-                  <td className="py-1.5 pl-2 text-right">
-                    <CheckIcon
-                      aria-hidden
-                      className="ml-auto size-3.5 text-ok"
-                    />
-                    <span className="sr-only">
-                      <Trans>confere</Trans>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CellMedia>
-        <CellCaption
-          lead={<Trans>E confere com uma referência independente</Trans>}
-          link={{
-            href: DOSSIER_URL,
-            label: t`Dossiê de validação do motor ${version}`,
-          }}
-        >
+    <div className="mt-16 grid gap-10 sm:mt-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <div>
+        <h3 className="max-w-[24ch] text-[clamp(1.375rem,1.1rem+1vw,1.875rem)] leading-[1.12] font-medium tracking-[-0.03em] text-tx">
+          <Trans>E confere com uma referência independente</Trans>
+        </h3>
+        <p className={cn(BODY, "mt-5 max-w-[34rem]")}>
           <Trans>
             Os mesmos <i>k</i>, até a terceira casa, de{" "}
             <span className="whitespace-nowrap">
@@ -571,9 +469,64 @@ function Validation() {
             do GUM, o motor reproduz os algarismos impressos de 167 das 168
             células; na outra, o GUM imprime 1,70 onde o valor é 1,69.
           </Trans>
-        </CellCaption>
-      </Cell>
-    </CellGroup>
+        </p>
+        <p className={cn(BODY, "mt-6 flex flex-wrap gap-x-7 gap-y-2")}>
+          <a href={DOSSIER_URL} {...EXTERNAL} className={TEXT_LINK}>
+            <Trans>Dossiê de validação do motor {version}</Trans>
+          </a>
+          <a href={ENGINE_PIN_URL} {...EXTERNAL} className={TEXT_LINK}>
+            <Trans>O teste que fixa o motor</Trans>
+          </a>
+        </p>
+      </div>
+      <table className="w-full border-collapse self-start text-[0.9375rem]">
+        <caption className="sr-only">
+          <Trans>
+            Fator de abrangência k para p = {probability}, com três casas:
+            referência independente e motor {version}
+          </Trans>
+        </caption>
+        <thead>
+          <tr className="text-[0.8125rem] text-tx-2">
+            <th scope="col" className="pb-2 text-left font-medium">
+              <i>ν</i>
+            </th>
+            <th scope="col" className="pb-2 text-right font-medium">
+              <Trans>Referência</Trans>
+            </th>
+            <th scope="col" className="pb-2 text-right font-medium">
+              <Trans>Motor</Trans>
+            </th>
+            <th scope="col" className="w-12 pb-2">
+              <span className="sr-only">
+                <Trans>Confere</Trans>
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className={NUMERIC}>
+          {COVERAGE_FACTORS.map((row) => (
+            <tr key={row.dof} className="border-t border-line">
+              <td className="py-2 text-tx-2">
+                {Number.isFinite(row.dof) ? row.dof : "∞"}
+              </td>
+              <td className="py-2 text-right text-tx">
+                {localDecimal(row.reference)}
+              </td>
+              <td className="py-2 text-right text-tx">
+                {localDecimal(row.engine)}
+              </td>
+              <td className="py-2">
+                <CheckIcon aria-hidden className="ml-auto size-4 text-ok" />
+                <span className="sr-only">
+                  <Trans>confere</Trans>
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -616,74 +569,53 @@ export const FAMILIES: {
 
 export function Methods() {
   return (
-    <div id="metodos" className="text-sm leading-[1.6] text-tx-2">
-      <p>
-        <span className="font-medium text-tx">
-          <Trans>Modelos de método no catálogo:</Trans>
-        </span>
-      </p>
-      <ul className="mt-1 grid grid-cols-3 gap-x-3 gap-y-1">
+    <div id="metodos">
+      <h3 className="text-[0.9375rem] font-medium text-tx">
+        <Trans>Modelos de método no catálogo</Trans>
+      </h3>
+      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-3">
         {FAMILIES.map((family) => (
           <li
             key={family.template}
             data-template={family.template}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap text-tx"
+            className="flex items-center gap-2 text-[0.9375rem] whitespace-nowrap text-tx"
           >
-            <family.icon aria-hidden className="size-4 shrink-0 text-tx-2" />
+            <family.icon aria-hidden className="size-[1.125rem] shrink-0" />
             {i18n._(family.name)}
           </li>
         ))}
       </ul>
-      <p className="mt-1">
+      <p className="mt-3 text-[0.875rem] leading-[1.6] text-tx-2">
         <Trans>Todos são rascunhos: o metrologista revisa e publica.</Trans>
       </p>
     </div>
   );
 }
 
-export function UncertaintySection() {
-  const nominal = BUDGET_POINT.nominal;
-  const dof = truncatedDof(BUDGET_POINT.veff);
-  const k = fixed(BUDGET_POINT.k, 2);
-  const uc = formatCombinedMg(BUDGET_POINT.uc);
-  const expanded = formatUncertaintyMg(BUDGET_POINT.expanded);
+export function UncertaintySection({
+  pointIndex,
+  onChoose,
+}: {
+  pointIndex: number;
+  onChoose: (index: number) => void;
+}) {
+  const point = POINTS[pointIndex] ?? POINTS[0];
+  if (!point) return null;
   return (
     <Band id="incerteza" labelledBy="incerteza-title">
-      <SectionHeading
+      <SectionHead
         id="incerteza-title"
-        title={<Trans>O cálculo de incerteza sai pronto</Trans>}
-        continuation={<Trans>Pelo GUM, ponto a ponto</Trans>}
-      />
-
-      <CellGroup className="mt-12 sm:mt-16">
-        <Cell>
-          <div className="grid gap-6 px-5 pt-8 pb-8 sm:gap-8 sm:px-8 sm:pt-10 sm:pb-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
-            <Result />
-            <div className="max-w-[30rem] text-[0.9375rem] leading-[1.6] text-tx-2 lg:border-l lg:border-line lg:pl-10">
-              <p>
-                <Trans>
-                  É a incerteza expandida do ponto de {nominal} g da balança
-                  desta página, como o registro e o certificado a escrevem.
-                </Trans>
-              </p>
-              <p className="mt-3 max-sm:hidden">
-                <Trans>
-                  O fator <i>k</i> vem dos {dof} graus de liberdade efetivos, e{" "}
-                  <span className="whitespace-nowrap">
-                    {k} × {uc}
-                  </span>{" "}
-                  dá os <span className="whitespace-nowrap">{expanded} mg</span>
-                  . Abaixo, as sete fontes que a compõem.
-                </Trans>
-              </p>
-            </div>
-          </div>
-        </Cell>
-        <Cell index={1}>
-          <BudgetTable />
-        </Cell>
-      </CellGroup>
-
+        title={<Trans>Mude uma leitura e veja a incerteza mudar</Trans>}
+      >
+        <Trans>
+          O motor que calcula os certificados refaz a conta aqui, no seu
+          navegador.
+        </Trans>
+      </SectionHead>
+      <div className="c-window mt-10 sm:mt-14">
+        <PointPicker pointIndex={pointIndex} onChoose={onChoose} />
+        <Calculator key={point.nominal} point={point} />
+      </div>
       <Validation />
     </Band>
   );

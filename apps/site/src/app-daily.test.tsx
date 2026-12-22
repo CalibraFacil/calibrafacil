@@ -28,15 +28,15 @@ function headings(html: string): string[] {
 }
 
 describe("the section on everyday work", () => {
-  it("follows the section for labs abroad and closes before install, in every language", () => {
+  it("sits between the certificate and the portal, in every language", () => {
     for (const locale of SITE_LOCALES) {
       const html = page(locale);
-      const lab = html.indexOf('<section id="laboratorio"');
+      const certificate = html.indexOf('<section id="certificado"');
       const daily = html.indexOf('<section id="dia-a-dia"');
-      const run = html.indexOf('<section id="rodar"');
-      expect(lab).toBeGreaterThan(0);
-      expect(daily).toBeGreaterThan(lab);
-      expect(run).toBeGreaterThan(daily);
+      const portal = html.indexOf('<section id="portal"');
+      expect(certificate).toBeGreaterThan(0);
+      expect(daily).toBeGreaterThan(certificate);
+      expect(portal).toBeGreaterThan(daily);
     }
   });
 

@@ -1,21 +1,18 @@
 import { useRef } from "react";
-import { i18n, type MessageDescriptor } from "@lingui/core";
-import { msg, t } from "@lingui/core/macro";
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ArrowUpRightIcon } from "lucide-react";
 
 import { CODESPACES_URL, DEPLOYMENT_URL, REPOSITORY_URL } from "@/lib/site";
 
 import { CopyButton } from "./copy-button";
 import { Methods } from "./uncertainty-section";
 import {
+  BODY,
+  BUTTON_PRIMARY,
+  BUTTON_QUIET,
   Band,
-  Cell,
-  CellGroup,
   EXTERNAL,
-  PILL_GHOST,
-  PILL_PRIMARY,
-  SectionHeading,
+  SectionHead,
 } from "./section";
 
 const LOCAL_APP_URL = "http://localhost:5173";
@@ -71,7 +68,7 @@ function afterLines(): string[] {
 function Terminal() {
   const codeRef = useRef<HTMLElement>(null);
   return (
-    <div className="c-term flex h-full flex-col">
+    <div className="c-term c-window flex flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5 sm:pl-8">
         <span className="text-[0.8125rem] text-tx-2">
           <Trans>Terminal</Trans>
@@ -115,67 +112,35 @@ function Terminal() {
   );
 }
 
-const LINKS: {
-  label: MessageDescriptor;
-  href: string;
-  external?: boolean;
-}[] = [
-  {
-    label: msg`Abrir no GitHub Codespaces`,
-    href: CODESPACES_URL,
-    external: true,
-  },
-];
-
 export function RunSection() {
   return (
     <Band id="rodar" labelledBy="rodar-title">
-      <SectionHeading
+      <SectionHead
         id="rodar-title"
         title={<Trans>Seu laboratório, no seu servidor</Trans>}
-        continuation={<Trans>Código aberto, sem versão hospedada</Trans>}
-      />
-      <CellGroup
-        columns={2}
-        className="mt-12 sm:mt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
       >
-        <Cell className="bg-s1">
-          <Terminal />
-        </Cell>
-        <Cell index={1}>
-          <div className="flex flex-1 flex-col px-5 py-6 sm:px-8 sm:py-8">
-            <p className="text-[0.9375rem] leading-[1.6] text-tx-2">
-              <Trans>
-                Cinco comandos sobem um laboratório de demonstração com cerca de
-                80 calibrações em todas as etapas, como as desta página.
-              </Trans>{" "}
-              {requirements()}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href={DEPLOYMENT_URL} {...EXTERNAL} className={PILL_PRIMARY}>
-                <Trans>Guia de hospedagem</Trans>
-                <ArrowUpRightIcon
-                  aria-hidden
-                  className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-              {LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  {...(link.external ? EXTERNAL : {})}
-                  className={PILL_GHOST}
-                >
-                  {i18n._(link.label)}
-                </a>
-              ))}
-            </div>
-            <div className="mt-auto border-t border-line pt-6 max-lg:mt-8">
-              <Methods />
-            </div>
+        <Trans>
+          Código aberto, sem versão hospedada. Cinco comandos sobem o
+          laboratório de demonstração.
+        </Trans>
+      </SectionHead>
+      <div className="mt-10 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+        <Terminal />
+        <div className="flex flex-col gap-8">
+          <p className={BODY}>{requirements()}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <a href={DEPLOYMENT_URL} {...EXTERNAL} className={BUTTON_PRIMARY}>
+              <Trans>Guia de hospedagem</Trans>
+            </a>
+            <a href={CODESPACES_URL} {...EXTERNAL} className={BUTTON_QUIET}>
+              <Trans>Abrir no GitHub Codespaces</Trans>
+            </a>
           </div>
-        </Cell>
-      </CellGroup>
+          <div className="border-t border-line pt-7">
+            <Methods />
+          </div>
+        </div>
+      </div>
     </Band>
   );
 }

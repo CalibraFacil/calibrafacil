@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import { cn } from "@calibra-facil/ui/utils";
 
 import { pageLocale, type SiteLocale } from "@/i18n";
@@ -31,12 +29,17 @@ const FOLDERS = {
   es: "/shots/es/",
 } as const satisfies Record<SiteLocale, string>;
 
-function folder(): string {
-  return FOLDERS[pageLocale()];
+function heightOf(variant: Variant, locale: SiteLocale): number {
+  return variant.heights?.[locale] ?? variant.height;
 }
 
-function heightOf(variant: Variant): number {
-  return variant.heights?.[pageLocale()] ?? variant.height;
+export function preloadShot(spec: ShotSpec, locale: SiteLocale) {
+  const dark = document.documentElement.classList.contains("dark");
+  const theme = spec.themed === false ? null : dark ? "dark" : "light";
+  const image = new Image();
+  image.sizes = spec.desktop.sizes;
+  image.srcset = srcSet(FOLDERS[locale], spec.desktop, theme, "webp");
+  return image.decode();
 }
 
 function file(
@@ -63,16 +66,18 @@ function srcSet(
 function Picture({
   spec,
   theme,
+  locale,
   className,
   imgClassName,
 }: {
   spec: ShotSpec;
   theme: "light" | "dark" | null;
+  locale: SiteLocale;
   className?: string;
   imgClassName?: string;
 }) {
   const { desktop, phone, tablet } = spec;
-  const dir = folder();
+  const dir = FOLDERS[locale];
   const directed = [
     phone ? { key: "phone", media: PHONE_MEDIA, variant: phone } : null,
     tablet ? { key: "tablet", media: TABLET_MEDIA, variant: tablet } : null,
@@ -94,7 +99,7 @@ function Picture({
           srcSet={srcSet(dir, variant, theme, "webp")}
           sizes={variant.sizes}
           width={variant.width}
-          height={heightOf(variant)}
+          height={heightOf(variant, locale)}
         />
       ))}
       <img
@@ -102,7 +107,7 @@ function Picture({
         srcSet={srcSet(dir, desktop, theme, "webp")}
         sizes={desktop.sizes}
         width={desktop.width}
-        height={heightOf(desktop)}
+        height={heightOf(desktop, locale)}
         alt={spec.alt}
         loading="lazy"
         decoding="async"
@@ -114,10 +119,12 @@ function Picture({
 
 export function Shot({
   spec,
+  locale = pageLocale(),
   className,
   imgClassName,
 }: {
   spec: ShotSpec;
+  locale?: SiteLocale;
   className?: string;
   imgClassName?: string;
 }) {
@@ -125,6 +132,7 @@ export function Shot({
     return (
       <Picture
         spec={spec}
+        locale={locale}
         theme={null}
         className={className}
         imgClassName={imgClassName}
@@ -135,26 +143,18 @@ export function Shot({
     <>
       <Picture
         spec={spec}
+        locale={locale}
         theme="light"
         className={className}
         imgClassName={imgClassName}
       />
       <Picture
         spec={spec}
+        locale={locale}
         theme="dark"
         className={className}
         imgClassName={imgClassName}
       />
     </>
   );
-}
-
-export function Frame({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return <div className={cn("c-frame bg-s1", className)}>{children}</div>;
 }

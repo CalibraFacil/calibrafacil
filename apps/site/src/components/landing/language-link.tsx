@@ -11,7 +11,7 @@ import {
   type SiteLocale,
 } from "@/i18n";
 
-const NAMES = {
+export const LANGUAGE_NAMES = {
   // oxlint-disable-next-line calibra/no-unlocalized-strings
   "pt-BR": "Português",
   en: "English",
@@ -28,7 +28,7 @@ function otherLanguages(): Language[] {
   return SITE_LOCALES.filter((locale) => locale !== current).map((locale) => ({
     locale,
     href: HOME_PATHS[locale],
-    name: NAMES[locale],
+    name: LANGUAGE_NAMES[locale],
   }));
 }
 
@@ -54,27 +54,6 @@ function LanguageAnchor({
   );
 }
 
-export function LanguageLinks({ className }: { className?: string }) {
-  return (
-    <ul
-      aria-label={t`Outros idiomas`}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1"
-    >
-      <li aria-hidden className="flex items-center">
-        <LanguagesIcon className="size-4 shrink-0 text-tx-2" />
-      </li>
-      {otherLanguages().map((language) => (
-        <li key={language.locale}>
-          <LanguageAnchor
-            language={language}
-            className={cn("inline-flex items-center", className)}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function LanguageListItems({
   className,
   onClick,
@@ -95,7 +74,7 @@ export function LanguageListItems({
 
 export function LanguageMenu({ className }: { className?: string }) {
   const current = pageLocale();
-  const name = NAMES[current];
+  const name = LANGUAGE_NAMES[current];
   return (
     <details className="group relative">
       <summary
@@ -112,7 +91,7 @@ export function LanguageMenu({ className }: { className?: string }) {
           className="size-3.5 shrink-0 transition-transform duration-150 group-open:rotate-180"
         />
       </summary>
-      <ul className="absolute right-0 z-50 mt-1 min-w-40 rounded-lg border border-line bg-bg p-1 shadow-lg">
+      <ul className="absolute right-0 z-50 mt-1 min-w-40 rounded-[10px] bg-s1 p-1 shadow-[var(--c-window-shadow)]">
         {otherLanguages().map((language) => (
           <li key={language.locale}>
             <LanguageAnchor
