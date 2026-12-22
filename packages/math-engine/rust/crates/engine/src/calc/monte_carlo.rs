@@ -1002,8 +1002,14 @@ pub fn price(
 
 /// The price of a run without running it (`model.estimate`, contract 1.4):
 /// the work of one trial and the most one can do, the trials the run may
-/// have, its work limit and the most it can spend, `(trials − 1)` trials'
-/// static work and one trial at its worst; or why no run would be made.
+/// have, its work limit and the most it can spend: every trial at its worst,
+/// `trials` times the trial's bound, and never more than the limit (a run
+/// starts a trial only when its bound fits). The run is admitted at
+/// `(trials − 1)` trials' static work and one bound ([`price`]), which is
+/// what it spends when its trials keep to their static paths; a run whose
+/// trials take their data-dependent paths (the long reduction of a huge
+/// argument of a periodic function) spends more, up to this figure. Or why
+/// no run would be made.
 pub fn estimate(
     solved: &Solved<'_>,
     asked: &MonteCarlo,
@@ -1016,7 +1022,10 @@ pub fn estimate(
             trial_work_bound: priced.model.trial_bound(),
             trials: priced.trials,
             work_limit: priced.limit,
-            maximum_work: priced.model.run_cost(priced.trials),
+            maximum_work: priced
+                .trials
+                .saturating_mul(priced.model.trial_bound())
+                .min(priced.limit),
         },
         Err(reason) => crate::protocol::EstimateResult::Unavailable(reason.as_str()),
     })

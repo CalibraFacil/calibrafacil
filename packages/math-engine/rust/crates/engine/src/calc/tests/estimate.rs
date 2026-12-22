@@ -45,6 +45,52 @@ fn the_estimate_bounds_the_run() {
     }
 }
 
+/// A sine of an argument near 10^15: every trial takes the long reduction,
+/// its data-dependent path, so the run spends its bound in every trial and
+/// more than the price it was admitted at, `(trials − 1)` static trials and
+/// one bound. The estimate's `maximumWork` is every trial at its bound, at
+/// most the limit, and the run stays within it.
+const HUGE: &str = r#""input":{"formula":"sin(x)","quantities":{"x":{"estimate":"1e15","uncertainty":{"kind":"standard","standardUncertainty":"1e14"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}"#;
+
+#[test]
+fn the_estimate_bounds_a_run_whose_every_trial_takes_its_dearest_path() {
+    for (run, trials) in [
+        (r#"{"kind":"fixed","trials":100000,"seed":7}"#, 100_000_u64),
+        (
+            r#"{"kind":"fixed","trials":20000,"seed":7,"maxWork":3000000}"#,
+            20_000,
+        ),
+    ] {
+        let estimate = call(&format!(
+            r#"{{"op":"model.estimate","options":{{"monteCarlo":{run}}},{HUGE}}}"#
+        ));
+        let result = call(&format!(
+            r#"{{"op":"model.evaluate","options":{{"monteCarlo":{run}}},{HUGE}}}"#
+        ));
+        assert!(estimate.starts_with(r#"{"ok":true"#), "{estimate}");
+        let static_work = number(&estimate, "trialWork");
+        let bound = number(&estimate, "trialWorkBound");
+        let limit = number(&estimate, "workLimit");
+        let maximum = number(&estimate, "maximumWork");
+        assert!(bound > static_work, "{estimate}");
+        assert_eq!(maximum, (trials * bound).min(limit), "{estimate}");
+        let price = (trials - 1) * static_work + bound;
+        if result.starts_with(r#"{"ok":true"#) {
+            let spent = number(&result, "work");
+            assert_eq!(spent, trials * bound, "{result}");
+            assert!(spent > price && spent <= maximum, "{result}");
+        } else {
+            // A fixed run that cannot start its next trial is refused at
+            // the limit, having spent no more than it.
+            assert!(trials * bound > limit, "{result}");
+            assert!(
+                result.contains(r#""code":"ERR_WORK_EXCEEDED","path":"options.monteCarlo""#),
+                "{result}"
+            );
+        }
+    }
+}
+
 #[test]
 fn a_run_the_limit_cannot_price_is_refused_by_both() {
     let run = r#"{"kind":"fixed","trials":100000,"maxWork":1000000}"#;

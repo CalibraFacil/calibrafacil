@@ -622,7 +622,7 @@ export type EstimateResult = Provenance &
         /** A fixed run's trials, or an adaptive run's cap. */
         readonly trials: DecimalText;
         readonly workLimit: DecimalText;
-        /** The most the run can spend, at most `workLimit`. */
+        /** The most the run can spend: `trials` times `trialWorkBound`, at most `workLimit`. */
         readonly maximumWork: DecimalText;
         readonly unavailable?: never;
       }
