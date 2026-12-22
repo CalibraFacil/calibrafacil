@@ -111,7 +111,8 @@ export function modelResultFormulas(
         : null
     const name = model.label || model.key
     return MODEL_FIELDS.map((entry): MethodFormula => {
-      const role = entry.field === 'value' ? valueRole : entry.role
+      const role =
+        entry.field === 'value' || valueRole === null ? valueRole : entry.role
       return {
         outputKey: entryKey(model.key, entry),
         expression: '',
