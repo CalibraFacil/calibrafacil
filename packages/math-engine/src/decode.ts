@@ -33,6 +33,10 @@ import type {
   BudgetEntry,
   CdfResult,
   CoverageFactorResult,
+  FitParameter,
+  FitPrediction,
+  FitQuantity,
+  FitResult,
   FormulaCheckResult,
   FormulaCheckResultWithoutTree,
   FormulaEvaluateResult,
@@ -42,8 +46,11 @@ import type {
   MeasurandResult,
   MetadataValue,
   ModelResult,
+  MonteCarloDeltaBasis,
+  MonteCarloEndpointState,
   MonteCarloInterval,
   MonteCarloResult,
+  MonteCarloSide,
   MonteCarloValidation,
   MonteCarloVerdict,
   OperationTypes,
@@ -216,7 +223,16 @@ export const MEMBERS = {
     optional: ["stabilized", "trialCap", "tolerance", "achievedTolerance", "mean", "standardDeviation", "skewness", "excessKurtosis", "againstGum", "againstSecondOrder"],
   },
   interval: { required: ["low", "high"] },
-  validation: { required: ["dLow", "dHigh", "delta", "standardErrorLow", "standardErrorHigh", "verdict"] },
+  validation: { required: ["dLow", "dHigh", "delta", "deltaBasis", "standardErrorLow", "standardErrorHigh", "sideLow", "sideHigh", "stateLow", "stateHigh", "verdict"] },
+  fit: {
+    required: ["parameters", "covariance", "correlation", "degreesOfFreedom", "residualDegreesOfFreedom", "residualSumOfSquares", "predictions"],
+    optional: ["residualStandardDeviation", "rSquared", "quantities"],
+  },
+  fitParameter: { required: ["name", "value", "standardUncertainty"] },
+  fitPredictionX: { required: ["x", "value", "standardUncertainty"], optional: ["coverageFactor", "coverageDegreesOfFreedom", "expandedUncertainty"] },
+  fitPredictionRegressors: { required: ["regressors", "value", "standardUncertainty"], optional: ["coverageFactor", "coverageDegreesOfFreedom", "expandedUncertainty"] },
+  fitObservation: { required: ["estimate", "uncertainty", "degreesOfFreedom"] },
+  fitStated: { required: ["estimate", "uncertainty"] },
   typeA: { required: ["count", "mean", "sampleVariance", "sampleStandardDeviation", "varianceOfMean", "standardUncertainty", "degreesOfFreedom"] },
   typeB: { required: ["variance", "standardUncertainty"], optional: ["halfWidth"] },
   coverageFactor: { required: ["coverageFactor", "coverageDegreesOfFreedom"] },
@@ -534,10 +550,27 @@ function validation(value: unknown, path: Path): MonteCarloValidation {
     dLow: decimal(members.dLow, child(path, "dLow")),
     dHigh: decimal(members.dHigh, child(path, "dHigh")),
     delta: decimal(members.delta, child(path, "delta")),
+    deltaBasis: oneOf(DELTA_BASES, members.deltaBasis, child(path, "deltaBasis")),
     standardErrorLow: decimal(members.standardErrorLow, child(path, "standardErrorLow")),
     standardErrorHigh: decimal(members.standardErrorHigh, child(path, "standardErrorHigh")),
+    sideLow: oneOf(SIDES, members.sideLow, child(path, "sideLow")),
+    sideHigh: oneOf(SIDES, members.sideHigh, child(path, "sideHigh")),
+    stateLow: oneOf(STATES, members.stateLow, child(path, "stateLow")),
+    stateHigh: oneOf(STATES, members.stateHigh, child(path, "stateHigh")),
     verdict: verdict(members.verdict, child(path, "verdict")),
   };
+}
+
+const DELTA_BASES = ["gum", "secondOrder", "monteCarlo"] as const satisfies readonly MonteCarloDeltaBasis[];
+const SIDES = ["inside", "outside", "equal"] as const satisfies readonly MonteCarloSide[];
+const STATES = ["within", "undecided", "beyond"] as const satisfies readonly MonteCarloEndpointState[];
+
+/** One of a closed list of texts. */
+function oneOf<T extends string>(names: readonly T[], value: unknown, path: Path): T {
+  const found = text(value, path);
+  const name = names.find((candidate) => candidate === found);
+  if (name === undefined) fail(path, `not one of ${names.join(", ")}: ${describe(value)}`);
+  return name;
 }
 
 const VERDICTS = ["validated", "notValidated", "inconclusive"] as const satisfies readonly MonteCarloVerdict[];
@@ -640,6 +673,81 @@ function decodeJoint(members: Members, path: Path, module: ModuleRecord): JointR
   };
 }
 
+function fitParameter(value: unknown, path: Path): FitParameter {
+  const members = shaped(value, path, MEMBERS.fitParameter);
+  return {
+    name: text(members.name, child(path, "name")),
+    value: decimal(members.value, child(path, "value")),
+    standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
+  };
+}
+
+function fitPrediction(value: unknown, path: Path): FitPrediction {
+  const regressors = isMembers(value) && Object.prototype.hasOwnProperty.call(value, "regressors");
+  const members = shaped(value, path, regressors ? MEMBERS.fitPredictionRegressors : MEMBERS.fitPredictionX);
+  const common = {
+    value: decimal(members.value, child(path, "value")),
+    standardUncertainty: decimal(members.standardUncertainty, child(path, "standardUncertainty")),
+    ...optional(members, "coverageFactor", path, decimal),
+    ...optional(members, "coverageDegreesOfFreedom", path, degreesOfFreedom),
+    ...optional(members, "expandedUncertainty", path, decimal),
+  };
+  if (regressors) {
+    const at = child(path, "regressors");
+    return { regressors: array(members.regressors, at).map((item, index) => decimal(item, child(at, index))), ...common };
+  }
+  return { x: decimal(members.x, child(path, "x")), ...common };
+}
+
+function fitQuantity(value: unknown, path: Path): FitQuantity {
+  const stated = isMembers(value) && !Object.prototype.hasOwnProperty.call(value, "degreesOfFreedom");
+  const members = shaped(value, path, stated ? MEMBERS.fitStated : MEMBERS.fitObservation);
+  const estimate = decimal(members.estimate, child(path, "estimate"));
+  const at = child(path, "uncertainty");
+  if (stated) {
+    const source = object(members.uncertainty, at, ["kind", "sensitivities"]);
+    if (source.kind !== "influences") fail(child(at, "kind"), `not influences: ${describe(source.kind)}`);
+    const sensitivitiesPath = child(at, "sensitivities");
+    const raw = object(source.sensitivities, sensitivitiesPath, []);
+    const sensitivities = nullPrototypeRecord<DecimalText>();
+    for (const [name, item] of Object.entries(raw)) sensitivities[name] = decimal(item, child(sensitivitiesPath, name));
+    return { estimate, uncertainty: { kind: "influences", sensitivities } };
+  }
+  const variance = isMembers(members.uncertainty) && Object.prototype.hasOwnProperty.call(members.uncertainty, "variance");
+  const source = object(members.uncertainty, at, ["kind", variance ? "variance" : "standardUncertainty"]);
+  if (source.kind !== "standard") fail(child(at, "kind"), `not standard: ${describe(source.kind)}`);
+  const degrees = degreesOfFreedom(members.degreesOfFreedom, child(path, "degreesOfFreedom"));
+  return variance
+    ? { estimate, uncertainty: { kind: "standard", variance: decimal(source.variance, child(at, "variance")) }, degreesOfFreedom: degrees }
+    : { estimate, uncertainty: { kind: "standard", standardUncertainty: decimal(source.standardUncertainty, child(at, "standardUncertainty")) }, degreesOfFreedom: degrees };
+}
+
+function decodeFit(members: Members, path: Path, module: ModuleRecord): FitResult {
+  result(members, path, MEMBERS.fit);
+  const parametersPath = child(path, "parameters");
+  const parameters = array(members.parameters, parametersPath).map((item, index) => fitParameter(item, child(parametersPath, index)));
+  const predictionsPath = child(path, "predictions");
+  const quantities = (value: unknown, at: Path): Readonly<Record<string, FitQuantity>> => {
+    const raw = object(value, at, []);
+    const out = nullPrototypeRecord<FitQuantity>();
+    for (const [name, item] of Object.entries(raw)) out[name] = fitQuantity(item, child(at, name));
+    return out;
+  };
+  return {
+    parameters,
+    covariance: matrix(members.covariance, child(path, "covariance"), parameters.length, decimal),
+    correlation: matrix(members.correlation, child(path, "correlation"), parameters.length, nullableDecimal),
+    degreesOfFreedom: degreesOfFreedom(members.degreesOfFreedom, child(path, "degreesOfFreedom")),
+    residualDegreesOfFreedom: decimal(members.residualDegreesOfFreedom, child(path, "residualDegreesOfFreedom")),
+    residualSumOfSquares: decimal(members.residualSumOfSquares, child(path, "residualSumOfSquares")),
+    ...optional(members, "residualStandardDeviation", path, decimal),
+    ...optional(members, "rSquared", path, decimal),
+    predictions: array(members.predictions, predictionsPath).map((item, index) => fitPrediction(item, child(predictionsPath, index))),
+    ...optional(members, "quantities", path, quantities),
+    ...provenance(members, path, module),
+  };
+}
+
 function decodeTypeA(members: Members, path: Path, module: ModuleRecord): TypeAResult {
   result(members, path, MEMBERS.typeA);
   return {
@@ -702,6 +810,7 @@ export const RESULT_DECODERS: { readonly [O in Operation]: ResultDecoder<O> } = 
   "formula.evaluateSteps": decodeSteps,
   "model.evaluate": decodeModel,
   "model.evaluateJoint": decodeJoint,
+  "curve.fit": decodeFit,
   "uncertainty.typeA": decodeTypeA,
   "uncertainty.typeB": decodeTypeB,
   "statistics.coverageFactor": decodeCoverageFactor,

@@ -219,6 +219,37 @@ export type JointInput =
   | (JointCommon & { readonly coverageProbability: DecimalInput; readonly degreesOfFreedomRule: DegreesOfFreedomRule; readonly coverageFactor?: never })
   | (JointCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never });
 
+/** The model of `curve.fit` (PROTOCOL 4.8): a polynomial in x − center, or a linear combination of regressors. */
+export type FitModel =
+  | { readonly kind: "polynomial"; readonly degree: number; readonly intercept?: boolean; readonly center?: DecimalInput }
+  | { readonly kind: "linear"; readonly regressors: number; readonly intercept?: boolean };
+
+/**
+ * One point of a fit: `x` (polynomial) or `regressors` (linear), `y`, and how the uncertainty of y enters, one way for
+ * every point: `standardUncertainty` (stated), `weight` (relative, the uncertainty from the residuals) or neither.
+ */
+export type FitPoint = { readonly y: DecimalInput } & ({ readonly x: DecimalInput; readonly regressors?: never } | { readonly regressors: readonly DecimalInput[]; readonly x?: never }) &
+  ({ readonly standardUncertainty: DecimalInput; readonly weight?: never } | { readonly weight?: DecimalInput; readonly standardUncertainty?: never });
+
+interface FitCommon {
+  readonly model: FitModel;
+  readonly points: readonly FitPoint[];
+  /** A polynomial's x at which the fitted value is given. */
+  readonly evaluateAt?: readonly DecimalInput[];
+  /** A linear model's regressors at which the fitted value is given. */
+  readonly evaluateAtRegressors?: readonly (readonly DecimalInput[])[];
+  /** One name per parameter; default `b0`, `b1`, … */
+  readonly parameterNames?: readonly string[];
+  /** The prefix of the observations' names in `quantities`; default `y`. */
+  readonly observationPrefix?: string;
+}
+
+/** A least-squares fit of a calibration curve (SPEC 4.5); a coverage, when stated, is the predictions'. */
+export type FitInput =
+  | (FitCommon & { readonly coverageProbability: DecimalInput; readonly degreesOfFreedomRule: DegreesOfFreedomRule; readonly coverageFactor?: never })
+  | (FitCommon & { readonly coverageFactor: DecimalInput; readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never })
+  | (FitCommon & { readonly coverageProbability?: never; readonly degreesOfFreedomRule?: never; readonly coverageFactor?: never });
+
 /** The options of `model.evaluateJoint`: no Monte Carlo run (SPEC 4.4). */
 export interface JointOptions extends FormulaOptions {
   /** The second-order assessment of SPEC 6, for each measurand. Default `true`. */
@@ -431,14 +462,28 @@ export interface MonteCarloInterval {
  */
 export type MonteCarloVerdict = "validated" | "notValidated" | "inconclusive";
 
-/** The validation of JCGM 101 clause 8 of one interval against the probabilistically symmetric one. */
+/** What δ was formed from (SPEC 7): u_c of the GUM result, u₂ of the second-order one, or the run's u(y) where those are zero. */
+export type MonteCarloDeltaBasis = "gum" | "secondOrder" | "monteCarlo";
+
+/** Where an endpoint of the interval compared lies against the run's: `inside` (it is shorter there), `outside` (longer), `equal`. */
+export type MonteCarloSide = "inside" | "outside" | "equal";
+
+/** An endpoint's own state: `within` (d + 2s ≤ δ), `beyond` (d − 2s > δ), `undecided` (the draws cannot tell). */
+export type MonteCarloEndpointState = "within" | "undecided" | "beyond";
+
+/** The validation of JCGM 101 clause 8 of one interval against the probabilistically symmetric one, decided exactly. */
 export interface MonteCarloValidation {
   readonly dLow: DecimalText;
   readonly dHigh: DecimalText;
   readonly delta: DecimalText;
+  readonly deltaBasis: MonteCarloDeltaBasis;
   /** The standard errors of the run's two endpoints, from the order statistics around each. */
   readonly standardErrorLow: DecimalText;
   readonly standardErrorHigh: DecimalText;
+  readonly sideLow: MonteCarloSide;
+  readonly sideHigh: MonteCarloSide;
+  readonly stateLow: MonteCarloEndpointState;
+  readonly stateHigh: MonteCarloEndpointState;
   readonly verdict: MonteCarloVerdict;
 }
 
@@ -484,7 +529,7 @@ export interface ModelResult extends Provenance {
   readonly coverageDegreesOfFreedom?: DegreesOfFreedomText;
   readonly expandedUncertainty: DecimalText;
   readonly budget: readonly BudgetEntry[];
-  /** Absent when a relationship is declared, when `options.secondOrder` is false, or when it cannot be made (with a diagnostic). */
+  /** Absent when `options.secondOrder` is false, or when it cannot be made (with a diagnostic). */
   readonly secondOrder?: SecondOrderResult;
   /**
    * Absent when no run was asked for, and when the run is not reported: binary64 cannot hold the model, or the model is
@@ -507,6 +552,51 @@ export interface JointResult extends Provenance {
   readonly covariance: readonly (readonly DecimalText[])[];
   /** Their correlation coefficients; `null` in the row and column of a measurand whose variance is zero. */
   readonly correlation: readonly (readonly (DecimalText | null)[])[];
+}
+
+/** One parameter of a fit. */
+export interface FitParameter {
+  readonly name: string;
+  readonly value: DecimalText;
+  readonly standardUncertainty: DecimalText;
+}
+
+/** The fitted value at a stated point, its standard uncertainty, and the expanded uncertainty when a coverage is stated. */
+export type FitPrediction = ({ readonly x: DecimalText } | { readonly regressors: readonly DecimalText[] }) & {
+  readonly value: DecimalText;
+  readonly standardUncertainty: DecimalText;
+  readonly coverageFactor?: DecimalText;
+  /** Absent for a fixed coverage factor. */
+  readonly coverageDegreesOfFreedom?: DegreesOfFreedomText;
+  readonly expandedUncertainty?: DecimalText;
+};
+
+/** An observation or a parameter as a quantity of a later request (PROTOCOL 4.1). */
+export type FitQuantity =
+  | {
+      readonly estimate: DecimalText;
+      readonly uncertainty: { readonly kind: "standard"; readonly standardUncertainty: DecimalText } | { readonly kind: "standard"; readonly variance: DecimalText };
+      readonly degreesOfFreedom: DegreesOfFreedomText;
+    }
+  | { readonly estimate: DecimalText; readonly uncertainty: { readonly kind: "influences"; readonly sensitivities: Readonly<Record<string, DecimalText>> } };
+
+export interface FitResult extends Provenance {
+  readonly parameters: readonly FitParameter[];
+  readonly covariance: readonly (readonly DecimalText[])[];
+  /** `null` beside a variance of zero. */
+  readonly correlation: readonly (readonly (DecimalText | null)[])[];
+  /** n − p when the uncertainty is estimated from the residuals, `Infinity` when stated. */
+  readonly degreesOfFreedom: DegreesOfFreedomText;
+  readonly residualDegreesOfFreedom: DecimalText;
+  /** Σ w r²; with stated uncertainties the observed chi-squared. */
+  readonly residualSumOfSquares: DecimalText;
+  /** Absent with stated uncertainties. */
+  readonly residualStandardDeviation?: DecimalText;
+  /** Absent when the total sum of squares is zero. */
+  readonly rSquared?: DecimalText;
+  readonly predictions: readonly FitPrediction[];
+  /** The fit as quantities of a later request; absent (with `DIAG_FIT_QUANTITIES_OMITTED`) beyond 256 quantities. */
+  readonly quantities?: Readonly<Record<string, FitQuantity>>;
 }
 
 export interface TypeAResult extends Provenance {
@@ -555,6 +645,7 @@ export interface OperationTypes {
   "formula.evaluateSteps": { input: FormulaEvaluateStepsInput; options: FormulaOptions; result: FormulaEvaluateStepsResult };
   "model.evaluate": { input: ModelInput; options: ModelOptions; result: ModelResult };
   "model.evaluateJoint": { input: JointInput; options: JointOptions; result: JointResult };
+  "curve.fit": { input: FitInput; options: undefined; result: FitResult };
   "uncertainty.typeA": { input: TypeAInput; options: undefined; result: TypeAResult };
   "uncertainty.typeB": { input: TypeBSource; options: undefined; result: TypeBResult };
   "statistics.coverageFactor": { input: CoverageFactorInput; options: undefined; result: CoverageFactorResult };

@@ -61,6 +61,7 @@ The reader looks at every byte of a request at most three times (the request; th
 | `formula.evaluateSteps` | `formulaLimits` | values, named steps (4.3.1) |
 | `model.evaluate` | `formulaLimits`, `secondOrder`, `monteCarlo` | the model (4.4) |
 | `model.evaluateJoint` | `formulaLimits`, `secondOrder` | several measurands over one table of quantities (4.4.1) |
+| `curve.fit` | no | a least-squares fit of a model linear in its parameters (4.8) |
 | `uncertainty.typeA` | no | observations (4.6) |
 | `uncertainty.typeB` | no | one uncertainty source (4.5) |
 | `statistics.coverageFactor` | no | 4.7 |
@@ -68,7 +69,6 @@ The reader looks at every byte of a request at most three times (the request; th
 | `statistics.studentTCdf` | no | 4.7 |
 | `statistics.normalQuantile` | no | 4.7 |
 | `statistics.welchSatterthwaite` | no | 4.7 |
-| `curve.fit` | no | a least-squares fit of a model linear in its parameters (4.8) |
 
 The `message` of an error is English rendered from `code` and `params` by one function; it is not part of anything that is hashed. The `result` of a success holds, besides the members of section 5, `diagnostics`, `inputFingerprint`, `resultFingerprint` and `build` (`{ "engineVersion": … }`, section 8); `info`'s holds none of them. A host that knows the SHA-256 of the module it loaded records it as `build.moduleSha256` beside `build.engineVersion` (the module cannot hold its own digest, section 8.2).
 

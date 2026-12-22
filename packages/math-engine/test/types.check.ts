@@ -21,6 +21,7 @@ import type {
   ModelInput,
   ModelOptions,
   MonteCarloOption,
+  MonteCarloSide,
   MonteCarloVerdict,
   Outcome,
   Quantity,
@@ -109,6 +110,21 @@ export function requestsThatMustNotCompile(engine: MathEngine): void {
 
   // @ts-expect-error a Monte Carlo verdict is one of three texts, not a boolean
   const verdictFlag: MonteCarloVerdict = true;
+
+  // @ts-expect-error an endpoint's side is one of three texts, not a sign
+  const sideSign: MonteCarloSide = -1;
+
+  // @ts-expect-error a point of a fit with a standard uncertainty and a weight at once
+  engine.fitCurve({ model: { kind: "polynomial", degree: 1 }, points: [{ x: 1, y: 1, weight: 1, standardUncertainty: "0.1" }] });
+
+  // @ts-expect-error a point of a fit with both x and regressors
+  engine.fitCurve({ model: { kind: "polynomial", degree: 1 }, points: [{ x: 1, regressors: [1], y: 1 }] });
+
+  // @ts-expect-error a fit's coverage probability without its rule
+  engine.fitCurve({ model: { kind: "polynomial", degree: 1 }, points: [{ x: 1, y: 1 }], coverageProbability: "0.95" });
+
+  // @ts-expect-error a fit takes no options
+  engine.fitCurve({ model: { kind: "linear", regressors: 2 }, points: [{ regressors: [1, 2], y: 1 }] }, {});
 
   // @ts-expect-error a Monte Carlo run's coverage probability is a decimal, not a boolean
   const runProbability: MonteCarloOption = { kind: "fixed", trials: 10_000, coverageProbability: true };
@@ -273,6 +289,12 @@ export function describeDiagnostic(diagnostic: Diagnostic): string {
     case "DIAG_MONTE_CARLO_MOMENTS_UNDEFINED":
     case "DIAG_MONTE_CARLO_UNDEFINED_DRAWS":
       return diagnostic.code;
+    case "DIAG_MONTE_CARLO_NORMAL_MARGINALS":
+      return diagnostic.params.quantities.join();
+    case "DIAG_FIT_SHARED_DEGREES_OF_FREEDOM":
+      return `${diagnostic.params.degreesOfFreedom} ${diagnostic.params.observations}`;
+    case "DIAG_FIT_QUANTITIES_OMITTED":
+      return `${diagnostic.params.points} ${diagnostic.params.maximum}`;
     default: {
       const unhandled: never = diagnostic;
       return unhandled;
@@ -363,6 +385,8 @@ export function describeRefusal(error: MathEngineError): string {
       return detail.params.step;
     case "ERR_INTERNAL":
       return detail.params.site;
+    case "ERR_SINGULAR_DESIGN":
+      return detail.params.parameters;
     case "CLIENT_NOT_FINITE":
       return detail.params.value;
     case "CLIENT_LONE_SURROGATE":
