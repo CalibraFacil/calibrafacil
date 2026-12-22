@@ -1,0 +1,216 @@
+//! `model.evaluateJoint` in contract 1.4 (SPEC 4.4): each measurand's own
+//! coverage and fingerprints, and the joint Monte Carlo run: a measurand's
+//! run identical to its run alone, the sample covariance beside the exact
+//! one, JCGM 102 9.2's additive model in its three cases, and the refusals.
+
+use crate::calc::{BUILD, Engine};
+use crate::protocol::handle;
+
+fn call(request: &str) -> String {
+    handle(request.as_bytes(), &Engine::new(), &BUILD)
+}
+
+fn json(text: &str) -> crate::protocol::tests::support::J {
+    crate::protocol::tests::support::parse(text)
+}
+
+fn number(value: &crate::protocol::tests::support::J) -> f64 {
+    value.str().unwrap().parse().unwrap()
+}
+
+/// JCGM 102 9.2: Y1 = X1 + X3, Y2 = X2 + X3, the Xi independent with zero
+/// estimates; case 1 all standard Gaussian, case 2 X3 rectangular of unit
+/// standard deviation, case 3 X3 rectangular of standard deviation three.
+/// Tables 3 to 5 give u(y1) = u(y2) = 1.414 and r = 0.500 (cases 1, 2),
+/// 3.162 and 0.900 (case 3), at 10⁶ trials. The exact covariance is U_y =
+/// C U_x Cᵀ; the run's, within four of its standard errors of it.
+#[test]
+fn jcgm_102_9_2_the_additive_model() {
+    let cases = [
+        (
+            r#"{"kind":"standard","standardUncertainty":"1"}"#,
+            1.414,
+            0.5,
+            "2",
+            "1",
+        ),
+        (
+            r#"{"kind":"rectangular","halfWidth":"1.732050807568877293527446341505872"}"#,
+            1.414,
+            0.5,
+            "2",
+            "1",
+        ),
+        (
+            r#"{"kind":"rectangular","halfWidth":"5.196152422706631880582339024517617"}"#,
+            3.162,
+            0.9,
+            "10",
+            "9",
+        ),
+    ];
+    for (common, u, r, variance, covariance) in cases {
+        let request = format!(
+            r#"{{"op":"model.evaluateJoint","options":{{"secondOrder":false,"monteCarlo":{{"kind":"fixed","trials":1000000,"seed":102}}}},"input":{{"quantities":{{"x1":{{"estimate":0,"uncertainty":{{"kind":"standard","standardUncertainty":"1"}}}},"x2":{{"estimate":0,"uncertainty":{{"kind":"standard","standardUncertainty":"1"}}}},"x3":{{"estimate":0,"uncertainty":{common}}}}},"measurands":[{{"name":"y1","formula":"x1+x3"}},{{"name":"y2","formula":"x2+x3"}}],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#
+        );
+        let response = json(&call(&request));
+        let result = response.get("result").unwrap();
+        let exact = result.get("covariance").unwrap();
+        let exact_variance = number(exact.at(0).unwrap().at(0).unwrap());
+        let exact_covariance = number(exact.at(0).unwrap().at(1).unwrap());
+        assert!((exact_variance - variance.parse::<f64>().unwrap()).abs() < 1e-30);
+        assert!((exact_covariance - covariance.parse::<f64>().unwrap()).abs() < 1e-30);
+        let run = result.get("monteCarlo").unwrap();
+        assert_eq!(run.get("trials").unwrap().str(), Some("1000000"));
+        let sample = run.get("covariance").unwrap();
+        let errors = run.get("covarianceStandardError").unwrap();
+        let mut deviations = [0.0; 2];
+        for (k, deviation) in deviations.iter_mut().enumerate() {
+            let measurand = result.get("measurands").unwrap().at(k).unwrap();
+            let own = measurand.get("monteCarlo").unwrap();
+            *deviation = number(own.get("standardDeviation").unwrap());
+            assert!((*deviation - u).abs() < 0.005, "u(y{k}) = {deviation}");
+            assert!(number(own.get("mean").unwrap()).abs() < 0.01);
+            let s = number(sample.at(k).unwrap().at(k).unwrap());
+            let e = number(errors.at(k).unwrap().at(k).unwrap());
+            assert!((s - exact_variance).abs() <= 4.0 * e, "{s} ± {e}");
+        }
+        let s01 = number(sample.at(0).unwrap().at(1).unwrap());
+        let e01 = number(errors.at(0).unwrap().at(1).unwrap());
+        assert!((s01 - exact_covariance).abs() <= 4.0 * e01, "{s01} ± {e01}");
+        let correlation = s01 / (deviations[0] * deviations[1]);
+        assert!((correlation - r).abs() < 0.003, "r = {correlation}");
+    }
+}
+
+const TABLE: &str = r#""quantities":{"rs":{"estimate":"1000","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}},"d1":{"estimate":"0.02","uncertainty":{"kind":"rectangular","halfWidth":"0.05"}},"d2":{"estimate":"-0.01","uncertainty":{"kind":"standard","standardUncertainty":"0.03"}}}"#;
+
+fn joint(options: &str, measurands: &str) -> String {
+    format!(
+        r#"{{"op":"model.evaluateJoint","options":{{{options}}},"input":{{{TABLE},"measurands":[{measurands}],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}}}"#
+    )
+}
+
+const MEASURANDS: &str = r#"{"name":"r1","formula":"rs+d1"},{"name":"r2","formula":"rs+d2","coverageFactor":"2"},{"name":"s","formula":"r1+r2"}"#;
+
+/// A measurand's run in a joint request is its run alone, byte for byte:
+/// its quantities draw the same numbers (streams keyed by symbol), on the
+/// same trials.
+#[test]
+fn a_measurands_run_is_its_run_alone() {
+    let together = json(&call(&joint(
+        r#""secondOrder":false,"monteCarlo":{"kind":"fixed","trials":100000,"seed":5,"coverageProbability":"0.95"}"#,
+        MEASURANDS,
+    )));
+    let alone = json(&call(
+        r#"{"op":"model.evaluate","options":{"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":100000,"seed":5}},"input":{"formula":"rs+d1","quantities":{"rs":{"estimate":"1000","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}},"d1":{"estimate":"0.02","uncertainty":{"kind":"rectangular","halfWidth":"0.05"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
+    ));
+    let first = together
+        .get("result")
+        .unwrap()
+        .get("measurands")
+        .unwrap()
+        .at(0)
+        .unwrap()
+        .get("monteCarlo")
+        .unwrap();
+    assert_eq!(Some(first), alone.get("result").unwrap().get("monteCarlo"));
+}
+
+/// Each measurand's fingerprints are those `model.evaluate` gives its
+/// formula written out, over its own quantities, at its own coverage.
+#[test]
+fn a_measurands_fingerprints_are_its_formula_written_out() {
+    let together = json(&call(&joint(r#""secondOrder":false"#, MEASURANDS)));
+    let measurands = together.get("result").unwrap().get("measurands").unwrap();
+    let written = [
+        (
+            0,
+            r#""formula":"rs+d1","quantities":{"rs":{"estimate":"1000","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}},"d1":{"estimate":"0.02","uncertainty":{"kind":"rectangular","halfWidth":"0.05"}}},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional""#,
+        ),
+        (
+            1,
+            r#""formula":"rs+d2","quantities":{"rs":{"estimate":"1000","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}},"d2":{"estimate":"-0.01","uncertainty":{"kind":"standard","standardUncertainty":"0.03"}}},"coverageFactor":"2""#,
+        ),
+        (
+            2,
+            &format!(
+                r#""formula":"rs+d1+(rs+d2)",{TABLE},"coverageProbability":"0.95","degreesOfFreedomRule":"fractional""#
+            ),
+        ),
+    ];
+    for (index, input) in written {
+        let alone = json(&call(&format!(
+            r#"{{"op":"model.evaluate","options":{{"secondOrder":false}},"input":{{{input}}}}}"#
+        )));
+        let measurand = measurands.at(index).unwrap();
+        for name in ["inputFingerprint", "resultFingerprint"] {
+            assert_eq!(
+                measurand.get(name),
+                alone.get("result").unwrap().get(name),
+                "{index} {name}"
+            );
+        }
+    }
+    // Its own coverage: r2 fixes k = 2.
+    assert_eq!(
+        measurands
+            .at(1)
+            .unwrap()
+            .get("coverageFactor")
+            .unwrap()
+            .str(),
+        Some("2")
+    );
+}
+
+#[test]
+fn the_refusals_of_a_joint_run() {
+    let cases = [
+        (
+            joint(
+                r#""monteCarlo":{"kind":"adaptive","significantDigits":2}"#,
+                MEASURANDS,
+            ),
+            r#""code":"ERR_UNKNOWN_VARIANT","path":"options.monteCarlo.kind""#,
+        ),
+        (
+            joint(r#""monteCarlo":{"kind":"fixed","trials":10000}"#, MEASURANDS),
+            r#""code":"ERR_MISSING_FIELD","path":"options.monteCarlo.coverageProbability""#,
+        ),
+        (
+            joint(
+                r#""monteCarlo":{"kind":"fixed","trials":10000,"coverageProbability":"0.9"}"#,
+                r#"{"name":"r1","formula":"rs+d1"}"#,
+            )
+            .replace(r#","d2":{"estimate":"-0.01","uncertainty":{"kind":"standard","standardUncertainty":"0.03"}}"#, ""),
+            r#""code":"ERR_EXCLUSIVE_FIELDS","path":"options.monteCarlo.coverageProbability""#,
+        ),
+        (
+            // Four measurands keep at most 2^25/4 values each.
+            joint(
+                r#""monteCarlo":{"kind":"fixed","trials":9000000,"coverageProbability":"0.95"}"#,
+                &format!(r#"{MEASURANDS},{{"name":"t","formula":"r1-r2"}}"#),
+            ),
+            r#""code":"ERR_OUT_OF_RANGE","path":"options.monteCarlo.trials","params":{"minimum":"1000","maximum":"8388608"}"#,
+        ),
+        (
+            joint(
+                r#""monteCarlo":{"kind":"fixed","trials":1000000,"coverageProbability":"0.95","maxWork":1000000}"#,
+                MEASURANDS,
+            ),
+            r#""code":"ERR_WORK_EXCEEDED","path":"options.monteCarlo","params":{"maximumTrials":"#,
+        ),
+        (
+            joint(
+                "",
+                r#"{"name":"r1","formula":"rs+d1","degreesOfFreedomRule":"truncated"},{"name":"r2","formula":"rs+d2+0*d1"}"#,
+            ),
+            r#""code":"ERR_MISSING_FIELD","path":"input.measurands[0].coverageProbability""#,
+        ),
+    ];
+    for (request, expected) in cases {
+        let response = call(&request);
+        assert!(response.contains(expected), "{request}\n{response}");
+    }
+}

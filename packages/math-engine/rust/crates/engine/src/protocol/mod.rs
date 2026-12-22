@@ -61,8 +61,8 @@ pub use request::{
 pub use response::{
     BudgetEntry, CdfResult, CoverageFactorResult, DominantCoverageFactorResult, EstimateResult,
     Evaluated, FitAt, FitFitted, FitObservation, FitParameter, FitPrediction, FitResult, FitStated,
-    FormulaCheckResult, FormulaEvaluateResult, FormulaEvaluateStepsResult, Interval, JointResult,
-    McCheck, MeasurandResult, ModelResult, MonteCarloResult, QuantileResult, ResultBody,
-    SecondOrderResult, StepOutcome, SyntaxNode, SyntaxOperator, SyntaxTree, TypeAResult,
-    TypeBResult, WelchSatterthwaiteResult,
+    FormulaCheckResult, FormulaEvaluateResult, FormulaEvaluateStepsResult, Interval,
+    JointMonteCarloResult, JointResult, McCheck, MeasurandResult, ModelResult, MonteCarloResult,
+    QuantileResult, ResultBody, SecondOrderResult, StepOutcome, SyntaxNode, SyntaxOperator,
+    SyntaxTree, TypeAResult, TypeBResult, WelchSatterthwaiteResult,
 };

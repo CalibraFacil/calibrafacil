@@ -26,7 +26,7 @@ use crate::protocol::error::{ErrorCode, Outcome, Params, ProtocolError};
 use crate::protocol::limits::{
     MC_MAX_DECIMAL_PLACES, MC_MAX_TRIALS, MC_MIN_BATCH_TRIALS, MC_MIN_TRIALS, MC_MINIMUM_BATCHES,
 };
-use crate::protocol::request::{Coverage, ModelRequest, MonteCarlo};
+use crate::protocol::request::{Coverage, JointRequest, ModelRequest, MonteCarlo};
 
 /// Whether the run can hold `p`: at most [`MC_MAX_DECIMAL_PLACES`] decimal
 /// places, so that its numerator and denominator are below 10^18.
@@ -149,6 +149,88 @@ pub(super) fn check(model: &ModelRequest) -> Outcome<()> {
                 return Err(out_of_range("options.monteCarlo.maxTrials", fewest));
             }
         }
+    }
+    Ok(())
+}
+
+/// The rules of a joint run (PROTOCOL 4.4.1), found where the request ends,
+/// in this order: the run is a fixed one (`ERR_UNKNOWN_VARIANT` at
+/// `options.monteCarlo.kind`, `allowed` `["fixed"]`); its own probability is
+/// required when some measurand fixes its factor and refused when none does
+/// (as a model's, rule 1); each measurand's probability holds at most 18
+/// decimal places (at its own path, else the request's); the trials hold the
+/// interval of every probability the run uses (rule 3), and at most
+/// `2^25/m` of them for m measurands (`ERR_OUT_OF_RANGE` at
+/// `options.monteCarlo.trials`, `maximum` that).
+pub(super) fn check_joint(joint: &JointRequest) -> Outcome<()> {
+    let Some(run) = &joint.options.monte_carlo else {
+        return Ok(());
+    };
+    let MonteCarlo::Fixed { trials, .. } = run else {
+        return Err(ProtocolError::new(
+            ErrorCode::UnknownVariant,
+            "options.monteCarlo.kind",
+            Params::new()
+                .text("value", "adaptive")
+                .list("allowed", ["fixed"]),
+        ));
+    };
+    let own = "options.monteCarlo.coverageProbability";
+    let fixes = joint
+        .measurands
+        .iter()
+        .any(|measurand| matches!(joint.coverage_of(measurand), Coverage::Factor(_)));
+    match (fixes, run.coverage_probability()) {
+        (true, None) => {
+            return Err(ProtocolError::new(
+                ErrorCode::MissingField,
+                own,
+                Params::new().text("field", "coverageProbability"),
+            ));
+        }
+        (false, Some(_)) => {
+            return Err(ProtocolError::new(
+                ErrorCode::ExclusiveFields,
+                own,
+                Params::new().list("fields", ["input.coverageProbability", own]),
+            ));
+        }
+        _ => {}
+    }
+    let mut fewest = u128::from(MC_MIN_TRIALS);
+    for (index, measurand) in joint.measurands.iter().enumerate() {
+        let (p, path) = match (&measurand.coverage, &joint.coverage) {
+            (Some(Coverage::Probability(p, _)), _) => {
+                (p, format!("input.measurands[{index}].coverageProbability"))
+            }
+            (Some(Coverage::Factor(_)), _) | (None, Coverage::Factor(_)) => {
+                match run.coverage_probability() {
+                    Some(p) => (p, own.to_owned()),
+                    None => continue,
+                }
+            }
+            (None, Coverage::Probability(p, _)) => (p, "input.coverageProbability".to_owned()),
+        };
+        if !holds(p) {
+            return Err(precision(path));
+        }
+        let Some((numerator, denominator)) = fraction(p) else {
+            return Err(precision(path));
+        };
+        fewest = fewest.max(fewest_fixed_trials(numerator, denominator));
+    }
+    let count = u64::try_from(joint.measurands.len())
+        .unwrap_or(u64::MAX)
+        .max(1);
+    let most = crate::mc::MAX_JOINT_VALUES.checked_div(count).unwrap_or(0);
+    if u128::from(*trials) < fewest || *trials > most {
+        return Err(ProtocolError::new(
+            ErrorCode::OutOfRange,
+            "options.monteCarlo.trials",
+            Params::new()
+                .text("minimum", fewest.to_string())
+                .big_int("maximum", most.min(MC_MAX_TRIALS)),
+        ));
     }
     Ok(())
 }

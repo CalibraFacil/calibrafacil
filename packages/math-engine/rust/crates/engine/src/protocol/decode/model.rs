@@ -599,24 +599,90 @@ fn measurands(reader: &mut Reader<'_>) -> Outcome<Vec<Measurand>> {
     let list = reader.array(MAX_MEASURANDS, |reader, _| {
         let mut name = None;
         let mut formula = None;
-        reader.object(&["name", "formula"], |reader, member| {
-            match member {
-                "name" => {
-                    let text = super::common::symbol(reader)?;
-                    if !seen.insert(text.clone()) {
-                        return Err(reader
-                            .error(ErrorCode::DuplicateItem, Params::new().text("item", text)));
+        let mut probability = None;
+        let mut rule = None;
+        let mut factor = None;
+        reader.object(
+            &[
+                "name",
+                "formula",
+                "coverageProbability",
+                "degreesOfFreedomRule",
+                "coverageFactor",
+            ],
+            |reader, member| {
+                match member {
+                    "name" => {
+                        let text = super::common::symbol(reader)?;
+                        if !seen.insert(text.clone()) {
+                            return Err(reader.error(
+                                ErrorCode::DuplicateItem,
+                                Params::new().text("item", text),
+                            ));
+                        }
+                        name = Some(text);
                     }
-                    name = Some(text);
+                    "formula" => formula = Some(reader.string(MAX_FORMULA_BYTES)?),
+                    "coverageProbability" => {
+                        if factor.is_some() {
+                            return Err(exclusive(
+                                reader,
+                                ["coverageProbability", "coverageFactor"],
+                            ));
+                        }
+                        probability = Some(super::common::open_probability(reader)?);
+                    }
+                    "degreesOfFreedomRule" => {
+                        if factor.is_some() {
+                            return Err(exclusive(
+                                reader,
+                                ["coverageFactor", "degreesOfFreedomRule"],
+                            ));
+                        }
+                        rule = Some(dof_rule(reader)?);
+                    }
+                    "coverageFactor" => {
+                        if probability.is_some() {
+                            return Err(exclusive(
+                                reader,
+                                ["coverageProbability", "coverageFactor"],
+                            ));
+                        }
+                        if rule.is_some() {
+                            return Err(exclusive(
+                                reader,
+                                ["coverageFactor", "degreesOfFreedomRule"],
+                            ));
+                        }
+                        factor = Some(positive(reader)?);
+                    }
+                    _ => return Err(reader.internal("decode.measurand")),
                 }
-                "formula" => formula = Some(reader.string(MAX_FORMULA_BYTES)?),
-                _ => return Err(reader.internal("decode.measurand")),
+                Ok(())
+            },
+        )?;
+        let name = required(reader, name, "name")?;
+        let formula = required(reader, formula, "formula")?;
+        // The measurand's own coverage, as a model's: the rule with a
+        // probability (required there), refused beside a factor (where the
+        // second is read); the rule alone is a missing probability.
+        let coverage = match (probability, factor) {
+            (_, Some(factor)) => Some(Coverage::Factor(factor)),
+            (Some(probability), None) => Some(Coverage::Probability(
+                probability,
+                required(reader, rule, "degreesOfFreedomRule")?,
+            )),
+            (None, None) => {
+                if rule.is_some() {
+                    return Err(reader.missing("coverageProbability"));
+                }
+                None
             }
-            Ok(())
-        })?;
+        };
         Ok(Measurand {
-            name: required(reader, name, "name")?,
-            formula: required(reader, formula, "formula")?,
+            name,
+            formula,
+            coverage,
         })
     })?;
     if list.is_empty() {

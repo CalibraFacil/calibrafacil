@@ -158,6 +158,11 @@ pub fn evaluate(whole: &Request, request: &ModelRequest, work: &mut Work) -> Out
 pub struct SecondOrderState {
     pub work_left: u64,
     pub kept: Option<SecondOrder>,
+    /// A joint run (SPEC 4.4): the run, its seed and the probability of the
+    /// measurand being evaluated; each measurand's plan is pushed onto
+    /// `plans`, `None` when its run is not reported.
+    pub joint_run: Option<(crate::protocol::MonteCarlo, u64, crate::mc::Probability)>,
+    pub plans: Vec<Option<monte_carlo::Plan>>,
 }
 
 impl Default for SecondOrderState {
@@ -165,6 +170,8 @@ impl Default for SecondOrderState {
         SecondOrderState {
             work_left: crate::second_order::DEFAULT_WORK_LIMIT,
             kept: None,
+            joint_run: None,
+            plans: Vec::new(),
         }
     }
 }
@@ -662,6 +669,18 @@ pub fn core(
             sensitivities: Vec::new(),
             combined_variance: solved.gum.combined.combined_variance.clone(),
         });
+    }
+    if let Some((run, seed, probability)) = &state.joint_run {
+        let plan = monte_carlo::plan(
+            &solved,
+            *seed,
+            run,
+            Some(*probability),
+            second_order_numbers.as_ref(),
+            work,
+            &mut diagnostics,
+        )?;
+        state.plans.push(plan);
     }
     let monte_carlo = match &request.options.monte_carlo {
         Some(run) => monte_carlo::run(

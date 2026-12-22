@@ -37,6 +37,18 @@ impl J {
             _ => None,
         }
     }
+
+    pub fn at(&self, index: usize) -> Option<&J> {
+        match self {
+            J::Arr(items) => items.get(index),
+            _ => None,
+        }
+    }
+}
+
+/// A JSON text known to be well formed, as a value.
+pub fn parse(text: &str) -> J {
+    parse_json(text).unwrap_or_else(|error| panic!("{error}: {text}"))
 }
 
 struct P<'a> {
@@ -435,6 +447,8 @@ impl Calculator for Mock {
                             monte_carlo: None,
                         },
                         diagnostics: Vec::new(),
+                        input_fingerprint: "0".repeat(64),
+                        result_fingerprint: "0".repeat(64),
                     })
                     .collect();
                 (
@@ -443,6 +457,7 @@ impl Calculator for Mock {
                         measurands,
                         covariance: vec![vec![s("0.04"); n]; n],
                         correlation: vec![vec![Some(s("1")); n]; n],
+                        monte_carlo: None,
                     })),
                 )
             }

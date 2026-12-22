@@ -606,14 +606,17 @@ pub struct Measurand {
     /// The formula as the request wrote it, not yet parsed. It may name the
     /// quantities and the measurands before it.
     pub formula: String,
+    /// The measurand's own coverage (contract 1.4); `None`: the request's.
+    pub coverage: Option<Coverage>,
 }
 
-/// The options of `model.evaluateJoint`: those of `model.evaluate` but
-/// Monte Carlo.
+/// The options of `model.evaluateJoint`: those of `model.evaluate`, the
+/// Monte Carlo run a fixed one over every measurand (contract 1.4).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct JointOptions {
     pub limits: FormulaLimits,
     pub second_order: bool,
+    pub monte_carlo: Option<MonteCarlo>,
 }
 
 impl Default for JointOptions {
@@ -621,6 +624,7 @@ impl Default for JointOptions {
         JointOptions {
             limits: FormulaLimits::DEFAULT,
             second_order: true,
+            monte_carlo: None,
         }
     }
 }
@@ -638,6 +642,17 @@ pub struct JointRequest {
     /// they are evaluated; their names are neither quantities' nor repeated.
     pub measurands: Vec<Measurand>,
     pub coverage: Coverage,
+}
+
+impl JointRequest {
+    /// The coverage a measurand is evaluated at: its own, else the request's.
+    #[must_use]
+    pub fn coverage_of(&self, measurand: &Measurand) -> Coverage {
+        measurand
+            .coverage
+            .clone()
+            .unwrap_or_else(|| self.coverage.clone())
+    }
 }
 
 /// The model of `curve.fit` (SPEC.md 4.5): linear in its parameters.

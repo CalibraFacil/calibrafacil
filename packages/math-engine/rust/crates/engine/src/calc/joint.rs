@@ -28,6 +28,14 @@
 //!    it) and `u(x_i, x_j)` the variances and covariances of step 3. The
 //!    diagonal is each measurand's u_c², which is checked equal to its own.
 //!
+//! 7. Contract 1.4: each measurand at its own coverage (the request's by
+//!    default); its own fingerprints, `model.evaluate`'s of its formula
+//!    written out over its own quantities, relationships and coverage,
+//!    without Monte Carlo ([`alone`]); and the joint run, when asked
+//!    ([`joint_run`]): every planned measurand's compiled model on the same
+//!    trials (`mc::run_fixed_joint`), each measurand's report its run alone,
+//!    and the sample covariance with its standard errors beside the exact.
+//!
 //! # The correlations
 //!
 //! `r(y_k, y_l) = u(y_k, y_l) / (u(y_k)·u(y_l))` (GUM 5.2.2 Eq. 14), one
@@ -53,9 +61,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::formula::Formula;
 use crate::protocol::{
-    Coverage as WireCoverage, ErrorCode, Evaluated, JointRequest, JointResult, MeasurandResult,
-    ModelOptions, ModelRequest, Outcome, Params, ProtocolError, Request, ResultBody, field_path,
-    index_path, internal_error,
+    Coverage as WireCoverage, Decimal, ErrorCode, Evaluated, JointMonteCarloResult, JointRequest,
+    JointResult, MeasurandResult, ModelOptions, ModelRequest, MonteCarlo, Outcome, Params,
+    ProtocolError, Request, ResultBody, field_path, index_path, internal_error,
 };
 use crate::real::{self, Exact, Work};
 
@@ -91,9 +99,14 @@ fn whole_table(joint: &JointRequest) -> ModelRequest {
 }
 
 /// The request one measurand is evaluated as: its own quantities (the
-/// elementary ones its composed formula uses) and the whole list of
-/// relationships, of which `model::table` keeps those between them.
-fn measurand_request(elementary: &ModelRequest, composed: &Formula) -> ModelRequest {
+/// elementary ones its composed formula uses), the whole list of
+/// relationships, of which `model::table` keeps those between them, and its
+/// own coverage (the request's when it states none).
+fn measurand_request(
+    elementary: &ModelRequest,
+    composed: &Formula,
+    coverage: WireCoverage,
+) -> ModelRequest {
     let used: BTreeSet<&str> = composed.variables().collect();
     ModelRequest {
         options: elementary.options.clone(),
@@ -105,8 +118,25 @@ fn measurand_request(elementary: &ModelRequest, composed: &Formula) -> ModelRequ
             .map(|(symbol, quantity)| (symbol.clone(), quantity.clone()))
             .collect(),
         relationships: elementary.relationships.clone(),
-        coverage: elementary.coverage.clone(),
+        coverage,
     }
+}
+
+/// The `model.evaluate` request a measurand is, written out (SPEC 4.4): its
+/// composed formula over its own quantities, the relationships between
+/// them, its coverage, without Monte Carlo. Its fingerprints are the
+/// measurand's own.
+fn alone(request: &ModelRequest, composed: &Formula) -> Request {
+    let mut written = request.clone();
+    written.formula = composed.normal_form().to_owned();
+    written.options.monte_carlo = None;
+    written.relationships.retain(|relationship| {
+        relationship
+            .between
+            .iter()
+            .all(|symbol| written.quantities.contains_key(symbol))
+    });
+    Request::ModelEvaluate(Box::new(written))
 }
 
 /// `model.evaluateJoint`.
@@ -164,6 +194,18 @@ pub fn evaluate(joint: &JointRequest, work: &mut Work) -> Outcome<Evaluated> {
     // The measurands' second-order assessments draw on the request's one
     // second-order work limit in turn (SPEC 4.4).
     let mut second_order = SecondOrderState::default();
+    let seed = match &joint.options.monte_carlo {
+        Some(run) => Some(match run.seed() {
+            Some(seed) => seed,
+            None => {
+                let forms: Vec<&str> = written.iter().map(Formula::normal_form).collect();
+                super::monte_carlo::derived_seed(&crate::protocol::sha256_hex(
+                    &crate::protocol::joint_input_canonical_json(joint, &forms)?,
+                ))?
+            }
+        }),
+        None => None,
+    };
     let mut measurands = Vec::with_capacity(composed.len());
     let mut sensitivities: Vec<Vec<Exact>> = Vec::with_capacity(composed.len());
     let mut variances: Vec<Exact> = Vec::with_capacity(composed.len());
@@ -173,7 +215,17 @@ pub fn evaluate(joint: &JointRequest, work: &mut Work) -> Outcome<Evaluated> {
         .zip(&joint.measurands)
         .enumerate()
     {
-        let request = measurand_request(&elementary, formula);
+        let coverage = joint.coverage_of(measurand);
+        if let (Some(run), Some(seed)) = (&joint.options.monte_carlo, seed) {
+            let p = match (&coverage, run.coverage_probability()) {
+                (WireCoverage::Probability(p, _), _) | (WireCoverage::Factor(_), Some(p)) => p,
+                (WireCoverage::Factor(_), None) => {
+                    return Err(internal_error("calc.jointRunProbability"));
+                }
+            };
+            second_order.joint_run = Some((run.clone(), seed, run_probability(p, work)?));
+        }
+        let request = measurand_request(&elementary, formula, coverage);
         let solved = core(
             &nobody,
             &request,
@@ -186,6 +238,19 @@ pub fn evaluate(joint: &JointRequest, work: &mut Work) -> Outcome<Evaluated> {
         let ResultBody::Model(result) = solved.evaluated.body else {
             return Err(internal_error("calc.jointBody"));
         };
+        // The measurand's own fingerprints: model.evaluate's of its formula
+        // written out, without the joint run (which is not yet made).
+        let lone = alone(&request, formula);
+        let input_fingerprint =
+            crate::protocol::input_fingerprint(&lone, Some(formula.normal_form()))?;
+        let result_fingerprint = crate::protocol::result_fingerprint(
+            &input_fingerprint,
+            &Evaluated {
+                normal_form: Some(formula.normal_form().to_owned()),
+                diagnostics: solved.evaluated.diagnostics.clone(),
+                body: ResultBody::Model(result.clone()),
+            },
+        )?;
         // The sensitivities over every elementary quantity, zero where the
         // measurand does not use it.
         let mut row = vec![Exact::zero(); resolved.symbols.len()];
@@ -205,8 +270,21 @@ pub fn evaluate(joint: &JointRequest, work: &mut Work) -> Outcome<Evaluated> {
             normal_form: written.normal_form().to_owned(),
             result: *result,
             diagnostics: solved.evaluated.diagnostics,
+            input_fingerprint,
+            result_fingerprint,
         });
     }
+    // The joint run.
+    let monte_carlo = match (&joint.options.monte_carlo, seed) {
+        (Some(run), Some(seed)) => Some(joint_run(
+            run,
+            seed,
+            std::mem::take(&mut second_order.plans),
+            &mut measurands,
+            work,
+        )?),
+        _ => None,
+    };
     // 6. The covariances and the correlations.
     let (covariance, correlation) = matrices(&resolved.prepared, &sensitivities, &variances, work)?;
     Ok(Evaluated {
@@ -216,6 +294,7 @@ pub fn evaluate(joint: &JointRequest, work: &mut Work) -> Outcome<Evaluated> {
             measurands,
             covariance,
             correlation,
+            monte_carlo,
         })),
     })
 }
@@ -322,4 +401,214 @@ fn matrices(
         correlation.push(coefficients);
     }
     Ok((covariance, correlation))
+}
+
+/// A probability of a run as the mc layer holds it (the reader has refused
+/// one of more than 18 decimal places).
+fn run_probability(p: &Decimal, work: &mut Work) -> Outcome<crate::mc::Probability> {
+    let p = convert::exact(p, work).map_err(|error| real_error(&error, "input"))?;
+    let (Some(numerator), Some(denominator)) = (p.numerator().to_u64(), p.denominator().to_u64())
+    else {
+        return Err(internal_error("calc.jointProbability"));
+    };
+    crate::mc::Probability::new(numerator, denominator)
+        .map_err(|_| internal_error("calc.jointProbability"))
+}
+
+/// The work of the covariances per trial: two passes of `m(m + 1)/2`
+/// products and the means, `m(m + 1) + m` units for `m` measurands run.
+fn shared_work(count: u64) -> u64 {
+    count
+        .saturating_mul(count.saturating_add(1))
+        .saturating_add(count)
+}
+
+/// The joint run (SPEC 4.4): every measurand whose run is planned, on the
+/// same trials; each measurand's report as its own fixed run gives it, into
+/// its result and diagnostics; the sample covariance of the outputs, with
+/// the standard error of each entry, beside the exact one.
+fn joint_run(
+    run: &MonteCarlo,
+    seed: u64,
+    plans: Vec<Option<super::monte_carlo::Plan>>,
+    measurands: &mut [MeasurandResult],
+    work: &mut Work,
+) -> Outcome<JointMonteCarloResult> {
+    let MonteCarlo::Fixed { trials, .. } = run else {
+        return Err(internal_error("calc.jointRunKind"));
+    };
+    let trials = *trials;
+    let limit = run
+        .max_work()
+        .unwrap_or(crate::mc::cost::WORK_LIMIT)
+        .min(crate::mc::cost::WORK_LIMIT);
+    if plans.len() != measurands.len() {
+        return Err(internal_error("calc.jointPlans"));
+    }
+    let planned: Vec<(usize, &super::monte_carlo::Plan)> = plans
+        .iter()
+        .enumerate()
+        .filter_map(|(index, plan)| plan.as_ref().map(|plan| (index, plan)))
+        .collect();
+    let count = u64::try_from(planned.len()).unwrap_or(u64::MAX);
+    let shared = shared_work(count);
+    // The price: (T − 1) trials' static work and one at its worst, every
+    // model and the covariances (PROTOCOL 4.4).
+    let static_work = planned
+        .iter()
+        .map(|(_, plan)| plan.model.trial_cost())
+        .fold(shared, u64::saturating_add);
+    let bound = planned
+        .iter()
+        .map(|(_, plan)| plan.model.trial_bound())
+        .fold(shared, u64::saturating_add);
+    let price = trials
+        .saturating_sub(1)
+        .saturating_mul(static_work)
+        .saturating_add(bound);
+    if price > limit {
+        let most = limit
+            .checked_sub(bound)
+            .and_then(|room| room.checked_div(static_work))
+            .map_or(0, |whole| whole.saturating_add(1));
+        return Err(ProtocolError::new(
+            ErrorCode::WorkExceeded,
+            "options.monteCarlo",
+            Params::new().big_int("maximumTrials", most),
+        ));
+    }
+    let models: Vec<&crate::mc::McModel> = planned.iter().map(|(_, plan)| &plan.model).collect();
+    let options: Vec<crate::mc::McOptions> = planned.iter().map(|(_, plan)| plan.options).collect();
+    let outcome =
+        crate::mc::run_fixed_joint(&models, &options, trials, limit, shared).map_err(|error| {
+            match error {
+                crate::mc::McError::WorkExceeded { evaluated } => ProtocolError::new(
+                    ErrorCode::WorkExceeded,
+                    "options.monteCarlo",
+                    Params::new().big_int("trials", evaluated),
+                ),
+                crate::mc::McError::OutOfMemory { .. } => {
+                    ProtocolError::new(ErrorCode::WorkExceeded, "options.monteCarlo", Params::new())
+                }
+                _ => internal_error("calc.jointRun"),
+            }
+        })?;
+    for ((index, plan), report) in planned.iter().zip(outcome.reports) {
+        let measurand = measurands
+            .get_mut(*index)
+            .ok_or_else(|| internal_error("calc.jointRunIndex"))?;
+        measurand.result.monte_carlo =
+            super::monte_carlo::report(plan, report, work, &mut measurand.diagnostics)?;
+    }
+    // The sample covariance over the trials where every planned measurand
+    // is defined: means, then co-moments, each a compensated sum; the
+    // standard error of an entry √((m₂₂ − c²)/M), m₂₂ the mean of the
+    // products of the squared deviations (the asymptotic variance of a
+    // sample covariance whatever the distribution). JCGM 102 gives no
+    // tolerance for a covariance: the figures are reported, not judged.
+    let valid: Vec<usize> = (0..usize::try_from(trials).unwrap_or(0))
+        .filter(|&trial| {
+            outcome
+                .values
+                .iter()
+                .all(|row| row.get(trial).is_some_and(|value| !value.is_nan()))
+        })
+        .collect();
+    let n = measurands.len();
+    let mut covariance = vec![vec![None; n]; n];
+    let mut errors = vec![vec![None; n]; n];
+    let valid_count = binary64_of(valid.len());
+    if valid.len() >= 2 {
+        let means: Vec<f64> = outcome
+            .values
+            .iter()
+            .map(|row| {
+                let mut sum = Neumaier::default();
+                for &trial in &valid {
+                    sum.add(row.get(trial).copied().unwrap_or(0.0));
+                }
+                sum.total() / valid_count
+            })
+            .collect();
+        for (a, (index_a, _)) in planned.iter().enumerate() {
+            for (b, (index_b, _)) in planned.iter().enumerate() {
+                if b < a {
+                    continue;
+                }
+                let (Some(row_a), Some(row_b), Some(mean_a), Some(mean_b)) = (
+                    outcome.values.get(a),
+                    outcome.values.get(b),
+                    means.get(a),
+                    means.get(b),
+                ) else {
+                    return Err(internal_error("calc.jointCovarianceIndex"));
+                };
+                let mut product = Neumaier::default();
+                let mut square = Neumaier::default();
+                for &trial in &valid {
+                    let da = row_a.get(trial).copied().unwrap_or(0.0) - mean_a;
+                    let db = row_b.get(trial).copied().unwrap_or(0.0) - mean_b;
+                    product.add(da * db);
+                    square.add(da * da * db * db);
+                }
+                let value = product.total() / (valid_count - 1.0);
+                let fourth = square.total() / valid_count;
+                let spread = fourth - value * value;
+                let error = if spread > 0.0 {
+                    (spread / valid_count).sqrt()
+                } else {
+                    0.0
+                };
+                let value = convert::six_digits(value, "calc.jointCovariance")?;
+                let error = convert::six_digits(error, "calc.jointCovarianceError")?;
+                for (row, column) in [(*index_a, *index_b), (*index_b, *index_a)] {
+                    if let Some(cell) = covariance
+                        .get_mut(row)
+                        .and_then(|line| line.get_mut(column))
+                    {
+                        *cell = Some(value.clone());
+                    }
+                    if let Some(cell) = errors.get_mut(row).and_then(|line| line.get_mut(column)) {
+                        *cell = Some(error.clone());
+                    }
+                }
+            }
+        }
+    }
+    Ok(JointMonteCarloResult {
+        trials,
+        valid_trials: u64::try_from(valid.len()).unwrap_or(u64::MAX),
+        seed: seed.to_string(),
+        work: outcome.work,
+        work_limit: limit,
+        covariance,
+        covariance_standard_error: errors,
+    })
+}
+
+fn binary64_of(count: usize) -> f64 {
+    crate::binary64::usize_to_f64(count)
+}
+
+/// Neumaier's compensated sum (binary64 additions only).
+#[derive(Default)]
+struct Neumaier {
+    sum: f64,
+    compensation: f64,
+}
+
+impl Neumaier {
+    fn add(&mut self, value: f64) {
+        let total = self.sum + value;
+        if self.sum.abs() >= value.abs() {
+            self.compensation += (self.sum - total) + value;
+        } else {
+            self.compensation += (value - total) + self.sum;
+        }
+        self.sum = total;
+    }
+
+    fn total(&self) -> f64 {
+        self.sum + self.compensation
+    }
 }

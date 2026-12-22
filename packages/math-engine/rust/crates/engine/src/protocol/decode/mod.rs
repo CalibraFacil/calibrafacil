@@ -136,6 +136,9 @@ fn root(reader: &mut Reader<'_>) -> Outcome<Request> {
     if let Request::ModelEvaluate(model) = &request {
         monte_carlo::check(model)?;
     }
+    if let Request::ModelEvaluateJoint(joint) = &request {
+        monte_carlo::check_joint(joint)?;
+    }
     if let Request::ModelEstimate(model) = &request {
         // The price is of a run: the request states one (PROTOCOL 4.4.2),
         // found where the request ends.
@@ -195,14 +198,18 @@ fn options_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Options>
         }
         Operation::ModelEvaluateJoint => {
             let mut options = JointOptions::default();
-            reader.object(&["formulaLimits", "secondOrder"], |reader, name| {
-                match name {
-                    "formulaLimits" => options.limits = model::formula_limits(reader)?,
-                    "secondOrder" => options.second_order = reader.boolean()?,
-                    _ => return Err(reader.internal("decode.options")),
-                }
-                Ok(())
-            })?;
+            reader.object(
+                &["formulaLimits", "secondOrder", "monteCarlo"],
+                |reader, name| {
+                    match name {
+                        "formulaLimits" => options.limits = model::formula_limits(reader)?,
+                        "secondOrder" => options.second_order = reader.boolean()?,
+                        "monteCarlo" => options.monte_carlo = Some(monte_carlo(reader)?),
+                        _ => return Err(reader.internal("decode.options")),
+                    }
+                    Ok(())
+                },
+            )?;
             Ok(Options::Joint(options))
         }
         _ => Err(reader.internal("decode.options")),
