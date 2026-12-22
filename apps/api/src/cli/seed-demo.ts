@@ -30,7 +30,7 @@ import {
   type MethodTemplateLanguage,
 } from "@calibra-facil/method-templates";
 import { settleOutboxes } from "./seed-demo/outboxes";
-import { createRng } from "./seed-demo/prng";
+import { createRng, DEMO_RNG_SEED } from "./seed-demo/prng";
 import { seedQuality } from "./seed-demo/quality";
 import { seedRequests } from "./seed-demo/requests";
 import { seedServiceOrders } from "./seed-demo/service-orders";
@@ -162,7 +162,7 @@ async function main() {
   const germanApi = await createSeedApi(methodEngine, GERMAN_LAB);
   const ctx: SeedContext = {
     api,
-    rng: createRng("calibra-facil-demo-v2"),
+    rng: createRng(DEMO_RNG_SEED),
     now,
     log: (message) => console.log(message),
   };

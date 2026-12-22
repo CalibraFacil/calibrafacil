@@ -312,6 +312,33 @@ export function buildExecutionData(
   }
 }
 
+const EXECUTION_ATTEMPTS = 12;
+
+export function slotEnvironment(rng: Rng): {
+  temperature: string;
+  humidity: string;
+  pressure: string;
+} {
+  return {
+    temperature: rng.normal(22.3, 0.5).toFixed(1),
+    humidity: rng.normal(48, 3.5).toFixed(0),
+    pressure: rng.normal(1013, 4).toFixed(0),
+  };
+}
+
+export function* executionAttempts(
+  planned: Pick<PlannedJob, "templateKey" | "final" | "filledPoints">,
+  specs: Specs,
+  rng: Rng,
+): Generator<Record<string, unknown>> {
+  for (let attempt = 0; attempt < EXECUTION_ATTEMPTS; attempt += 1) {
+    yield limitRows(
+      buildExecutionData(planned.templateKey, specs, rng).data,
+      planned,
+    );
+  }
+}
+
 export function limitRows(
   data: Record<string, unknown>,
   planned: Pick<PlannedJob, "final" | "filledPoints">,
