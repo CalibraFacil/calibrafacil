@@ -21,6 +21,8 @@ export const pl: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Niepewność dryfu wzorców (u(δm_D))",
   "model.erro_indicacao.label": "Błąd wskazania (E)",
+  "curveFit.aproximacao_erro.label":
+    "Błąd wskazania przybliżony prostą przechodzącą przez początek układu (E_appr)",
   "model.erro_indicacao.quantity.I.label": "Wskazanie w badaniu błędu",
   "model.erro_indicacao.quantity.m_ref.label": "Masa umowna wzorców",
   "model.erro_indicacao.quantity.dI_dig0.label": "Zaokrąglenie przy zerze",
@@ -58,6 +60,8 @@ export const pl: TemplateTranslation = {
     "Niniejsze świadectwo nie ma zastosowania do celów metrologii prawnej.",
   "scenario.ponto_100g_h1.label":
     "Punkt 100 g (cg-18 Załącznik H1, klasa E2, wariant 1)",
+  "scenario.aproximacao_h1.label":
+    "Cztery obciążenia i przybliżenie błędu prostą przechodzącą przez początek układu (cg-18 Załącznik H1, wypór powietrza ze zmiany temperatury, H1.4/A)",
   "governance.summary":
     "Ogólny szablon dla masy, oparty na przewodniku (EURAMET cg-18): wzorcowanie wagi/NAWI metodą błędu wskazania, z budżetem niepewności zwalidowanym na przykładzie H1 z przewodnika. Wersja robocza do przeglądu metrologicznego.",
   "governance.measurand": "E = wskazanie − m_ref (cg-18)",

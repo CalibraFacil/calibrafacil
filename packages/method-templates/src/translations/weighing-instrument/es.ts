@@ -21,6 +21,8 @@ export const es: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Incertidumbre por deriva de las pesas patrón (u(δm_D))",
   "model.erro_indicacao.label": "Error de indicación (E)",
+  "curveFit.aproximacao_erro.label":
+    "Error de indicación aproximado por una recta por el origen (E_appr)",
   "model.erro_indicacao.quantity.I.label": "Indicación en el ensayo de error",
   "model.erro_indicacao.quantity.m_ref.label":
     "Masa convencional de los patrones",
@@ -59,6 +61,8 @@ export const es: TemplateTranslation = {
     "Este certificado no tiene validez para fines de metrología legal.",
   "scenario.ponto_100g_h1.label":
     "Punto de 100 g (cg-18 Apéndice H1, clase E2, opción 1)",
+  "scenario.aproximacao_h1.label":
+    "Cuatro cargas y la aproximación del error por una recta por el origen (cg-18 Apéndice H1, empuje por la variación de temperatura, H1.4/A)",
   "governance.summary":
     "Plantilla genérica de masa, basada en una guía (EURAMET cg-18): calibración de balanza/NAWI por error de indicación, con el presupuesto de incertidumbre validado contra el ejemplo H1 de la guía. Borrador pendiente de revisión metrológica.",
   "governance.measurand": "E = indicación − m_ref (cg-18)",

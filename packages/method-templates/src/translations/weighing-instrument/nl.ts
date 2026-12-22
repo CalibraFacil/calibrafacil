@@ -22,6 +22,8 @@ export const nl: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Onzekerheid door drift van de referentiegewichten (u(δm_D))",
   "model.erro_indicacao.label": "Aanwijsfout (E)",
+  "curveFit.aproximacao_erro.label":
+    "Aanwijsfout benaderd door een rechte door de oorsprong (E_appr)",
   "model.erro_indicacao.quantity.I.label": "Aanwijzing bij de foutproef",
   "model.erro_indicacao.quantity.m_ref.label":
     "Conventionele massa van de standaarden",
@@ -60,6 +62,8 @@ export const nl: TemplateTranslation = {
     "Dit certificaat is niet geldig voor doeleinden van de wettelijke metrologie.",
   "scenario.ponto_100g_h1.label":
     "Punt 100 g (cg-18 Bijlage H1, klasse E2, optie 1)",
+  "scenario.aproximacao_h1.label":
+    "Vier belastingen en de benadering van de fout door een rechte door de oorsprong (cg-18 Bijlage H1, luchtopwaartse kracht uit de temperatuurvariatie, H1.4/A)",
   "governance.summary":
     "Generiek massasjabloon, gebaseerd op een richtlijn (EURAMET cg-18): kalibratie van een balans/NAWI op basis van de aanwijsfout, met het onzekerheidsbudget gevalideerd tegen voorbeeld H1 van de richtlijn. Concept in afwachting van metrologische beoordeling.",
   "governance.measurand": "E = aanwijzing − m_ref (cg-18)",

@@ -22,6 +22,8 @@ export const en: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Drift uncertainty of the reference weights (u(δm_D))",
   "model.erro_indicacao.label": "Error of indication (E)",
+  "curveFit.aproximacao_erro.label":
+    "Error of indication approximated by a straight line through zero (E_appr)",
   "model.erro_indicacao.quantity.I.label": "Indication in the error test",
   "model.erro_indicacao.quantity.m_ref.label":
     "Conventional mass of the standards",
@@ -60,6 +62,8 @@ export const en: TemplateTranslation = {
     "This certificate has no validity for legal metrology purposes.",
   "scenario.ponto_100g_h1.label":
     "100 g point (cg-18 Appendix H1, class E2, option 1)",
+  "scenario.aproximacao_h1.label":
+    "Four loads and the approximation of the error by a straight line through zero (cg-18 Appendix H1, buoyancy from the temperature variation, H1.4/A)",
   "governance.summary":
     "Generic mass template based on a guide (EURAMET cg-18): calibration of a balance/NAWI by error of indication, with the uncertainty budget validated against the guide's H1 example. Draft pending metrological review.",
   "governance.measurand": "E = indication − m_ref (cg-18)",

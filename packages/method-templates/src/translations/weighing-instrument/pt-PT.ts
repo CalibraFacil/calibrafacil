@@ -20,6 +20,8 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Incerteza da deriva dos padrões (u(δm_D))",
   "model.erro_indicacao.label": "Erro de indicação (E)",
+  "curveFit.aproximacao_erro.label":
+    "Erro de indicação aproximado por uma reta pela origem (E_appr)",
   "model.erro_indicacao.quantity.I.label": "Indicação no ensaio de erro",
   "model.erro_indicacao.quantity.m_ref.label": "Massa convencional dos padrões",
   "model.erro_indicacao.quantity.dI_dig0.label": "Arredondamento no zero",
@@ -56,6 +58,8 @@ export const ptPT: TemplateTranslation = {
     "Este certificado não tem validade para efeitos de metrologia legal.",
   "scenario.ponto_100g_h1.label":
     "Ponto 100 g (cg-18 Apêndice H1, classe E2, opção 1)",
+  "scenario.aproximacao_h1.label":
+    "Quatro cargas e a aproximação do erro por uma reta pela origem (cg-18 Apêndice H1, impulsão do ar pela variação de temperatura, H1.4/A)",
   "governance.summary":
     "Modelo de massa genérico, fundamentado num guia (EURAMET cg-18): calibração de balança/IPFnA por erro de indicação, com o balanço de incertezas validado face ao exemplo H1 do guia. Rascunho pendente de revisão metrológica.",
   "governance.measurand": "E = indicação − m_ref (cg-18)",

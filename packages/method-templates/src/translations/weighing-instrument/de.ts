@@ -20,6 +20,8 @@ export const de: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Unsicherheit der Drift der Normalgewichte (u(δm_D))",
   "model.erro_indicacao.label": "Messabweichung der Anzeige (E)",
+  "curveFit.aproximacao_erro.label":
+    "Messabweichung der Anzeige, angenähert durch eine Gerade durch den Nullpunkt (E_appr)",
   "model.erro_indicacao.quantity.I.label": "Anzeige bei der Fehlerprüfung",
   "model.erro_indicacao.quantity.m_ref.label":
     "Konventionelle Masse der Normale",
@@ -58,6 +60,8 @@ export const de: TemplateTranslation = {
     "Dieser Kalibrierschein gilt nicht für Zwecke des gesetzlichen Messwesens.",
   "scenario.ponto_100g_h1.label":
     "Punkt 100 g (cg-18 Anhang H1, Klasse E2, Option 1)",
+  "scenario.aproximacao_h1.label":
+    "Vier Lasten und die Annäherung der Messabweichung durch eine Gerade durch den Nullpunkt (cg-18 Anhang H1, Luftauftrieb aus der Temperaturänderung, H1.4/A)",
   "governance.summary":
     "Allgemeine Massevorlage auf Grundlage eines Leitfadens (EURAMET cg-18): Kalibrierung von Waagen/NSW über die Messabweichung der Anzeige, mit einem Messunsicherheitsbudget, das am Beispiel H1 des Leitfadens validiert ist. Entwurf, metrologische Prüfung ausstehend.",
   "governance.measurand": "E = Anzeige − m_ref (cg-18)",

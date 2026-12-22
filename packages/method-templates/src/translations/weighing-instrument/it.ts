@@ -21,6 +21,8 @@ export const it: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Incertezza della deriva dei campioni (u(δm_D))",
   "model.erro_indicacao.label": "Errore di indicazione (E)",
+  "curveFit.aproximacao_erro.label":
+    "Errore di indicazione approssimato da una retta per l’origine (E_appr)",
   "model.erro_indicacao.quantity.I.label": "Indicazione nella prova di errore",
   "model.erro_indicacao.quantity.m_ref.label":
     "Massa convenzionale dei campioni",
@@ -58,6 +60,8 @@ export const it: TemplateTranslation = {
     "Il presente certificato non ha validità ai fini della metrologia legale.",
   "scenario.ponto_100g_h1.label":
     "Punto 100 g (cg-18 Appendice H1, classe E2, opzione 1)",
+  "scenario.aproximacao_h1.label":
+    "Quattro carichi e l’approssimazione dell’errore con una retta per l’origine (cg-18 Appendice H1, spinta dell’aria dalla variazione di temperatura, H1.4/A)",
   "governance.summary":
     "Modello generico per la massa, basato su una guida (EURAMET cg-18): taratura di bilance/NAWI mediante l’errore di indicazione, con il bilancio di incertezza convalidato sull’esempio H1 della guida. Bozza in attesa di riesame metrologico.",
   "governance.measurand": "E = indicazione − m_ref (cg-18)",

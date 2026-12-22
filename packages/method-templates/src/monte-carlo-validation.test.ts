@@ -203,10 +203,10 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
     expect(result.confirmedApproval).toBe("optimistic");
   }, 120_000);
 
-  it("weighing-instrument (EURAMET cg-18 H1): short at both ends by its repeatability of four degrees of freedom, which stated as normal validates the interval", () => {
+  it("weighing-instrument (EURAMET cg-18 H1, at 100 g and at the four loads of H1.4/A): short at both ends by its repeatability of four degrees of freedom, which stated as normal validates the interval", () => {
     const result = validate(templateDraft("weighing-instrument"));
     expect(result.doubts).toEqual([]);
-    expect(result.outcomes).toEqual(["optimisticTypeA"]);
+    expect(result.outcomes).toEqual(Array(5).fill("optimisticTypeA"));
     expect(result.runs[0]?.typeA).toMatchObject({
       quantities: [
         {

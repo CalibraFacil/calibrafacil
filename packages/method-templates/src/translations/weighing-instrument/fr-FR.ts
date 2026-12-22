@@ -21,6 +21,8 @@ export const frFR: TemplateTranslation = {
   "field.pontos_pesagem.column.u_deriva.label":
     "Incertitude due à la dérive des étalons (u(δm_D))",
   "model.erro_indicacao.label": "Erreur d’indication (E)",
+  "curveFit.aproximacao_erro.label":
+    "Erreur d’indication approchée par une droite passant par l’origine (E_appr)",
   "model.erro_indicacao.quantity.I.label":
     "Indication lors de l’essai d’erreur",
   "model.erro_indicacao.quantity.m_ref.label":
@@ -58,6 +60,8 @@ export const frFR: TemplateTranslation = {
     "Ce certificat n’a pas de valeur en métrologie légale.",
   "scenario.ponto_100g_h1.label":
     "Point à 100 g (cg-18 annexe H1, classe E2, option 1)",
+  "scenario.aproximacao_h1.label":
+    "Quatre charges et l’approximation de l’erreur par une droite passant par l’origine (cg-18 annexe H1, poussée de l’air selon la variation de température, H1.4/A)",
   "governance.summary":
     "Modèle générique de masse, fondé sur un guide (EURAMET cg-18) : étalonnage de balance/IPFNA par erreur d’indication, avec un bilan d’incertitude validé par rapport à l’exemple H1 du guide. Brouillon en attente de revue métrologique.",
   "governance.measurand": "E = indication − m_ref (cg-18)",

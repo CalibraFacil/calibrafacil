@@ -326,6 +326,25 @@ const measurementModels = [
   },
 ];
 
+const curveFits = [
+  {
+    key: "aproximacao_erro",
+    label: "Erro de indicação aproximado por uma reta pela origem (E_appr)",
+    tableKey: TABLE,
+    x: { kind: "column", columnKey: "indicacao" },
+    y: { kind: "model", key: "erro_indicacao" },
+    uncertainty: "stated",
+    degree: 1,
+    intercept: false,
+    coverageProbability: "0.9545",
+    degreesOfFreedomRule: "truncated",
+    sharedQuantities: ["m_ref", "dm_B", "dm_D"],
+    xUnit: "g",
+    outputUnit: "g",
+    reporting: { includeInCertificate: true },
+  },
+];
+
 const certificateContent = {
   procedureCode: "{{verify}}",
   referenceStandards: [
@@ -376,6 +395,51 @@ const certificateContent = {
   ],
 };
 
+const H1_POINTS = [
+  [50, 50.0, 50.0004, 0.00003, 0.000103, 0.000022],
+  [100, 99.9999, 100.0006, 0.00005, 0.000201, 0.000036],
+  [150, 149.9999, 150.0009, 0.00008, 0.000304, 0.000058],
+  [220, 220.0001, 220.0014, 0.000124, 0.000446, 0.000089],
+] as const;
+
+const h1Approximation: MethodPreviewScenario = {
+  key: "aproximacao_h1",
+  label:
+    "Quatro cargas e a aproximação do erro por uma reta pela origem (cg-18 Apêndice H1, empuxo pela variação de temperatura, H1.4/A)",
+  inputs: {
+    pontos_pesagem: H1_POINTS.map(
+      ([carga, mRef, indicacao, incerteza, empuxo, deriva]) => ({
+        carga_nominal: carga,
+        m_ref: mRef,
+        indicacao,
+        incerteza_padrao: incerteza,
+        k_referencia: 2,
+        resolucao: 0.0001,
+        u_empuxo: empuxo,
+        u_deriva: deriva,
+      }),
+    ),
+    repetibilidade: [
+      {
+        carga: "100 g",
+        leitura_1: 100.0006,
+        leitura_2: 100.0003,
+        leitura_3: 100.0005,
+        leitura_4: 100.0004,
+        leitura_5: 100.0005,
+      },
+    ],
+    excentricidade: [
+      { posicao: "2", indicacao: 100.0004 },
+      { posicao: "3", indicacao: 100.0005 },
+      { posicao: "4", indicacao: 100.0007 },
+      { posicao: "5", indicacao: 100.0005 },
+    ],
+    indicacao_centro: 100.0006,
+    carga_excentricidade: 100,
+  },
+};
+
 const previewScenarios: readonly MethodPreviewScenario[] = [
   {
     key: "ponto_100g_h1",
@@ -424,6 +488,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       },
     },
   },
+  h1Approximation,
 ];
 
 const governance: MetrologyGovernance = {
@@ -537,7 +602,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 7,
+  templateVersion: 8,
   discipline: "mass",
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
   assetTypeSlug: BALANCE_ASSET_TYPE_SLUG,
@@ -547,6 +612,7 @@ export const weighingInstrumentTemplate = defineTemplate({
     dataFields,
     formulas,
     measurementModels,
+    curveFits,
     certificateContent,
     previewScenarios,
     governance,
