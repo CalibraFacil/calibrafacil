@@ -175,10 +175,11 @@ products of the inputs, as in the second row.
 
 ### Aggregates
 
-Besides the engine's functions, the method compiler accepts five aggregates over a list of
+Besides the engine's functions, the method compiler accepts six aggregates over a list of
 values: `mean(x)`, `std(x)` (the experimental standard deviation, with $n - 1$), `min(x)`,
-`max(x)` and `first(x)` (the value in the table's first row, or the first item of a list: the
-centre position of an eccentricity test, which is loaded first). The argument is a table column,
+`max(x)`, `first(x)` (the value in the table's first row, or the first item of a list: the
+centre position of an eccentricity test, which is loaded first) and `count(x)` (the number of
+rows, or of items: the $n$ of $s/\sqrt{n}$ for a result that is the mean of the rows). The argument is a table column,
 the output of a row-scoped formula or a list in brackets (`mean([l1, l2, l3])`). `std(x, 0)`
 divides by $n$. A first row without a value is a missing value, as anywhere else: `first` does
 not move on to the next row. The engine computes aggregates as

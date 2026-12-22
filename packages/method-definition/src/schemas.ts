@@ -729,7 +729,7 @@ const PlanStepSchema: z.ZodType<PlanStep> = z.discriminatedUnion("kind", [
       kind: z.literal("aggregate"),
       name: z.string(),
       scope: PlanScopeSchema,
-      reduce: z.enum(["mean", "std", "min", "max", "first"]),
+      reduce: z.enum(["mean", "std", "min", "max", "first", "count"]),
       ddof: z.number().int().min(0),
       items: z.array(PlanListItemSchema),
       activation: PlanActivationSchema.optional(),

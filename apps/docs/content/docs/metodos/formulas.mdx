@@ -170,10 +170,11 @@ quadrados e produtos das entradas, como na segunda linha.
 
 ### Agregações
 
-Além das funções do motor, o compilador do método aceita cinco agregações sobre uma lista de
+Além das funções do motor, o compilador do método aceita seis agregações sobre uma lista de
 valores: `mean(x)` (média), `std(x)` (desvio padrão experimental, com $n - 1$), `min(x)`,
-`max(x)` e `first(x)` (o valor da primeira linha da tabela, ou o primeiro item de uma lista: a
-posição central de um ensaio de excentricidade, que é carregada primeiro). O argumento é uma
+`max(x)`, `first(x)` (o valor da primeira linha da tabela, ou o primeiro item de uma lista: a
+posição central de um ensaio de excentricidade, que é carregada primeiro) e `count(x)` (o número de
+linhas, ou de itens: o $n$ de $s/\sqrt{n}$ para um resultado que é a média das linhas). O argumento é uma
 coluna de tabela, a saída de uma fórmula com escopo de linha ou uma lista escrita entre colchetes
 (`mean([l1, l2, l3])`). `std(x, 0)` usa $n$ no denominador. Uma primeira linha sem valor é um
 valor ausente, como em qualquer outro lugar: `first` não passa para a linha seguinte. O

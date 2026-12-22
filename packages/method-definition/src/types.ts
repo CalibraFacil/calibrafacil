@@ -475,7 +475,7 @@ export type PlanAggregateStep = {
   kind: "aggregate";
   name: string;
   scope: PlanScope;
-  reduce: "mean" | "std" | "min" | "max" | "first";
+  reduce: "mean" | "std" | "min" | "max" | "first" | "count";
   ddof: number;
   items: PlanListItem[];
   activation?: PlanActivation;

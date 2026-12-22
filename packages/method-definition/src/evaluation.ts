@@ -324,6 +324,7 @@ function aggregateFormula(
   collector: StepCollector,
 ): string {
   if (step.reduce === "first") return terms[0] ?? "";
+  if (step.reduce === "count") return String(terms.length);
   if (step.reduce === "min" || step.reduce === "max") {
     const fn = step.reduce;
     const reduce = (part: readonly string[]) => `${fn}(${part.join(",")})`;
