@@ -102,7 +102,6 @@ use crate::protocol::{
     Outcome, Params, ProtocolError, ResultBody, internal_error,
 };
 use crate::real::{self, Exact, RealError, Work, int};
-use crate::stats;
 
 use super::convert;
 use super::errors::{below_one, real_error};
@@ -930,7 +929,7 @@ fn prediction_coverage(
                 Err(gum::GumError::Real { error, .. }) => return Err(real_error(&error, path)),
                 Err(_) => return Err(internal_error("calc.fitCoverage")),
             };
-            let k = stats::coverage_factor(&p, taken.finite(), work)
+            let k = super::quantiles::coverage_factor(&p, taken.finite(), work)
                 .map_err(|error| real_error(&error, path))?;
             let text = convert::dof_text(&taken, work).map_err(|error| real_error(&error, path))?;
             Ok(Some((k.value, Some(text))))

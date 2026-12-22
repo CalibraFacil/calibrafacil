@@ -193,7 +193,7 @@ pub fn coverage_factor(request: &CoverageFactorRequest, work: &mut Work) -> Outc
         Err(gum::GumError::Real { error, .. }) => return Err(real_error(&error, NU)),
         Err(_) => return Err(internal_error("calc.coverageDegreesOfFreedom")),
     };
-    let k = stats::coverage_factor(&p, degrees.finite(), work)
+    let k = super::quantiles::coverage_factor(&p, degrees.finite(), work)
         .map_err(|error| real_error(&error, path))?;
     let coverage_degrees_of_freedom =
         convert::dof_text(&degrees, work).map_err(|error| real_error(&error, NU))?;

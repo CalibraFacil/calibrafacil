@@ -69,9 +69,15 @@ pub const BUILD: Build<'static> = Build {
 };
 
 /// The calculation layer: every operation of PROTOCOL.md through the layers.
-#[derive(Clone, Copy, Debug)]
+///
+/// It keeps one thing between the requests of a batch (the module's one
+/// instance): the coverage factors computed so far, a pure function of
+/// their arguments whose work is charged again whenever one is reused
+/// (`quantiles::coverage_factor`), so that no answer depends on the others.
+#[derive(Debug)]
 pub struct Engine {
     work_limit: u64,
+    factors: std::cell::RefCell<Vec<crate::real::CachedFactor>>,
 }
 
 impl Default for Engine {
@@ -86,6 +92,7 @@ impl Engine {
     pub const fn new() -> Engine {
         Engine {
             work_limit: DEFAULT_WORK_LIMIT,
+            factors: std::cell::RefCell::new(Vec::new()),
         }
     }
 
@@ -93,7 +100,10 @@ impl Engine {
     /// drive `ERR_WORK_EXCEEDED`, and for a host that wants less).
     #[must_use]
     pub const fn with_work_limit(work_limit: u64) -> Engine {
-        Engine { work_limit }
+        Engine {
+            work_limit,
+            factors: std::cell::RefCell::new(Vec::new()),
+        }
     }
 
     /// The units of work one request may spend.
@@ -108,7 +118,13 @@ impl Engine {
     /// probes measure. The answer is [`Calculator::evaluate`]'s.
     pub fn evaluate_with_work(&self, request: &Request) -> (Outcome<Evaluated>, u64) {
         let mut work = Work::new(self.work_limit);
+        if let Ok(mut kept) = self.factors.try_borrow_mut() {
+            work.coverage_factors = std::mem::take(&mut *kept);
+        }
         let outcome = self.dispatch(request, &mut work);
+        if let Ok(mut kept) = self.factors.try_borrow_mut() {
+            *kept = std::mem::take(&mut work.coverage_factors);
+        }
         (outcome, work.spent())
     }
 

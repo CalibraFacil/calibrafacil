@@ -18,7 +18,9 @@
 //! `\n`. Every line is one request of `rust/PROTOCOL.md`, and standard output
 //! gets exactly one line per request, in the same order, each ending in `\n`:
 //! line `n` of the output answers line `n` of the input. Each line is a fresh
-//! calculation ([`calc::call`]): the request is read, answered and dropped
+//! calculation (`protocol::handle`, one `calc::Engine` for the run, which
+//! reuses the coverage factors already computed and charges each again, so
+//! no answer depends on another line): the request is read, answered and dropped
 //! before the next line is read; nothing is kept between lines.
 //!
 //! - **An empty line is a request** like any other, and is answered with the
@@ -141,9 +143,11 @@ fn read_line(reader: &mut impl BufRead, limit: usize, buffer: &mut Vec<u8>) -> i
     }
 }
 
-/// The response to one line of input: a fresh calculation.
-fn answer(line: &[u8]) -> String {
-    calc::call(line)
+/// The response to one line of input: a fresh calculation by the run's one
+/// engine, which keeps nothing between lines but the coverage factors it has
+/// computed, each charged again where it is reused (`calc::Engine`).
+fn answer(engine: &calc::Engine, line: &[u8]) -> String {
+    calibra_math_engine::protocol::handle(line, engine, &calc::BUILD)
 }
 
 /// The answer to a line longer than `limit`: the protocol's own error.
@@ -158,10 +162,11 @@ fn too_long_answer(limit: usize) -> String {
 /// Answers every line of `reader` on `writer` (the protocol above).
 fn serve(reader: &mut impl BufRead, writer: &mut impl Write, limit: usize) -> io::Result<()> {
     let mut line = Vec::new();
+    let engine = calc::Engine::new();
     loop {
         let response = match read_line(reader, limit, &mut line)? {
             Line::End => return Ok(()),
-            Line::Complete => answer(&line),
+            Line::Complete => answer(&engine, &line),
             Line::TooLong => too_long_answer(limit),
         };
         writer.write_all(response.as_bytes())?;
@@ -212,7 +217,7 @@ mod tests {
         r#"{"op":"statistics.normalQuantile","input":{"cumulativeProbability":"0.975"}}"#;
 
     fn quantile_answer() -> String {
-        answer(QUANTILE.as_bytes())
+        answer(&calc::Engine::new(), QUANTILE.as_bytes())
     }
 
     #[test]
