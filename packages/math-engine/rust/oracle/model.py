@@ -446,6 +446,183 @@ def second_order(ast, names, estimates, variances, uc2, y, uc, exclude, kurtosis
     return out
 
 
+def second_order_correlated(ast, names, estimates, V, idx, uc2, y, exclude, kurtosis):
+    """The second-order pair for inputs joined by relationships (contract 1.3,
+    SPEC 6), derived here from the fourth moments, not from a factor of V.
+
+    With d = X - x of zero mean and covariance V, B = (1/2) sum H_ij d_i d_j
+    and C = (1/6) sum T_ijk d_i d_j d_k:
+
+        y2 - y = (1/2) sum_ij H_ij V_ij                               (GUM H.10)
+        u2^2 - u_c^2 = Var B + 2 E[A C]
+                     = (1/4) sum H_ij H_kl (M4_ijkl - V_ij V_kl) + (1/3) sum g_a T_bcd M4_abcd
+
+    with M4 the fourth moment E[d_a d_b d_c d_d]. The correlated inputs are
+    jointly normal (the engine's reading), so by Isserlis' theorem M4 = V_ab
+    V_cd + V_ac V_bd + V_ad V_bc, except for an independent input i, whose
+    fourth moment is k_i V_ii^2. Expanding the symmetric sums over the
+    non-zero entries of V:
+
+        Var B   = (1/2) sum_(i,k) sum_(j,l) H_ij H_kl V_ik V_jl + (1/4) sum_i (k_i - 3) V_ii^2 H_ii^2
+        2E[A C] = sum_(a,b) sum_(c,d) g_a V_ab T_bcd V_cd + (1/3) sum_i (k_i - 3) V_ii^2 g_i T_iii
+
+    (the sums over pairs (i,k), (j,l), (a,b), (c,d) run over the entries of V
+    that are not zero, both orders). With V diagonal this is the independent
+    formula of second_order(), which the oracle keeps for that case.
+
+    The inputs are the binary64 numbers the engine reads: estimates, the
+    covariances of the correlated inputs (their variances on the diagonal)
+    and the squares of the standard uncertainties of the others."""
+    import sympy
+
+    try:
+        est_r = {n: Fraction(float(estimates[n])) for n in names}
+    except OverflowError:
+        return {"available": False, "reason": "overflow"}
+    grouped = {n for n in names if any(V[idx[n]][idx[m]] != 0 for m in names if m != n)}
+    constants = set(exclude) | {v for _, v in F.explicit_requirements(ast)}
+    active = [n for n in names if V[idx[n]][idx[n]] != 0 and n not in constants]
+    Vr = {}
+    try:
+        for a in active:
+            for b in active:
+                value = V[idx[a]][idx[b]]
+                if value == 0:
+                    continue
+                if a in grouped or b in grouped:
+                    Vr[(a, b)] = Fraction(float(value))
+                else:
+                    Vr[(a, b)] = Fraction(float(rn34.f_sqrt(value))) ** 2
+    except OverflowError:
+        return {"available": False, "reason": "overflow"}
+    syms = {n: sympy.Symbol(n) for n in names}
+    expr = F.to_sympy(ast, syms, constants, est_r)
+    order = [syms[n] for n in names]
+    cache = {}
+
+    def deriv(*vs):
+        key = tuple(sorted(vs))
+        if key not in cache:
+            e = expr
+            for v in key:
+                e = sympy.diff(e, syms[v])
+            cache[key] = (e, sympy.lambdify(order, e, modules="mpmath"), None)
+        return cache[key]
+
+    pairs = list(Vr)
+
+    def evaluate(dps):
+        with mp.workdps(dps):
+            args = [mpf(est_r[n].numerator) / est_r[n].denominator for n in names]
+            v = {k: mpf(x.numerator) / x.denominator for k, x in Vr.items()}
+            values = {}
+
+            def val(*vs):
+                key = tuple(sorted(vs))
+                if key in values:
+                    return values[key]
+                e, fn, _ = deriv(*vs)
+                if e == 0:
+                    r = mpf(0)
+                else:
+                    r = fn(*args)
+                    if isinstance(r, mpmath.mpc):
+                        if abs(r.imag) > 0:
+                            raise ValueError("complex")
+                        r = r.real
+                    if not mpmath.isfinite(r):
+                        raise ValueError("not finite")
+                    r = mpf(r)
+                values[key] = r
+                return r
+
+            shift = shift_abs = mpf(0)
+            for (i, j) in pairs:
+                t = val(i, j) * v[(i, j)] / 2
+                shift += t
+                shift_abs += abs(t)
+            excess = excess_abs = mpf(0)
+            for (i, k) in pairs:
+                for (j, l) in pairs:
+                    t = val(i, j) * val(k, l) * v[(i, k)] * v[(j, l)] / 2
+                    excess += t
+                    excess_abs += abs(t)
+            for (a, b) in pairs:
+                ga = val(a)
+                if ga == 0:
+                    continue
+                for (c, d) in pairs:
+                    t = ga * v[(a, b)] * val(b, c, d) * v[(c, d)]
+                    excess += t
+                    excess_abs += abs(t)
+            for i in active:
+                if i in grouped:
+                    continue
+                kappa = mpf(kurtosis[i].numerator) / kurtosis[i].denominator
+                vii = v[(i, i)]
+                t = (kappa - 3) * vii * vii * (val(i, i) ** 2 / 4 + val(i) * val(i, i, i) / 3)
+                excess += t
+                excess_abs += abs(t)
+            return shift, excess, shift_abs, excess_abs
+
+    def zeroish(x, absum, dps):
+        return abs(x) <= mpf(10) ** -(dps - 20) * absum
+
+    previous = None
+    result = None
+    try:
+        for dps in [60, 120, 240, 480, 960]:
+            cur = evaluate(dps)
+            if previous is not None:
+                good = True
+                for k in (0, 1):
+                    x, z = previous[0][k], cur[k]
+                    scale = max(abs(x), abs(z))
+                    zero_both = zeroish(x, previous[0][k + 2], previous[1]) and zeroish(z, cur[k + 2], dps)
+                    if not zero_both and abs(x - z) > mpf(10) ** -32 * scale:
+                        good = False
+                if good:
+                    result = [mpf(0) if zeroish(cur[k], cur[k + 2], dps) else cur[k] for k in (0, 1)] + [dps]
+                    break
+            previous = (cur, dps)
+    except (ValueError, ZeroDivisionError, TypeError) as exc:
+        return {"available": False, "reason": f"undefined: {exc}"}
+    if result is None:
+        return {"available": False, "reason": "undefined: working precision exhausted"}
+    shift, excess, dps = result
+    with mp.workdps(dps + 20):
+        uc2w = mpf(uc2.numerator) / uc2.denominator
+        u2sq = uc2w + excess
+        full = {"estimateShift": shift, "variance": u2sq, "varianceIncrement": excess}
+        if u2sq < 0:
+            full["standardUncertainty"] = None
+            full["relativeIncrease"] = None
+        else:
+            u2 = mpmath.sqrt(u2sq)
+            full["standardUncertainty"] = u2
+            full["relativeIncrease"] = None if uc2 == 0 else excess / (mpmath.sqrt(uc2w) * (u2 + mpmath.sqrt(uc2w)))
+        ymp = mpf(y.numerator) / y.denominator
+        out = dict(figures(full))
+        out["available"] = True
+        out["estimate"] = digits15(ymp + shift)
+        out["exact30"] = {
+            "estimateShift": thirty(full["estimateShift"]),
+            "variance": thirty(full["variance"]),
+            "standardUncertainty": None if full["standardUncertainty"] is None else thirty(full["standardUncertainty"]),
+            "relativeIncrease": None if full["relativeIncrease"] is None else thirty(full["relativeIncrease"]),
+            "varianceIncrement": thirty(full["varianceIncrement"]),
+            "combinedVariance": rn34.text(uc2),
+        }
+        out["leftOut"] = sorted(constants)
+    # Neither the stability check of second_order() (which moves the inputs
+    # one ulp) nor its refusal check is made for correlated inputs: the
+    # engine's bounds decide, and the comparison is at the engine's quantum.
+    out["binary64Stable"] = True
+    out["precisionRefusal"] = None
+    out["correlated"] = True
+    return out
+
+
 def fdual(node, env, var, constants, exact_env):
     k = node[0]
     if k == "num":
@@ -842,10 +1019,13 @@ def evaluate_staged(case, stage):
         )
     variances = {nm: V[idx[nm]][idx[nm]] for nm in names}
     independent = not correlated
-    if independent and SECOND_ORDER[0]:
-        so = second_order(ast, names, est, variances, uc2, y, uc, set(explicit), {nm: kurtosis_of(quantities[nm]) for nm in names})
+    kurtoses = {nm: kurtosis_of(quantities[nm]) for nm in names}
+    if not SECOND_ORDER[0]:
+        so = {"available": False, "reason": "not asked"}
+    elif independent:
+        so = second_order(ast, names, est, variances, uc2, y, uc, set(explicit), kurtoses)
     else:
-        so = {"available": False, "reason": "relationships declared"}
+        so = second_order_correlated(ast, names, est, V, idx, uc2, y, set(explicit), kurtoses)
     so["independent"] = independent
 
     result = {
@@ -859,7 +1039,7 @@ def evaluate_staged(case, stage):
             "factor": rn34.text(k),
             "degreesOfFreedom": None if k_fixed is not None else ("Infinity" if coverage_nu is None else rn34.text(coverage_nu)),
         },
-        "dominant": None if correlated else dominant_contribution(names, quantities, c, V, uc2, p),
+        "dominant": dominant_contribution(names, quantities, c, V, uc2, p),
         "expandedUncertainty": rn34.text(U),
         "budget": budget,
         "secondOrder": so,
@@ -919,30 +1099,43 @@ BOUNDED = {"rectangular": "rectangular", "triangular": "triangular", "uShaped": 
 
 
 def dominant_contribution(names, quantities, c, V, uc2, p):
-    """EA-4/02 M:2022 S9.14 and EURAMET cg-18 B4: one contribution u_1^2 =
-    c^2 u^2 of a rectangular, triangular or U-shaped source with the rest of
-    u_c^2, u_R^2, at most (0.3 u_1)^2. Inputs independent (the caller passes
-    None otherwise) and u_c^2 > 0. Returns the parameters of
-    DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION or None."""
+    """EA-4/02 M:2022 S9.14 and EURAMET cg-18 B4, read for correlated terms
+    (contract 1.3, SPEC 5): the dominant term is the input whose u_1^2 =
+    g_i^2/v_i is the largest (g_i = c_i sum_j c_j V_ij its contribution, v_i =
+    c_i^2 V_ii; with no relationship u_1^2 = v_i), the rest u_R^2 = u_c^2 -
+    u_1^2 (at least zero), and it is named when its source is rectangular,
+    triangular or U-shaped and u_R^2 <= (0.3 u_1)^2. Returns the parameters
+    of DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION or None."""
     if uc2 <= 0:
         return None
+    n = len(names)
+    best = None
     for i, nm in enumerate(names):
         v = c[i] * c[i] * V[i][i]
-        if v <= 0 or quantities[nm].kind not in BOUNDED:
+        if v <= 0:
             continue
-        rest = uc2 - v
-        if 100 * rest > 9 * v:
-            continue
-        out = {
-            "quantity": nm,
-            "distribution": BOUNDED[quantities[nm].kind],
-            "share": rn34.text(v / uc2),
-            "ratio": rn34.text(rn34.f_sqrt(rest / v)),
-        }
-        if p is not None:
-            out["coverageFactor"] = rn34.text(rn34.bounded_coverage_factor(quantities[nm].kind, p))
-        return out
-    return None
+        g = c[i] * sum(V[i][j] * c[j] for j in range(n))
+        explained = g * g / v
+        if best is None or explained > best[1]:
+            best = (i, explained, g)
+    if best is None:
+        return None
+    i, explained, g = best
+    nm = names[i]
+    if quantities[nm].kind not in BOUNDED:
+        return None
+    rest = max(uc2 - explained, Fraction(0))
+    if 100 * rest > 9 * explained:
+        return None
+    out = {
+        "quantity": nm,
+        "distribution": BOUNDED[quantities[nm].kind],
+        "share": rn34.text(g / uc2),
+        "ratio": rn34.text(rn34.f_sqrt(rest / explained)),
+    }
+    if p is not None:
+        out["coverageFactor"] = rn34.text(rn34.bounded_coverage_factor(quantities[nm].kind, p))
+    return out
 
 
 def run_case(case):

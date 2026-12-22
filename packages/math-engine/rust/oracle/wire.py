@@ -38,6 +38,7 @@ OPS = [
     "formula.evaluateSteps",
     "model.evaluate",
     "model.evaluateJoint",
+    "curve.fit",
     "uncertainty.typeA",
     "uncertainty.typeB",
     "statistics.coverageFactor",
@@ -1010,6 +1011,151 @@ def op_welch(inp, options):
     return {"combinedVariance": rn34.text(uc2), "effectiveDegreesOfFreedom": "Infinity" if nu_eff is None else rn34.text(nu_eff)}
 
 
+def op_fit(inp, options):
+    """curve.fit (contract 1.3, SPEC 4.5), in exact fractions: the normal
+    equations N b = r solved by Gauss-Jordan on Fractions (the first non-zero
+    pivot of each column; none is ERR_SINGULAR_DESIGN), RSS from the
+    residuals themselves (Σ w (y − φᵀb)², not the engine's yᵀWy − bᵀr), and
+    every figure rounded once by rn34. Written from SPEC 4.5 and PROTOCOL 4.8
+    alone; a strict reader is not attempted (the cases are valid requests or
+    carry one fault the calculation finds)."""
+    fields(inp, {"model", "points", "evaluateAt", "evaluateAtRegressors", "coverageProbability", "degreesOfFreedomRule", "coverageFactor", "parameterNames", "observationPrefix"}, "input")
+    required(inp, "model", "input")
+    required(inp, "points", "input")
+    spec = inp["model"]
+    kind = spec["kind"]
+    intercept = spec.get("intercept", True)
+    F_ = lambda v: Fraction(Decimal(str(v)))
+    if kind == "polynomial":
+        degree = int(spec["degree"])
+        center = F_(spec.get("center", "0"))
+        powers = list(range(0 if intercept else 1, degree + 1))
+
+        def basis(x):
+            t = F_(x) - center
+            return [t ** k for k in powers]
+
+        default_names = [f"b{k}" for k in powers]
+    else:
+        count = int(spec["regressors"])
+
+        def basis(xs):
+            return ([Fraction(1)] if intercept else []) + [F_(v) for v in xs]
+
+        default_names = (["b0"] if intercept else []) + [f"b{j}" for j in range(1, count + 1)]
+    points = inp["points"]
+    stated = "standardUncertainty" in points[0]
+    rows, ys, ws = [], [], []
+    for point in points:
+        rows.append(basis(point["x"] if kind == "polynomial" else point["regressors"]))
+        ys.append(F_(point["y"]))
+        if stated:
+            u = F_(point["standardUncertainty"])
+            ws.append(1 / (u * u))
+        elif "weight" in point:
+            ws.append(F_(point["weight"]))
+        else:
+            ws.append(Fraction(1))
+    n, p = len(rows), len(default_names)
+    if n < p + (0 if stated else 1):
+        fail("ERR_TOO_FEW_ITEMS", "input.points", minimum=str(p + (0 if stated else 1)))
+    N = [[sum(w * row[k] * row[l] for row, w in zip(rows, ws)) for l in range(p)] for k in range(p)]
+    r = [sum(w * row[k] * y for row, w, y in zip(rows, ws, ys)) for k in range(p)]
+    left = [list(line) for line in N]
+    inv = [[Fraction(int(i == j)) for j in range(p)] for i in range(p)]
+    for col in range(p):
+        pivot = next((row for row in range(col, p) if left[row][col] != 0), None)
+        if pivot is None:
+            fail("ERR_SINGULAR_DESIGN", "input.points", parameters=str(p))
+        left[col], left[pivot] = left[pivot], left[col]
+        inv[col], inv[pivot] = inv[pivot], inv[col]
+        pv = left[col][col]
+        left[col] = [v / pv for v in left[col]]
+        inv[col] = [v / pv for v in inv[col]]
+        for row in range(p):
+            if row != col and left[row][col] != 0:
+                factor = left[row][col]
+                left[row] = [a - factor * b for a, b in zip(left[row], left[col])]
+                inv[row] = [a - factor * b for a, b in zip(inv[row], inv[col])]
+    b = [sum(inv[k][l] * r[l] for l in range(p)) for k in range(p)]
+    rss = sum(w * (y - sum(bk * f for bk, f in zip(b, row))) ** 2 for row, w, y in zip(rows, ws, ys))
+    dof = n - p
+    scale = Fraction(1) if stated else rss / dof
+    C = [[scale * inv[k][l] for l in range(p)] for k in range(p)]
+    names = list(inp.get("parameterNames", default_names))
+    prefix = inp.get("observationPrefix", "y")
+    out = {
+        "parameters": [{"name": names[k], "value": rn34.text(b[k]), "standardUncertainty": rn34.text(rn34.f_sqrt(C[k][k]))} for k in range(p)],
+        "covariance": [[rn34.text(C[k][l]) for l in range(p)] for k in range(p)],
+    }
+    corr = []
+    for k in range(p):
+        line = []
+        for l in range(p):
+            if scale == 0 or inv[k][k] == 0 or inv[l][l] == 0:
+                line.append(None)
+            elif k == l:
+                line.append("1")
+            else:
+                root = rn34.f_sqrt(inv[k][l] ** 2 / (inv[k][k] * inv[l][l]))
+                line.append(rn34.text(-root if inv[k][l] < 0 else root))
+        corr.append(line)
+    out["correlation"] = corr
+    out["degreesOfFreedom"] = "Infinity" if stated else str(dof)
+    out["residualDegreesOfFreedom"] = str(dof)
+    out["residualSumOfSquares"] = rn34.text(rss)
+    if not stated:
+        out["residualStandardDeviation"] = rn34.text(rn34.f_sqrt(rss / dof))
+    wsum = sum(ws)
+    if intercept:
+        mean = sum(w * y for w, y in zip(ws, ys)) / wsum
+        tss = sum(w * (y - mean) ** 2 for w, y in zip(ws, ys))
+    else:
+        tss = sum(w * y * y for w, y in zip(ws, ys))
+    if tss != 0:
+        out["rSquared"] = rn34.text(1 - rss / tss)
+    k_factor = None
+    taken = None
+    if "coverageFactor" in inp:
+        k_factor = F_(inp["coverageFactor"])
+    elif "coverageProbability" in inp:
+        prob = F_(inp["coverageProbability"])
+        rule = inp["degreesOfFreedomRule"]
+        nu = None if stated else Fraction(dof)
+        nu = model.coverage_degrees_of_freedom(nu, rule)
+        k_factor = rn34.quantile_rn34(prob, nu)
+        taken = "Infinity" if nu is None else rn34.text(nu)
+    predictions = []
+    asked = inp.get("evaluateAt", []) if kind == "polynomial" else inp.get("evaluateAtRegressors", [])
+    for x in asked:
+        row = basis(x)
+        value = sum(bk * f for bk, f in zip(b, row))
+        var = sum(row[k] * C[k][l] * row[l] for k in range(p) for l in range(p))
+        u = rn34.f_sqrt(var)
+        entry = {("x" if kind == "polynomial" else "regressors"): (rn34.text(F_(x)) if kind == "polynomial" else [rn34.text(F_(v)) for v in x]), "value": rn34.text(value), "standardUncertainty": rn34.text(u)}
+        if k_factor is not None:
+            entry["coverageFactor"] = rn34.text(k_factor)
+            if taken is not None:
+                entry["coverageDegreesOfFreedom"] = taken
+            entry["expandedUncertainty"] = rn34.text(k_factor * u)
+        predictions.append(entry)
+    out["predictions"] = predictions
+    if n + p <= 256:
+        quantities = {}
+        for i, point in enumerate(points):
+            unc = {"kind": "standard"}
+            if stated:
+                unc["standardUncertainty"] = rn34.text(F_(point["standardUncertainty"]))
+            else:
+                unc["variance"] = rn34.text(scale / ws[i])
+            quantities[f"{prefix}{i + 1}"] = {"estimate": rn34.text(ys[i]), "uncertainty": unc, "degreesOfFreedom": out["degreesOfFreedom"]}
+        for k in range(p):
+            sens = {f"{prefix}{i + 1}": rn34.text(sum(inv[k][l] * rows[i][l] for l in range(p)) * ws[i]) for i in range(n)}
+            quantities[names[k]] = {"estimate": rn34.text(b[k]), "uncertainty": {"kind": "influences", "sensitivities": sens}}
+        out["quantities"] = quantities
+    return out
+
+
 HANDLERS = {
     "formula.check": op_formula_check,
     "model.evaluate": op_model,
@@ -1023,6 +1169,7 @@ HANDLERS = {
     "statistics.studentTCdf": op_t_cdf,
     "statistics.normalQuantile": op_normal_quantile,
     "statistics.welchSatterthwaite": op_welch,
+    "curve.fit": op_fit,
 }
 
 CODE_MAP = {

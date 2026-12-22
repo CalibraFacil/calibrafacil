@@ -9,4 +9,5 @@ run make_formula_check.py
 run make_steps.py
 run build_published.py
 run make_sources.py
+run make_fit.py
 run selfcheck.py 100000

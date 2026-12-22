@@ -26,7 +26,7 @@
   "failures": []
  },
  "second_order_exact30_identities": {
-  "assessments": 2175,
+  "assessments": 3125,
   "failures": []
  },
  "small_nu_coverage_factor_rows": {
@@ -109,5 +109,5 @@
    "t_p(nu) nu=35 p=0.90"
   ]
  },
- "seconds": 63.4
+ "seconds": 59.4
 }
