@@ -4,6 +4,7 @@ import {
   endpointGroupPolicies,
   endpointPolicies,
   type DataPolicy,
+  type EndpointGroupPolicies,
 } from "@calibra-facil/contracts";
 import type { CalibraApi } from "./types";
 
@@ -59,7 +60,29 @@ const desktopDataPolicyUnavailableMessages = uiTextRecord({
   ),
 } as const satisfies Record<DataPolicy, string>);
 
-export const calibraApiPolicyRegistry = {
+type EndpointRegistry = EndpointGroupPolicies<typeof ENDPOINT_GROUPS>;
+
+type CalibraApiPolicyRegistryValue = Omit<EndpointRegistry, "jobs"> & {
+  readonly jobs: EndpointRegistry["jobs"] & {
+    readonly getLabelCommands: "cloud-only";
+  };
+  readonly sync: {
+    readonly getSession: "local-only";
+    readonly reconcile: "local-only";
+    readonly listConflicts: "local-only";
+    readonly resolveConflict: "local-only";
+    readonly listDeadEvents: "local-only";
+    readonly listBlockedEvents: "local-only";
+    readonly discardDeadEvent: "local-only";
+    readonly requeueDeadEvent: "local-only";
+  };
+  readonly attachments: {
+    readonly list: "local-only";
+    readonly upload: "local-command-sync";
+  };
+};
+
+export const calibraApiPolicyRegistry: CalibraApiPolicyRegistryValue = {
   ...endpointGroupPolicies(ENDPOINT_GROUPS),
   jobs: {
     ...endpointPolicies(ENDPOINT_GROUPS.jobs),
