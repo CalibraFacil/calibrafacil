@@ -136,7 +136,7 @@ describe("a model result stated by its influences", () => {
     );
     expect(
       stated.influences.find((influence) => influence.symbol === "m_ref")
-        ?.label,
+        ?.metadata?.label,
     ).toBe("Padrão de referência");
     expect(stated.fingerprint).toMatch(/^stated-result:[0-9a-f]{64}$/);
     expect(executed(weighing("e100", "100")).stated.fingerprint).toBe(

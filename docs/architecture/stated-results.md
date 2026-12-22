@@ -43,10 +43,11 @@ Every recorded model result keeps, beside the engine's result, its **statement b
 
 - the estimate, the engine's value;
 - each influence of the budget: its symbol, its kind, its estimate, its exact variance, its degrees
-  of freedom, the exact sensitivity the engine reports, its unit and label;
+  of freedom, the exact sensitivity the engine reports, and as metadata its unit and label;
 - the relationships declared between its influences in the request (correlations or covariances,
   resolved to numbers);
-- a fingerprint, `stated-result:` and the SHA-256 of the canonical JSON of the three above.
+- a fingerprint, `stated-result:` and the SHA-256 of the canonical JSON of the three above without
+  the metadata, so that the same result has one fingerprint in every language of the method.
 
 These are the engine's own figures, written to 34 digits; nothing is recomputed. Taken back by the
 engine (each influence as a standard source stated by its variance, with its degrees of freedom,

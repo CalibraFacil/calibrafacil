@@ -13,8 +13,7 @@ export type StatedInfluence = {
   variance: DecimalText;
   degreesOfFreedom: DegreesOfFreedomText;
   sensitivity: DecimalText;
-  unit?: string;
-  label?: string;
+  metadata?: { unit?: string; label?: string };
 };
 
 export type StatedRelationship = {
@@ -36,6 +35,10 @@ export function statedResult(
 ): StatedResult {
   const influences = result.budget.map((entry): StatedInfluence => {
     const label = entry.metadata?.label;
+    const metadata = {
+      ...(entry.unit === undefined ? {} : { unit: entry.unit }),
+      ...(typeof label === "string" ? { label } : {}),
+    };
     return {
       symbol: entry.symbol,
       kind: entry.kind,
@@ -43,8 +46,7 @@ export function statedResult(
       variance: entry.variance,
       degreesOfFreedom: entry.degreesOfFreedom,
       sensitivity: entry.sensitivity,
-      ...(entry.unit === undefined ? {} : { unit: entry.unit }),
-      ...(typeof label === "string" ? { label } : {}),
+      ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
     };
   });
   const relationships = (request.relationships ?? []).map(
@@ -54,9 +56,19 @@ export function statedResult(
       value: String(relationship.value),
     }),
   );
-  const content = { estimate: result.value, influences, relationships };
   return {
-    ...content,
-    fingerprint: fingerprintJson(content, "stated-result"),
+    estimate: result.value,
+    influences,
+    relationships,
+    fingerprint: fingerprintJson(
+      {
+        estimate: result.value,
+        influences: influences.map(
+          ({ metadata: _metadata, ...numbers }) => numbers,
+        ),
+        relationships,
+      },
+      "stated-result",
+    ),
   };
 }
