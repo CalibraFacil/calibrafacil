@@ -14,7 +14,8 @@ export const frFR: TemplateTranslation = {
     "Somme des incertitudes-types des masses (U/k de chaque masse)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effet de la poussée de l’air",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Limite de dérive des poids (D)",
+  "field.pontos_indicacao.column.deriva_pesos.label":
+    "Limite de dérive des poids (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Lecture 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Lecture 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Lecture 3",
@@ -34,7 +35,8 @@ export const frFR: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Lecture 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Lecture 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Lecture 5",
-  "field.excentricidade.label": "Excentration (première ligne : la charge au centre)",
+  "field.excentricidade.label":
+    "Excentration (première ligne : la charge au centre)",
   "field.excentricidade.phaseBlockLabel": "Excentration",
   "field.excentricidade.column.posicao.label": "Position",
   "field.excentricidade.column.antes.label": "Avant ajustage",

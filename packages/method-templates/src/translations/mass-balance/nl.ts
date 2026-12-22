@@ -15,7 +15,8 @@ export const nl: TemplateTranslation = {
     "Som van de standaardonzekerheden van de gewichten (U/k van elk gewicht)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effect van de luchtopwaartse kracht",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Driftgrens van de gewichten (D)",
+  "field.pontos_indicacao.column.deriva_pesos.label":
+    "Driftgrens van de gewichten (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Aflezing 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Aflezing 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Aflezing 3",
@@ -35,7 +36,8 @@ export const nl: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Aflezing 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Aflezing 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Aflezing 5",
-  "field.excentricidade.label": "Excentriciteit (eerste rij: de last in het midden)",
+  "field.excentricidade.label":
+    "Excentriciteit (eerste rij: de last in het midden)",
   "field.excentricidade.phaseBlockLabel": "Excentriciteit",
   "field.excentricidade.column.posicao.label": "Positie",
   "field.excentricidade.column.antes.label": "Vóór de justering",

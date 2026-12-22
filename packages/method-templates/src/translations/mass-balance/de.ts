@@ -15,7 +15,8 @@ export const de: TemplateTranslation = {
   "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
     "Summe der Standardunsicherheiten der Gewichtstücke (U/k jedes Gewichtstücks)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Luftauftriebseffekt",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Driftgrenze der Gewichte (D)",
+  "field.pontos_indicacao.column.deriva_pesos.label":
+    "Driftgrenze der Gewichte (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Ablesung 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Ablesung 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Ablesung 3",
@@ -35,7 +36,8 @@ export const de: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Ablesung 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Ablesung 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Ablesung 5",
-  "field.excentricidade.label": "Außermittige Belastung (erste Zeile: die Last in der Mitte)",
+  "field.excentricidade.label":
+    "Außermittige Belastung (erste Zeile: die Last in der Mitte)",
   "field.excentricidade.phaseBlockLabel": "Außermittige Belastung",
   "field.excentricidade.column.posicao.label": "Position",
   "field.excentricidade.column.antes.label": "Vor der Justierung",

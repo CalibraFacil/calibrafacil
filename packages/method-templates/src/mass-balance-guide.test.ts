@@ -55,9 +55,7 @@ describe("the mass-balance budget on the data of EURAMET cg-18 v4.0 Appendix H1/
       "0.0001",
       "-0.0001",
     ]);
-    expect(execution?.outputs.maior_desvio_excentricidade_antes).toBe(
-      "0.0002",
-    );
+    expect(execution?.outputs.maior_desvio_excentricidade_antes).toBe("0.0002");
   });
 
   it("states each contribution of the guide's table from the guide's data: the error, the rounding, the weights, the drift (D = 1.25 U), the buoyancy and the eccentricity of 7.1.1-10", () => {
@@ -106,9 +104,9 @@ describe("the mass-balance budget on the data of EURAMET cg-18 v4.0 Appendix H1/
       expect(nonzero(budgetOf(index, "m_c"), 2)).toBe(row.weights);
       expect(nonzero(budgetOf(index, "dm_D"), 2)).toBe(row.drift);
       expect(nonzero(budgetOf(index, "dm_B"), 3)).toBe(row.buoyancy);
-      expect(
-        nonzero(budgetOf(index, "dI_ecc"), index === 4 ? 3 : 2),
-      ).toBe(row.eccentricity);
+      expect(nonzero(budgetOf(index, "dI_ecc"), index === 4 ? 3 : 2)).toBe(
+        row.eccentricity,
+      );
     });
   });
 

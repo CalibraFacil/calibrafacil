@@ -13,7 +13,8 @@ export const pl: TemplateTranslation = {
   "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
     "Suma niepewności standardowych odważników (U/k każdego odważnika)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Wpływ wyporu",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Granica dryfu odważników (D)",
+  "field.pontos_indicacao.column.deriva_pesos.label":
+    "Granica dryfu odważników (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Odczyt 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Odczyt 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Odczyt 3",
@@ -33,7 +34,8 @@ export const pl: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Odczyt 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Odczyt 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Odczyt 5",
-  "field.excentricidade.label": "Mimośrodowość (pierwszy wiersz: obciążenie w środku)",
+  "field.excentricidade.label":
+    "Mimośrodowość (pierwszy wiersz: obciążenie w środku)",
   "field.excentricidade.phaseBlockLabel": "Mimośrodowość",
   "field.excentricidade.column.posicao.label": "Położenie",
   "field.excentricidade.column.antes.label": "Przed adiustacją",

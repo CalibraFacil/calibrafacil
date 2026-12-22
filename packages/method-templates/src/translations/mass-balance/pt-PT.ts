@@ -13,7 +13,8 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
     "Soma das incertezas-padrão das massas (U/k de cada massa)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Efeito da impulsão",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Limite de deriva dos pesos (D)",
+  "field.pontos_indicacao.column.deriva_pesos.label":
+    "Limite de deriva dos pesos (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Leitura 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Leitura 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Leitura 3",
@@ -33,7 +34,8 @@ export const ptPT: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Leitura 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Leitura 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Leitura 5",
-  "field.excentricidade.label": "Excentricidade (primeira linha: a carga no centro)",
+  "field.excentricidade.label":
+    "Excentricidade (primeira linha: a carga no centro)",
   "field.excentricidade.phaseBlockLabel": "Excentricidade",
   "field.excentricidade.column.posicao.label": "Posição",
   "field.excentricidade.column.antes.label": "Antes do ajuste",

@@ -295,7 +295,9 @@ function ProfileTable({
             </TableHead>
           ) : null}
           <TableHead numeric>{headingWithUnit(t`Erro máx.`, unit)}</TableHead>
-          <TableHead numeric>{headingWithUnit(t`Limite de deriva`, unit)}</TableHead>
+          <TableHead numeric>
+            {headingWithUnit(t`Limite de deriva`, unit)}
+          </TableHead>
           <TableHead numeric>{headingWithUnit(t`Empuxo`, unit)}</TableHead>
           {kLabel === undefined ? <TableHead numeric>k</TableHead> : null}
           <TableHead numeric>{t`Qtd.`}</TableHead>

@@ -14,7 +14,8 @@ export const it: TemplateTranslation = {
     "Somma delle incertezze tipo dei pesi (U/k di ciascun peso)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effetto della spinta aerostatica",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Limite di deriva dei pesi (D)",
+  "field.pontos_indicacao.column.deriva_pesos.label":
+    "Limite di deriva dei pesi (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Lettura 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Lettura 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Lettura 3",
@@ -34,7 +35,8 @@ export const it: TemplateTranslation = {
   "field.repetibilidade.column.apos_leitura_3.label": "Lettura 3",
   "field.repetibilidade.column.apos_leitura_4.label": "Lettura 4",
   "field.repetibilidade.column.apos_leitura_5.label": "Lettura 5",
-  "field.excentricidade.label": "Eccentricità (prima riga: il carico al centro)",
+  "field.excentricidade.label":
+    "Eccentricità (prima riga: il carico al centro)",
   "field.excentricidade.phaseBlockLabel": "Eccentricità",
   "field.excentricidade.column.posicao.label": "Posizione",
   "field.excentricidade.column.antes.label": "Prima della regolazione",
