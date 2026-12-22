@@ -162,6 +162,14 @@ export function methodInputToDefinitionInput(
       ...(typeof record.pointColumn === "string" && record.pointColumn
         ? { pointColumn: record.pointColumn }
         : {}),
+      ...(typeof record.minRows === "number" &&
+      Number.isSafeInteger(record.minRows)
+        ? { minRows: record.minRows }
+        : {}),
+      ...(typeof record.maxRows === "number" &&
+      Number.isSafeInteger(record.maxRows)
+        ? { maxRows: record.maxRows }
+        : {}),
       required,
       ...(metadata ? { metadata } : {}),
       columns: Array.isArray(record.columns)

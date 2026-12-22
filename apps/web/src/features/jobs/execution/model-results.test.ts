@@ -28,7 +28,7 @@ const evaluator = await loadMethodEvaluator()
 
 const MODEL_TEMPLATES = [
   { key: 'humidity-magnus', model: 'erro_ur', table: 'pontos_umidade' },
-  { key: 'volume-glassware', model: 'volume_v0', table: 'determinacoes' },
+  { key: 'volume-glassware', model: 'volume_v0', table: 'ponto' },
 ] as const
 
 function setup(templateKey: (typeof MODEL_TEMPLATES)[number]['key']) {

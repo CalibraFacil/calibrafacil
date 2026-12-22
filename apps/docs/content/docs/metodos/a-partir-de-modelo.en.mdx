@@ -35,7 +35,10 @@ recommends (§5.2.3.4, Note). For humidity, with the 60 readings of the DKD-R 5-
 2.00, the guide's factor; with few readings it grows. The force template is the industrial case of
 EURAMET cg-4 (calibration against a reference force, Annex B), not the ISO 376 classification. The
 humidity template chains four linked models (gas temperature, dew point, reference RH and error),
-as the guide's four steps. The volume template propagates through its GUM model at 95 %.
+as the guide's four steps. The volume template's result is the mean of at least two fills, with
+u(δV_rep) = s(V₀)/√n from the fills themselves and ν = n − 1, as EURAMET cg-19 (6.3.9) does; the
+balance, thermometer, meniscus, air and weight densities and the expansion coefficient are inputs
+of each calibration. With three fills $k$ is about 4.5 (ν ≈ 2).
 
 Each catalogue card shows the name, the quantity, the measurement model (for example
 `E = indication − m_ref`), the **Sources**, how many items there are **to verify** and how many
@@ -139,8 +142,7 @@ asks for when a method is modified or developed by the lab (§7.2.1.5 and §7.2.
 send the draft for review, check at least:
 
 1. **The values marked To verify.** Some templates carry representative values that must be
-   replaced by your lab's own: the volume template's input uncertainties come from the cg-19
-   worked example, and the weighing template's procedure code is the marker.
+   replaced by your lab's own: the weighing template's procedure code is the marker.
 2. **The situational components.** Add the ones that apply to your process to the budget.
 3. **The decision rule.** No template declares one. Without it, as-found conformity is judged
    by simple acceptance (see [Decision rule](./criterios-de-aceitacao.mdx#decision-rule)).

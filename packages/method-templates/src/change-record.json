@@ -315,6 +315,20 @@
           "U": "0.03612347535169926440314194606934229"
         },
         "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes that distribution's factor only where the interval it gives covers the declared probability to within 0.5 percentage points with the other contributions beside it (for a rectangular contribution at 95.45 %, the others at most 0.114 of it; computed by integrating the convolution, DOMINANT_RATIO_LIMITS), and keeps Student's factor elsewhere: at the engine's threshold of 0.3 the rectangular 1.65 covered 92.9 %, not the approximately 95 % the certificate said (EA-4/02 M:2022 S9.14 and EURAMET cg-18 v4.0 B4 permit the factor; the coverage of the actual distribution does not support it near the threshold). The template's texts say so. No figure of this example moves."
+      },
+      {
+        "templateVersion": 7,
+        "scenario": "pipeta_10mL_tres_enchimentos",
+        "engine": "1.3.0",
+        "commit": "(this commit)",
+        "figures": {
+          "value": "10.00000148525736077421238069536939",
+          "u_c": "0.004044755141524384214699732936493929",
+          "nu_eff": "2.072229121932539172342132348536474",
+          "k": "4.526550760081991160832494975507102",
+          "U": "0.01830878946021274309491786605800811"
+        },
+        "change": "The template is rebuilt on what EURAMET cg-19 v4.1 does: the result is the mean of the n fills, with u(δV_rep) = s(V₀)/√n from the fills' own volumes and ν = n − 1 (6.3.9, equation 15); the balance, thermometer, meniscus (6.3.7.1, 7.1.1.7), air and weight densities and expansion coefficient are inputs of the calibration, not the 1000 mL example's constants. Each fill used to be its own result with u_rep = s/√10 and the flask's meniscus. The example moves from the 1000 mL flask (now a test with the guide's data, its s(V₀) of ten fills declared as a pooled repeatability: u 0.017 mL, ν 19, U 0.036 mL) to a 10 mL pipette with three fills, recomputed independently: V₀ 10.0000 mL, u_c 0.00404 mL, ν_eff 2.07, k 4.53, U 0.018 mL, where the old template printed U 0.036 mL for each fill."
       }
     ],
     "humidity-magnus": [

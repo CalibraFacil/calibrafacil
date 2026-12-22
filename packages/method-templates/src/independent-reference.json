@@ -172,30 +172,50 @@
       }
     },
     "volume-glassware": {
-      "balao_1000mL_cg19": {
+      "pipeta_10mL_tres_enchimentos": {
         "inputs": {
+          "ponto": [
+            {
+              "volume_nominal": "10"
+            }
+          ],
           "determinacoes": [
             {
-              "volume_nominal": "1000",
-              "I_L": "1396.9505",
-              "I_E": "400",
-              "t_w": "19.11",
-              "t_a": "19.31",
-              "amplitude_t_w": "0",
-              "pureza_agua": "5",
-              "u_evaporacao": "0",
-              "rho_a": "0.0012",
-              "rho_b": "8",
-              "gamma": "0.00001"
+              "I_L": "19.9712",
+              "I_E": "10.0003",
+              "t_w": "20.0"
+            },
+            {
+              "I_L": "19.9790",
+              "I_E": "10.0004",
+              "t_w": "20.1"
+            },
+            {
+              "I_L": "19.9650",
+              "I_E": "10.0002",
+              "t_w": "20.1"
             }
-          ]
+          ],
+          "t_a": "20.6",
+          "amplitude_t_w": "0.1",
+          "pureza_agua": "5",
+          "u_evaporacao": "0.0002",
+          "rho_a": "0.0012",
+          "rho_b": "8.0",
+          "gamma": "0.0000099",
+          "u_balanca": "0.0001",
+          "u_termometro": "0.05",
+          "u_rho_a": "0.00000176",
+          "u_rho_b": "0.03",
+          "gamma_semiamplitude": "0.000000495",
+          "menisco_semiamplitude": "0.0008"
         },
         "figures": {
-          "volume_v0.coverageFactor": "2.140496629911142010360717875733722",
-          "volume_v0.effectiveDegreesOfFreedom": "19.00335482292603916968009283195604",
-          "volume_v0.estimate": "999.622438380493869167410221917849",
-          "volume_v0.expandedUncertainty": "0.03612347535169926440314194606934229",
-          "volume_v0.standardUncertainty": "0.01687621220557532514893764856730781"
+          "volume_v0.coverageFactor": "4.526550760081991160832494975507102",
+          "volume_v0.effectiveDegreesOfFreedom": "2.072229121932539172342132348536474",
+          "volume_v0.estimate": "10.0000014852573607742123806953694",
+          "volume_v0.expandedUncertainty": "0.01830878946021274309491786605800811",
+          "volume_v0.standardUncertainty": "0.004044755141524384214699732936493929"
         }
       }
     },

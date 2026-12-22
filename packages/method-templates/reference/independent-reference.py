@@ -384,42 +384,54 @@ def tanaka(t):
     )
 
 
-def volume(row, p):
+def volume(inputs, p):
     def model(I_L, I_E, t_w, dt_w, dt_s, drho_w_form, drho_w_pur, rho_a, rho_b, gamma, dv_men, dv_evap, dv_rep):
         rho_w = tanaka(t_w + dt_w) + drho_w_form + drho_w_pur
         return (I_L - I_E) / (rho_w - rho_a) * (1 - rho_a / rho_b) * (1 - gamma * (t_w + dt_w + dt_s - 20)) + dv_men + dv_evap + dv_rep
 
+    fills = inputs["determinacoes"]
+    rho_a = to_mp(F(inputs["rho_a"]))
+    rho_b = to_mp(F(inputs["rho_b"]))
+    gamma = to_mp(F(inputs["gamma"]))
+    volumes = [
+        model(to_mp(F(f["I_L"])), to_mp(F(f["I_E"])), to_mp(F(f["t_w"])), 0, 0, 0, 0, rho_a, rho_b, gamma, 0, 0, 0)
+        for f in fills
+    ]
+    n = len(volumes)
+    mean = sum(volumes) / n
+    s = sqrt(sum((v - mean) ** 2 for v in volumes) / (n - 1))
+    mean_t_w = sum(F(f["t_w"]) for f in fills) / n
     estimates = {
-        "I_L": to_mp(F(row["I_L"])),
-        "I_E": to_mp(F(row["I_E"])),
-        "t_w": to_mp(F(row["t_w"])),
+        "I_L": to_mp(sum(F(f["I_L"]) for f in fills) / n),
+        "I_E": to_mp(sum(F(f["I_E"]) for f in fills) / n),
+        "t_w": to_mp(mean_t_w),
         "dt_w": mpf(0),
         "dt_s": mpf(0),
         "drho_w_form": mpf(0),
         "drho_w_pur": mpf(0),
-        "rho_a": to_mp(F(row["rho_a"])),
-        "rho_b": to_mp(F(row["rho_b"])),
-        "gamma": to_mp(F(row["gamma"])),
+        "rho_a": rho_a,
+        "rho_b": rho_b,
+        "gamma": gamma,
         "dv_men": mpf(0),
         "dv_evap": mpf(0),
         "dv_rep": mpf(0),
     }
     uncertainties = {
-        "I_L": mpf("0.0009"),
-        "I_E": mpf("0.0009"),
-        "t_w": mpf("0.0045"),
-        "dt_w": to_mp(F(row["amplitude_t_w"]) / 2) / sqrt(3),
-        "dt_s": to_mp(abs(F(row["t_a"]) - F(row["t_w"])) / 8) / sqrt(3),
+        "I_L": to_mp(F(inputs["u_balanca"])),
+        "I_E": to_mp(F(inputs["u_balanca"])),
+        "t_w": to_mp(F(inputs["u_termometro"])),
+        "dt_w": to_mp(F(inputs["amplitude_t_w"]) / 2) / sqrt(3),
+        "dt_s": to_mp(abs(F(inputs["t_a"]) - mean_t_w) / 8) / sqrt(3),
         "drho_w_form": mpf("0.00000045"),
-        "drho_w_pur": to_mp(F(row["pureza_agua"]) / 1000000) / sqrt(3),
-        "rho_a": mpf("0.00000176"),
-        "rho_b": mpf("0.0346"),
-        "gamma": mpf("0.000000289"),
-        "dv_men": mpf("0.00866"),
-        "dv_evap": to_mp(F(row["u_evaporacao"])),
-        "dv_rep": mpf("0.014"),
+        "drho_w_pur": to_mp(F(inputs["pureza_agua"]) / 1000000) / sqrt(3),
+        "rho_a": to_mp(F(inputs["u_rho_a"])),
+        "rho_b": to_mp(F(inputs["u_rho_b"])),
+        "gamma": to_mp(F(inputs["gamma_semiamplitude"])) / sqrt(3),
+        "dv_men": to_mp(F(inputs["menisco_semiamplitude"])) / sqrt(3),
+        "dv_evap": to_mp(F(inputs["u_evaporacao"])),
+        "dv_rep": s / sqrt(n),
     }
-    value, u_c, nu = gum(model, estimates, uncertainties, {"dv_rep": mpf(9)})
+    value, u_c, nu = gum(model, estimates, uncertainties, {"dv_rep": mpf(n - 1)})
     k = model_coverage_factor(p, nu, "truncated")
     return {
         "volume_v0.estimate": value,
@@ -471,10 +483,30 @@ SCENARIOS = {
         },
     },
     "volume-glassware": {
-        "table": "determinacoes",
-        "compute": lambda row: volume(row, "0.9545"),
+        "whole": True,
+        "compute": lambda inputs: volume(inputs, "0.9545"),
         "scenarios": {
-            "balao_1000mL_cg19": {"volume_nominal": "1000", "I_L": "1396.9505", "I_E": "400", "t_w": "19.11", "t_a": "19.31", "amplitude_t_w": "0", "pureza_agua": "5", "u_evaporacao": "0", "rho_a": "0.0012", "rho_b": "8", "gamma": "0.00001"},
+            "pipeta_10mL_tres_enchimentos": {
+                "ponto": [{"volume_nominal": "10"}],
+                "determinacoes": [
+                    {"I_L": "19.9712", "I_E": "10.0003", "t_w": "20.0"},
+                    {"I_L": "19.9790", "I_E": "10.0004", "t_w": "20.1"},
+                    {"I_L": "19.9650", "I_E": "10.0002", "t_w": "20.1"},
+                ],
+                "t_a": "20.6",
+                "amplitude_t_w": "0.1",
+                "pureza_agua": "5",
+                "u_evaporacao": "0.0002",
+                "rho_a": "0.0012",
+                "rho_b": "8.0",
+                "gamma": "0.0000099",
+                "u_balanca": "0.0001",
+                "u_termometro": "0.05",
+                "u_rho_a": "0.00000176",
+                "u_rho_b": "0.03",
+                "gamma_semiamplitude": "0.000000495",
+                "menisco_semiamplitude": "0.0008",
+            },
         },
     },
     "humidity-magnus": {

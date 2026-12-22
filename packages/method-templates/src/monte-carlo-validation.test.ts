@@ -182,29 +182,24 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
     120_000,
   );
 
-  it("volume-glassware (EURAMET cg-19 Example 1): both endpoints short beyond δ with no Type A input to explain it, optimistic: recorded undoubted, refused doubted even when confirmed", () => {
+  it("volume-glassware (a 10 mL pipette, three fills): the GUM interval is wider at both ends, within the run's standard error, inconclusive; the envelope's two fills leave it short by a Type A input of one degree of freedom, which approval asks to confirm", () => {
     const result = validate(templateDraft("volume-glassware"));
     expect(result.doubts).toEqual([]);
-    expect(result.outcomes).toEqual(["optimistic", "optimistic"]);
+    expect(result.outcomes).toEqual(["inconclusive", "optimisticTypeA"]);
     expect(result.runs[0]).toMatchObject({
       assessment: {
-        low: {
-          direction: "shorter",
-          difference: "0.00121391",
-          state: "beyond",
-        },
-        high: {
-          direction: "shorter",
-          difference: "0.00120244",
-          state: "beyond",
-        },
+        low: { direction: "wider", state: "undecided" },
+        high: { direction: "wider", state: "undecided" },
       },
       typeA: null,
     });
-    expect(result.record.verdict).toBe("optimistic");
+    expect(result.runs[1]?.typeA).toMatchObject({
+      quantities: [{ symbol: "dv_rep", readings: "2", degreesOfFreedom: "1" }],
+    });
+    expect(result.record.verdict).toBe("optimisticTypeA");
     expect(result.undoubtedApproval).toBeNull();
-    expect(result.doubtedApproval).toBe("optimistic");
-    expect(result.confirmedApproval).toBe("optimistic");
+    expect(result.doubtedApproval).toBe("type_a_confirmation_required");
+    expect(result.confirmedApproval).toBeNull();
   }, 120_000);
 
   it("weighing-instrument (EURAMET cg-18 H1, at 100 g and at the four loads of H1.4/A): short at both ends by its repeatability of four degrees of freedom, which stated as normal validates the interval", () => {

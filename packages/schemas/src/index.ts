@@ -722,6 +722,8 @@ export const MethodInputFieldSchema = z
     phaseBlockLabel: z.string().optional(),
     tableRole: z.enum(METHOD_TABLE_ROLES).optional(),
     pointColumn: z.string().min(1).optional(),
+    minRows: z.number().int().min(0).optional(),
+    maxRows: z.number().int().min(1).optional(),
     eccentricityIndicator: EccentricityIndicatorConfigSchema.optional(),
     weighingRangeResolver: WeighingRangeResolverConfigSchema.optional(),
   })

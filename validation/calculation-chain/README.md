@@ -78,6 +78,18 @@ Template version 2 → 5; scenario `balao_100mL_20C` → `balao_1000mL_cg19`.
 
 The model carries every term of EURAMET cg-19 v4.1 equation (5) and the preview scenario is the guide's Example 1 (1000 mL), reproduced; the earlier 100 mL scenario had eight quantities. Commits: ada396feb.
 
+Template version 6 → 7; scenario `balao_1000mL_cg19` → `pipeta_10mL_tres_enchimentos`.
+
+| Figure | Version 6 (`balao_1000mL_cg19`) | Version 7 (`pipeta_10mL_tres_enchimentos`) |
+| :----- | ------------------------------: | -----------------------------------------: |
+| value  |                         999.622 |                                    10.0000 |
+| u_c    |                       0.0168762 |                                 0.00404476 |
+| nu_eff |                         19.0034 |                                    2.07223 |
+| k      |                          2.1405 |                                    4.52655 |
+| U      |                       0.0361235 |                                  0.0183088 |
+
+Until version 6 each fill was its own result, with the repeatability (u = 0.014 mL, ν = 9), the meniscus (0.00866 mL), the weighings (0.0009 g), the water temperature (0.0045 °C), ρ_A, ρ_B and γ of the 1000 mL flask of Example 1 as constants: a 10 mL pipette's fill printed U 0.036 mL, the size of the flask's, larger than the pipette's ISO 648 class A tolerance. The template now does what cg-19 v4.1 does: the result is the mean of the n fills, u(δV_rep) = s(V₀)/√n from the fills' own volumes with ν = n − 1 (6.3.9, equation 15), and the meniscus (6.3.7.1, 7.1.1.7), the balance, the thermometer, the air and weight densities and the expansion coefficient are inputs of the calibration. Example 1 is now a test with the guide's data as printed, its averages and its s(V₀) = 0.044 mL of ten fills declared as a pooled repeatability (the guide does not print the fills): u 0.017 mL, ν_eff 19, U 0.036 mL; u(ρ_B) is the 0.03 g/mL of 7.1.1.5 (0.06/2), where Table 2 uses 0.0346. The template's own example is a 10 mL pipette with three fills, recomputed by the independent reference.
+
 ## humidity-magnus
 
 Template version 2 → 3; scenario `ponto_23C_orvalho12C`.

@@ -606,21 +606,24 @@ function volumeAtTwoDegreesOfFreedom(
   return attempt(
     byKey("volume-glassware"),
     {
+      ponto: [{ volume_nominal: 100 }],
       determinacoes: [
-        {
-          volume_nominal: 100,
-          I_L: 149.82,
-          I_E: 50,
-          t_w: 20,
-          t_a: 20,
-          amplitude_t_w: 0,
-          pureza_agua: 0,
-          u_evaporacao: 0,
-          rho_a: 0.0012,
-          rho_b: 8,
-          gamma: 0.00001,
-        },
+        { I_L: 149.82, I_E: 50, t_w: 20 },
+        { I_L: 149.82, I_E: 50, t_w: 20 },
       ],
+      t_a: 20,
+      amplitude_t_w: 0,
+      pureza_agua: 0,
+      u_evaporacao: 0,
+      rho_a: 0.0012,
+      rho_b: 8,
+      gamma: 0.00001,
+      u_balanca: 0.0009,
+      u_termometro: 0.0045,
+      u_rho_a: 0.00000176,
+      u_rho_b: 0.0346,
+      gamma_semiamplitude: 0.0000005,
+      menisco_semiamplitude: 0.015,
     },
     (draft) => {
       const [model] = draft.measurementModels;
