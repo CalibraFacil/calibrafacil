@@ -69,7 +69,7 @@ export function formulaLiteralDecimal(
   );
 }
 
-export type AggregateFunction = "mean" | "std" | "min" | "max";
+export type AggregateFunction = "mean" | "std" | "min" | "max" | "first";
 
 export type AggregateItem =
   | { kind: "name"; name: string }
@@ -89,7 +89,13 @@ export type AggregateParse =
   | { ok: false; problem: string };
 
 function isAggregateFunction(text: string): text is AggregateFunction {
-  return text === "mean" || text === "std" || text === "min" || text === "max";
+  return (
+    text === "mean" ||
+    text === "std" ||
+    text === "min" ||
+    text === "max" ||
+    text === "first"
+  );
 }
 
 function closingIndex(tokens: readonly Token[], open: number): number {
@@ -325,6 +331,7 @@ export function reductionText(
   terms: readonly string[],
 ): string | undefined {
   if (terms.length === 0) return undefined;
+  if (fn === "first") return terms[0];
   if (fn === "min" || fn === "max") return `${fn}(${terms.join(",")})`;
   const mean = meanText(terms);
   if (fn === "mean") return mean;

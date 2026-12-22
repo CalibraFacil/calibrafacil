@@ -142,6 +142,58 @@ describe("aggregates are exact, computed by the engine", () => {
     });
   });
 
+  it("takes the first row of a column, the first item of a list, and a row's difference from the first row", () => {
+    const compiled = method([
+      scalar("centre", "first(points_a)"),
+      scalar("listed", "first([points_a, -7])"),
+      {
+        key: "from_centre",
+        label: "from centre",
+        expression: "a - first(points_a)",
+        required: true,
+        scope: { kind: "table_row", tableKey: "points" },
+      },
+    ]);
+    const execution = executeCompiledMethod(
+      compiled,
+      {
+        inputs: {
+          readings: [1],
+          points: [
+            { a: "100.0006", b: 0, c: 0 },
+            { a: "100.0004", b: 0, c: 0 },
+            { a: "100.0007", b: 0, c: 0 },
+          ],
+        },
+      },
+      { engine },
+    );
+    expect(execution.outputs).toMatchObject({
+      centre: "100.0006",
+      listed: "100.0006",
+      from_centre: ["0", "-0.0002", "0.0001"],
+    });
+  });
+
+  it("does not move on to the second row when the first has no value", () => {
+    const compiled = method([scalar("centre", "first(points_a)")]);
+    const execution = executeCompiledMethod(
+      compiled,
+      {
+        inputs: {
+          readings: [1],
+          points: [
+            { b: 0, c: 0 },
+            { a: "100.0004", b: 0, c: 0 },
+          ],
+        },
+      },
+      { engine },
+    );
+    expect(execution.outputs.centre).toBeUndefined();
+    expect(execution.ok).toBe(false);
+  });
+
   it("reduces a long series through partial steps without losing exactness", () => {
     const compiled = method([
       scalar("average", "mean(readings)"),
