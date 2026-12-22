@@ -1,6 +1,6 @@
 # @calibra-facil/math-engine
 
-The measurement-uncertainty engine of Calibra Fácil, version 1.3.0: one WebAssembly module built from
+The measurement-uncertainty engine of Calibra Fácil, version 1.4.0: one WebAssembly module built from
 [`rust/`](./rust/README.md) and the typed, dependency-free TypeScript client through which every application calls it
 (contract: [`rust/SPEC.md`](./rust/SPEC.md), wire: [`rust/PROTOCOL.md`](./rust/PROTOCOL.md)). Every result is exact or
 correctly rounded to 34 significant digits, and travels as decimal text; the second-order assessment and Monte Carlo
