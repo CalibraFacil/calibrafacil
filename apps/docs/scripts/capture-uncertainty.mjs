@@ -394,6 +394,7 @@ function methodRecord(product) {
     publicationEvidence: null,
     description: "",
     variableBindings: [],
+    pooledRepeatabilities: [],
     validations: [],
     uncertaintyParams: [],
     certificateContent: { referenceStandards: [], sections: [] },
