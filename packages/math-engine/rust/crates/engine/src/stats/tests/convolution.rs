@@ -305,3 +305,63 @@ fn the_node_count_secures_the_trapezoid_bound() {
         );
     }
 }
+
+/// The member `"name":"…"` of a line of the oracle's files.
+fn member_of<'a>(line: &'a str, name: &str) -> &'a str {
+    let (_, after) = line.split_once(&format!("\"{name}\":\"")).unwrap();
+    after.split_once('"').unwrap().0
+}
+
+/// The oracle's references (`oracle/make_convolution.py`: mpmath, each
+/// confirmed by Arb), every rectangular and triangular one and the U-shaped
+/// ones at rests of 0.05 and above (the rest cost tenths of a second each
+/// and go through the request path in the oracle's comparison): the factor,
+/// the distribution's own factor and its coverage, every digit. So a search
+/// that lands too far for its candidate to settle, which only some
+/// probabilities and rests show, is a failure here.
+#[test]
+fn the_oracles_references_through_the_library() {
+    let cases = include_str!("../../../../../oracle/cases/statistics/dominantCoverageFactor.jsonl");
+    let expected =
+        include_str!("../../../../../oracle/expected/statistics/dominantCoverageFactor.jsonl");
+    let mut checked = 0;
+    for (case, answer) in cases.lines().zip(expected.lines()) {
+        let shape = match member_of(case, "distribution") {
+            "rectangular" => Shape::Rectangular,
+            "triangular" => Shape::Triangular,
+            _ => Shape::UShaped,
+        };
+        let (p, ratio) = (
+            member_of(case, "coverageProbability"),
+            member_of(case, "ratio"),
+        );
+        if shape == Shape::UShaped
+            && dec(ratio)
+                .compare(&dec("0.05"), &mut Work::default())
+                .unwrap()
+                .is_lt()
+        {
+            continue;
+        }
+        assert_eq!(
+            factor(shape, p, ratio),
+            member_of(answer, "convolutionCoverageFactor"),
+            "{case}"
+        );
+        let own = bounded_coverage_factor(shape, &dec(p), &mut Work::default())
+            .unwrap()
+            .value;
+        assert_eq!(
+            text(&own),
+            member_of(answer, "distributionCoverageFactor"),
+            "{case}"
+        );
+        assert_eq!(
+            text(&coverage(shape, &own, ratio)),
+            member_of(answer, "distributionFactorCoverage"),
+            "{case}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 154 + 56);
+}
