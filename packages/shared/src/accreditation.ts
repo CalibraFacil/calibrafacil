@@ -397,6 +397,7 @@ export type AccreditationSealWithheldReason =
   | "lab_accreditation_incomplete"
   | "lab_accreditation_expired"
   | "method_not_in_scope"
+  | "method_not_validated"
   | "scope_override"
   | "scope_out_of_scope"
   | "scope_partly_outside"
@@ -460,6 +461,7 @@ export function scopeVerdictOfEvaluation(
 ): Exclude<ScopeVerdict, "not_accredited"> {
   if (!evaluation) return "unverified";
   if (evaluation.status === "NO_SCOPE_LINES") return "outside";
+  if (evaluation.status === "METHOD_NOT_VALIDATED") return "outside";
   const findings = evaluation.findings ?? [];
   const adverse = findings.filter(isAdverseFinding).length;
   const unresolved = findings.filter(
@@ -503,6 +505,9 @@ function scopeWithheldReason(
   verdict: ScopeVerdict,
 ): AccreditationSealWithheldReason {
   if (!evaluation) return "scope_not_assessed";
+  if (evaluation.status === "METHOD_NOT_VALIDATED") {
+    return "method_not_validated";
+  }
   if (verdict === "partly_outside") return "scope_partly_outside";
   if (evaluation.status === "NO_SCOPE_LINES") return "scope_no_scope_lines";
   if (verdict === "outside") {
@@ -580,6 +585,9 @@ export const ACCREDITATION_SEAL_WITHHELD_MESSAGES_PT: Readonly<
   ),
   method_not_in_scope: uiText(
     "O método estava marcado como fora do escopo da acreditação.",
+  ),
+  method_not_validated: uiText(
+    "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação.",
   ),
   scope_override: uiText(
     "A emissão foi confirmada fora do escopo da acreditação, com justificativa.",

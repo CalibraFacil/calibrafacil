@@ -4456,6 +4456,14 @@ msgstr "Da verificare prima dell’uso"
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "La versione del cloud viene mantenuta e questa modifica esce dalla coda: non verrà reinviata. Lo scarto viene registrato con il tuo nome e la data."
 
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "La versione del metodo usata non ha la validazione del laboratorio registrata: senza di essa, il metodo non può essere usato nel campo accreditato e il certificato è emesso senza l’accreditamento. Registra la validazione nella pagina del metodo, in Registro di validazione, prima di approvare con accreditamento."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "La versione del metodo usata non ha la validazione del laboratorio registrata: senza di essa, il metodo non può essere usato nel campo accreditato e il certificato è emesso senza il simbolo di accreditamento. Registra la validazione nella pagina del metodo, in Registro di validazione, prima di approvare con accreditamento."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
 msgstr "L’accreditamento Cgcre/RBC del laboratorio termina tra {days} ({validUntil}). Dopo la scadenza, i certificati dei metodi con scopo accreditato vengono emessi senza il marchio di accreditamento. Aggiorni il periodo di validità nelle impostazioni dopo il rinnovo."

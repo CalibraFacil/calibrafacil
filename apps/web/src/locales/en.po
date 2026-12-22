@@ -4456,6 +4456,14 @@ msgstr "To verify before use"
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "The cloud version is kept and this change leaves the queue: it will not be resent. The discard is recorded with your name and the date."
 
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "The method version used has no recorded laboratory validation: without it, the method cannot be used inside the accredited scope and the certificate is issued without the accreditation. Record the validation on the method's page, under Validation record, before approving with accreditation."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "The method version used has no recorded laboratory validation: without it, the method cannot be used inside the accredited scope and the certificate is issued without the accreditation symbol. Record the validation on the method's page, under Validation record, before approving with accreditation."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
 msgstr "The laboratory's Cgcre/RBC accreditation ends in {days} ({validUntil}). After that, certificates of methods with an accredited scope are issued without the accreditation symbol. Update the validity window in the settings after the renewal."

@@ -3801,6 +3801,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Fuera del alcance de la acreditación: la unidad no tiene líneas de alcance registradas."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Fuera del alcance de la acreditación: la versión del método usada no tiene registrada la validación del laboratorio. Regístrela en la página del método, en el registro de validación, antes de emitir con acreditación."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Fuera del alcance de la acreditación: hay un punto calibrado que ninguna línea del alcance cubre (magnitud, intervalo, tipo de instrumento o método)."
 

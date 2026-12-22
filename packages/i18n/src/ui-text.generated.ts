@@ -798,6 +798,7 @@ export const UI_TEXT_MESSAGES = [
   msg`Fora de tolerância`,
   msg`Fora do escopo da acreditação: a incerteza expandida reportada é menor que a CMC do escopo.`,
   msg`Fora do escopo da acreditação: a unidade não tem linhas de escopo cadastradas.`,
+  msg`Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação.`,
   msg`Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método).`,
   msg`Formato do numero deve ter no maximo 160 caracteres`,
   msg`Formato do numero e obrigatorio`,

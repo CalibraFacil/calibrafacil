@@ -3801,6 +3801,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Buiten de accreditatiescope: de vestiging heeft geen scoperegels vastgelegd."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Buiten de geaccrediteerde scope: de gebruikte methodeversie heeft geen vastgelegde validatie door het laboratorium. Leg die vast op de pagina van de methode, in de validatieregistratie, voordat u met accreditatie uitgeeft."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Buiten de accreditatiescope: een gekalibreerd punt wordt door geen enkele scoperegel gedekt (grootheid, bereik, type meetinstrument of methode)."
 

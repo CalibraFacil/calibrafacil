@@ -37,7 +37,7 @@ apps/api/src/
   to the file they test. Cross-cutting specs live in `lib/` (database level) or `server/` (request
   level).
 - Domains form a DAG (`pnpm check:cycles` enforces no import cycles): `customers -> {org, assets, finance}`, `portal ->
-{jobs, visits, assets, org}`, `visits -> jobs`, `jobs -> {assets, finance, org, quality}`, `quality -> org`, `standards -> jobs`,
+{jobs, visits, assets, org}`, `visits -> jobs`, `jobs -> {assets, finance, org, quality}`, `quality -> {org, methods}`, `standards -> jobs`,
   `verify -> jobs`, `service-orders -> {finance, marks}`, `catalog -> finance`, `sync -> {jobs, assets, service-orders, marks}`,
   `public-api -> {jobs, assets, customers, visits, finance, reports}`, `records -> service-orders`; `org`, `finance`, `assets`, `marks`, `methods`,
   `notifications`, `privacy` and `reports` import no other domain. Two things that look like they belong to one

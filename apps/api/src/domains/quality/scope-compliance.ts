@@ -16,6 +16,7 @@ import {
   type ScopeVerdict,
 } from "@calibra-facil/shared";
 import { and, eq } from "drizzle-orm";
+import { laboratoryValidatedMethodIds } from "../methods";
 
 export type JobScopeClassification = {
   compliance: ScopeComplianceResult | null;
@@ -114,8 +115,24 @@ export async function classifyJobScopeCompliance(
     fallbackUnit: input.assetSnapshot?.baseMeasurementUnit ?? null,
   });
 
-  const evaluated =
-    scopeLines.length === 0
+  const validated =
+    scopeLines.length === 0 ||
+    (
+      await laboratoryValidatedMethodIds(executor, input.organizationId, [
+        input.methodSnapshot.methodId,
+      ])
+    ).has(input.methodSnapshot.methodId);
+  const evaluated = !validated
+    ? {
+        result: {
+          status: "METHOD_NOT_VALIDATED",
+          findings: [],
+          pointsEvaluated: 0,
+          pointsTotal: points.length,
+        } satisfies ScopeComplianceResult,
+        matchedScopeLineIds: [],
+      }
+    : scopeLines.length === 0
       ? {
           result: {
             status: "NO_SCOPE_LINES",

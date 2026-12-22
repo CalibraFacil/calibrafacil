@@ -60,3 +60,17 @@ the **Administrator** or **Owner** role clicks **Record the laboratory's validat
 The record is bound to this version's fingerprint, with the name of who recorded it and the date,
 in the method's audit trail. A new version needs a new validation. Without one, the validation
 record says, in a box, that it does not state the method fit for use.
+
+**Without it, the method does not enter the accredited scope.** ISO/IEC 17025 puts validation
+before use (7.2.2.1, and 7.11.2 for a change). So:
+
+- a line of the [accredited scope](../laboratorio/escopo-acreditado.mdx) names a method only when its
+  published version has this validation recorded; without it, the line is not saved, and the message
+  says which method lacks it and where to record it;
+- when a calibration is approved with an active accreditation, the method version it used must have
+  this validation recorded; without it, the calibration is **outside the scope**, the approval asks
+  for the confirmation of an issue outside the scope, and the certificate is issued without the
+  accreditation symbol.
+
+Use outside the scope stays as it was: a method without this validation issues certificates without
+accreditation.

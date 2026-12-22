@@ -487,6 +487,7 @@ const scopeComplianceStatusSchema = z.enum([
   "PARTIALLY_EVALUATED",
   "NOT_EVALUATED",
   "NO_SCOPE_LINES",
+  "METHOD_NOT_VALIDATED",
 ]);
 
 const jobAccreditationSealSchema = z.object({

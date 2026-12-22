@@ -3801,6 +3801,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Fuori dallo scopo di accreditamento: la sede non ha righe di scopo registrate."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Fuori dal campo di accreditamento: la versione del metodo usata non ha la validazione del laboratorio registrata. Registrala nella pagina del metodo, nel registro di validazione, prima di emettere con accreditamento."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Fuori dallo scopo di accreditamento: c’è un punto tarato che nessuna riga dello scopo copre (grandezza, campo di misura, tipo di strumento o metodo)."
 

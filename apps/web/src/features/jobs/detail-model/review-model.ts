@@ -33,6 +33,12 @@ import {
   formatExpandedUncertainty,
 } from './verdict'
 
+export function methodNotValidatedText(usesSeal = true): string {
+  return usesSeal
+    ? t`A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação.`
+    : t`A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação.`
+}
+
 export function buildScopeComplianceWarnings(
   job: ReviewJobDetailData | null | undefined,
   usesSeal = true,
@@ -60,6 +66,17 @@ export function buildScopeComplianceWarnings(
         message: usesSeal
           ? t`A unidade não tem linhas de escopo cadastradas: a calibração está fora do escopo da acreditação e o certificado será emitido sem o símbolo de acreditação.`
           : t`A unidade não tem linhas de escopo cadastradas: a calibração está fora do escopo da acreditação e o certificado será emitido sem a acreditação.`,
+        severity: 'warning',
+        status: 'warning',
+      },
+    ]
+  }
+
+  if (status === 'METHOD_NOT_VALIDATED') {
+    return [
+      {
+        key: 'scope-compliance-method-not-validated',
+        message: methodNotValidatedText(usesSeal),
         severity: 'warning',
         status: 'warning',
       },

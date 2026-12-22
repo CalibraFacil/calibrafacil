@@ -115,7 +115,8 @@ export type ScopeComplianceStatus =
   | "U_BELOW_CMC"
   | "PARTIALLY_EVALUATED"
   | "NOT_EVALUATED"
-  | "NO_SCOPE_LINES";
+  | "NO_SCOPE_LINES"
+  | "METHOD_NOT_VALIDATED";
 
 export type ScopeNotEvaluatedReason =
   | "no_uncertainty"

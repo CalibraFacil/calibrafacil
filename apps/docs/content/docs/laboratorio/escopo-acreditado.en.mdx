@@ -28,7 +28,9 @@ A point is inside the scope when one line in force covers, at the same time:
 
 1. the point's **quantity** and **range**;
 2. the calibration's **instrument type** (or the line applies to any type);
-3. the calibration's **method**, in any version (or the line applies to any method);
+3. the calibration's **method**, in any version (or the line applies to any method), provided the
+   version used has the [laboratory's validation](../metodos/registro-de-validacao.mdx) recorded:
+   without it, the calibration is outside the scope;
 4. the reported **uncertainty**: it cannot be smaller than the line's **CMC** (the smallest uncertainty
    the laboratory may state). The $U$ as the certificate prints it (two significant digits, the only
    rounding) is compared with the CMC as the scope states it, exactly, without rescaling either by a
@@ -50,7 +52,7 @@ The outcome of a calibration is one of these:
 | **Inside the scope of accreditation**  | Every point is inside the scope.                                                                                           | Carries the accreditation symbol.            |
 | **Some points outside the scope**      | Some points are inside and others outside.                                                                                 | Follows the body's rule (below).             |
 | **Outside the scope of accreditation** | No point is inside, or the unit has no lines.                                                                              | No symbol and no reference to accreditation. |
-| **Scope not verified**                 | A point could not be compared (no uncertainty, a unit incompatible with the CMC, or another coverage probability).        | No symbol.                                   |
+| **Scope not verified**                 | A point could not be compared (no uncertainty, a unit incompatible with the CMC, or another coverage probability).         | No symbol.                                   |
 | **No accreditation**                   | Accreditation is not active in **Settings → General**, the body or number is missing, or the date is outside the validity. | No symbol and no reference to accreditation. |
 
 ### Some points outside the scope
@@ -103,7 +105,8 @@ in as separate lines.
    **Torque**, **Humidity**, **Force**, **Voltage**, **Current**, **Resistance** or **Frequency**.
 3. Choose the line's **Instrument type**, or leave **Any instrument type**.
 4. Under **Methods**, leave **Any method** or choose **Only the chosen methods** and tick the methods
-   the scope names. The line applies to every version of each ticked method.
+   the scope names. The line applies to every version of each ticked method. A method can be ticked
+   only when its published version has the laboratory's validation recorded.
 5. Enter the **Range**: **From**, **To** and the **Unit**.
 6. Enter the **Smallest stated uncertainty (CMC)**: the type (**Fixed value** or **Formula
    (a + b·x)**), the **Fixed term (a)**, the **Coefficient per reading unit (b)** (formula only) and

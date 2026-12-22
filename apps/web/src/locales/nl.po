@@ -4456,6 +4456,14 @@ msgstr "Te verifiëren vóór gebruik"
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "De versie in de cloud blijft behouden en deze wijziging verdwijnt uit de wachtrij: ze wordt niet opnieuw verzonden. De verwerping wordt vastgelegd met uw naam en de datum."
 
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "De gebruikte methodeversie heeft geen vastgelegde validatie door het laboratorium: zonder die validatie kan de methode niet binnen de geaccrediteerde scope worden gebruikt en wordt het certificaat uitgegeven zonder de accreditatie. Leg de validatie vast op de pagina van de methode, onder Validatieregistratie, voordat u met accreditatie goedkeurt."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "De gebruikte methodeversie heeft geen vastgelegde validatie door het laboratorium: zonder die validatie kan de methode niet binnen de geaccrediteerde scope worden gebruikt en wordt het certificaat uitgegeven zonder het accreditatiesymbool. Leg de validatie vast op de pagina van de methode, onder Validatieregistratie, voordat u met accreditatie goedkeurt."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
 msgstr "De Cgcre/RBC-accreditatie van het laboratorium loopt af over {days} ({validUntil}). Daarna worden certificaten van methoden met een geaccrediteerde scope zonder accreditatiemerk uitgegeven. Werk de geldigheidsperiode na de verlenging bij in de instellingen."

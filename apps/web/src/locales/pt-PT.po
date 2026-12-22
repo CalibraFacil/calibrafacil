@@ -4456,6 +4456,14 @@ msgstr "A verificar antes do uso"
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "A versão da nuvem é mantida e esta alteração sai da fila: não será reenviada. O descarte fica registado com o seu nome e a data."
 
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "A versão do método usada não tem a validação do laboratório registada: sem ela, o método não pode ser usado dentro do âmbito acreditado e o certificado sai sem a acreditação. Registe a validação na página do método, em Registo de validação, antes de aprovar com acreditação."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "A versão do método usada não tem a validação do laboratório registada: sem ela, o método não pode ser usado dentro do âmbito acreditado e o certificado sai sem o símbolo de acreditação. Registe a validação na página do método, em Registo de validação, antes de aprovar com acreditação."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
 msgstr "A vigência da acreditação Cgcre/RBC do laboratório termina dentro de {days} ({validUntil}). Depois disso, os certificados de métodos com âmbito acreditado passam a ser emitidos sem o símbolo de acreditação. Atualize o período de vigência nas definições após a renovação."

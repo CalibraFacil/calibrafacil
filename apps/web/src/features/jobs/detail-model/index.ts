@@ -28,6 +28,7 @@ export {
 export {
   buildJobReviewModel,
   buildScopeComplianceWarnings,
+  methodNotValidatedText,
 } from './review-model'
 export {
   type AcceptanceItem,

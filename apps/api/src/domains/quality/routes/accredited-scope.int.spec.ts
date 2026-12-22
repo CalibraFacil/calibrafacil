@@ -12,6 +12,7 @@ import { and, eq } from "drizzle-orm";
 import { withStatusRepair } from "../../../../test/integration/state-fixtures";
 import { loginAs, logout } from "../../../../test/integration/setup";
 import { truncateAll } from "../../../../test/integration/db";
+import { seedPublishedMethodVersion } from "../../../../test/integration/laboratory-validation";
 import { grantUnitAdmin, seedOrg } from "../../../../test/integration/seed";
 
 const JSON_HEADERS = { "content-type": "application/json" };
@@ -345,9 +346,9 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
       name: "Balanças",
       version: 1,
     });
-    const v2 = await seedMethod({
+    const { id: v2 } = await seedPublishedMethodVersion({
       organizationId: org.orgId,
-      userId: org.userId,
+      createdBy: org.userId,
       name: "Balanças",
       version: 2,
       parentId: v1,
@@ -366,6 +367,39 @@ describe("accreditedScopeRouter — real DB + real middleware", () => {
       .where(eq(accreditedScopeLine.organizationId, org.orgId));
     expect(row?.assetTypeId).toBe(typeId);
     expect(row?.methodRootIds).toEqual([v1]);
+  });
+
+  it("[HIGH RISK] PUT / refuses a method whose published version has no recorded laboratory validation, and says where to record it (ISO/IEC 17025 7.2.2.1)", async () => {
+    const org = await seedOrg({ orgId: "org-a", role: "admin" });
+    const unvalidated = await seedPublishedMethodVersion({
+      organizationId: org.orgId,
+      createdBy: org.userId,
+      name: "Balanças",
+      validated: false,
+    });
+    const draftOnly = await seedMethod({
+      organizationId: org.orgId,
+      userId: org.userId,
+      name: "Paquímetros",
+      version: 1,
+    });
+
+    const res = await putLine(org, {
+      ...validLine,
+      methodRootIds: [unvalidated.id, draftOnly],
+    });
+
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.code).toBe("scope_line_method_not_validated");
+    expect(body.error).toContain("Balanças (versão 1)");
+    expect(body.error).toContain("Paquímetros (versão 1)");
+    expect(body.error).toContain("Registro de validação");
+    const rows = await db
+      .select()
+      .from(accreditedScopeLine)
+      .where(eq(accreditedScopeLine.organizationId, org.orgId));
+    expect(rows).toHaveLength(0);
   });
 
   it("PUT / refuses another laboratory's method and an unknown instrument type", async () => {

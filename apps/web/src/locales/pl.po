@@ -4456,6 +4456,14 @@ msgstr "Do zweryfikowania przed użyciem"
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "Wersja z chmury zostaje zachowana, a ta zmiana opuszcza kolejkę: nie zostanie wysłana ponownie. Odrzucenie jest zapisywane wraz z Twoim imieniem i datą."
 
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "Użyta wersja metody nie ma zapisanej walidacji laboratorium: bez niej metody nie można stosować w zakresie akredytacji, a świadectwo jest wystawiane bez akredytacji. Zapisz walidację na stronie metody, w Zapisie walidacji, przed zatwierdzeniem z akredytacją."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "Użyta wersja metody nie ma zapisanej walidacji laboratorium: bez niej metody nie można stosować w zakresie akredytacji, a świadectwo jest wystawiane bez symbolu akredytacji. Zapisz walidację na stronie metody, w Zapisie walidacji, przed zatwierdzeniem z akredytacją."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
 msgstr "Akredytacja Cgcre/RBC laboratorium wygasa za {days} ({validUntil}). Po tym terminie świadectwa metod z zakresu akredytacji będą wydawane bez symbolu akredytacji. Po odnowieniu zaktualizuj okres ważności w ustawieniach."

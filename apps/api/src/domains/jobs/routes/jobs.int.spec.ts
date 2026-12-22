@@ -45,6 +45,7 @@ import {
   withRecordedConformity,
 } from "../../../../test/integration/certifiable-job";
 import { requireCompetenceForJob } from "../../../../test/integration/job-competence";
+import { seedPublishedMethodVersion } from "../../../../test/integration/laboratory-validation";
 
 vi.mock("../../../lib/background-jobs", () => ({
   enqueueBackgroundJob: vi.fn().mockResolvedValue({ messageId: "test-noop" }),
@@ -813,13 +814,14 @@ describe("jobsRouter — calibration approval workflow (ISO/IEC 17025)", () => {
 
 function scopeGuardMethodSnapshot(
   options: {
+    methodId?: number;
     unresolvableSecondTable?: boolean;
     accreditedScope?: boolean;
   } = {},
 ): MethodSnapshot {
   const secondTable = options.unresolvableSecondTable === true;
   return {
-    methodId: 1,
+    methodId: options.methodId ?? 1,
     methodName: "Massa - Balanças",
     methodVersion: 1,
     dataFields: MethodInputFieldSchema.array().parse([
@@ -969,11 +971,17 @@ async function seedScopeGuardWorld(params: {
   unresolvableSecondTable?: boolean;
   accreditationActive?: boolean;
   combinedUncertainty?: number;
+  methodValidated?: boolean;
 }) {
   const fixture = await seedJobFixture({
     orgId: params.orgId,
     userId: params.userId,
     tagSuffix: params.tagSuffix,
+  });
+  const method = await seedPublishedMethodVersion({
+    organizationId: params.orgId,
+    createdBy: params.userId,
+    validated: params.methodValidated !== false,
   });
 
   await setLabAccreditation(params.orgId, {
@@ -1029,6 +1037,7 @@ async function seedScopeGuardWorld(params: {
     submittedBy: maker,
     status: "REVIEW",
     methodSnapshot: scopeGuardMethodSnapshot({
+      methodId: method.id,
       unresolvableSecondTable: params.unresolvableSecondTable === true,
       accreditedScope: params.methodAccreditedScope ?? true,
     }),
@@ -1296,6 +1305,39 @@ describe("jobsRouter — the registered scope decides the accreditation mark at 
       withheldReason: null,
       verdict: "partly_outside",
       outsidePointsMarked: true,
+    });
+  });
+
+  it("[HIGH RISK] a method version without the laboratory's recorded validation is outside the accredited scope: refused without confirmation, issued without the mark when confirmed (ISO/IEC 17025 7.2.2.1, 7.11.2)", async () => {
+    const world = await seedScopeGuardWorld({
+      orgId: "org-seal-unvalidated",
+      userId: "user-seal-unvalidated",
+      tagSuffix: "seal-unvalidated",
+      reportedU: 0.02,
+      methodValidated: false,
+    });
+
+    const refused = await approveAs(
+      "user-seal-unvalidated",
+      "org-seal-unvalidated",
+      world.jobId,
+    );
+    expect(refused.status).toBe(422);
+    const body = await refused.json();
+    expect(body.details.scopeVerdict).toBe("outside");
+    expect(body.details.scopeCompliance.status).toBe("METHOD_NOT_VALIDATED");
+
+    const res = await approveAs(
+      "user-seal-unvalidated",
+      "org-seal-unvalidated",
+      world.jobId,
+      CONFIRMED,
+    );
+    expect(res.status).toBe(200);
+    expect(await frozenSealOf(world.jobId)).toMatchObject({
+      accredited: false,
+      withheldReason: "method_not_validated",
+      verdict: "outside",
     });
   });
 

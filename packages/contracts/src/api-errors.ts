@@ -94,6 +94,7 @@ export const API_ERROR_CODES = [
   "scope_line_asset_type_unknown",
   "scope_line_accreditation_unknown",
   "scope_line_method_unknown",
+  "scope_line_method_not_validated",
   "environmental_limits_not_found",
   "material_not_found",
   "catalog_model_not_found",

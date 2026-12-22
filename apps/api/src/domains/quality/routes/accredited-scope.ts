@@ -24,6 +24,7 @@ import {
   resolveAccessibleUnitContext,
 } from "../../org";
 import { invalid, notFound } from "../../../lib/domain-errors";
+import { laboratoryValidatedMethodIds } from "../../methods";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 
@@ -34,6 +35,7 @@ type MethodRow = {
   parentId: number | null;
   name: string;
   version: number;
+  status: string;
 };
 
 function rootOf(id: number, byId: ReadonlyMap<number, MethodRow>): number {
@@ -58,10 +60,48 @@ async function loadMethodRows(
       parentId: calibrationMethod.parentId,
       name: calibrationMethod.name,
       version: calibrationMethod.version,
+      status: calibrationMethod.status,
     })
     .from(calibrationMethod)
     .where(eq(calibrationMethod.organizationId, organizationId));
   return new Map(rows.map((row) => [row.id, row]));
+}
+
+async function refuseUnvalidatedLineages(
+  executor: Pick<OrgExecutor, "select">,
+  organizationId: string,
+  rootIds: readonly number[] | null,
+): Promise<void> {
+  if (rootIds === null || rootIds.length === 0) return;
+  const byId = await loadMethodRows(executor, organizationId);
+  const published = new Map<number, MethodRow>();
+  for (const row of byId.values()) {
+    if (row.status !== "PUBLISHED") continue;
+    const rootId = rootOf(row.id, byId);
+    const current = published.get(rootId);
+    if (!current || row.version > current.version) published.set(rootId, row);
+  }
+  const candidates = rootIds.flatMap((rootId) => {
+    const version = published.get(rootId);
+    return version ? [version.id] : [];
+  });
+  const validated = await laboratoryValidatedMethodIds(
+    executor,
+    organizationId,
+    candidates,
+  );
+  const missing = rootIds.flatMap((rootId) => {
+    const version = published.get(rootId);
+    if (version && validated.has(version.id)) return [];
+    const row = version ?? byId.get(rootId);
+    return [row ? `${row.name} (versão ${row.version})` : String(rootId)];
+  });
+  if (missing.length > 0) {
+    throw invalid(
+      "scope_line_method_not_validated",
+      `Um método entra no escopo acreditado com a validação do laboratório registrada para a versão publicada: falta para ${missing.join(", ")}. Registre-a na página do método, em Registro de validação.`,
+    );
+  }
 }
 
 async function listMethodLineages(
@@ -344,6 +384,11 @@ mount(
           ctx.o,
           memberData.organizationId,
           input.methodRootIds ?? null,
+        );
+        await refuseUnvalidatedLineages(
+          ctx.o,
+          memberData.organizationId,
+          methodRootIds,
         );
         if (input.id != null) {
           const [existing] = await ctx.o

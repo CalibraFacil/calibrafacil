@@ -3801,6 +3801,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Außerhalb des Akkreditierungsumfangs: Für den Standort sind keine Zeilen des Akkreditierungsumfangs erfasst."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Außerhalb des Akkreditierungsbereichs: die verwendete Verfahrensversion hat keine gespeicherte Validierung durch das Labor. Speichern Sie sie auf der Seite des Verfahrens in der Validierungsaufzeichnung, bevor Sie mit Akkreditierung ausstellen."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Außerhalb des Akkreditierungsumfangs: Ein kalibrierter Punkt wird von keiner Zeile des Akkreditierungsumfangs abgedeckt (Größe, Messbereich, Gerätetyp oder Methode)."
 

@@ -3801,6 +3801,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Outside the scope of accreditation: the unit has no scope lines registered."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Outside the accredited scope: the method version used has no recorded laboratory validation. Record it on the method's page, in the validation record, before issuing with accreditation."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Outside the scope of accreditation: a calibrated point is covered by no scope line (quantity, range, instrument type or method)."
 

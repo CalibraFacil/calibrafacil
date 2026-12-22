@@ -4456,6 +4456,14 @@ msgstr "Vor der Verwendung zu prüfen"
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "Die Cloud-Version bleibt erhalten und diese Änderung wird aus der Warteschlange entfernt: Sie wird nicht erneut gesendet. Das Verwerfen wird mit Ihrem Namen und dem Datum protokolliert."
 
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "Die verwendete Verfahrensversion hat keine gespeicherte Validierung durch das Labor: ohne sie kann das Verfahren nicht im akkreditierten Bereich verwendet werden, und das Zertifikat wird ohne die Akkreditierung ausgestellt. Speichern Sie die Validierung auf der Seite des Verfahrens unter Validierungsaufzeichnung, bevor Sie mit Akkreditierung freigeben."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "Die verwendete Verfahrensversion hat keine gespeicherte Validierung durch das Labor: ohne sie kann das Verfahren nicht im akkreditierten Bereich verwendet werden, und das Zertifikat wird ohne das Akkreditierungssymbol ausgestellt. Speichern Sie die Validierung auf der Seite des Verfahrens unter Validierungsaufzeichnung, bevor Sie mit Akkreditierung freigeben."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
 msgstr "Die Cgcre/RBC-Akkreditierung des Labors endet in {days} ({validUntil}). Danach werden Kalibrierscheine von Verfahren mit akkreditiertem Umfang ohne Akkreditierungssymbol ausgestellt. Aktualisieren Sie den Gültigkeitszeitraum nach der Erneuerung in den Einstellungen."

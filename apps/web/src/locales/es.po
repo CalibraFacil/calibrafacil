@@ -4456,6 +4456,14 @@ msgstr "Por verificar antes del uso"
 msgid "A versão da nuvem é mantida e esta alteração sai da fila: ela não será reenviada. O descarte fica registrado com seu nome e a data."
 msgstr "Se mantiene la versión de la nube y este cambio sale de la cola: no se volverá a enviar. El descarte queda registrado con su nombre y la fecha."
 
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem a acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "La versión del método usada no tiene registrada la validación del laboratorio: sin ella, el método no puede usarse dentro del alcance acreditado y el certificado se emite sin la acreditación. Registre la validación en la página del método, en Registro de validación, antes de aprobar con acreditación."
+
+#: apps/web/src/features/jobs/detail-model/review-model.ts
+msgid "A versão do método usada não tem a validação do laboratório registrada: sem ela, o método não pode ser usado dentro do escopo acreditado e o certificado sai sem o símbolo de acreditação. Registre a validação na página do método, em Registro de validação, antes de aprovar com acreditação."
+msgstr "La versión del método usada no tiene registrada la validación del laboratorio: sin ella, el método no puede usarse dentro del alcance acreditado y el certificado se emite sin el símbolo de acreditación. Registre la validación en la página del método, en Registro de validación, antes de aprobar con acreditación."
+
 #: apps/web/src/features/notifications/notification-text.ts
 msgid "A vigência da acreditação Cgcre/RBC do laboratório termina em {days} ({validUntil}). Após o vencimento, certificados de métodos com escopo acreditado passam a ser emitidos sem o selo da acreditação. Atualize a janela de vigência nas configurações após a renovação."
 msgstr "La vigencia de la acreditación Cgcre/RBC del laboratorio termina en {days} ({validUntil}). Después, los certificados de métodos con alcance acreditado se emiten sin el símbolo de acreditación. Actualice el período de vigencia en la configuración después de la renovación."

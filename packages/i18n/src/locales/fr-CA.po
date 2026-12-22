@@ -3801,6 +3801,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Hors de la portée d’accréditation : l’unité n’a aucune ligne de portée enregistrée."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Hors de la portée d’accréditation : la version de la méthode utilisée n’a pas de validation du laboratoire enregistrée. Enregistrez-la sur la page de la méthode, dans le registre de validation, avant d’émettre avec accréditation."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Hors de la portée d’accréditation : un point étalonné n’est couvert par aucune ligne de la portée (grandeur, étendue, type d’instrument ou méthode)."
 

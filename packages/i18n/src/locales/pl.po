@@ -3801,6 +3801,10 @@ msgid "Fora do escopo da acreditação: a unidade não tem linhas de escopo cada
 msgstr "Poza zakresem akredytacji: oddział nie ma dodanych wierszy zakresu."
 
 #: packages/i18n/src/ui-text.generated.ts
+msgid "Fora do escopo da acreditação: a versão do método usada não tem a validação do laboratório registrada. Registre-a na página do método, no registro de validação, antes de emitir com acreditação."
+msgstr "Poza zakresem akredytacji: użyta wersja metody nie ma zapisanej walidacji laboratorium. Zapisz ją na stronie metody, w zapisie walidacji, przed wystawieniem z akredytacją."
+
+#: packages/i18n/src/ui-text.generated.ts
 msgid "Fora do escopo da acreditação: há ponto calibrado que nenhuma linha do escopo cobre (grandeza, faixa, tipo de instrumento ou método)."
 msgstr "Poza zakresem akredytacji: istnieje punkt wzorcowania, którego nie obejmuje żaden wiersz zakresu (wielkość, zakres pomiarowy, typ przyrządu lub metoda)."
 

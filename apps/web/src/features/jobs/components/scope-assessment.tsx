@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { methodNotValidatedText } from '@/features/jobs/detail-model'
 import { Trans } from '@lingui/react/macro'
 
 import { Alert, AlertDescription, AlertTitle } from '@calibra-facil/ui/alert'
@@ -92,6 +93,9 @@ export function scopeAssessmentReasons(
 ): string[] {
   if (assessment.status === 'NO_SCOPE_LINES') {
     return [t`Esta unidade não tem linhas de escopo cadastradas.`]
+  }
+  if (assessment.status === 'METHOD_NOT_VALIDATED') {
+    return [methodNotValidatedText()]
   }
   return assessment.findings.map(findingText)
 }

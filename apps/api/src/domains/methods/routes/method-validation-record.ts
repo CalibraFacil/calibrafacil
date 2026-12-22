@@ -1,4 +1,5 @@
 import { methodEndpoints } from "@calibra-facil/contracts";
+import { LABORATORY_VALIDATION_ACTION } from "../laboratory-validation";
 import {
   calibrationMethod,
   methodAuditLog,
@@ -187,7 +188,7 @@ export function mountMethodValidationRecord(
             );
           }
           await ctx.audit("method", method.id, {
-            action: "laboratory_validation",
+            action: LABORATORY_VALIDATION_ACTION,
             changes: {
               methodFingerprint: method.methodFingerprint,
               validation: body,
