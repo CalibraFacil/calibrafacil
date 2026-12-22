@@ -4,9 +4,9 @@ What each shipped method template computes for its own preview scenario, before 
 
 How the "before" column was recomputed: a detached worktree of the base commit, its own `method-templates`, `method-definition` and engine 0.6.0, each template's `buildDraft()` compiled with its own preview scenarios.
 
-On engine 1.2.0 (the module pinned in commit `cea9beb54`) every figure of this record is the same to the last digit: that engine adds uncertainty sources and a joint evaluation the templates do not use. The JSON has that entry for each template, and its test recomputes it.
+On engine 1.2.0 (the module pinned in commit “build(math-engine): version 1.2.0, the module rebuilt and pinned”) every figure of this record is the same to the last digit: that engine adds uncertainty sources and a joint evaluation the templates do not use. The JSON has that entry for each template, and its test recomputes it.
 
-On engine 1.3.0 (the module pinned in commit `1fa59fe94`) every figure of this record is again the same to the last digit: that engine changes the Monte Carlo validation, assesses correlated inputs to second order and adds curve fitting, none of which moves a template's GUM figures. The JSON has that entry for each template too.
+On engine 1.3.0 (the module pinned in commit “chore(math-engine)!: engine 1.3.0, contract 1.3, the module rebuilt and pinned”) every figure of this record is again the same to the last digit: that engine changes the Monte Carlo validation, assesses correlated inputs to second order and adds curve fitting, none of which moves a template's GUM figures. The JSON has that entry for each template too.
 
 The figures are a template's worked example, not a validation of the laboratory's method: the templates are drafts written and reviewed by AI agents, with no review by a metrologist (see the docs page on validating the calculation).
 
@@ -22,7 +22,7 @@ Template version 3 → 5; scenario `ponto_1kN`.
 | k      |      2.00306 |      2.00306 |
 | U      |     0.520409 |     0.520409 |
 
-The budget is a measurement model the engine propagates (EA-4/02 M:2022 Appendix E, Welch–Satterthwaite over every contribution), and k is taken at the truncated ν_eff (EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c)). Commits: 68d5b8fb2, 55577665a.
+The budget is a measurement model the engine propagates (EA-4/02 M:2022 Appendix E, Welch–Satterthwaite over every contribution), and k is taken at the truncated ν_eff (EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c)). Commits: “feat(method-templates)!: the tachometer and force budgets are measurement models the engine propagates”, “feat!: a measurement model declares the rule for the degrees of freedom of k and what it takes when a non-normal contribution dominates”.
 
 Template version 5 → 6, engine 1.2.0; scenario `ponto_1kN` → `ponto_2kN_cg4_anexo_b`.
 
@@ -48,7 +48,7 @@ Template version 3 → 5; scenario `ponto_1500rpm`.
 | k      |           2.42881 |      2.36642 |
 | U      |           1.98311 |      1.93217 |
 
-The old worksheet computed ν_eff in binary64 as 7.999999999999997 and truncated it to 7, so k came from Student t at ν = 7 (2.43); in exact arithmetic ν_eff is 8 and k at 0.9545 is 2.37, the value of EA-4/02 M:2022 Table E.1 at ν = 8 (truncation rule: EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c)). Commits: 68d5b8fb2, 55577665a.
+The old worksheet computed ν_eff in binary64 as 7.999999999999997 and truncated it to 7, so k came from Student t at ν = 7 (2.43); in exact arithmetic ν_eff is 8 and k at 0.9545 is 2.37, the value of EA-4/02 M:2022 Table E.1 at ν = 8 (truncation rule: EA-4/02 M:2022 E2(c); NIT-DICLA-021 E.2(c)). Commits: “feat(method-templates)!: the tachometer and force budgets are measurement models the engine propagates”, “feat!: a measurement model declares the rule for the degrees of freedom of k and what it takes when a non-normal contribution dominates”.
 
 ## electrical-indication
 
@@ -62,7 +62,7 @@ Template version 3 → 6; scenario `ponto_10V`.
 | k      |            2 |      2.00313 |
 | U      |   0.00516398 |   0.00517207 |
 
-A fixed k = 2 is admitted only where no Type A contribution comes from fewer than ten readings (EA-4/02 M:2022 5.3; NIT-DICLA-021 A.5.3); k is now Student t at ν_eff (EURAMET cg-15 v3.0 5.2.3.4 Note). Commits: a9518316a, d609b44ee.
+A fixed k = 2 is admitted only where no Type A contribution comes from fewer than ten readings (EA-4/02 M:2022 5.3; NIT-DICLA-021 A.5.3); k is now Student t at ν_eff (EURAMET cg-15 v3.0 5.2.3.4 Note). Commits: “fix(method-templates)!: the multimeter template takes k from Student's t at its effective degrees of freedom”, “feat(method-templates)!: the multimeter's budget is a measurement model the engine propagates”.
 
 ## volume-glassware
 
@@ -76,7 +76,7 @@ Template version 2 → 5; scenario `balao_100mL_20C` → `balao_1000mL_cg19`.
 | k      |      2.10588 |       2.1405 |
 | U      |    0.0347784 |    0.0361235 |
 
-The model carries every term of EURAMET cg-19 v4.1 equation (5) and the preview scenario is the guide's Example 1 (1000 mL), reproduced; the earlier 100 mL scenario had eight quantities. Commits: ada396feb.
+The model carries every term of EURAMET cg-19 v4.1 equation (5) and the preview scenario is the guide's Example 1 (1000 mL), reproduced; the earlier 100 mL scenario had eight quantities. Commits: “feat(method-templates): the volume method carries every term of cg-19 equation (5) and reproduces Example 1”.
 
 Template version 6 → 7; scenario `balao_1000mL_cg19` → `pipeta_10mL_tres_enchimentos`.
 
@@ -102,7 +102,7 @@ Template version 2 → 3; scenario `ponto_23C_orvalho12C`.
 | k      |            2 |            2 |
 | U      |      1.54058 |      1.54058 |
 
-The fixed k = 2 declares the probability it gives, 0.9545 (ILAC-P14:09/2020 5.2; NIT-DICLA-021 A.6.1.1); the numbers do not move beyond the last binary64 digit of the old engine. Commits: 8a2717e58.
+The fixed k = 2 declares the probability it gives, 0.9545 (ILAC-P14:09/2020 5.2; NIT-DICLA-021 A.6.1.1); the numbers do not move beyond the last binary64 digit of the old engine. Commits: “fix!: a fixed coverage factor states the probability it gives, and the certificate checks it”.
 
 Template version 3 → 4, engine 1.2.0; scenario `ponto_23C_orvalho12C` → `camara_80ur_dkd_r_5_8`.
 
@@ -130,7 +130,7 @@ Template version 3 → 6; scenario `ponto_100g_h1`.
 | k      |      2.00016 |      2.00016 |
 | U      |   0.00180042 |   0.00180042 |
 
-The budget is the EURAMET cg-18 v4.0 7.1 model the engine propagates, reproducing the loaded columns of Appendix H1; the certificate also states the standard deviation of one indication and the eccentricity test (cg-18 8.3; DOQ-CGCRE-097 10.4.1), which moves no number here. Commits: a26c58f74, 9dcb98e9e.
+The budget is the EURAMET cg-18 v4.0 7.1 model the engine propagates, reproducing the loaded columns of Appendix H1; the certificate also states the standard deviation of one indication and the eccentricity test (cg-18 8.3; DOQ-CGCRE-097 10.4.1), which moves no number here. Commits: “feat(method-templates)!: the weighing instrument's budget is the EURAMET cg-18 model the engine propagates”, “feat(method-templates)!: the weighing-instrument certificate states the standard deviation of one indication and the eccentricity test”.
 
 Template version 8 → 9, engine 1.3.0; scenario `ponto_100g_h1`: no figure of the example moves.
 
@@ -148,13 +148,13 @@ Scope: every file of `packages/shared/src/decimal` (the exact decimals, rational
 | jobs-core certificate (five) |     671 |      52.53 % |     95.07 % |    637 |         0 |       23 |          10 |
 | method-definition (five)     |     698 |      59.03 % |     92.26 % |    640 |         4 |       50 |           4 |
 
-The score is (killed + timed out) / (all − errors). Before: shared 1204 killed, 26 timed out, 139 survived, 79 without coverage; jobs-core 692 mutants, 357 killed, 6 timed out, 157 survived, 171 without coverage, 1 error; method-definition 408 killed, 4 timed out, 188 survived, 98 without coverage. jobs-core has 21 mutants fewer after: the reference quantiles no spec read were removed (commit 091f66f46), not tested; its one error is a blanked quantile that stops the test run before it starts, which counts as neither killed nor survived.
+The score is (killed + timed out) / (all − errors). Before: shared 1204 killed, 26 timed out, 139 survived, 79 without coverage; jobs-core 692 mutants, 357 killed, 6 timed out, 157 survived, 171 without coverage, 1 error; method-definition 408 killed, 4 timed out, 188 survived, 98 without coverage. jobs-core has 21 mutants fewer after: the reference quantiles no spec read were removed (commit “test(jobs-core): the reference quantiles keep only the entries a certificate spec reads”), not tested; its one error is a blanked quantile that stops the test run before it starts, which counts as neither killed nor survived.
 
 ### Gaps closed
 
-- shared (commits 5f2c370d1, 3a388fa54, c4ac904e2): the exponent and text-length bounds of a decimal; a decimal written without whole digits (`.25`); rounding toward zero of a negative value; when the canonical text switches to scientific notation; the zero denominator and the sign of a rational; the truncated rule refusing a k that is not the one at the truncated ν_eff (the check passed any k before a test held it); k above 100 degrees of freedom between the normal factor and the t factor at 100, both ends included, and the nearer end named when it lies outside; a fixed k judged under the truncated rule, and printed as `>100` when the engine took more than 100 degrees of freedom; the engine having no k for a ν; grouped and as-recorded formatting; a reading's decimals against its resolution and the uncertainty's last digit; a resolution down to 10⁻¹²; infinite degrees of freedom read from the whole text; an unsigned or two-digit exponent printed back from decimal input.
-- method-definition (commits 7c329eb7c, c82db5de1): the path and details of every coverage diagnostic, which the editor uses to place and write the message; a measurement model's fixed factor below the normal factor, on the model's own field; the normal factor bound for a declared probability, refused without a probability and not counted as reading a fixed factor; every rounded function, `floor`, `ceil`, `round` and the t quantile's degrees of freedom, integer and non-integer powers, negation, sums, any call argument and a chain of formulas in any order, for the truncation warning; a stated result fingerprinted by its numbers and not its labels; a conformity distribution read from the model the expanded uncertainty names, the first well-formed dominance diagnostic, the stated or truncated ν_eff; no conformance probability or risk without a value, a positive uncertainty, a distribution or a positive guard band; the ILAC bound claimed only when every point keeps it, the bound itself included (simple acceptance at exactly one half).
-- jobs-core (commits 5ebe11c90, 4ea5fb8ee, 5616e6b21): every refusal of the stated coverage (an undeclared role once per role, the coverage not recorded once, an uncomputed figure, U not k·u_c, k not the declared factor, k not the probability's, a fixed k too small, a dominant non-normal contribution under a fixed k, ν_eff below one), each with its row and point; the order of result sets (method table, then before, after, no phase); a model's coverage read from its own model, from a list or a single result, under either rule; each coverage sentence (one fixed k only when every row carries it, per point normal or t, the dominant distribution only when it is one for every row with one k, the kept-Student note only with a stated probability); the conformity statement (outcomes in order with point labels and the numbered fallback, each decision rule, the customer-agreed note, the bound claimed or not, conformance probabilities only when the rule asks or the bound is not claimed); an instrument's resolution converted to the point's unit as a difference (0.1 °C is 0.18 °F).
+- shared (commits “test(shared): the exact decimals and the report formatters are held at the boundaries mutation testing found unguarded”, “test(shared): a decimal without whole digits and a fixed k taken above one hundred degrees of freedom are held”, “test(shared): decimal input keeps an unsigned or two-digit exponent when it is printed back”): the exponent and text-length bounds of a decimal; a decimal written without whole digits (`.25`); rounding toward zero of a negative value; when the canonical text switches to scientific notation; the zero denominator and the sign of a rational; the truncated rule refusing a k that is not the one at the truncated ν_eff (the check passed any k before a test held it); k above 100 degrees of freedom between the normal factor and the t factor at 100, both ends included, and the nearer end named when it lies outside; a fixed k judged under the truncated rule, and printed as `>100` when the engine took more than 100 degrees of freedom; the engine having no k for a ν; grouped and as-recorded formatting; a reading's decimals against its resolution and the uncertainty's last digit; a resolution down to 10⁻¹²; infinite degrees of freedom read from the whole text; an unsigned or two-digit exponent printed back from decimal input.
+- method-definition (commits “test(method-definition): coverage diagnostics, rounded degrees of freedom, stated results and conformity are held where mutation testing found them unguarded”, “test(method-definition): the model a distribution is read from, a lower limit without a figure and the coverage read through the normal factor are held”): the path and details of every coverage diagnostic, which the editor uses to place and write the message; a measurement model's fixed factor below the normal factor, on the model's own field; the normal factor bound for a declared probability, refused without a probability and not counted as reading a fixed factor; every rounded function, `floor`, `ceil`, `round` and the t quantile's degrees of freedom, integer and non-integer powers, negation, sums, any call argument and a chain of formulas in any order, for the truncation warning; a stated result fingerprinted by its numbers and not its labels; a conformity distribution read from the model the expanded uncertainty names, the first well-formed dominance diagnostic, the stated or truncated ν_eff; no conformance probability or risk without a value, a positive uncertainty, a distribution or a positive guard band; the ILAC bound claimed only when every point keeps it, the bound itself included (simple acceptance at exactly one half).
+- jobs-core (commits “test(jobs-core): every refusal of the stated coverage, each coverage sentence and the conformity statement are held where mutation testing found them unguarded”, “test(jobs-core): a row's coverage is read from its own model, a set without a phase follows the phased ones, and a resolution converts as a difference”, “test(jobs-core): a row past a model's results has no recorded coverage”): every refusal of the stated coverage (an undeclared role once per role, the coverage not recorded once, an uncomputed figure, U not k·u_c, k not the declared factor, k not the probability's, a fixed k too small, a dominant non-normal contribution under a fixed k, ν_eff below one), each with its row and point; the order of result sets (method table, then before, after, no phase); a model's coverage read from its own model, from a list or a single result, under either rule; each coverage sentence (one fixed k only when every row carries it, per point normal or t, the dominant distribution only when it is one for every row with one k, the kept-Student note only with a stated probability); the conformity statement (outcomes in order with point labels and the numbered fallback, each decision rule, the customer-agreed note, the bound claimed or not, conformance probabilities only when the rule asks or the bound is not claimed); an instrument's resolution converted to the point's unit as a difference (0.1 °C is 0.18 °F).
 
 ### Equivalent mutants left
 
