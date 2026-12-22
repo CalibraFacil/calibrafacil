@@ -8,9 +8,15 @@
 //! This module fixes how the engine spends the counter:
 //!
 //! * the key is the request's seed, low word first;
-//! * the counter is `(trial low, trial high, input, block)`, so that
-//!   **draw `d` of input `j` in trial `i` is a pure function of
-//!   `(seed, i, j, d)`**;
+//! * the counter is `(trial, stream low, stream high, block)`, so that
+//!   **draw `d` of the input of stream `s` in trial `i` is a pure function
+//!   of `(seed, i, s, d)`**. A trial is below `2^32` (a run has at most
+//!   `2^25`). The stream of an input is the first 64 bits of the SHA-256 of
+//!   its quantity's symbol ([`stream_key`]; of the first symbol of a
+//!   multivariate input), not its position, so that a quantity sees the
+//!   same draws in every model that has it: a measurand alone and in a joint
+//!   run (contract 1.4; before it the counter was `(trial low, trial high,
+//!   position, block)`);
 //! * one block of four 32-bit words holds two draws: draw `d` is the 64 bits
 //!   `word[2k+1] << 32 | word[2k]` of block `d / 2`, with `k = d % 2`;
 //! * a draw becomes a uniform number by `((x >> 12) + 1/2) * 2^-52`, which
@@ -87,15 +93,26 @@ fn join(low: u32, high: u32) -> u64 {
     (u64::from(high) << 32) | u64::from(low)
 }
 
-/// The 64 bits of draw `draw` of input `input` in trial `trial`.
+/// The stream of a quantity: the first 64 bits of the SHA-256 of its
+/// symbol, read big-endian.
 #[must_use]
-pub fn draw_bits(key: [u32; 2], trial: u64, input: u32, draw: u32) -> u64 {
-    let [t0, t1, t2, t3, t4, t5, t6, t7] = trial.to_le_bytes();
+pub fn stream_key(symbol: &str) -> u64 {
+    let digest = crate::sha256::sha256(symbol.as_bytes());
+    let [d0, d1, d2, d3, d4, d5, d6, d7, ..] = digest;
+    u64::from_be_bytes([d0, d1, d2, d3, d4, d5, d6, d7])
+}
+
+/// The 64 bits of draw `draw` of stream `stream` in trial `trial` (below
+/// `2^32`: its high word is not in the counter).
+#[must_use]
+pub fn draw_bits(key: [u32; 2], trial: u64, stream: u64, draw: u32) -> u64 {
+    let [t0, t1, t2, t3, ..] = trial.to_le_bytes();
+    let [s0, s1, s2, s3, s4, s5, s6, s7] = stream.to_le_bytes();
     let block = draw >> 1;
     let counter = [
         u32::from_le_bytes([t0, t1, t2, t3]),
-        u32::from_le_bytes([t4, t5, t6, t7]),
-        input,
+        u32::from_le_bytes([s0, s1, s2, s3]),
+        u32::from_le_bytes([s4, s5, s6, s7]),
         block,
     ];
     let words = philox4x32(ROUNDS, counter, key);
@@ -111,10 +128,10 @@ fn block_draw(words: [u32; 4], half: u32) -> u64 {
     }
 }
 
-/// Draw `draw` of input `input` in trial `trial`, as a uniform in (0, 1).
+/// Draw `draw` of stream `stream` in trial `trial`, as a uniform in (0, 1).
 #[must_use]
-pub fn uniform_at(seed: u64, trial: u64, input: u32, draw: u32) -> f64 {
-    uniform_of_bits(draw_bits(key_of_seed(seed), trial, input, draw))
+pub fn uniform_at(seed: u64, trial: u64, stream: u64, draw: u32) -> f64 {
+    uniform_of_bits(draw_bits(key_of_seed(seed), trial, stream, draw))
 }
 
 /// The draws of one input in one trial, in order. It computes each block once
@@ -123,23 +140,24 @@ pub fn uniform_at(seed: u64, trial: u64, input: u32, draw: u32) -> f64 {
 #[derive(Clone, Copy, Debug)]
 pub struct Stream {
     key: [u32; 2],
-    trial: [u32; 2],
-    input: u32,
+    trial: u32,
+    stream: [u32; 2],
     next_draw: u32,
     second_half: u64,
 }
 
 impl Stream {
     #[must_use]
-    pub fn new(seed: u64, trial: u64, input: u32) -> Stream {
-        let [t0, t1, t2, t3, t4, t5, t6, t7] = trial.to_le_bytes();
+    pub fn new(seed: u64, trial: u64, stream: u64) -> Stream {
+        let [t0, t1, t2, t3, ..] = trial.to_le_bytes();
+        let [s0, s1, s2, s3, s4, s5, s6, s7] = stream.to_le_bytes();
         Stream {
             key: key_of_seed(seed),
-            trial: [
-                u32::from_le_bytes([t0, t1, t2, t3]),
-                u32::from_le_bytes([t4, t5, t6, t7]),
+            trial: u32::from_le_bytes([t0, t1, t2, t3]),
+            stream: [
+                u32::from_le_bytes([s0, s1, s2, s3]),
+                u32::from_le_bytes([s4, s5, s6, s7]),
             ],
-            input,
             next_draw: 0,
             second_half: 0,
         }
@@ -150,7 +168,7 @@ impl Stream {
         let draw = self.next_draw;
         self.next_draw = draw.wrapping_add(1);
         if draw & 1 == 0 {
-            let counter = [self.trial[0], self.trial[1], self.input, draw >> 1];
+            let counter = [self.trial, self.stream[0], self.stream[1], draw >> 1];
             let words = philox4x32(ROUNDS, counter, self.key);
             self.second_half = block_draw(words, 1);
             uniform_of_bits(block_draw(words, 0))

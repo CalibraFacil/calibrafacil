@@ -224,7 +224,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"gum","dLow":"2.92275","dHigh":"3.83083","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
+            r#"{"against":"gum","dLow":"2.92246","dHigh":"3.838","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.0000974961","standardErrorHigh":"0.0532352","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
         ),
         (
             request(
@@ -234,20 +234,20 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloNotValidated,
-            r#"{"against":"secondOrder","dLow":"2.80374","dHigh":"1.94984","delta":"0.05","deltaBasis":"secondOrder","standardErrorLow":"0.000117587","standardErrorHigh":"0.0474307","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
+            r#"{"against":"secondOrder","dLow":"2.80344","dHigh":"1.95701","delta":"0.05","deltaBasis":"secondOrder","standardErrorLow":"0.0000974961","standardErrorHigh":"0.0532352","sideLow":"outside","sideHigh":"inside","stateLow":"beyond","stateHigh":"beyond"}"#,
         ),
         (
-            // 10^4 trials of a normal output: d_low = 0.044 is below δ =
+            // 10^4 trials of a normal output: d_low = 0.049 is below δ =
             // 0.05, which 8.1.3 to the letter calls validated, but within
-            // two standard errors (0.024) of it.
+            // two standard errors (0.023) of it.
             request(
-                r#""monteCarlo":{"kind":"fixed","trials":10000,"seed":7}"#,
+                r#""monteCarlo":{"kind":"fixed","trials":10000,"seed":40}"#,
                 "a",
                 std::slice::from_ref(&a1),
                 P,
             ),
             DiagnosticCode::MonteCarloValidationInconclusive,
-            r#"{"against":"gum","dLow":"0.0438557","dHigh":"0.00177807","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.0240996","standardErrorHigh":"0.0236698","sideLow":"outside","sideHigh":"inside","stateLow":"undecided","stateHigh":"within"}"#,
+            r#"{"against":"gum","dLow":"0.048784","dHigh":"0.00951478","delta":"0.05","deltaBasis":"gum","standardErrorLow":"0.023495","standardErrorHigh":"0.0196915","sideLow":"outside","sideHigh":"outside","stateLow":"undecided","stateHigh":"within"}"#,
         ),
         (
             request(
@@ -322,7 +322,7 @@ fn cases() -> Vec<(String, DiagnosticCode, &'static str)> {
                 P,
             ),
             DiagnosticCode::MonteCarloUndefinedDraws,
-            r#"{"count":"1558","trials":"10000"}"#,
+            r#"{"count":"1608","trials":"10000"}"#,
         ),
     ]
 }

@@ -7,7 +7,7 @@
 
 use super::distribution::{Distribution, InputSpec, JointSampler, Sampler};
 use super::error::{FailureKind, McError, TrialFailure};
-use super::philox::Stream;
+use super::philox::{Stream, stream_key};
 use super::program::{Fault, FormulaTree, Program};
 
 #[derive(Clone, Debug)]
@@ -18,7 +18,8 @@ enum Source {
 
 #[derive(Clone, Debug)]
 struct Unit {
-    stream: u32,
+    /// The stream of the input: `philox::stream_key` of its (first) symbol.
+    stream: u64,
     source: Source,
     targets: Vec<Option<usize>>,
 }
@@ -49,9 +50,10 @@ const DRAW_OVERFLOW: TrialFailure = TrialFailure {
 };
 
 impl McModel {
-    /// Compiles `formula` and prepares the inputs. The position of an entry
-    /// of `inputs` is its stream index `j`; the symbols of all the entries,
-    /// in order, are the variables of the formula.
+    /// Compiles `formula` and prepares the inputs. The stream of an entry is
+    /// `philox::stream_key` of its first symbol (two entries whose streams
+    /// coincide are [`McError::StreamCollision`]); the symbols of all the
+    /// entries, in order, are the variables of the formula.
     pub fn new<T: FormulaTree + ?Sized>(
         formula: &T,
         inputs: &[InputSpec],
@@ -71,10 +73,17 @@ impl McModel {
         let mut units = Vec::with_capacity(inputs.len());
         let mut heaviest_tail = Vec::new();
         let mut next_quantity = 0usize;
-        for (position, input) in inputs.iter().enumerate() {
-            let stream = u32::try_from(position).map_err(|_| McError::InvalidOptions {
-                reason: "too many inputs",
-            })?;
+        let mut streams: Vec<(u64, &str)> = Vec::with_capacity(inputs.len());
+        for input in inputs {
+            let first = input.symbols().first().copied().unwrap_or_default();
+            let stream = stream_key(first);
+            if let Some((_, other)) = streams.iter().find(|(key, _)| *key == stream) {
+                return Err(McError::StreamCollision {
+                    first: (*other).to_owned(),
+                    second: first.to_owned(),
+                });
+            }
+            streams.push((stream, first));
             match input {
                 InputSpec::Independent {
                     symbol,
