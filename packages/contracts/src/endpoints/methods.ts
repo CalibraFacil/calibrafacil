@@ -192,7 +192,7 @@ const BuilderRequestSchema = z.looseObject({
 const WorkflowRequestSchema = z.looseObject({
   sampleData: z.record(z.string(), z.unknown()).optional(),
   reasonForChange: z.string().optional(),
-  confirmsTypeADistribution: z.boolean().optional(),
+  confirmsMonteCarloFinding: z.boolean().optional(),
 });
 
 export const methodEndpoints = {

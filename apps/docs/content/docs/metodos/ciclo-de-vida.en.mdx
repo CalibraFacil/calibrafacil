@@ -177,19 +177,28 @@ publication evidence and the validation record. An optimistic result the t distr
 explain (the cg-19 volume, with no Type A input; a model whose $k$ comes from a dominant rectangular
 contribution and whose sum falls short even with the repeatability normal) still refuses approval.
 
-For a method with no doubt in its diagnostics, the validation was not asked for and does not refuse
-approval: the volume budget (cg-19, Example 1) shipped with the product, which follows its guide,
-gives a $y \pm U$ about 3 % to 4 % of $U$ shorter than Monte Carlo's, and the page shows that to
-the reviewer. A model that declares correlations goes through the dominant-contribution and the
+For a method with no doubt in its diagnostics, the validation is not required, but a recorded
+result is not ignored: if the current validation is optimistic, approval asks for the same
+**confirmation** from the approver (`method_monte_carlo_optimistic_unconfirmed`), recorded as the
+one for few readings is. The volume budget (cg-19) shipped with the product, with three fills of
+the pipette, gives an interval wider than Monte Carlo's, within the simulation's standard error
+(inconclusive); with two fills, the repeatability of one degree of freedom leaves it short, and
+approval asks for the confirmation.
+A model that declares correlations goes through the dominant-contribution and the
 second-order diagnostics, but the second-order assessment takes the correlated quantities as
 jointly normal, and the simulation draws them as normal too: when one of them has another declared
 distribution (rectangular, Student t…), the section names the model and those quantities, and the
 reviewer judges the coverage factor from the budget.
 
-Approval refuses a method in doubt without a current validation
-(`method_monte_carlo_validation_required`), a method in doubt whose validation is optimistic
-(`method_monte_carlo_optimistic`), and one optimistic through few readings without the confirmation
-(`method_monte_carlo_type_a_unconfirmed`). Editing the draft clears the record; a validation of
+A validation is current when it was made for this version's fingerprint, on the scenarios the
+technical review saw together with those given at approval, and by the same engine (version and
+SHA-256 of the module) the server runs; after an engine upgrade it has to be made again. Approval
+and publication, from the method editor too, decide the doubt on those scenarios: sample data given
+at approval is added to the reviewed scenarios and never replaces them. Approval refuses a method in
+doubt without a current validation (`method_monte_carlo_validation_required`), a method in doubt
+whose validation is optimistic (`method_monte_carlo_optimistic`), and one optimistic through few
+readings without the confirmation (`method_monte_carlo_type_a_unconfirmed`). The confirmation is
+given in the approval dialog of the method page. Editing the draft clears the record; a validation of
 another fingerprint shows as one of another version. The JCGM 101 clause 9 examples set up as
 methods give the published results: 9.2 with normal inputs, validated; 9.2 with one wide
 rectangular input, conservative (9.2.4.5's "more conservative"); 9.3, the mass calibration,

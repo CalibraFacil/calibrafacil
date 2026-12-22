@@ -676,14 +676,25 @@ function RecordDocument({
               <>
                 <p>{m.typeAReading}</p>
                 <p>
-                  {data.monteCarlo.typeAConfirmation === null
-                    ? m.typeAUnconfirmed
-                    : m.typeAConfirmed(
-                        data.monteCarlo.typeAConfirmation.by,
-                        at(data.monteCarlo.typeAConfirmation.at),
-                      )}
+                  {data.monteCarlo.confirmation?.finding === "optimisticTypeA"
+                    ? m.typeAConfirmed(
+                        data.monteCarlo.confirmation.by,
+                        at(data.monteCarlo.confirmation.at),
+                      )
+                    : m.typeAUnconfirmed}
                 </p>
               </>
+            ) : null}
+            {data.monteCarlo.verdict === "optimistic" &&
+            data.monteCarlo.confirmation?.finding !== "optimisticTypeA" ? (
+              <p>
+                {data.monteCarlo.confirmation?.finding === "optimistic"
+                  ? m.optimisticConfirmed(
+                      data.monteCarlo.confirmation.by,
+                      at(data.monteCarlo.confirmation.at),
+                    )
+                  : m.optimisticUnconfirmed}
+              </p>
             ) : null}
           </>
         )}

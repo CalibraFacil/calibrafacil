@@ -311,10 +311,8 @@ export function MethodBuilder({
         return requestMethodApproval(draft.id, sampleData)
       }
 
-      const sampleData = parseJsonObject(sampleDataText)
       return publishMethodDraft({
         methodId: draft.id,
-        sampleData,
         reasonForChange: 'Publicação pelo Method Builder',
       })
     },

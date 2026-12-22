@@ -280,6 +280,10 @@ export const nl: MethodValidationRecordMessages = {
     `${by} heeft dit verschil bij de goedkeuring bevestigd, op ${at}.`,
   typeAUnconfirmed:
     "Nog niemand heeft dit verschil bij de goedkeuring bevestigd; de goedkeuring vraagt erom.",
+  optimisticConfirmed: (by, at) =>
+    `${by} heeft bij de goedkeuring op ${at} bevestigd dit optimistische resultaat gelezen te hebben, dat de diagnoses van de methode niet vereisten.`,
+  optimisticUnconfirmed:
+    "Nog niemand heeft dit optimistische resultaat bij de goedkeuring bevestigd; de goedkeuring vraagt erom, hoewel de diagnoses van de methode de validatie niet vereisten.",
   changesTitle:
     "6. Wat er sinds de vorige versie veranderde (ISO/IEC 17025 7.2.2.2 en 7.11.2)",
   firstVersion: "Dit is de eerste versie van de methode.",

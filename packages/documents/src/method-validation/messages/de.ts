@@ -282,6 +282,10 @@ export const de: MethodValidationRecordMessages = {
     `${by} hat diesen Unterschied bei der Freigabe am ${at} bestätigt.`,
   typeAUnconfirmed:
     "Noch hat niemand bei der Freigabe diesen Unterschied bestätigt; die Freigabe verlangt es.",
+  optimisticConfirmed: (by, at) =>
+    `${by} hat bei der Freigabe am ${at} bestätigt, dieses optimistische Ergebnis gelesen zu haben, das die Diagnosen der Methode nicht verlangten.`,
+  optimisticUnconfirmed:
+    "Noch hat niemand bei der Freigabe dieses optimistische Ergebnis bestätigt; die Freigabe verlangt es, obwohl die Diagnosen der Methode die Validierung nicht verlangten.",
   changesTitle:
     "6. Was sich seit der vorigen Version geändert hat (ISO/IEC 17025 7.2.2.2 und 7.11.2)",
   firstVersion: "Dies ist die erste Version der Methode.",

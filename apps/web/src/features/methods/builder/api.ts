@@ -170,15 +170,11 @@ export async function previewMethodDraft(params: {
 
 export async function publishMethodDraft(params: {
   methodId: number
-  sampleData: Record<string, unknown>
   reasonForChange?: string
 }): Promise<unknown> {
   return calibraApi.methods.publishDraft({
     params: { id: params.methodId },
-    body: {
-      sampleData: params.sampleData,
-      reasonForChange: params.reasonForChange,
-    },
+    body: { reasonForChange: params.reasonForChange },
   })
 }
 

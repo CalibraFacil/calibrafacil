@@ -11,7 +11,7 @@ import {
   readMonteCarloValidation,
   runFigure,
   shareOfExpandedUncertainty,
-  typeAConfirmationNeeded,
+  monteCarloFindingToConfirm,
   typeAExplanation,
 } from './monte-carlo-model'
 
@@ -203,17 +203,37 @@ describe('the stored Monte Carlo validation, as the method page shows it', () =>
     expect(shareOfExpandedUncertainty(force, '0')).toBe('0,0')
   })
 
-  it('asks the approver to confirm only a doubted method of the same fingerprint whose validation is optimistic by the t distribution of a Type A input', () => {
-    const view = readMonteCarloValidation({
+  it('asks the approver to confirm a current optimistic finding: through the t distribution of a Type A input always, any other only where the method is not in doubt, since a doubted one is refused', () => {
+    const typeA = readMonteCarloValidation({
       ...record,
       verdict: 'optimisticTypeA',
     })
-    expect(typeAConfirmationNeeded(view, 'abc', true)).toBe(true)
-    expect(typeAConfirmationNeeded(view, 'abc', false)).toBe(false)
-    expect(typeAConfirmationNeeded(view, 'other', true)).toBe(false)
+    const optimistic = readMonteCarloValidation({
+      ...record,
+      verdict: 'optimistic',
+    })
+    expect(monteCarloFindingToConfirm(typeA, 'abc', true)).toBe(
+      'optimisticTypeA',
+    )
+    expect(monteCarloFindingToConfirm(typeA, 'abc', false)).toBe(
+      'optimisticTypeA',
+    )
+    expect(monteCarloFindingToConfirm(typeA, 'other', true)).toBeNull()
+    expect(monteCarloFindingToConfirm(optimistic, 'abc', false)).toBe(
+      'optimistic',
+    )
+    expect(monteCarloFindingToConfirm(optimistic, 'abc', true)).toBeNull()
+    expect(monteCarloFindingToConfirm(optimistic, 'other', false)).toBeNull()
     expect(
-      typeAConfirmationNeeded(readMonteCarloValidation(record), 'abc', true),
-    ).toBe(false)
+      monteCarloFindingToConfirm(
+        readMonteCarloValidation({ ...record, verdict: 'validated' }),
+        'abc',
+        false,
+      ),
+    ).toBeNull()
+    expect(
+      monteCarloVerdictPresentation('optimistic', false).meaning,
+    ).toContain('quem aprova confirma que o leu')
     expect(
       monteCarloVerdictPresentation('optimisticTypeA', true),
     ).toMatchObject({

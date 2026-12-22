@@ -1269,7 +1269,7 @@ describe("approval of a method version whose first-order interval is in doubt", 
         headers: JSON_HEADERS,
         body: JSON.stringify({
           sampleData: DOUBTED_SAMPLE,
-          confirmsTypeADistribution: true,
+          confirmsMonteCarloFinding: true,
         }),
       },
     );
@@ -1283,7 +1283,10 @@ describe("approval of a method version whose first-order interval is in doubt", 
       .where(eq(calibrationMethod.id, methodId));
     expect(row?.status).toBe("PUBLISHED");
     expect(row?.publicationEvidence).toMatchObject({
-      monteCarloTypeAConfirmation: { confirmedBy: approverId },
+      monteCarloConfirmation: {
+        finding: "optimisticTypeA",
+        confirmedBy: approverId,
+      },
     });
     const [audit] = await db
       .select({ changes: methodAuditLog.changes })
@@ -1295,7 +1298,7 @@ describe("approval of a method version whose first-order interval is in doubt", 
         ),
       );
     expect(audit?.changes).toMatchObject({
-      monteCarloTypeADistribution: "confirmed",
+      monteCarloConfirmation: "optimisticTypeA",
     });
   });
 });

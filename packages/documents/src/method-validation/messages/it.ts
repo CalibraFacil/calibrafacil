@@ -281,6 +281,10 @@ export const it: MethodValidationRecordMessages = {
     `${by} ha confermato questa differenza all’approvazione, il ${at}.`,
   typeAUnconfirmed:
     "Nessuno ha ancora confermato questa differenza all’approvazione; l’approvazione la richiede.",
+  optimisticConfirmed: (by, at) =>
+    `${by} ha confermato all’approvazione, il ${at}, di aver letto questo risultato ottimistico, che le diagnosi del metodo non richiedevano.`,
+  optimisticUnconfirmed:
+    "Nessuno ha ancora confermato questo risultato ottimistico all’approvazione; l’approvazione lo richiede, anche se le diagnosi del metodo non richiedevano la validazione.",
   changesTitle:
     "6. Che cosa è cambiato dalla versione precedente (ISO/IEC 17025 7.2.2.2 e 7.11.2)",
   firstVersion: "Questa è la prima versione del metodo.",

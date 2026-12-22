@@ -93,14 +93,15 @@ function validate(draft: MethodDraft) {
   });
   const approval = (
     previewResults: readonly MethodPreviewResult[],
-    typeADistributionConfirmed = false,
+    findingConfirmed = false,
   ) =>
     monteCarloApprovalProblem({
       stored: record,
       methodFingerprint: compiled.method.methodFingerprint,
+      engine: compiled.method.engine,
       previewResults,
       previewScenarios: draft.previewScenarios,
-      typeADistributionConfirmed,
+      findingConfirmed,
     });
   const runs = record.runs.map((run) => {
     if (run.outcome.kind !== "run") throw new Error(JSON.stringify(run));
@@ -175,7 +176,7 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
         explains: true,
       });
       expect(result.record.verdict).toBe("optimisticTypeA");
-      expect(result.undoubtedApproval).toBeNull();
+      expect(result.undoubtedApproval).toBe("type_a_confirmation_required");
       expect(result.doubtedApproval).toBe("type_a_confirmation_required");
       expect(result.confirmedApproval).toBeNull();
     },
@@ -197,7 +198,7 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
       quantities: [{ symbol: "dv_rep", readings: "2", degreesOfFreedom: "1" }],
     });
     expect(result.record.verdict).toBe("optimisticTypeA");
-    expect(result.undoubtedApproval).toBeNull();
+    expect(result.undoubtedApproval).toBe("type_a_confirmation_required");
     expect(result.doubtedApproval).toBe("type_a_confirmation_required");
     expect(result.confirmedApproval).toBeNull();
   }, 120_000);
@@ -217,7 +218,7 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
       ],
       explains: true,
     });
-    expect(result.undoubtedApproval).toBeNull();
+    expect(result.undoubtedApproval).toBe("type_a_confirmation_required");
     expect(result.doubtedApproval).toBe("type_a_confirmation_required");
   }, 120_000);
 
@@ -236,7 +237,7 @@ describe("the Monte Carlo validation of the shipped templates on their own previ
       series: "stated",
     });
     expect(result.record.verdict).toBe("optimisticTypeA");
-    expect(result.undoubtedApproval).toBeNull();
+    expect(result.undoubtedApproval).toBe("type_a_confirmation_required");
     expect(result.doubtedApproval).toBe("type_a_confirmation_required");
   }, 120_000);
 

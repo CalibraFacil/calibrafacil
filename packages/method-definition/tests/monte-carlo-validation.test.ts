@@ -11,6 +11,8 @@ import {
   compileMethodDraft,
   firstOrderDoubts,
   monteCarloApprovalProblem,
+  monteCarloFindingToConfirm,
+  previewScenariosFingerprint,
   runMonteCarloValidation,
   type MethodDraft,
   type MonteCarloValidationRecord,
@@ -254,6 +256,7 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
       monteCarloApprovalProblem({
         stored,
         methodFingerprint: compiled.method.methodFingerprint,
+        engine: compiled.method.engine,
         previewResults: compiled.previewResults,
         previewScenarios: draft.previewScenarios,
       });
@@ -277,6 +280,20 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
     expect(
       ask({ ...record, scenariosFingerprint: "another", verdict: "validated" }),
     ).toBe("validation_required");
+    expect(
+      ask({
+        ...record,
+        verdict: "validated",
+        engine: { ...record.engine, moduleSha256: "0".repeat(64) },
+      }),
+    ).toBe("validation_required");
+    expect(
+      ask({
+        ...record,
+        verdict: "validated",
+        engine: { ...record.engine, engineVersion: "0.0.0" },
+      }),
+    ).toBe("validation_required");
   }, 120_000);
 
   it("approval: 9.4 at x1 = 0, where the first order vanishes and the second order does not, is a case of doubt and its optimistic validation is refused", () => {
@@ -292,6 +309,7 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
       monteCarloApprovalProblem({
         stored,
         methodFingerprint: compiled.method.methodFingerprint,
+        engine: compiled.method.engine,
         previewResults: compiled.previewResults,
         previewScenarios: draft.previewScenarios,
       });
@@ -349,13 +367,14 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
       monteCarloApprovalProblem({
         stored: record,
         methodFingerprint: compiled.method.methodFingerprint,
+        engine: compiled.method.engine,
         previewResults: compiled.previewResults,
         previewScenarios: draft.previewScenarios,
       }),
     ).toBe("optimistic");
   }, 120_000);
 
-  it("a method whose first order holds needs no validation", () => {
+  it("a method whose first order holds needs no validation, and a current optimistic record of it is confirmed at approval, never ignored", () => {
     const draft = method(
       "table_2",
       "x1 + x2 + x3 + x4",
@@ -364,14 +383,44 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
     );
     const compiled = compileMethodDraft(draft, { engine });
     if (!compiled.ok) throw new Error("compile");
-    expect(
+    const ask = (stored: unknown, findingConfirmed = false) =>
       monteCarloApprovalProblem({
-        stored: null,
+        stored,
         methodFingerprint: compiled.method.methodFingerprint,
+        engine: compiled.method.engine,
+        previewResults: compiled.previewResults,
+        previewScenarios: draft.previewScenarios,
+        findingConfirmed,
+      });
+    expect(ask(null)).toBeNull();
+    const current = {
+      methodFingerprint: compiled.method.methodFingerprint,
+      scenariosFingerprint: previewScenariosFingerprint(draft.previewScenarios),
+      engine: compiled.method.engine,
+    };
+    expect(ask({ ...current, verdict: "validated" })).toBeNull();
+    expect(ask({ ...current, verdict: "optimistic" })).toBe(
+      "optimistic_confirmation_required",
+    );
+    expect(ask({ ...current, verdict: "optimistic" }, true)).toBeNull();
+    expect(ask({ ...current, verdict: "optimisticTypeA" })).toBe(
+      "type_a_confirmation_required",
+    );
+    expect(
+      ask(
+        { ...current, verdict: "optimistic", methodFingerprint: "another" },
+        false,
+      ),
+    ).toBeNull();
+    expect(
+      monteCarloFindingToConfirm({
+        stored: { ...current, verdict: "optimistic" },
+        methodFingerprint: compiled.method.methodFingerprint,
+        engine: compiled.method.engine,
         previewResults: compiled.previewResults,
         previewScenarios: draft.previewScenarios,
       }),
-    ).toBeNull();
+    ).toBe("optimistic");
   });
 });
 

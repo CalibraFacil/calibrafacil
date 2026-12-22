@@ -365,8 +365,9 @@ describe("the validation record of a method version", () => {
               ...(typeof VERSION_2.publicationEvidence === "object"
                 ? VERSION_2.publicationEvidence
                 : {}),
-              monteCarloTypeAConfirmation: confirmed
+              monteCarloConfirmation: confirmed
                 ? {
+                    finding: "optimisticTypeA",
                     confirmedBy: "user-bruno",
                     confirmedAt: "2026-12-02T12:00:00.000Z",
                   }
@@ -393,7 +394,8 @@ describe("the validation record of a method version", () => {
         asNormal: "validated",
       },
     });
-    expect(record.monteCarlo?.typeAConfirmation).toEqual({
+    expect(record.monteCarlo?.confirmation).toEqual({
+      finding: "optimisticTypeA",
       by: "user-bruno",
       at: "2026-12-02T12:00:00.000Z",
     });
@@ -416,6 +418,30 @@ describe("the validation record of a method version", () => {
       expect(html).not.toMatch(/optimisticTypeA|deltaBasis|undefined/);
       expect(html).toContain("dI_rep");
     }
+    const optimistic = (confirmed: boolean) =>
+      renderMethodValidationRecordHtml(
+        {
+          ...record,
+          monteCarlo: record.monteCarlo
+            ? {
+                ...record.monteCarlo,
+                verdict: "optimistic",
+                confirmation: confirmed
+                  ? {
+                      finding: "optimistic",
+                      by: "user-bruno",
+                      at: "2026-12-02T12:00:00.000Z",
+                    }
+                  : null,
+              }
+            : null,
+        },
+        { language: "en" },
+      );
+    expect(optimistic(true)).toContain("user-bruno confirmed, at approval on");
+    expect(optimistic(false)).toContain(
+      "No approver has confirmed this optimistic result yet",
+    );
   }, 120_000);
 
   it("prints the fitted curve of the four-load scenario with its equation, its chi-squared test and its parameter, in every document language", () => {

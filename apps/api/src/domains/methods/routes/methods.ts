@@ -35,9 +35,11 @@ import {
   type MethodDiagnostic,
   type MethodEngine,
   type MethodPreviewResult,
+  type MonteCarloFinding,
   declaresToleranceLimits,
   methodEngineIdentity,
   monteCarloApprovalProblem,
+  monteCarloFindingToConfirm,
   monteCarloSlots,
   monteCarloValidationRecord,
   typeADistributionProbes,
@@ -177,7 +179,8 @@ function buildPublicationEvidence(params: {
   uncertaintyParams: unknown;
   measurementModels: unknown;
   monteCarloValidation?: unknown;
-  monteCarloTypeAConfirmation?: {
+  monteCarloConfirmation?: {
+    finding: MonteCarloFinding;
     confirmedBy: string;
     confirmedAt: string;
   } | null;
@@ -201,7 +204,7 @@ function buildPublicationEvidence(params: {
     certificateContent: params.certificateContent ?? null,
     uncertaintyParams: params.uncertaintyParams ?? [],
     monteCarloValidation: params.monteCarloValidation ?? null,
-    monteCarloTypeAConfirmation: params.monteCarloTypeAConfirmation ?? null,
+    monteCarloConfirmation: params.monteCarloConfirmation ?? null,
     measurementModels: params.measurementModels ?? [],
   };
   return {
@@ -391,15 +394,25 @@ function assertMonteCarloValidated(params: {
   compiledMethod: CompiledMethod;
   previewResults: MethodPreviewResult[];
   previewScenarios: MethodDraft["previewScenarios"] | undefined;
-  typeADistributionConfirmed: boolean;
-}): void {
-  const problem = monteCarloApprovalProblem({
+  findingConfirmed: boolean;
+}): MonteCarloFinding | null {
+  const input = {
     stored: params.stored,
     methodFingerprint: params.compiledMethod.methodFingerprint,
+    engine: methodEngineIdentity(methodEngine()),
     previewResults: params.previewResults,
     previewScenarios: params.previewScenarios ?? [],
-    typeADistributionConfirmed: params.typeADistributionConfirmed,
+  };
+  const problem = monteCarloApprovalProblem({
+    ...input,
+    findingConfirmed: params.findingConfirmed,
   });
+  if (problem === "optimistic_confirmation_required") {
+    throw invalid(
+      "method_monte_carlo_optimistic_unconfirmed",
+      "A validação por Monte Carlo registrada mostra o intervalo y ± U mais curto que o de Monte Carlo além da tolerância. Os diagnósticos deste método não exigem a validação, mas o resultado não é ignorado: confirme que o leu ao aprovar, na página do método",
+    );
+  }
   if (problem === "type_a_confirmation_required") {
     throw invalid(
       "method_monte_carlo_type_a_unconfirmed",
@@ -415,9 +428,10 @@ function assertMonteCarloValidated(params: {
   if (problem === "validation_required") {
     throw invalid(
       "method_monte_carlo_validation_required",
-      "Os diagnósticos do método põem em dúvida o intervalo de primeira ordem: valide o método por Monte Carlo antes de aprovar",
+      "Os diagnósticos do método, nos cenários revisados e nos informados na aprovação, põem em dúvida o intervalo de primeira ordem: valide o método por Monte Carlo nesses cenários, com o motor desta versão, antes de aprovar",
     );
   }
+  return params.findingConfirmed ? monteCarloFindingToConfirm(input) : null;
 }
 
 function methodCompileFailure(diagnostics: MethodDiagnostic[]) {
@@ -459,11 +473,12 @@ function augmentCompileResponseWithDimensions(
 
 function buildAdhocPreviewScenarios(
   sampleData: Record<string, unknown> | undefined,
+  key = "publish_preview",
 ): MethodDraft["previewScenarios"] | undefined {
   if (!sampleData) return undefined;
   return [
     {
-      key: "publish_preview",
+      key,
       label: "Preview de publicação",
       inputs: sampleData,
     },
@@ -530,10 +545,20 @@ function resolvePublicationPreviewScenarios(
   evidence: unknown,
   methodFingerprint: string | null | undefined,
 ): MethodDraft["previewScenarios"] | undefined {
-  return (
-    buildAdhocPreviewScenarios(sampleData) ??
-    reviewPreviewScenariosFromEvidence(evidence, methodFingerprint)
+  const reviewed =
+    reviewPreviewScenariosFromEvidence(evidence, methodFingerprint) ?? [];
+  const seen = new Set(
+    reviewed.map((scenario) =>
+      fingerprintJson(scenario.inputs, "preview-inputs"),
+    ),
   );
+  const given = (
+    buildAdhocPreviewScenarios(sampleData, "approval_preview") ?? []
+  ).filter(
+    (scenario) => !seen.has(fingerprintJson(scenario.inputs, "preview-inputs")),
+  );
+  const scenarios = [...reviewed, ...given];
+  return scenarios.length > 0 ? scenarios : undefined;
 }
 
 const PREFIX = "/api/methods";
@@ -1587,17 +1612,21 @@ mount(
         }
         assertDimensionallyCoherent(existing, methodEngine());
         assertConformityDeclared(existing);
-        const typeADistributionConfirmed =
-          body.confirmsTypeADistribution === true &&
-          isRecord(existing.monteCarloValidation) &&
-          existing.monteCarloValidation.verdict === "optimisticTypeA";
-        assertMonteCarloValidated({
+        const confirmedFinding = assertMonteCarloValidated({
           stored: existing.monteCarloValidation,
           compiledMethod: compileResult.method,
           previewResults: compileResult.previewResults,
           previewScenarios,
-          typeADistributionConfirmed,
+          findingConfirmed: body.confirmsMonteCarloFinding === true,
         });
+        const monteCarloConfirmation =
+          confirmedFinding === null
+            ? null
+            : {
+                finding: confirmedFinding,
+                confirmedBy: session.user.id,
+                confirmedAt: new Date().toISOString(),
+              };
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,
@@ -1615,12 +1644,7 @@ mount(
           uncertaintyParams: existing.uncertaintyParams,
           measurementModels: existing.measurementModels,
           monteCarloValidation: existing.monteCarloValidation,
-          monteCarloTypeAConfirmation: typeADistributionConfirmed
-            ? {
-                confirmedBy: session.user.id,
-                confirmedAt: new Date().toISOString(),
-              }
-            : null,
+          monteCarloConfirmation,
         });
 
         await ctx.o
@@ -1677,9 +1701,9 @@ mount(
               old: existing.methodFingerprint,
               new: compileResult.method.methodFingerprint,
             },
-            ...(typeADistributionConfirmed
-              ? { monteCarloTypeADistribution: "confirmed" }
-              : {}),
+            ...(monteCarloConfirmation === null
+              ? {}
+              : { monteCarloConfirmation: monteCarloConfirmation.finding }),
           },
         });
 
@@ -1839,17 +1863,21 @@ mount(
         }
         assertDimensionallyCoherent(existing, methodEngine());
         assertConformityDeclared(existing);
-        const typeADistributionConfirmed =
-          body.confirmsTypeADistribution === true &&
-          isRecord(existing.monteCarloValidation) &&
-          existing.monteCarloValidation.verdict === "optimisticTypeA";
-        assertMonteCarloValidated({
+        const confirmedFinding = assertMonteCarloValidated({
           stored: existing.monteCarloValidation,
           compiledMethod: compileResult.method,
           previewResults: compileResult.previewResults,
           previewScenarios,
-          typeADistributionConfirmed,
+          findingConfirmed: body.confirmsMonteCarloFinding === true,
         });
+        const monteCarloConfirmation =
+          confirmedFinding === null
+            ? null
+            : {
+                finding: confirmedFinding,
+                confirmedBy: session.user.id,
+                confirmedAt: new Date().toISOString(),
+              };
         const publicationEvidence = buildPublicationEvidence({
           methodId: existing.id,
           version: existing.version,
@@ -1867,12 +1895,7 @@ mount(
           uncertaintyParams: existing.uncertaintyParams,
           measurementModels: existing.measurementModels,
           monteCarloValidation: existing.monteCarloValidation,
-          monteCarloTypeAConfirmation: typeADistributionConfirmed
-            ? {
-                confirmedBy: session.user.id,
-                confirmedAt: new Date().toISOString(),
-              }
-            : null,
+          monteCarloConfirmation,
         });
 
         await ctx.o
@@ -1929,9 +1952,9 @@ mount(
               old: existing.methodFingerprint,
               new: compileResult.method.methodFingerprint,
             },
-            ...(typeADistributionConfirmed
-              ? { monteCarloTypeADistribution: "confirmed" }
-              : {}),
+            ...(monteCarloConfirmation === null
+              ? {}
+              : { monteCarloConfirmation: monteCarloConfirmation.finding }),
           },
         });
 

@@ -638,17 +638,22 @@ function recordTypeA(value: unknown): RecordMonteCarloRun["typeA"] {
   };
 }
 
-function typeAConfirmation(
+function monteCarloConfirmation(
   evidence: unknown,
   nameOf: (userId: string) => string,
-): RecordMonteCarlo["typeAConfirmation"] {
+): RecordMonteCarlo["confirmation"] {
   const confirmation = isRecord(evidence)
-    ? evidence.monteCarloTypeAConfirmation
+    ? evidence.monteCarloConfirmation
     : null;
   if (!isRecord(confirmation)) return null;
+  const finding = confirmation.finding;
   const by = text(confirmation.confirmedBy);
   const at = text(confirmation.confirmedAt);
-  return by === null || at === null ? null : { by: nameOf(by), at };
+  return by === null ||
+    at === null ||
+    (finding !== "optimistic" && finding !== "optimisticTypeA")
+    ? null
+    : { finding, by: nameOf(by), at };
 }
 
 function recordMonteCarlo(
@@ -664,7 +669,7 @@ function recordMonteCarlo(
     verdict: text(stored.verdict) ?? "",
     ranBy: nameOf(text(stored.ranBy) ?? ""),
     ranAt: text(stored.ranAt) ?? "",
-    typeAConfirmation: typeAConfirmation(publicationEvidence, nameOf),
+    confirmation: monteCarloConfirmation(publicationEvidence, nameOf),
     runs: records(stored.runs).map((run) => {
       const outcome = isRecord(run.outcome) ? run.outcome : {};
       const assessment = isRecord(outcome.assessment) ? outcome.assessment : {};

@@ -191,7 +191,11 @@ export type RecordMonteCarlo = {
   ranBy: string;
   ranAt: string;
   runs: RecordMonteCarloRun[];
-  typeAConfirmation: { by: string; at: string } | null;
+  confirmation: {
+    finding: "optimistic" | "optimisticTypeA";
+    by: string;
+    at: string;
+  } | null;
 };
 
 export type RecordTransition = {

@@ -382,7 +382,7 @@ export function monteCarloVerdictPresentation(
         : {
             tone: 'warning',
             label: t`Otimista`,
-            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não depende desta validação e não é recusada; o resultado fica no registro para quem revisa. Se a diferença pesa, revise o modelo e valide de novo.`,
+            meaning: t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo por mais de δ, além do que o sorteio explica: o certificado declararia uma incerteza um pouco menor que a que a propagação de distribuições dá, na medida que a tabela mostra. Os diagnósticos deste método não põem a primeira ordem em dúvida, então a aprovação não é recusada, mas o resultado não é ignorado: quem aprova confirma que o leu, e a confirmação fica no registro de validação. Se a diferença pesa, revise o modelo e valide de novo.`,
           }
     case 'optimisticTypeA':
       return {
@@ -390,7 +390,7 @@ export function monteCarloVerdictPresentation(
         label: t`Otimista pelas poucas leituras`,
         meaning: required
           ? t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo além de δ, e só por uma avaliação Tipo A de poucos graus de liberdade: com a mesma incerteza-padrão tomada como normal, o intervalo passa. A propagação de distribuições dá à média de poucas leituras uma distribuição t de n − 1 graus de liberdade, de caudas muito mais largas que as da normal de desvio-padrão s/√n; o GUM e os guias de acreditação tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de abrangência. Os dois documentos diferem aqui por concepção, e o certificado segue o GUM. A aprovação pede que quem aprova confirme que leu esta diferença, e a confirmação fica no registro. Para reduzi-la, faça mais leituras, ou declare uma repetibilidade combinada do histórico do método com mais graus de liberdade, e valide de novo.`
-          : t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo além de δ, e só por uma avaliação Tipo A de poucos graus de liberdade: com a mesma incerteza-padrão tomada como normal, o intervalo passa. A propagação de distribuições dá à média de poucas leituras uma distribuição t de n − 1 graus de liberdade, de caudas muito mais largas que as da normal de desvio-padrão s/√n; o GUM e os guias de acreditação tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de abrangência. Os dois documentos diferem aqui por concepção, e o certificado segue o GUM. Os diagnósticos deste método não põem a primeira ordem em dúvida: a aprovação não depende desta validação, e o resultado fica no registro. Para reduzir a diferença, faça mais leituras, ou declare uma repetibilidade combinada do histórico do método com mais graus de liberdade.`,
+          : t`Em algum ponto, um extremo de y ± U fica aquém do de Monte Carlo além de δ, e só por uma avaliação Tipo A de poucos graus de liberdade: com a mesma incerteza-padrão tomada como normal, o intervalo passa. A propagação de distribuições dá à média de poucas leituras uma distribuição t de n − 1 graus de liberdade, de caudas muito mais largas que as da normal de desvio-padrão s/√n; o GUM e os guias de acreditação tomam u = s/√n e levam as poucas leituras pelos graus de liberdade efetivos e pelo fator de abrangência. Os dois documentos diferem aqui por concepção, e o certificado segue o GUM. Os diagnósticos deste método não põem a primeira ordem em dúvida, mas o resultado não é ignorado: a aprovação pede que quem aprova confirme que leu esta diferença, e a confirmação fica no registro. Para reduzir a diferença, faça mais leituras, ou declare uma repetibilidade combinada do histórico do método com mais graus de liberdade.`,
       }
     case 'inconclusive':
       return {
@@ -413,17 +413,19 @@ export function monteCarloVerdictPresentation(
   }
 }
 
-export function typeAConfirmationNeeded(
+export function monteCarloFindingToConfirm(
   validation: MonteCarloValidationView | null,
   methodFingerprint: string | null | undefined,
   required: boolean,
-): boolean {
-  return (
-    required &&
-    validation !== null &&
-    validation.methodFingerprint === methodFingerprint &&
-    validation.verdict === 'optimisticTypeA'
-  )
+): 'optimistic' | 'optimisticTypeA' | null {
+  if (
+    validation === null ||
+    validation.methodFingerprint !== methodFingerprint
+  ) {
+    return null
+  }
+  if (validation.verdict === 'optimisticTypeA') return 'optimisticTypeA'
+  return validation.verdict === 'optimistic' && !required ? 'optimistic' : null
 }
 
 export function deltaBasisText(basis: MonteCarloDeltaBasis): string {

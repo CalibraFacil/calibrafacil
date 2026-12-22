@@ -278,6 +278,10 @@ export const pl: MethodValidationRecordMessages = {
     `Tę różnicę potwierdzono przy zatwierdzeniu (${by}, ${at}).`,
   typeAUnconfirmed:
     "Nikt jeszcze nie potwierdził tej różnicy przy zatwierdzeniu; zatwierdzenie tego wymaga.",
+  optimisticConfirmed: (by, at) =>
+    `Przeczytanie tego optymistycznego wyniku, którego diagnostyka metody nie wymagała, potwierdzono przy zatwierdzeniu (${by}, ${at}).`,
+  optimisticUnconfirmed:
+    "Nikt jeszcze nie potwierdził tego optymistycznego wyniku przy zatwierdzeniu; zatwierdzenie tego wymaga, choć diagnostyka metody nie wymagała walidacji.",
   changesTitle:
     "6. Co zmieniło się od poprzedniej wersji (ISO/IEC 17025 7.2.2.2 i 7.11.2)",
   firstVersion: "To pierwsza wersja metody.",

@@ -279,6 +279,9 @@ export function frenchMessages(
     typeAConfirmed: (by, at) =>
       `${by} a confirmé cet écart à l’approbation, le ${at}.`,
     typeAUnconfirmed: `Aucune personne n’a encore confirmé cet écart à l’approbation${semicolon} l’approbation le demande.`,
+    optimisticConfirmed: (by, at) =>
+      `${by} a confirmé à l’approbation, le ${at}, avoir lu ce résultat optimiste, que les diagnostics de la méthode n’exigeaient pas.`,
+    optimisticUnconfirmed: `Aucune personne n’a encore confirmé ce résultat optimiste à l’approbation${semicolon} l’approbation le demande, bien que les diagnostics de la méthode n’aient pas exigé la validation.`,
     changesTitle:
       "6. Ce qui a changé depuis la version précédente (ISO/IEC 17025 7.2.2.2 et 7.11.2)",
     firstVersion: "C’est la première version de la méthode.",

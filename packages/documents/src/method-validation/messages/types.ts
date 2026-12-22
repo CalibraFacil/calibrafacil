@@ -139,6 +139,8 @@ export type MethodValidationRecordMessages = {
   typeAReading: string;
   typeAConfirmed: (by: string, at: string) => string;
   typeAUnconfirmed: string;
+  optimisticConfirmed: (by: string, at: string) => string;
+  optimisticUnconfirmed: string;
   changesTitle: string;
   firstVersion: string;
   parentUnavailable: (version: string) => string;

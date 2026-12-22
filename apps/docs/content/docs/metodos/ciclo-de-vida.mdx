@@ -174,18 +174,28 @@ registro de validação. Um resultado otimista que a distribuição t não expli
 sem entrada Tipo A; um modelo cujo $k$ vem de uma contribuição retangular dominante e cuja soma
 fica curta mesmo com a repetibilidade normal) continua recusando a aprovação.
 
-Para um método sem dúvida nos diagnósticos, a validação não foi pedida e não recusa a aprovação: o
-orçamento de volume (cg-19, exemplo 1) que acompanha o produto, que segue o guia, dá um $y \pm U$
-cerca de 3 % a 4 % de $U$ mais curto que o de Monte Carlo, e a página mostra isso a quem revisa.
+Para um método sem dúvida nos diagnósticos, a validação não é exigida, mas um resultado registrado
+não é ignorado: se a validação atual é otimista, a aprovação pede a mesma **confirmação** de quem
+aprova (`method_monte_carlo_optimistic_unconfirmed`), e ela fica registrada como a das poucas
+leituras. O orçamento de volume (cg-19) que acompanha o produto, com três enchimentos da pipeta, dá
+um intervalo mais largo que o de Monte Carlo, dentro do erro-padrão da simulação (inconclusivo); com
+dois enchimentos, a repetibilidade de um grau de liberdade o deixa curto, e a aprovação pede a
+confirmação.
 Um modelo que declara correlações passa pelos diagnósticos de contribuição dominante e de segunda
 ordem, mas a avaliação de segunda ordem toma as grandezas correlacionadas como conjuntamente
 normais, e a simulação também as sorteia como normais: quando uma delas tem outra distribuição
 declarada (retangular, Student t…), a seção nomeia o modelo e essas grandezas, e quem revisa julga
 o fator de abrangência pelo orçamento.
 
-A aprovação recusa um método com dúvida e sem validação atual (`method_monte_carlo_validation_required`),
-um método com dúvida cuja validação é otimista (`method_monte_carlo_optimistic`), e um otimista pelas
-poucas leituras sem a confirmação (`method_monte_carlo_type_a_unconfirmed`). Uma edição do rascunho
+Uma validação é atual quando foi feita para a impressão digital desta versão, nos cenários que a
+revisão técnica viu somados aos informados na aprovação, e pelo mesmo motor (versão e SHA-256 do
+módulo) que roda no servidor; depois de uma atualização do motor, ela precisa ser feita de novo. A
+aprovação e a publicação, também pelo editor de métodos, decidem a dúvida nesses cenários: dados de
+exemplo informados na aprovação somam-se aos revisados, nunca os substituem. A aprovação recusa um
+método com dúvida e sem validação atual (`method_monte_carlo_validation_required`), um método com
+dúvida cuja validação é otimista (`method_monte_carlo_optimistic`), e um otimista pelas poucas
+leituras sem a confirmação (`method_monte_carlo_type_a_unconfirmed`). A confirmação se dá no
+diálogo de aprovação da página do método. Uma edição do rascunho
 apaga o registro; uma validação de outra impressão digital aparece como de outra versão. Os exemplos
 da cláusula 9 da JCGM 101 montados como métodos dão os resultados publicados: 9.2 com entradas
 normais, validado; 9.2 com uma entrada retangular larga, conservador (o "more conservative" de

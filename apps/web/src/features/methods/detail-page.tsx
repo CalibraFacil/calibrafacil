@@ -85,7 +85,7 @@ import {
   normalTakenCorrelations,
   declaresMeasurementModels,
   firstOrderInDoubt,
-  typeAConfirmationNeeded,
+  monteCarloFindingToConfirm,
   measurementModelLabels,
   readMonteCarloValidation,
 } from '@/features/methods/monte-carlo-model'
@@ -115,9 +115,9 @@ export function MethodDetailPage({ id }: { id: string }) {
     step: PendingSign
     open: boolean
   } | null>(null)
-  const [typeAConfirmed, setTypeAConfirmed] = useState(false)
+  const [findingConfirmed, setFindingConfirmed] = useState(false)
   const closePendingSign = () => {
-    setTypeAConfirmed(false)
+    setFindingConfirmed(false)
     setPendingSign((current) => (current ? { ...current, open: false } : null))
   }
   const [returnOpen, setReturnOpen] = useState(false)
@@ -173,11 +173,11 @@ export function MethodDetailPage({ id }: { id: string }) {
   })
 
   const qualityApproveMutation = useMutation({
-    mutationFn: async (confirmsTypeADistribution: boolean) => {
+    mutationFn: async (confirmsMonteCarloFinding: boolean) => {
       if (!method) throw new Error(t`Método não carregado`)
       return calibraApi.methods.qualityApprove({
         params: { id: method.id ?? id },
-        body: confirmsTypeADistribution ? { confirmsTypeADistribution } : {},
+        body: confirmsMonteCarloFinding ? { confirmsMonteCarloFinding } : {},
       })
     },
     onSuccess: () => {
@@ -469,7 +469,7 @@ export function MethodDetailPage({ id }: { id: string }) {
     (method.status === 'PENDING_APPROVAL' ||
       method.status === 'TECHNICAL_REVIEWED')
   const normalTaken = normalTakenCorrelations(method.publicationEvidence)
-  const needsTypeAConfirmation = typeAConfirmationNeeded(
+  const findingToConfirm = monteCarloFindingToConfirm(
     monteCarloValidation,
     method.methodFingerprint,
     firstOrderInDoubt(method.publicationEvidence),
@@ -639,19 +639,21 @@ export function MethodDetailPage({ id }: { id: string }) {
         description={t`A revisão v${version} é publicada e passa a ser oferecida em novas calibrações. Ela deixa de poder ser editada: mudanças exigem uma nova revisão. A aprovação fica registrada com o seu nome e a data.`}
         confirmLabel={t`Aprovar e publicar`}
         pending={qualityApproveMutation.isPending}
-        confirmDisabled={needsTypeAConfirmation && !typeAConfirmed}
+        confirmDisabled={findingToConfirm !== null && !findingConfirmed}
         onConfirm={() =>
           qualityApproveMutation.mutate(
-            needsTypeAConfirmation && typeAConfirmed,
+            findingToConfirm !== null && findingConfirmed,
           )
         }
       >
-        {needsTypeAConfirmation ? (
+        {findingToConfirm === 'optimisticTypeA' ? (
           <label className="flex items-start gap-3 text-sm">
             <Checkbox
               className="mt-0.5"
-              checked={typeAConfirmed}
-              onCheckedChange={(checked) => setTypeAConfirmed(Boolean(checked))}
+              checked={findingConfirmed}
+              onCheckedChange={(checked) =>
+                setFindingConfirmed(Boolean(checked))
+              }
             />
             <span>
               <span className="font-medium">
@@ -659,6 +661,25 @@ export function MethodDetailPage({ id }: { id: string }) {
               </span>
               <span className="text-muted-foreground block">
                 {t`Li a diferença na seção Validação por Monte Carlo. O certificado segue o GUM, como pedem os guias de acreditação; a confirmação fica registrada com o seu nome e a data no registro de validação do método.`}
+              </span>
+            </span>
+          </label>
+        ) : null}
+        {findingToConfirm === 'optimistic' ? (
+          <label className="flex items-start gap-3 text-sm">
+            <Checkbox
+              className="mt-0.5"
+              checked={findingConfirmed}
+              onCheckedChange={(checked) =>
+                setFindingConfirmed(Boolean(checked))
+              }
+            />
+            <span>
+              <span className="font-medium">
+                {t`Li que a validação por Monte Carlo achou o intervalo do GUM mais curto que o de Monte Carlo`}
+              </span>
+              <span className="text-muted-foreground block">
+                {t`Os diagnósticos do método não exigem a validação, e a aprovação não é recusada por ela. A diferença está na seção Validação por Monte Carlo; a confirmação fica registrada com o seu nome e a data no registro de validação do método.`}
               </span>
             </span>
           </label>

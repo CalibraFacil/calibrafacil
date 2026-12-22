@@ -695,7 +695,10 @@ export function runMonteCarloValidation(input: {
 export type MonteCarloApprovalProblem =
   | "validation_required"
   | "optimistic"
-  | "type_a_confirmation_required";
+  | "type_a_confirmation_required"
+  | "optimistic_confirmation_required";
+
+export type MonteCarloFinding = "optimistic" | "optimisticTypeA";
 
 const APPROVABLE_VERDICTS: ReadonlySet<unknown> =
   new Set<MonteCarloValidationVerdict>([
@@ -705,26 +708,68 @@ const APPROVABLE_VERDICTS: ReadonlySet<unknown> =
     "notComparable",
   ]);
 
-export function monteCarloApprovalProblem(params: {
+export type MonteCarloApprovalInput = {
   readonly stored: unknown;
   readonly methodFingerprint: string;
+  readonly engine: Pick<MethodEngineIdentity, "engineVersion" | "moduleSha256">;
   readonly previewResults: readonly MethodPreviewResult[];
   readonly previewScenarios: readonly MethodPreviewScenario[];
-  readonly typeADistributionConfirmed?: boolean;
-}): MonteCarloApprovalProblem | null {
+  readonly findingConfirmed?: boolean;
+};
+
+export function monteCarloRecordIsCurrent(
+  params: Pick<
+    MonteCarloApprovalInput,
+    "stored" | "methodFingerprint" | "engine" | "previewScenarios"
+  >,
+): boolean {
   const record = isRecord(params.stored) ? params.stored : null;
-  const current =
+  const engine = isRecord(record?.engine) ? record.engine : null;
+  return (
     record !== null &&
     record.methodFingerprint === params.methodFingerprint &&
     record.scenariosFingerprint ===
-      previewScenariosFingerprint(params.previewScenarios);
-  if (firstOrderDoubts(params.previewResults).length === 0) return null;
-  if (!current) return "validation_required";
-  if (record.verdict === "optimistic") return "optimistic";
-  if (record.verdict === "optimisticTypeA") {
-    return params.typeADistributionConfirmed === true
-      ? null
-      : "type_a_confirmation_required";
+      previewScenariosFingerprint(params.previewScenarios) &&
+    engine !== null &&
+    engine.moduleSha256 === params.engine.moduleSha256 &&
+    engine.engineVersion === params.engine.engineVersion
+  );
+}
+
+export function monteCarloFindingToConfirm(
+  params: Omit<MonteCarloApprovalInput, "findingConfirmed">,
+): MonteCarloFinding | null {
+  if (!monteCarloRecordIsCurrent(params)) return null;
+  const record = isRecord(params.stored) ? params.stored : null;
+  const verdict = record?.verdict;
+  const doubted = firstOrderDoubts(params.previewResults).length > 0;
+  if (verdict === "optimisticTypeA") return "optimisticTypeA";
+  if (verdict === "optimistic" && !doubted) return "optimistic";
+  return null;
+}
+
+export function monteCarloApprovalProblem(
+  params: MonteCarloApprovalInput,
+): MonteCarloApprovalProblem | null {
+  const record = isRecord(params.stored) ? params.stored : null;
+  const current = monteCarloRecordIsCurrent(params);
+  const confirmed = params.findingConfirmed === true;
+  if (firstOrderDoubts(params.previewResults).length === 0) {
+    if (!current) return null;
+    if (record?.verdict === "optimistic") {
+      return confirmed ? null : "optimistic_confirmation_required";
+    }
+    if (record?.verdict === "optimisticTypeA") {
+      return confirmed ? null : "type_a_confirmation_required";
+    }
+    return null;
   }
-  return APPROVABLE_VERDICTS.has(record.verdict) ? null : "validation_required";
+  if (!current) return "validation_required";
+  if (record?.verdict === "optimistic") return "optimistic";
+  if (record?.verdict === "optimisticTypeA") {
+    return confirmed ? null : "type_a_confirmation_required";
+  }
+  return APPROVABLE_VERDICTS.has(record?.verdict)
+    ? null
+    : "validation_required";
 }
