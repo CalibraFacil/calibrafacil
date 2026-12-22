@@ -206,6 +206,22 @@ pub struct Work {
     spent: u64,
     pub(super) constants: Constants,
     pub(super) powers_of_ten: std::collections::BTreeMap<usize, crate::bigint::BigInt>,
+    /// The coverage factors computed so far in this batch of requests
+    /// (`calc::quantiles::coverage_factor`): each a pure function of its
+    /// probability and degrees of freedom, computed in a work account of its
+    /// own and charged its own cost, so that a factor found here charges
+    /// exactly what computing it would.
+    pub coverage_factors: Vec<CachedFactor>,
+}
+
+/// A coverage factor already computed: its arguments, its value and the work
+/// it cost on its own.
+#[derive(Clone, Debug)]
+pub struct CachedFactor {
+    pub probability: super::Exact,
+    pub degrees_of_freedom: Option<super::Exact>,
+    pub value: super::Evaluation,
+    pub units: u64,
 }
 
 impl Default for Work {
@@ -223,6 +239,7 @@ impl Work {
             spent: 0,
             constants: Constants::default(),
             powers_of_ten: std::collections::BTreeMap::new(),
+            coverage_factors: Vec::new(),
         }
     }
 

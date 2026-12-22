@@ -8,6 +8,7 @@
 mod bounds;
 mod correlated;
 mod coverage_rule;
+mod coverage_share;
 mod diagnostics;
 mod dominant;
 mod errors;

@@ -83,7 +83,6 @@ use crate::protocol::{
     internal_error,
 };
 use crate::real::{Exact, RealError, Work};
-use crate::stats;
 
 use super::convert;
 use super::errors::{below_one, real_error};
@@ -327,7 +326,7 @@ impl Factors {
                 }
                 let p = convert::exact(probability, work)
                     .map_err(|error| real_error(&error, "input.coverageProbability"))?;
-                let k = stats::coverage_factor(&p, taken.finite(), work)
+                let k = super::quantiles::coverage_factor(&p, taken.finite(), work)
                     .map_err(|error| real_error(&error, "input.coverageProbability"))?
                     .value;
                 self.known.insert(key.clone(), (k.clone(), key.clone()));
