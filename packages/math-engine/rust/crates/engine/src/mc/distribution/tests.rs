@@ -245,7 +245,7 @@ fn expm1_keeps_its_relative_accuracy() {
 #[test]
 fn every_deviate_is_a_function_of_exactly_its_documented_draws() {
     let seed = 0xDEAD_BEEF_u64;
-    let (trial, input) = (123_456_u64, 4_u32);
+    let (trial, input) = (123_456_u64, 4_u64);
     let u = |draw: u32| uniform_at(seed, trial, input, draw);
     let draw_with = |distribution: &Distribution| {
         let sampler = Sampler::new("x", distribution).unwrap();

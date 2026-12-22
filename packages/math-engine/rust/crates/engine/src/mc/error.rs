@@ -49,6 +49,10 @@ pub enum McError {
     UnknownSymbol { name: String },
     /// Two input quantities have the same symbol.
     DuplicateSymbol { name: String },
+    /// The streams of two inputs coincide: the first 64 bits of the SHA-256
+    /// of their symbols are equal, so their draws would be the same
+    /// (`philox::stream_key`).
+    StreamCollision { first: String, second: String },
     /// A formula node the module cannot compile (a function with the wrong
     /// number of arguments, a formula beyond the node limit).
     InvalidFormula { reason: &'static str },
@@ -100,6 +104,9 @@ impl fmt::Display for McError {
             }
             McError::DuplicateSymbol { name } => {
                 write!(formatter, "the symbol {name} is defined by two inputs")
+            }
+            McError::StreamCollision { first, second } => {
+                write!(formatter, "the streams of {first} and {second} coincide")
             }
             McError::InvalidFormula { reason } => write!(formatter, "invalid formula: {reason}"),
             McError::LiteralOverflow => {

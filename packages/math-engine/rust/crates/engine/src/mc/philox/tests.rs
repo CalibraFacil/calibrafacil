@@ -59,38 +59,49 @@ fn philox4x32_matches_the_published_known_answers() {
 }
 
 /// Draws computed by a separate implementation of the published algorithm
-/// (Python integers, checked against the same known-answer vectors): the seed,
-/// the trial, the input, the draw, the 64 bits and the uniform number. They pin
-/// how the module lays seed, trial, input and draw onto key and counter.
-const GOLDEN_DRAWS: [(u64, u64, u32, u32, u64, f64); 6] = [
-    (0x0, 0x0, 0, 0, 0xe169_c58d_6627_e8d5, 0.8805201978886142),
-    (0x0, 0x0, 0, 1, 0x9b00_dbd8_bc57_ac4c, 0.6054818538799213),
-    (0x1, 0x2, 3, 4, 0xb10f_b14a_2e25_79e2, 0.6916456991295002),
+/// (Python integers, `reference.py`, checked against the same known-answer
+/// vectors): the seed, the trial, the stream, the draw, the 64 bits and the
+/// uniform number. They pin how the module lays seed, trial, stream and draw
+/// onto key and counter (contract 1.4: `(trial, stream low, stream high,
+/// block)`).
+const GOLDEN_DRAWS: [(u64, u64, u64, u32, u64, f64); 6] = [
+    (0x0, 0x0, 0x0, 0, 0xe169_c58d_6627_e8d5, 0.8805201978886142),
+    (0x0, 0x0, 0x0, 1, 0x9b00_dbd8_bc57_ac4c, 0.6054818538799213),
+    (0x1, 0x2, 0x3, 4, 0xf984_c9f3_e4b1_bf5a, 0.9746824474756924),
     (
         0x1234_5678_9abc_def0,
-        0x0fed_cba9_8765_4321,
-        7,
+        0x8765_4321,
+        0x0123_4567_89ab_cdef,
         5,
-        0x2376_a003_a1cd_e7fb,
-        0.13852882469819117,
+        0x7a5a_d95c_a1cb_e51e,
+        0.47794874679111354,
     ),
     (
         0xffff_ffff_ffff_ffff,
+        0xffff_ffff,
         0xffff_ffff_ffff_ffff,
-        255,
         3,
-        0x671f_c957_8174_231f,
-        0.40282877336854084,
+        0x242b_b3a1_c2da_2db4,
+        0.14129183482405294,
     ),
     (
         0x2a,
         0x186a0,
-        2,
+        0x2d71_1642_b726_b044,
         1,
-        0x6817_c0cf_f9a9_77b7,
-        0.40661244466324387,
+        0x084a_f404_8743_9a3d,
+        0.032393694978294696,
     ),
 ];
+
+/// The stream of a symbol: the first 64 bits of its SHA-256, big-endian
+/// (`reference.py` with `hashlib`).
+#[test]
+fn a_streams_key_is_the_head_of_its_symbols_sha_256() {
+    assert_eq!(stream_key("x"), 0x2d71_1642_b726_b044);
+    assert_eq!(stream_key("R_S"), 0xc1e0_d634_4f94_74d8);
+    assert_eq!(stream_key("a"), 0xca97_8112_ca1b_bdca);
+}
 
 #[test]
 fn draws_are_pinned_to_independently_computed_values() {
@@ -107,9 +118,9 @@ fn draws_are_pinned_to_independently_computed_values() {
 #[test]
 fn the_stream_hands_out_the_draws_of_uniform_at_in_order() {
     for (seed, trial, input) in [
-        (0u64, 0u64, 0u32),
-        (7, 123_456_789_012, 3),
-        (u64::MAX, u64::MAX, 255),
+        (0u64, 0u64, 0u64),
+        (7, 123_456_789, 3),
+        (u64::MAX, 0xffff_ffff, u64::MAX),
     ] {
         let mut stream = Stream::new(seed, trial, input);
         for draw in 0..40 {
@@ -128,7 +139,8 @@ fn a_draw_depends_on_the_whole_of_seed_trial_input_and_draw() {
     let variants = [
         draw_bits(key_of_seed(5 | (1 << 40)), 9, 2, 3),
         draw_bits(key_of_seed(6), 9, 2, 3),
-        draw_bits(key_of_seed(5), 9 | (1 << 40), 2, 3),
+        draw_bits(key_of_seed(5), 9 | (1 << 30), 2, 3),
+        draw_bits(key_of_seed(5), 9, 2 | (1 << 40), 3),
         draw_bits(key_of_seed(5), 10, 2, 3),
         draw_bits(key_of_seed(5), 9, 3, 3),
         draw_bits(key_of_seed(5), 9, 2, 2),
@@ -141,13 +153,13 @@ fn a_draw_depends_on_the_whole_of_seed_trial_input_and_draw() {
     all.push(base);
     all.sort_unstable();
     all.dedup();
-    assert_eq!(all.len(), 8);
+    assert_eq!(all.len(), 9);
 }
 
 #[test]
 fn the_two_draws_of_a_block_are_its_two_halves() {
     let key = key_of_seed(99);
-    let words = philox4x32(ROUNDS, [4, 0, 1, 6], key);
+    let words = philox4x32(ROUNDS, [4, 1, 0, 6], key);
     assert_eq!(
         draw_bits(key, 4, 1, 12),
         (u64::from(words[1]) << 32) | u64::from(words[0])

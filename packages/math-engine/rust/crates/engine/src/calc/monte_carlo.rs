@@ -611,6 +611,13 @@ fn mc_outcome(error: &McError) -> Result<Unavailable, ProtocolError> {
         McError::UnknownSymbol { .. } | McError::DuplicateSymbol { .. } => {
             Err(internal_error("calc.monteCarloSymbol"))
         }
+        // Two symbols whose streams coincide would draw the same numbers
+        // (`mc::philox::stream_key`): refused, at the second (PROTOCOL 4.4).
+        McError::StreamCollision { second, .. } => Err(ProtocolError::new(
+            ErrorCode::DuplicateItem,
+            crate::protocol::field_path("input.quantities", second),
+            Params::new().text("item", second.as_str()),
+        )),
         McError::InvalidOptions { .. } => Err(internal_error("calc.monteCarloOptions")),
         McError::InvalidFormula { .. } => Err(internal_error("calc.monteCarloFormula")),
         McError::Internal { .. } => Err(internal_error("calc.monteCarlo")),
