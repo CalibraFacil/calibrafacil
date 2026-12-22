@@ -182,22 +182,35 @@ function memory(): number {
   return usage.heapUsed + usage.external + usage.arrayBuffers;
 }
 
-test("10 000 calls in one synchronous loop, and 10 000 requests in one batch, do not leak", { timeout: 180_000 }, async () => {
+/**
+ * The lowest resident memory seen over `rounds` rounds of 5 000 calls, in MiB. A runtime that frees the calls' WebAssembly
+ * memories only when its collector runs has a resident size that climbs and falls (on Deno between about 165 and 330 MiB,
+ * over some 30 000 calls), so one reading says where in that cycle it was taken. The low points are what a leak raises.
+ */
+function lowestResident(rounds: number, call: (index: number) => void): number {
+  let lowest = Number.POSITIVE_INFINITY;
+  for (let round = 0; round < rounds; round += 1) {
+    for (let index = 0; index < 5_000; index += 1) call(index);
+    lowest = Math.min(lowest, process.memoryUsage().rss / 1024 / 1024);
+  }
+  return lowest;
+}
+
+test("80 000 calls in synchronous loops, and 10 000 requests in one batch, do not leak", { timeout: 180_000 }, async () => {
   const engine = await testEngine();
-  for (let index = 0; index < 1000; index += 1) engine.evaluateFormula({ formula: "x * 2 + 1", values: { x: index } });
-  const before = memory();
-  const rssBefore = process.memoryUsage().rss;
-  for (let index = 0; index < 10_000; index += 1) {
+  const call = (index: number) => {
     const result = engine.evaluateFormula({ formula: "x * 2 + 1", values: { x: index } });
     if (result.value !== String(index * 2 + 1)) assert.fail(`${index}: ${result.value}`);
-  }
-  const after = memory();
-  const rssAfter = process.memoryUsage().rss;
-  const growth = (after - before) / 1024 / 1024;
-  const rssGrowth = (rssAfter - rssBefore) / 1024 / 1024;
-  console.log(`10 000 calls: JS memory ${growth.toFixed(1)} MiB, resident ${rssGrowth.toFixed(1)} MiB`);
+  };
+  for (let index = 0; index < 1000; index += 1) call(index);
+  const before = memory();
+  const early = lowestResident(8, call);
+  const late = lowestResident(8, call);
+  const growth = (memory() - before) / 1024 / 1024;
+  console.log(`80 000 calls: JS memory ${growth.toFixed(1)} MiB, lowest resident ${early.toFixed(1)} then ${late.toFixed(1)} MiB`);
   assert.ok(growth < 64, `JavaScript memory grew by ${growth.toFixed(1)} MiB`);
-  assert.ok(rssGrowth < 256, `resident memory grew by ${rssGrowth.toFixed(1)} MiB`);
+  // 128 MiB over the 40 000 calls between the two low points: a leak of 3.4 KiB per call.
+  assert.ok(late - early < 128, `the lowest resident memory rose from ${early.toFixed(1)} to ${late.toFixed(1)} MiB`);
   const many = engine.batch(Array.from({ length: 10_000 }, (_, index) => ({ op: "formula.evaluate", input: { formula: "x + 1", values: { x: index } } }) as const));
   assert.equal(many.length, 10_000);
   assert.ok(many.every((outcome, index) => outcome.ok && outcome.result.value === String(index + 1)));
