@@ -1,30 +1,30 @@
 {
  "gtc": "1.5.2",
- "models": 4099,
- "jointEvaluations": 305,
- "compared": 2881,
- "agree": 2691,
- "differ": 190,
+ "models": 4159,
+ "jointEvaluations": 365,
+ "compared": 2922,
+ "agree": 2727,
+ "differ": 195,
  "engineRefused": 59,
  "skipped": {
   "explicit sensitivity": 344,
   "GTC cannot evaluate it in binary64 (ValueError)": 105,
-  "correlated inputs of different degrees of freedom (GTC accepts only one ensemble with a common ν)": 698,
+  "correlated inputs of different degrees of freedom (GTC accepts only one ensemble with a common ν)": 717,
   "non-smooth function": 10,
   "GTC cannot evaluate it in binary64 (ZeroDivisionError)": 2
  },
- "jointCompared": 237,
- "jointAgree": 202,
+ "jointCompared": 278,
+ "jointAgree": 238,
  "figuresNotCompared": {
   "k below one degree of freedom (GTC's k_factor refuses it)": 2
  },
  "differencesByFigure": {
-  "k": 146,
+  "k": 152,
   "ν_eff": 36,
   "u_c": 40
  },
  "differencesByCause": {
-  "threshold": 146,
+  "threshold": 152,
   "zero": 8,
   "binary64": 49,
   "correlated": 19
@@ -1547,6 +1547,48 @@
    "engine": "7.637203235885878430827444679497462",
    "gtc": "4.0",
    "cause": "correlated"
+  },
+  {
+   "where": "joint.jsonl:309",
+   "what": "m0.k",
+   "engine": "2.575829559877042371519164107083424",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:309",
+   "what": "m4.k",
+   "engine": "1.959963989643496324185222566987219",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:334",
+   "what": "m0.k",
+   "engine": "2.575831439523187160203280559416504",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:347",
+   "what": "m1.k",
+   "engine": "1.959972464090102135794454023691166",
+   "gtc": "1.959963984540054",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:354",
+   "what": "m2.k",
+   "engine": "2.575865839862610381583940789348289",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
+  },
+  {
+   "where": "joint.jsonl:358",
+   "what": "m4.k",
+   "engine": "2.575829310593544871292898945362909",
+   "gtc": "2.5758293035489004",
+   "cause": "threshold"
   },
   {
    "where": "ledger:gum-h2-joint[0]",
