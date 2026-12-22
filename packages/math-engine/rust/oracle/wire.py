@@ -3,6 +3,7 @@ import re
 import zlib
 from decimal import Decimal
 from fractions import Fraction
+from math import isqrt
 
 import mpmath
 from mpmath import mp, mpf
@@ -38,6 +39,7 @@ OPS = [
     "formula.evaluateSteps",
     "model.evaluate",
     "model.evaluateJoint",
+    "model.estimate",
     "curve.fit",
     "uncertainty.typeA",
     "uncertainty.typeB",
@@ -46,8 +48,9 @@ OPS = [
     "statistics.studentTCdf",
     "statistics.normalQuantile",
     "statistics.welchSatterthwaite",
+    "statistics.dominantCoverageFactor",
 ]
-OPTIONS_ALLOWED = {"formula.check": {"formulaLimits", "tree"}, "formula.evaluate": {"formulaLimits"}, "formula.evaluateSteps": {"formulaLimits"}, "model.evaluate": {"formulaLimits", "secondOrder", "monteCarlo"}, "model.evaluateJoint": {"formulaLimits", "secondOrder"}}
+OPTIONS_ALLOWED = {"formula.check": {"formulaLimits", "tree"}, "formula.evaluate": {"formulaLimits"}, "formula.evaluateSteps": {"formulaLimits"}, "model.evaluate": {"formulaLimits", "secondOrder", "monteCarlo"}, "model.evaluateJoint": {"formulaLimits", "secondOrder", "monteCarlo"}, "model.estimate": {"formulaLimits", "secondOrder", "monteCarlo"}}
 MAX_STEPS = 4096
 MAX_STEP_VALUES = 16384
 MAX_METADATA_ENTRIES = 32
@@ -616,7 +619,7 @@ def op_joint(inp, options):
         fail("ERR_COLLECTION_TOO_LARGE", f"input.measurands[{MAX_MEASURANDS}]", maximum=str(MAX_MEASURANDS), scope="array")
     names = []
     for k, m in enumerate(ms):
-        fields(m, {"name", "formula"}, f"input.measurands[{k}]")
+        fields(m, {"name", "formula", "coverageProbability", "degreesOfFreedomRule", "coverageFactor"}, f"input.measurands[{k}]")
         required(m, "name", f"input.measurands[{k}]")
         required(m, "formula", f"input.measurands[{k}]")
         nm = symbol(m["name"], f"input.measurands[{k}].name")
@@ -679,6 +682,18 @@ def op_joint(inp, options):
         sub["_limits"] = limits
         sub["formula"] = ""
         sub["quantities"] = {sym: case["quantities"][sym] for sym in elementary if sym in own}
+        mine = ms[k]
+        if "coverageFactor" in mine or "coverageProbability" in mine:
+            # The measurand's own coverage (contract 1.4) in place of the
+            # request's; the cases state it validly (a probability with its
+            # rule, or a factor), so no strict reader is attempted.
+            for key in ("coverageProbability", "degreesOfFreedomRule", "coverageFactor"):
+                sub.pop(key, None)
+            if "coverageFactor" in mine:
+                sub["coverageFactor"] = positive(mine["coverageFactor"], f"input.measurands[{k}].coverageFactor")
+            else:
+                sub["coverageProbability"] = probability(mine["coverageProbability"], f"input.measurands[{k}].coverageProbability")
+                sub["degreesOfFreedomRule"] = dof_rule(mine["degreesOfFreedomRule"], f"input.measurands[{k}].degreesOfFreedomRule")
         for key, field in (("correlations", None), ("covariances", None)):
             kept = [item for item in case.get(key, []) if item["a"] in own and item["b"] in own]
             if kept:
@@ -1019,7 +1034,7 @@ def op_fit(inp, options):
     every figure rounded once by rn34. Written from SPEC 4.5 and PROTOCOL 4.8
     alone; a strict reader is not attempted (the cases are valid requests or
     carry one fault the calculation finds)."""
-    fields(inp, {"model", "points", "evaluateAt", "evaluateAtRegressors", "coverageProbability", "degreesOfFreedomRule", "coverageFactor", "parameterNames", "observationPrefix"}, "input")
+    fields(inp, {"model", "points", "evaluateAt", "evaluateAtRegressors", "coverageProbability", "degreesOfFreedomRule", "coverageFactor", "parameterNames", "observationPrefix", "quantities", "relationships"}, "input")
     required(inp, "model", "input")
     required(inp, "points", "input")
     spec = inp["model"]
@@ -1044,6 +1059,8 @@ def op_fit(inp, options):
 
         default_names = (["b0"] if intercept else []) + [f"b{j}" for j in range(1, count + 1)]
     points = inp["points"]
+    if "quantities" in inp:
+        return fit_shared(inp, kind, intercept, basis, default_names, F_)
     stated = "standardUncertainty" in points[0]
     rows, ys, ws = [], [], []
     for point in points:
@@ -1140,6 +1157,18 @@ def op_fit(inp, options):
             entry["expandedUncertainty"] = rn34.text(k_factor * u)
         predictions.append(entry)
     out["predictions"] = predictions
+    fitted = []
+    for row, y in zip(rows, ys):
+        value = sum(bk * f for bk, f in zip(b, row))
+        u = rn34.f_sqrt(sum(row[k] * C[k][l] * row[l] for k in range(p) for l in range(p)))
+        entry = {"value": rn34.text(value), "standardUncertainty": rn34.text(u), "residual": rn34.text(y - value)}
+        if k_factor is not None:
+            entry["coverageFactor"] = rn34.text(k_factor)
+            if taken is not None:
+                entry["coverageDegreesOfFreedom"] = taken
+            entry["expandedUncertainty"] = rn34.text(k_factor * u)
+        fitted.append(entry)
+    out["fitted"] = fitted
     if n + p <= 256:
         quantities = {}
         for i, point in enumerate(points):
@@ -1151,6 +1180,184 @@ def op_fit(inp, options):
             quantities[f"{prefix}{i + 1}"] = {"estimate": rn34.text(ys[i]), "uncertainty": unc, "degreesOfFreedom": out["degreesOfFreedom"]}
         for k in range(p):
             sens = {f"{prefix}{i + 1}": rn34.text(sum(inv[k][l] * rows[i][l] for l in range(p)) * ws[i]) for i in range(n)}
+            quantities[names[k]] = {"estimate": rn34.text(b[k]), "uncertainty": {"kind": "influences", "sensitivities": sens}}
+        out["quantities"] = quantities
+    return out
+
+
+def fraction_sqrt(q):
+    """The square root of a fraction that is the square of one; None otherwise."""
+    num, den = isqrt(q.numerator), isqrt(q.denominator)
+    if num * num == q.numerator and den * den == q.denominator:
+        return Fraction(num, den)
+    return None
+
+
+def solve_inverse(M):
+    """The inverse of a square matrix of Fractions by Gauss-Jordan; None when singular."""
+    size = len(M)
+    left = [list(line) for line in M]
+    inv = [[Fraction(int(i == j)) for j in range(size)] for i in range(size)]
+    for col in range(size):
+        pivot = next((row for row in range(col, size) if left[row][col] != 0), None)
+        if pivot is None:
+            return None
+        left[col], left[pivot] = left[pivot], left[col]
+        inv[col], inv[pivot] = inv[pivot], inv[col]
+        pv = left[col][col]
+        left[col] = [v / pv for v in left[col]]
+        inv[col] = [v / pv for v in inv[col]]
+        for row in range(size):
+            if row != col and left[row][col] != 0:
+                factor = left[row][col]
+                left[row] = [a - factor * b for a, b in zip(left[row], left[col])]
+                inv[row] = [a - factor * b for a, b in zip(inv[row], inv[col])]
+    return inv
+
+
+def fit_shared(inp, kind, intercept, basis, default_names, F_):
+    """curve.fit with observations that share influences (contract 1.4, SPEC 4.5):
+    generalised least squares written from SPEC 4.5 and PROTOCOL 4.8 alone, V = D + C U Cᵀ
+    formed and inverted outright in exact fractions (the engine never forms V⁻¹: it
+    applies Woodbury's identity), N = ΦᵀV⁻¹Φ, b = N⁻¹ΦᵀV⁻¹y, U(b) = N⁻¹, χ² = rᵀV⁻¹r
+    from the residuals, R² about the generalised mean, and each value read from the fit
+    at its own ν_eff = (φᵀN⁻¹φ)²/Σ (Welch–Satterthwaite over the shared contributions
+    alone, the own parts being of infinite degrees of freedom). The shared quantities
+    are read as model.evaluate reads them; a correlation is between quantities whose
+    variances' product is a square (the cases are written so), the oracle refusing to
+    guess otherwise."""
+    points = inp["points"]
+    probe = {"formula": "0", "quantities": inp["quantities"], "coverageFactor": "1"}
+    if "relationships" in inp:
+        probe["relationships"] = inp["relationships"]
+    case = read_model(probe)
+    symbols = list(case["quantities"])
+    shared = {sym: model.read_quantity(sym, spec, f"input.quantities.{sym}") for sym, spec in case["quantities"].items()}
+    m = len(symbols)
+    U = [[Fraction(0)] * m for _ in range(m)]
+    for a, sym in enumerate(symbols):
+        U[a][a] = shared[sym].variance
+    position = {sym: a for a, sym in enumerate(symbols)}
+    for item in inp.get("relationships", []):
+        a, b = (position[item["between"][0]], position[item["between"][1]])
+        value = F_(item["value"])
+        if item["kind"] == "covariance":
+            U[a][b] = U[b][a] = value
+        else:
+            root = fraction_sqrt(U[a][a] * U[b][b])
+            if root is None:
+                raise AssertionError("oracle: a correlation between quantities whose variances' product is not a square")
+            U[a][b] = U[b][a] = value * root
+    rows, ys, own, Cs = [], [], [], []
+    for point in points:
+        rows.append(basis(point["x"] if kind == "polynomial" else point["regressors"]))
+        ys.append(F_(point["y"]))
+        own.append(F_(point["standardUncertainty"]) ** 2)
+        line = [Fraction(0)] * m
+        for sym, value in point.get("influences", {}).items():
+            line[position[sym]] = F_(value)
+        Cs.append(line)
+    n, p = len(rows), len(default_names)
+    if n < p:
+        fail("ERR_TOO_FEW_ITEMS", "input.points", minimum=str(p))
+    V = [[(own[i] if i == j else Fraction(0)) + sum(Cs[i][a] * U[a][c] * Cs[j][c] for a in range(m) for c in range(m)) for j in range(n)] for i in range(n)]
+    W = solve_inverse(V)
+    WPhi = [[sum(W[i][j] * rows[j][k] for j in range(n)) for k in range(p)] for i in range(n)]
+    N = [[sum(rows[i][k] * WPhi[i][l] for i in range(n)) for l in range(p)] for k in range(p)]
+    Ninv = solve_inverse(N)
+    if Ninv is None:
+        fail("ERR_SINGULAR_DESIGN", "input.points", parameters=str(p))
+    A = [[sum(Ninv[k][l] * WPhi[i][l] for l in range(p)) for i in range(n)] for k in range(p)]
+    b = [sum(A[k][i] * ys[i] for i in range(n)) for k in range(p)]
+    AC = [[sum(A[k][i] * Cs[i][a] for i in range(n)) for a in range(m)] for k in range(p)]
+    res = [ys[i] - sum(b[k] * rows[i][k] for k in range(p)) for i in range(n)]
+    chi2 = sum(res[i] * W[i][j] * res[j] for i in range(n) for j in range(n))
+    if intercept:
+        weight_sum = sum(W[i][j] for i in range(n) for j in range(n))
+        mean = sum(W[i][j] * ys[j] for i in range(n) for j in range(n)) / weight_sum
+        dev = [y - mean for y in ys]
+    else:
+        dev = list(ys)
+    tss = sum(dev[i] * W[i][j] * dev[j] for i in range(n) for j in range(n))
+    names = list(inp.get("parameterNames", default_names))
+    prefix = inp.get("observationPrefix", "y")
+    out = {
+        "parameters": [{"name": names[k], "value": rn34.text(b[k]), "standardUncertainty": rn34.text(rn34.f_sqrt(Ninv[k][k]))} for k in range(p)],
+        "covariance": [[rn34.text(Ninv[k][l]) for l in range(p)] for k in range(p)],
+    }
+    corr = []
+    for k in range(p):
+        line = []
+        for l in range(p):
+            if Ninv[k][k] == 0 or Ninv[l][l] == 0:
+                line.append(None)
+            elif k == l:
+                line.append("1")
+            else:
+                root = rn34.f_sqrt(Ninv[k][l] ** 2 / (Ninv[k][k] * Ninv[l][l]))
+                line.append(rn34.text(-root if Ninv[k][l] < 0 else root))
+        corr.append(line)
+    out["correlation"] = corr
+    out["degreesOfFreedom"] = "Infinity"
+    out["residualDegreesOfFreedom"] = str(n - p)
+    out["residualSumOfSquares"] = rn34.text(chi2)
+    if tss != 0:
+        out["rSquared"] = rn34.text(1 - chi2 / tss)
+    dofs = [shared[sym].dof for sym in symbols]
+    finite = any(d is not None for d in dofs)
+    rule = inp.get("degreesOfFreedomRule")
+    factors = {}
+
+    def read(row):
+        value = sum(bk * f for bk, f in zip(b, row))
+        var = sum(row[k] * Ninv[k][l] * row[l] for k in range(p) for l in range(p))
+        u = rn34.f_sqrt(var)
+        entry = {"value": rn34.text(value), "standardUncertainty": rn34.text(u)}
+        if "coverageFactor" in inp:
+            k_factor = F_(inp["coverageFactor"])
+            entry["coverageFactor"] = rn34.text(k_factor)
+            entry["expandedUncertainty"] = rn34.text(k_factor * u)
+        elif "coverageProbability" in inp:
+            nu = None
+            if finite and var != 0:
+                s = [sum(row[k] * AC[k][a] for k in range(p)) for a in range(m)]
+                u_shared2 = sum(s[a] * U[a][c] * s[c] for a in range(m) for c in range(m))
+                den = model.welch(s, U, dofs)
+                if u_shared2 != 0 and den != 0:
+                    nu = rn34.round34(var * var / den)
+            nu = model.coverage_degrees_of_freedom(nu, rule)
+            prob = F_(inp["coverageProbability"])
+            key = (prob, nu)
+            if key not in factors:
+                factors[key] = rn34.quantile_rn34(prob, nu)
+            k_factor = factors[key]
+            entry["coverageFactor"] = rn34.text(k_factor)
+            entry["coverageDegreesOfFreedom"] = "Infinity" if nu is None else rn34.text(nu)
+            entry["expandedUncertainty"] = rn34.text(k_factor * u)
+        return value, entry
+
+    predictions = []
+    asked = inp.get("evaluateAt", []) if kind == "polynomial" else inp.get("evaluateAtRegressors", [])
+    for x in asked:
+        _, entry = read(basis(x))
+        where = {("x" if kind == "polynomial" else "regressors"): (rn34.text(F_(x)) if kind == "polynomial" else [rn34.text(F_(v)) for v in x])}
+        predictions.append({**where, **entry})
+    out["predictions"] = predictions
+    fitted = []
+    for row, y in zip(rows, ys):
+        value, entry = read(row)
+        entry["residual"] = rn34.text(y - value)
+        fitted.append(entry)
+    out["fitted"] = fitted
+    if n + p + m <= 256:
+        quantities = {}
+        for i, point in enumerate(points):
+            unc = {"kind": "standard", "standardUncertainty": rn34.text(F_(point["standardUncertainty"]))}
+            quantities[f"{prefix}{i + 1}"] = {"estimate": rn34.text(ys[i]), "uncertainty": unc, "degreesOfFreedom": "Infinity"}
+        for k in range(p):
+            sens = {f"{prefix}{i + 1}": rn34.text(A[k][i]) for i in range(n)}
+            for a, sym in enumerate(symbols):
+                sens[sym] = rn34.text(AC[k][a])
             quantities[names[k]] = {"estimate": rn34.text(b[k]), "uncertainty": {"kind": "influences", "sensitivities": sens}}
         out["quantities"] = quantities
     return out

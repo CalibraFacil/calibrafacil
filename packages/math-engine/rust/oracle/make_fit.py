@@ -1,4 +1,4 @@
-"""Cases of curve.fit (contract 1.3, SPEC 4.5), with the oracle's answers.
+"""Cases of curve.fit (contracts 1.3 and 1.4, SPEC 4.5), with the oracle's answers.
 
     uv run --with mpmath --with sympy python make_fit.py
 
@@ -13,10 +13,18 @@ Writes cases/fit.jsonl and expected/fit.jsonl:
 - GUM H.3 (the thermometer) and the eleven NIST StRD linear-regression sets
   (the engine's copies, ../crates/engine/src/calc/tests/strd/);
 - refusals the calculation finds: a singular design (repeated x), and too few
-  points for the residuals.
+  points for the residuals;
+- 150 generated fits whose observations share influences (contract 1.4):
+  one to three shared quantities, standard (some of finite degrees of
+  freedom, two of them correlated on a third of the cases) or rectangular,
+  each point stating its own uncertainty and influences on some or all of
+  them; EURAMET cg-18 example H1 by C2.2 (U(m_ref) = s sᵀ); and the
+  uncorrelated limit (a shared quantity of zero variance).
 
 The oracle (wire.op_fit) solves the normal equations on Fractions; the engine
-by fraction-free elimination on integers.
+by fraction-free elimination on integers. With shared influences the oracle
+forms V = D + C U Cᵀ and inverts it outright; the engine never forms V⁻¹
+(Woodbury's identity on the shared quantities).
 """
 
 import json
@@ -92,6 +100,88 @@ def generated(index):
     return request
 
 
+def generated_shared(index):
+    rng = random.Random(SEED * 7000 + index)
+    request = generated(10000 + index)
+    request["input"].pop("coverageProbability", None)
+    request["input"].pop("degreesOfFreedomRule", None)
+    request["input"].pop("coverageFactor", None)
+    count = rng.randint(1, 3)
+    symbols = [f"s{j}" for j in range(count)]
+    quantities = {}
+    standard = []
+    for symbol in symbols:
+        if rng.random() < 0.75:
+            spec = {"estimate": "0", "uncertainty": {"kind": "standard", "standardUncertainty": dec(rng, 0.01, 0.3, 2)}}
+            if spec["uncertainty"]["standardUncertainty"] == "0.00":
+                spec["uncertainty"]["standardUncertainty"] = "0.05"
+            if rng.random() < 0.5:
+                spec["degreesOfFreedom"] = str(rng.randint(4, 60))
+            standard.append(symbol)
+        else:
+            spec = {"estimate": "0", "uncertainty": {"kind": "rectangular", "halfWidth": dec(rng, 0.01, 0.3, 2)}}
+            if spec["uncertainty"]["halfWidth"] == "0.00":
+                spec["uncertainty"]["halfWidth"] = "0.05"
+        quantities[symbol] = spec
+    request["input"]["quantities"] = quantities
+    if len(standard) >= 2 and rng.random() < 0.33:
+        request["input"]["relationships"] = [{"kind": "correlation", "between": standard[:2], "value": rng.choice(["0.5", "-0.3", "0.9", "1"])}]
+    used = set()
+    for point in request["input"]["points"]:
+        point.pop("weight", None)
+        point["standardUncertainty"] = dec(rng, 0.01, 0.5, 3)
+        if float(point["standardUncertainty"]) == 0:
+            point["standardUncertainty"] = "0.01"
+        influences = {}
+        for symbol in symbols:
+            if rng.random() < 0.7:
+                influences[symbol] = rng.choice(["1", "-1", dec(rng, -2, 2, 2)])
+                used.add(symbol)
+        if influences:
+            point["influences"] = influences
+    for symbol in symbols:
+        if symbol not in used:
+            request["input"]["points"][0].setdefault("influences", {})[symbol] = "1"
+    choice = rng.random()
+    if choice < 0.5:
+        request["input"]["coverageProbability"] = rng.choice(["0.95", "0.9545", "0.99"])
+        request["input"]["degreesOfFreedomRule"] = rng.choice(["truncated", "fractional"])
+    elif choice < 0.75:
+        request["input"]["coverageFactor"] = rng.choice(["2", "1.96"])
+    return request
+
+
+def shared_published():
+    indication = ["0", "50.0004", "100.0006", "150.0009", "220.0014"]
+    error = ["0", "0.0004", "0.0007", "0.0010", "0.0013"]
+    own = ["0.000118", "0.000124", "0.000134", "0.000149", "0.000175"]
+    reference = ["0", "0.000107", "0.000205", "0.000312", "0.000459"]
+    points = []
+    for x, y, u, s in zip(indication, error, own, reference):
+        point = {"x": x, "y": y, "standardUncertainty": u}
+        if s != "0":
+            point["influences"] = {"reference": s}
+        points.append(point)
+    yield "cg18-h1-gls", {
+        "op": "curve.fit",
+        "input": {
+            "model": {"kind": "polynomial", "degree": 1, "intercept": False},
+            "points": points,
+            "quantities": {"reference": {"estimate": "0", "uncertainty": {"kind": "standard", "standardUncertainty": "1"}}},
+            "evaluateAt": ["100"],
+            "coverageFactor": "2",
+            "parameterNames": ["a1"],
+        },
+    }
+    plain = {"model": {"kind": "polynomial", "degree": 1}, "points": [{"x": str(x), "y": y, "standardUncertainty": u} for x, y, u in zip(range(5), ["0.1", "1.2", "1.9", "3.2", "3.9"], ["0.1", "0.2", "0.1", "0.3", "0.2"])], "evaluateAt": ["2.5"], "coverageProbability": "0.95", "degreesOfFreedomRule": "truncated"}
+    yield "fit-uncorrelated-limit-plain", {"op": "curve.fit", "input": plain}
+    limit = json.loads(json.dumps(plain))
+    limit["quantities"] = {"z": {"estimate": "0", "uncertainty": {"kind": "standard", "standardUncertainty": "0"}}}
+    for point in limit["points"]:
+        point["influences"] = {"z": "1"}
+    yield "fit-uncorrelated-limit-shared", {"op": "curve.fit", "input": limit}
+
+
 def strd(name, model):
     lines = (STRD / f"{name}.dat").read_text().splitlines()
     start = max(i for i, line in enumerate(lines) if line.startswith("Data:"))
@@ -156,6 +246,12 @@ def main():
         line = wire.dumps_request(generated(index))
         rows.append((f"fit-{index:05d}", line, wire.handle_text(line)))
     for case_id, request in list(published()) + list(refusals()):
+        line = wire.dumps_request(request)
+        rows.append((case_id, line, wire.handle_text(line)))
+    for index in range(150):
+        line = wire.dumps_request(generated_shared(index))
+        rows.append((f"fit-shared-{index:05d}", line, wire.handle_text(line)))
+    for case_id, request in shared_published():
         line = wire.dumps_request(request)
         rows.append((case_id, line, wire.handle_text(line)))
     with open(HERE / "cases" / "fit.jsonl", "w") as f, open(HERE / "expected" / "fit.jsonl", "w") as g:

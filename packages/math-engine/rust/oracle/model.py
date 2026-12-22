@@ -1105,7 +1105,9 @@ def dominant_contribution(names, quantities, c, V, uc2, p):
     c_i^2 V_ii; with no relationship u_1^2 = v_i), the rest u_R^2 = u_c^2 -
     u_1^2 (at least zero), and it is named when its source is rectangular,
     triangular or U-shaped and u_R^2 <= (0.3 u_1)^2. Returns the parameters
-    of DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION or None."""
+    of DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION or None; with a coverage
+    probability, the convolution's factor and the own factor's coverage too
+    (contract 1.4)."""
     if uc2 <= 0:
         return None
     n = len(names)
@@ -1134,7 +1136,18 @@ def dominant_contribution(names, quantities, c, V, uc2, p):
         "ratio": rn34.text(rn34.f_sqrt(rest / explained)),
     }
     if p is not None:
-        out["coverageFactor"] = rn34.text(rn34.bounded_coverage_factor(quantities[nm].kind, p))
+        own = rn34.text(rn34.bounded_coverage_factor(quantities[nm].kind, p))
+        out["coverageFactor"] = own
+        # Contract 1.4: the convolution's factor at the ratio as written and
+        # the coverage of the distribution's own factor there, from
+        # make_convolution's mpmath references (closed forms for the
+        # rectangular and triangular contributions, quadrature for the
+        # U-shaped one, at two precisions that must agree).
+        import make_convolution as conv
+
+        shape = BOUNDED[quantities[nm].kind]
+        out["convolutionCoverageFactor"] = conv.twice(conv.factor_mp, shape, rn34.text(p), out["ratio"])
+        out["distributionFactorCoverage"] = conv.twice(conv.coverage_mp, shape, own, out["ratio"])
     return out
 
 
