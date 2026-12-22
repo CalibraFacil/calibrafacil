@@ -46,7 +46,7 @@ function point(load: string, reference: string, indication: string) {
     k_referencia: "2",
     resolucao: "0.0001",
     u_empuxo: "0",
-    u_deriva: "0",
+    deriva: "0",
   };
 }
 

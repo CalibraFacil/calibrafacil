@@ -140,7 +140,7 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
       u_empuxo: Number(
         (nominal * 8.9e-6 * Math.min(uncertaintyFactor, 1)).toPrecision(3),
       ),
-      u_deriva: Number((nominal * 3.6e-7 * uncertaintyFactor).toPrecision(3)),
+      deriva: Number((nominal * 6.25e-7 * uncertaintyFactor).toPrecision(3)),
     };
   });
   const repeatabilityLoad = rows.at(-1)?.carga_nominal ?? capacity;
@@ -285,7 +285,7 @@ function buildFrequency(specs: Specs, rng: Rng): ExecutionData {
         ),
         k_referencia: 2,
         resolucao: resolution,
-        u_deriva_padrao: 0,
+        deriva_padrao: 0,
         u_resolucao_referencia: 0,
         leitura_1: readings[0],
         leitura_2: readings[1],

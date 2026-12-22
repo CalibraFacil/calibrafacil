@@ -15,7 +15,7 @@ export const nl: TemplateTranslation = {
     "Som van de standaardonzekerheden van de gewichten (U/k van elk gewicht)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effect van de luchtopwaartse kracht",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Drift van de gewichten",
+  "field.pontos_indicacao.column.deriva_pesos.label": "Driftgrens van de gewichten (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Aflezing 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Aflezing 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Aflezing 3",

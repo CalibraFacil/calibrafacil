@@ -27,7 +27,7 @@ describe("the weighing template's approximation of the error of indication by a 
   const preview = previewOf("aproximacao_h1");
   const [fit] = preview?.fitResults ?? [];
 
-  it("fits E(R) = a1·R by weighted least squares over the four loads of H1, weighted by 1/u²(E) of each point's model, and gives the printed a1 = 6,709 × 10⁻⁶", () => {
+  it("fits E(R) = a1·R by weighted least squares over the four loads of H1, weighted by 1/u²(E) of each point's model: a1 = 6,7096 × 10⁻⁶, which rounds to 6,710 × 10⁻⁶ where the guide prints 6,709 × 10⁻⁶, because the guide weights by the u(E) its table prints to three digits and the model by the unrounded u(E)", () => {
     expect(preview?.diagnostics).toEqual([]);
     expect(fit?.points.map((point) => [point.x, point.y])).toEqual([
       ["50.0004", "0.0004"],
@@ -37,7 +37,8 @@ describe("the weighing template's approximation of the error of indication by a 
     ]);
     const [a1] = fit?.parameters ?? [];
     expect(a1?.power).toBe(1);
-    expect(roundsToWrittenFigure(a1?.value ?? "", "0.000006709")).toBe(true);
+    expect(roundsToWrittenFigure(a1?.value ?? "", "0.0000067096")).toBe(true);
+    expect(roundsToWrittenFigure(a1?.value ?? "", "0.000006709")).toBe(false);
     expect(fit?.degreesOfFreedom).toBe("Infinity");
     expect(fit?.residualDegreesOfFreedom).toBe("3");
     expect(fit?.range).toEqual({ low: "50.0004", high: "220.0014" });
@@ -49,7 +50,7 @@ describe("the weighing template's approximation of the error of indication by a 
       roundsToWrittenFigure(a1?.standardUncertainty ?? "", "0.0000012426"),
     ).toBe(true);
     expect(
-      roundsToWrittenFigure(fit?.covariance[0]?.[0] ?? "", "1.5441E-12"),
+      roundsToWrittenFigure(fit?.covariance[0]?.[0] ?? "", "1.5440E-12"),
     ).toBe(true);
     expect(
       fit?.points.map((point) =>

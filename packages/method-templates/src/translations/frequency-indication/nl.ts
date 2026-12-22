@@ -12,8 +12,8 @@ export const nl: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Factor k uit het certificaat van het normaal",
   "field.pontos_rotacao.column.resolucao.label": "Resolutie van het instrument",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Onzekerheid door drift/veroudering van het normaal",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Drift-/verouderingsgrens van het referentienormaal (± grootste verandering)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Onzekerheid door de afleesresolutie van het normaal",
   "field.pontos_rotacao.column.leitura_1.label": "Aflezing 1",
@@ -95,7 +95,7 @@ export const nl: TemplateTranslation = {
     "De conventionele waarde, de uitgebreide meetonzekerheid U en de factor k van het referentienormaal worden automatisch ingevuld vanuit het geselecteerde referentienormaal (bewerkbaar); controleer ze vóór uitgifte aan de hand van het certificaat van het normaal.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (drift van het normaal)",
   "governance.verificar.1.item":
-    "De standaardonzekerheid van de drift/veroudering van het referentienormaal (u_deriva_padrao), rechthoekig ± de maximale variatie gedeeld door √3, wordt automatisch ingevuld vanuit het geselecteerde referentienormaal wanneer het certificaat een drift vermeldt (bewerkbaar); 0 bij gebrek aan historie — controleer deze aan de hand van het certificaat.",
+    "De drift-/verouderingsgrens van het referentienormaal (deriva_padrao), de grootste verwachte verandering ± tussen kalibraties, wordt rechthoekig ingevoerd, u = grens/√3; ze wordt automatisch ingevuld vanuit het geselecteerde referentienormaal wanneer het normaal een driftgrens vermeldt (bewerkbaar); 0 bij gebrek aan historie — controleer ze aan de hand van het certificaat.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (afleesresolutie van het normaal)",
   "governance.verificar.2.item":

@@ -14380,25 +14380,8 @@ msgstr "Depois, encerre este registo para libertar as linhas."
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
-#: apps/web/src/features/standards/components/standard-form-sections.tsx
-#: apps/web/src/features/standards/components/standard-record-header.tsx
-#: apps/web/src/features/standards/composition-profiles-page.tsx
-#: apps/web/src/features/standards/detail-page.tsx
-#: apps/web/src/features/standards/record-model.ts
 msgid "Deriva"
 msgstr "Deriva"
-
-#: apps/web/src/features/standards/composition-profiles-page.tsx
-msgid "Deriva (g)"
-msgstr "Deriva (g)"
-
-#: apps/web/src/features/standards/components/standard-record-header.tsx
-msgid "Deriva {drift}"
-msgstr "Deriva {drift}"
-
-#: apps/web/src/features/standards/components/standard-form-sections.tsx
-msgid "Deriva geral"
-msgstr "Deriva global"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Deriva:"
@@ -23775,6 +23758,26 @@ msgstr "Limitação da conservação"
 msgid "Limite a partir da instalação"
 msgstr "Limite a partir da instalação"
 
+#: apps/web/src/features/standards/components/standard-form-sections.tsx
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+#: apps/web/src/features/standards/composition-profiles-page.tsx
+#: apps/web/src/features/standards/detail-page.tsx
+#: apps/web/src/features/standards/record-model.ts
+msgid "Limite de deriva"
+msgstr "Limite de deriva"
+
+#: apps/web/src/features/standards/components/standard-form-sections.tsx
+msgid "Limite de deriva (D)"
+msgstr "Limite de deriva (D)"
+
+#: apps/web/src/features/standards/composition-profiles-page.tsx
+msgid "Limite de deriva (g)"
+msgstr "Limite de deriva (g)"
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Limite de deriva {drift}"
+msgstr "Limite de deriva {drift}"
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Limite de envio atingido"
 msgstr "Limite de envio atingido"
@@ -30098,6 +30101,10 @@ msgstr "O início de sessão por SSO expirou"
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "O LugarExpedicion do CFDI."
 msgstr "O LugarExpedicion do CFDI."
+
+#: apps/web/src/features/standards/components/standard-form-sections.tsx
+msgid "O maior desvio do valor esperado até a próxima calibração, como limite: o cálculo usa D/√3 (distribuição retangular). Sem histórico, use o erro máximo admissível da classe."
+msgstr "O maior desvio do valor esperado até à próxima calibração, como limite: o cálculo usa D/√3 (distribuição retangular). Sem histórico, use o erro máximo admissível da classe."
 
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "O mapeamento de campos está incompleto ou inválido."

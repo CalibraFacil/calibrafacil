@@ -12,8 +12,8 @@ export const pl: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Współczynnik k ze świadectwa wzorca",
   "field.pontos_rotacao.column.resolucao.label": "Rozdzielczość przyrządu",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Niepewność dryfu/starzenia się wzorca",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Granica dryfu/starzenia wzorca (± największa zmiana)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Niepewność rozdzielczości odczytu wzorca",
   "field.pontos_rotacao.column.leitura_1.label": "Odczyt 1",
@@ -91,7 +91,7 @@ export const pl: TemplateTranslation = {
     "Wartość umowna, niepewność rozszerzona U i współczynnik k wzorca odniesienia są wypełniane automatycznie na podstawie wybranego wzorca odniesienia (z możliwością edycji); przed wystawieniem świadectwa sprawdź je ze świadectwem wzorca.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (dryf wzorca)",
   "governance.verificar.1.item":
-    "Niepewność standardowa dryfu/starzenia się wzorca odniesienia (u_deriva_padrao), rozkład prostokątny ± maksymalna zmiana podzielona przez √3, jest wypełniana automatycznie na podstawie wybranego wzorca odniesienia, gdy świadectwo deklaruje dryf (z możliwością edycji); 0 w razie braku historii — sprawdź ze świadectwem.",
+    "Granica dryfu/starzenia wzorca odniesienia (deriva_padrao), największa oczekiwana zmiana ± między wzorcowaniami, wchodzi jako rozkład prostokątny, u = granica/√3; jest wypełniana automatycznie na podstawie wybranego wzorca odniesienia, gdy wzorzec deklaruje granicę dryfu (z możliwością edycji); 0 w razie braku historii — sprawdź ze świadectwem.",
   "governance.verificar.2.ref": "EA-4/02 M:2022 (rozdzielczość odczytu wzorca)",
   "governance.verificar.2.item":
     "WARTOŚĆ do podania: niepewność standardowa rozdzielczości ODCZYTU wzorca (u_resolucao_referencia), gdy wartość odniesienia jest ODCZYTYWANA (stroboskop/licznik), a nie jest certyfikowaną wartością umowną. Wpisz 0, gdy odniesieniem jest certyfikowana wartość nastawy; w przeciwnym razie podaj miejsce dziesiętne swojego wzorca.",

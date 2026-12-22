@@ -18,8 +18,8 @@ export const pl: TemplateTranslation = {
     "Rozdzielczość / działka elementarna (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Niepewność wyporu powietrza (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Niepewność dryfu wzorców (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Granica dryfu odważników wzorcowych (D)",
   "model.erro_indicacao.label": "Błąd wskazania (E)",
   "curveFit.aproximacao_erro.label":
     "Błąd wskazania przybliżony prostą przechodzącą przez początek układu (E_appr)",
@@ -77,7 +77,7 @@ export const pl: TemplateTranslation = {
     "E = I − m_ref, gdzie I jest wskazaniem z BADANIA BŁĘDU (odczyt netto: z obciążeniem − bez obciążenia), a m_ref jest masą umowną wzorców. Odchylenie standardowe powtarzalności s pochodzi z ODRĘBNEGO badania z ≥5 obciążeniami — tutaj oba badania są rozdzielone.",
   "governance.conformance.1.ref": "cg-18 (niepewność wskazania)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): zaokrąglenie odczytów przy zerze ORAZ przy obciążeniu (każdy prostokątny d/(2√3)), powtarzalność (typ A, s) i mimośrodowość. W punkcie o zerowym obciążeniu nominalnym wskazanie jest samym zerem: wnoszą tylko zaokrąglenie przy zerze i powtarzalność, jak w przykładzie przewodnika, a zaokrąglenie przy obciążeniu nie wchodzi.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): zaokrąglenie odczytów przy zerze ORAZ przy obciążeniu (każdy prostokątny d/(2√3)), powtarzalność (typ A, s) i mimośrodowość. W punkcie bez odważnika (masa odniesienia równa zero) wskazanie jest samym zerem: wnoszą tylko zaokrąglenie przy zerze i powtarzalność, jak w przykładzie przewodnika, a zaokrąglenie przy obciążeniu nie wchodzi.",
   "governance.conformance.2.ref": "cg-18 (niepewność masy odniesienia)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: wartość ze świadectwa U/k, wypór powietrza i dryf.",
@@ -91,7 +91,7 @@ export const pl: TemplateTranslation = {
   "governance.conformance.5.note":
     "Zadeklarowany wybór, gdy dominuje jeden udział o rozkładzie prostokątnym, trójkątnym lub w kształcie litery U (pozostałe łącznie nie przekraczają 0,3 jego wartości): współczynnik tego rozkładu. Wynik ma wtedy zasadniczo rozkład tego udziału i metoda efektywnych stopni swobody nie ma zastosowania; k jest współczynnikiem rozkładu dla zadeklarowanego prawdopodobieństwa (1,65 dla prostokątnego przy 95 %), a świadectwo podaje, z którego rozkładu pochodzi. Silnik wskazuje dominujący udział; ekran przeglądu go pokazuje.",
   "governance.verificar.0.item":
-    "Wypór u(δm_B) wchodzi jako niepewność standardowa (u_empuxo); oblicz go z równań wyporu z cg-18, z gęstości powietrza lub z błędu granicznego dopuszczalnego klasy odważnika. Dla odważników E2/E1 wypór zwykle DOMINUJE w budżecie — nie wpisuj 0. Dryf u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], zgodnie z cg-18) jest wypełniany automatycznie na podstawie wybranego wzorca odniesienia, gdy świadectwo deklaruje dryf (z możliwością edycji); sprawdź go ze świadectwem.",
+    "Wypór u(δm_B) wchodzi jako niepewność standardowa (u_empuxo); oblicz go z równań wyporu z cg-18, z gęstości powietrza lub z błędu granicznego dopuszczalnego klasy odważnika. Dla odważników E2/E1 wypór zwykle DOMINUJE w budżecie — nie wpisuj 0. Granica dryfu D odważników (deriva: D = k_D·U, k_D od 1 do 3, lub bez historii błąd graniczny dopuszczalny klasy, zgodnie z cg-18) wchodzi jako rozkład prostokątny, u(δm_D) = D/√3; jest wypełniana automatycznie na podstawie wybranego wzorca odniesienia, gdy wzorzec deklaruje granicę dryfu (z możliwością edycji); sprawdź ją ze świadectwem.",
   "governance.verificar.1.item":
     "Konwekcja zależy od sytuacji — jest istotna dla klasy F1 lub lepszej i zależy od aklimatyzacji; dodaj u(δm_conv)=Δm_conv/√3, gdy ma zastosowanie.",
   "governance.verificar.2.item":

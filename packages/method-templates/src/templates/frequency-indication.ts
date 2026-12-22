@@ -25,7 +25,7 @@ const tachometerColumns = [
         value: "valor_referencia",
         expandedUncertainty: "incerteza_referencia",
         coverageFactor: "k_referencia",
-        drift: "u_deriva_padrao",
+        drift: "deriva_padrao",
       },
     },
   },
@@ -50,8 +50,8 @@ const tachometerColumns = [
     quantityKind: "resolution",
   },
   {
-    key: "u_deriva_padrao",
-    label: "Incerteza de deriva/envelhecimento do padrão",
+    key: "deriva_padrao",
+    label: "Limite de deriva/envelhecimento do padrão (± variação máxima)",
     type: "number",
     unit: "rpm",
     quantityKind: "uncertainty",
@@ -157,10 +157,7 @@ const measurementModels = [
         label: "Deriva e envelhecimento do padrão de referência",
         unit: "rpm",
         source: { kind: "constant", value: 0 },
-        uncertainty: {
-          kind: "standard",
-          standardUncertainty: "u_deriva_padrao",
-        },
+        uncertainty: { kind: "rectangular", halfWidth: "deriva_padrao" },
       },
       {
         symbol: "dn_res_ref",
@@ -241,7 +238,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           incerteza_referencia: 1.0,
           k_referencia: 2,
           resolucao: 1,
-          u_deriva_padrao: 0,
+          deriva_padrao: 0,
           u_resolucao_referencia: 0,
           leitura_1: 1502,
           leitura_2: 1501,
@@ -271,7 +268,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           incerteza_referencia: 0.02,
           k_referencia: 2,
           resolucao: 0.02,
-          u_deriva_padrao: 0,
+          deriva_padrao: 0,
           u_resolucao_referencia: 0,
           leitura_1: 1502,
           leitura_2: 1501,
@@ -345,9 +342,9 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "EA-4/02 M:2022 (deriva do padrão)",
-      item: "A incerteza-padrão da deriva/envelhecimento do padrão de referência (u_deriva_padrao), retangular ± a variação máxima dividida por √3, é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara deriva (editável); 0 na falta de histórico — confira contra o certificado.",
+      item: "O limite de deriva/envelhecimento do padrão de referência (deriva_padrao), a maior variação ± esperada entre calibrações, entra como retangular, u = limite/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); 0 na falta de histórico — confira contra o certificado.",
       severity: "action",
-      fieldKeys: ["u_deriva_padrao", "dn_deriva"],
+      fieldKeys: ["deriva_padrao", "dn_deriva"],
     },
     {
       ref: "EA-4/02 M:2022 (resolução de leitura do padrão)",
@@ -415,7 +412,7 @@ const governance: MetrologyGovernance = {
 
 export const frequencyIndicationTemplate = defineTemplate({
   key: "frequency-indication",
-  templateVersion: 5,
+  templateVersion: 6,
   discipline: "frequency",
   citations: ["EA-4/02 M:2022"],
   assetTypeSlug: TACHOMETER_ASSET_TYPE_SLUG,

@@ -12,8 +12,8 @@ export const en: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Coverage factor k from the standard's certificate",
   "field.pontos_rotacao.column.resolucao.label": "Instrument resolution",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Drift/aging uncertainty of the standard",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Drift/ageing limit of the reference standard (± maximum change)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Reading resolution uncertainty of the standard",
   "field.pontos_rotacao.column.leitura_1.label": "Reading 1",
@@ -95,7 +95,7 @@ export const en: TemplateTranslation = {
     "The conventional value, the expanded uncertainty U and the coverage factor k of the reference standard are filled in automatically from the selected reference standard (editable); check them against the standard's certificate before issuing.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (drift of the standard)",
   "governance.verificar.1.item":
-    "The standard uncertainty of the drift/aging of the reference standard (u_deriva_padrao), rectangular ± the maximum change divided by √3, is filled in automatically from the selected reference standard when its certificate states a drift (editable); 0 when there is no history — check it against the certificate.",
+    "The drift/ageing limit of the reference standard (deriva_padrao), the largest change ± expected between calibrations, enters as rectangular, u = limit/√3; it is filled in automatically from the selected reference standard when the standard states a drift limit (editable); 0 when there is no history — check it against the certificate.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (reading resolution of the standard)",
   "governance.verificar.2.item":

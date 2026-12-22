@@ -555,7 +555,7 @@ function asWorksheet(draft: MethodDraft): void {
     ),
     worksheetFormula(
       "var_combinada",
-      "var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2 + u_deriva_padrao ^ 2 + u_resolucao_referencia ^ 2",
+      "var_repetibilidade + (resolucao ^ 2) / 12 + (incerteza_referencia / k_referencia) ^ 2 + (deriva_padrao ^ 2) / 3 + u_resolucao_referencia ^ 2",
       "auxiliary",
     ),
     worksheetFormula(
@@ -650,7 +650,7 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
             incerteza_referencia: 1,
             k_referencia: 2,
             resolucao: 1,
-            u_deriva_padrao: 0,
+            deriva_padrao: 0,
             u_resolucao_referencia: 0,
             leitura_1: 1501,
             leitura_2: 1501,
@@ -801,7 +801,7 @@ describe("the reviewer's adversarial cases: what the certificate states is true"
             k_referencia: 2,
             resolucao: 0.0001,
             u_empuxo: 0,
-            u_deriva: 0,
+            deriva: 0,
           },
         ],
         repetibilidade: [

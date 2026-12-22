@@ -19,8 +19,8 @@ export const nl: TemplateTranslation = {
     "Resolutie / afleeseenheid (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Onzekerheid door luchtopwaartse kracht (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Onzekerheid door drift van de referentiegewichten (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Driftgrens van de referentiegewichten (D)",
   "model.erro_indicacao.label": "Aanwijsfout (E)",
   "curveFit.aproximacao_erro.label":
     "Aanwijsfout benaderd door een rechte door de oorsprong (E_appr)",
@@ -79,7 +79,7 @@ export const nl: TemplateTranslation = {
     "E = I − m_ref, waarbij I de aanwijzing van de FOUTPROEF is (netto-aflezing belast − onbelast) en m_ref de conventionele massa van de referentiegewichten. De standaarddeviatie van de herhaalbaarheid s komt uit een AFZONDERLIJKE proef met ≥5 belastingen — hier gescheiden gehouden.",
   "governance.conformance.1.ref": "cg-18 (onzekerheid van de aanwijzing)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): afronding van de aflezingen bij nul EN bij belasting (elk rechthoekig d/(2√3)), herhaalbaarheid (type A, s) en excentriciteit. In een punt met nominale belasting nul is de aanwijzing de nul zelf: alleen de afronding bij nul en de herhaalbaarheid dragen bij, zoals in het voorbeeld van de gids, en de afronding bij belasting telt niet mee.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): afronding van de aflezingen bij nul EN bij belasting (elk rechthoekig d/(2√3)), herhaalbaarheid (type A, s) en excentriciteit. In een punt zonder gewicht (referentiemassa nul) is de aanwijzing de nul zelf: alleen de afronding bij nul en de herhaalbaarheid dragen bij, zoals in het voorbeeld van de gids, en de afronding bij belasting telt niet mee.",
   "governance.conformance.2.ref": "cg-18 (onzekerheid van de referentiemassa)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: gecertificeerde waarde U/k, luchtopwaartse kracht en drift.",
@@ -95,7 +95,7 @@ export const nl: TemplateTranslation = {
   "governance.conformance.5.note":
     "Verklaarde keuze wanneer één rechthoekige, driehoekige of U-vormige bijdrage domineert (de overige samen ten hoogste 0,3 maal die bijdrage): de factor van die verdeling. De uitkomst is dan in wezen verdeeld zoals die bijdrage en de methode van de effectieve vrijheidsgraden is niet van toepassing; k is de factor van de verdeling voor de verklaarde waarschijnlijkheid (1,65 voor de rechthoekige bij 95 %), en het certificaat vermeldt uit welke verdeling hij komt. De motor herkent de dominante bijdrage; het beoordelingsscherm toont haar.",
   "governance.verificar.0.item":
-    "De luchtopwaartse kracht u(δm_B) wordt ingevoerd als standaardonzekerheid (u_empuxo); bereken deze met de vergelijkingen voor de luchtopwaartse kracht uit de cg-18, uit de luchtdichtheid of uit de maximaal toelaatbare fout van de gewichtsklasse. Bij E2/E1-gewichten OVERHEERST de luchtopwaartse kracht meestal het budget — gebruik geen 0. De drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], volgens de cg-18) wordt automatisch ingevuld vanuit het geselecteerde referentienormaal wanneer het certificaat een drift vermeldt (bewerkbaar); controleer deze aan de hand van het certificaat.",
+    "De luchtopwaartse kracht u(δm_B) wordt ingevoerd als standaardonzekerheid (u_empuxo); bereken deze met de vergelijkingen voor de luchtopwaartse kracht uit de cg-18, uit de luchtdichtheid of uit de maximaal toelaatbare fout van de gewichtsklasse. Bij E2/E1-gewichten OVERHEERST de luchtopwaartse kracht meestal het budget — gebruik geen 0. De driftgrens D van de gewichten (deriva: D = k_D·U met k_D tussen 1 en 3, of zonder historie de maximaal toelaatbare fout van de klasse, volgens de cg-18) wordt rechthoekig ingevoerd, u(δm_D) = D/√3; ze wordt automatisch ingevuld vanuit het geselecteerde referentienormaal wanneer het normaal een driftgrens vermeldt (bewerkbaar); controleer ze aan de hand van het certificaat.",
   "governance.verificar.1.item":
     "Convectie is situatieafhankelijk — relevant voor klasse F1 of beter en afhankelijk van de acclimatisatie; tel u(δm_conv)=Δm_conv/√3 op wanneer dit van toepassing is.",
   "governance.verificar.2.item":

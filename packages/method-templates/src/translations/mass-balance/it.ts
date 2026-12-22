@@ -14,7 +14,7 @@ export const it: TemplateTranslation = {
     "Somma delle incertezze tipo dei pesi (U/k di ciascun peso)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effetto della spinta aerostatica",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Deriva dei pesi",
+  "field.pontos_indicacao.column.deriva_pesos.label": "Limite di deriva dei pesi (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Lettura 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Lettura 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Lettura 3",

@@ -14380,25 +14380,8 @@ msgstr "Następnie zamknij ten wpis, aby zwolnić pozycje."
 #: apps/web/src/features/methods/builder/inputs-section.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 #: apps/web/src/features/methods/runtime/mass-composition-utils.ts
-#: apps/web/src/features/standards/components/standard-form-sections.tsx
-#: apps/web/src/features/standards/components/standard-record-header.tsx
-#: apps/web/src/features/standards/composition-profiles-page.tsx
-#: apps/web/src/features/standards/detail-page.tsx
-#: apps/web/src/features/standards/record-model.ts
 msgid "Deriva"
 msgstr "Dryf"
-
-#: apps/web/src/features/standards/composition-profiles-page.tsx
-msgid "Deriva (g)"
-msgstr "Dryf (g)"
-
-#: apps/web/src/features/standards/components/standard-record-header.tsx
-msgid "Deriva {drift}"
-msgstr "Dryf {drift}"
-
-#: apps/web/src/features/standards/components/standard-form-sections.tsx
-msgid "Deriva geral"
-msgstr "Dryf ogólny"
 
 #: apps/web/src/features/methods/runtime/mass-composition-cell.tsx
 msgid "Deriva:"
@@ -23775,6 +23758,26 @@ msgstr "Ograniczenie przechowywania"
 msgid "Limite a partir da instalação"
 msgstr "Limit od instalacji"
 
+#: apps/web/src/features/standards/components/standard-form-sections.tsx
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+#: apps/web/src/features/standards/composition-profiles-page.tsx
+#: apps/web/src/features/standards/detail-page.tsx
+#: apps/web/src/features/standards/record-model.ts
+msgid "Limite de deriva"
+msgstr "Granica dryfu"
+
+#: apps/web/src/features/standards/components/standard-form-sections.tsx
+msgid "Limite de deriva (D)"
+msgstr "Granica dryfu (D)"
+
+#: apps/web/src/features/standards/composition-profiles-page.tsx
+msgid "Limite de deriva (g)"
+msgstr "Granica dryfu (g)"
+
+#: apps/web/src/features/standards/components/standard-record-header.tsx
+msgid "Limite de deriva {drift}"
+msgstr "Granica dryfu {drift}"
+
 #: apps/web/src/features/settings/email-domain-page.tsx
 msgid "Limite de envio atingido"
 msgstr "Osiągnięto limit wysyłki"
@@ -30098,6 +30101,10 @@ msgstr "Logowanie przez SSO wygasło"
 #: apps/web/src/features/settings/integrations/clearance-fields.tsx
 msgid "O LugarExpedicion do CFDI."
 msgstr "LugarExpedicion w CFDI."
+
+#: apps/web/src/features/standards/components/standard-form-sections.tsx
+msgid "O maior desvio do valor esperado até a próxima calibração, como limite: o cálculo usa D/√3 (distribuição retangular). Sem histórico, use o erro máximo admissível da classe."
+msgstr "Największe odchylenie od wartości oczekiwane do następnego wzorcowania, jako granica: obliczenie używa D/√3 (rozkład prostokątny). Bez historii użyj błędu granicznego dopuszczalnego klasy."
 
 #: apps/web/src/features/settings/integrations/failure-text.ts
 msgid "O mapeamento de campos está incompleto ou inválido."

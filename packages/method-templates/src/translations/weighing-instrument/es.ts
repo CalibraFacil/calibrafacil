@@ -18,8 +18,8 @@ export const es: TemplateTranslation = {
     "Resolución / división de escala (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Incertidumbre por empuje del aire (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Incertidumbre por deriva de las pesas patrón (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Límite de deriva de las pesas patrón (D)",
   "model.erro_indicacao.label": "Error de indicación (E)",
   "curveFit.aproximacao_erro.label":
     "Error de indicación aproximado por una recta por el origen (E_appr)",
@@ -78,7 +78,7 @@ export const es: TemplateTranslation = {
     "E = I − m_ref, donde I es la indicación de la PRUEBA DE ERROR (lectura neta con carga − sin carga) y m_ref es la masa convencional de las pesas patrón. La desviación estándar de repetibilidad s proviene de una prueba SEPARADA con ≥5 cargas; aquí se mantienen distintas.",
   "governance.conformance.1.ref": "cg-18 (incertidumbre de la indicación)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): redondeo en las lecturas en cero Y con carga (cada una rectangular d/(2√3)), repetibilidad (tipo A, s) y excentricidad. En un punto de carga nominal cero la indicación es el propio cero: solo contribuyen el redondeo en cero y la repetibilidad, como en el ejemplo de la guía, y el redondeo con carga no entra.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): redondeo en las lecturas en cero Y con carga (cada una rectangular d/(2√3)), repetibilidad (tipo A, s) y excentricidad. En un punto sin pesa (masa de referencia cero) la indicación es el propio cero: solo contribuyen el redondeo en cero y la repetibilidad, como en el ejemplo de la guía, y el redondeo con carga no entra.",
   "governance.conformance.2.ref":
     "cg-18 (incertidumbre de la masa de referencia)",
   "governance.conformance.2.note":
@@ -95,7 +95,7 @@ export const es: TemplateTranslation = {
   "governance.conformance.5.note":
     "Elección declarada cuando domina una contribución rectangular, triangular o en U (las demás suman como máximo 0,3 de ella): el factor de esa distribución. La salida tiene entonces esencialmente la distribución de esa contribución y el método de los grados de libertad efectivos no es aplicable; k es el factor de la distribución para la probabilidad declarada (1,65 para la rectangular al 95 %), y el certificado indica de qué distribución procede. El motor identifica la contribución dominante; la pantalla de revisión la muestra.",
   "governance.verificar.0.item":
-    "El empuje u(δm_B) entra como incertidumbre estándar (u_empuxo); calcúlelo con las ecuaciones de empuje de la cg-18, con la densidad del aire o con el emp de la clase de la pesa. Para pesas E2/E1 el empuje normalmente DOMINA el presupuesto: no use 0. La deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], según la cg-18) se completa automáticamente a partir del patrón de referencia seleccionado cuando el certificado declara deriva (editable); contrástela con el certificado.",
+    "El empuje u(δm_B) entra como incertidumbre estándar (u_empuxo); calcúlelo con las ecuaciones de empuje de la cg-18, con la densidad del aire o con el emp de la clase de la pesa. Para pesas E2/E1 el empuje normalmente DOMINA el presupuesto: no use 0. El límite de deriva D de las pesas (deriva: D = k_D·U, con k_D entre 1 y 3, o el error máximo permitido de la clase sin historial, según la cg-18) entra como rectangular, u(δm_D) = D/√3; se completa automáticamente a partir del patrón de referencia seleccionado cuando el patrón declara un límite de deriva (editable); contrástelo con el certificado.",
   "governance.verificar.1.item":
     "La convección depende de la situación: es relevante para la clase F1 o mejor y depende de la aclimatación; sume u(δm_conv)=Δm_conv/√3 cuando corresponda.",
   "governance.verificar.2.item":

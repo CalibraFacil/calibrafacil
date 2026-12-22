@@ -33,7 +33,7 @@ const weighingColumns = [
         value: "m_ref",
         expandedUncertainty: "incerteza_padrao",
         coverageFactor: "k_referencia",
-        drift: "u_deriva",
+        drift: "deriva",
       },
     },
   },
@@ -72,8 +72,8 @@ const weighingColumns = [
     quantityKind: "uncertainty",
   },
   {
-    key: "u_deriva",
-    label: "Incerteza de deriva dos padrões (u(δm_D))",
+    key: "deriva",
+    label: "Limite de deriva dos padrões (D)",
     type: "number",
     unit: "g",
     quantityKind: "uncertainty",
@@ -285,7 +285,7 @@ const measurementModels = [
         source: atZero(),
         uncertainty: {
           kind: "rectangular",
-          halfWidth: "if_zero(carga_nominal, 0, resolucao / 2)",
+          halfWidth: "if_zero(m_ref, 0, resolucao / 2)",
         },
       },
       {
@@ -323,7 +323,7 @@ const measurementModels = [
         label: "Deriva dos padrões",
         unit: "g",
         source: atZero(),
-        uncertainty: { kind: "standard", standardUncertainty: "u_deriva" },
+        uncertainty: { kind: "rectangular", halfWidth: "deriva" },
       },
     ],
   },
@@ -399,10 +399,10 @@ const certificateContent = {
 };
 
 const H1_POINTS = [
-  [50, 50.0, 50.0004, 0.00003, 0.000103, 0.000022],
-  [100, 99.9999, 100.0006, 0.00005, 0.000201, 0.000036],
-  [150, 149.9999, 150.0009, 0.00008, 0.000304, 0.000058],
-  [220, 220.0001, 220.0014, 0.000124, 0.000446, 0.000089],
+  [50, 50.0, 50.0004, 0.00003, 0.000103, 0.0000375],
+  [100, 99.9999, 100.0006, 0.00005, 0.000201, 0.0000625],
+  [150, 149.9999, 150.0009, 0.00008, 0.000304, 0.0001],
+  [220, 220.0001, 220.0014, 0.000124, 0.000446, 0.000155],
 ] as const;
 
 const h1Approximation: MethodPreviewScenario = {
@@ -419,7 +419,7 @@ const h1Approximation: MethodPreviewScenario = {
         k_referencia: 2,
         resolucao: 0.0001,
         u_empuxo: empuxo,
-        u_deriva: deriva,
+        deriva,
       }),
     ),
     repetibilidade: [
@@ -457,7 +457,7 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
           k_referencia: 2,
           resolucao: 0.0001,
           u_empuxo: 0.000889,
-          u_deriva: 0.000036,
+          deriva: 0.0000625,
         },
       ],
       repetibilidade: [
@@ -483,10 +483,10 @@ const previewScenarios: readonly MethodPreviewScenario[] = [
       measurementModels: {
         erro_indicacao: {
           estimate: [0.0007],
-          standardUncertainty: ["0.0009001344566230758"],
-          effectiveDegreesOfFreedom: [15538.27605641553],
+          standardUncertainty: ["0.0009001378357415343"],
+          effectiveDegreesOfFreedom: [15538.50938142918],
           coverageFactor: ["2.000163352964666"],
-          expandedUncertainty: ["0.001800415952878239"],
+          expandedUncertainty: ["0.001800422711667145"],
         },
       },
     },
@@ -524,7 +524,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "cg-18 (incerteza da indicação)",
-      note: "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras de zero E de carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade. Num ponto de carga nominal nula a indicação é o próprio zero: só o arredondamento no zero e a repetibilidade contribuem, como no exemplo do guia, e o arredondamento na carga não entra.",
+      note: "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras de zero E de carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade. Num ponto sem peso (massa de referência nula) a indicação é o próprio zero: só o arredondamento no zero e a repetibilidade contribuem, como no exemplo do guia, e o arredondamento na carga não entra.",
     },
     {
       ref: "cg-18 (incerteza da massa de referência)",
@@ -545,9 +545,9 @@ const governance: MetrologyGovernance = {
   ],
   verificarItems: [
     {
-      item: "Empuxo u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-o pelas equações de empuxo da cg-18, pela densidade do ar ou pelo emp da classe do peso. Para pesos E2/E1 o empuxo normalmente DOMINA o orçamento — não use 0. A deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], conforme a cg-18) é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara deriva (editável); confira contra o certificado.",
+      item: "Empuxo u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-o pelas equações de empuxo da cg-18, pela densidade do ar ou pelo emp da classe do peso. Para pesos E2/E1 o empuxo normalmente DOMINA o orçamento — não use 0. O limite de deriva D dos pesos (deriva: D = k_D·U, com k_D entre 1 e 3, ou o erro máximo admissível da classe sem histórico, conforme a cg-18) entra como retangular, u(δm_D) = D/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); confira contra o certificado.",
       severity: "action",
-      fieldKeys: ["u_empuxo", "u_deriva"],
+      fieldKeys: ["u_empuxo", "deriva"],
     },
     {
       item: "Convecção é situacional — relevante para classe F1 ou melhor e dependente de aclimatização; some u(δm_conv)=Δm_conv/√3 quando se aplicar.",
@@ -597,7 +597,7 @@ const governance: MetrologyGovernance = {
       "EURAMET cg-18 v4.0, Apêndice H1/A, opção 1, carga de 99,9999 g; os dígitos que o guia imprime (erro, contribuições, u(E), ν(eff), k e U(E)) e os demais números declarados são conferidos com a referência independente packages/method-templates/reference/independent-reference.py",
     expected: {
       "erro_indicacao.estimate": "0.0007",
-      "erro_indicacao.expandedUncertainty": "0.001800415952878239",
+      "erro_indicacao.expandedUncertainty": "0.001800422711667145",
     },
   },
   reviewStatus: "draft_pending_revalidation",
@@ -605,7 +605,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 9,
+  templateVersion: 10,
   discipline: "mass",
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
   assetTypeSlug: BALANCE_ASSET_TYPE_SLUG,

@@ -700,7 +700,7 @@ function CertifiedValuesTable({
             ) : null}
             {show.drift ? (
               <TableHead numeric className="align-bottom">
-                <UnitHeading label={t`Deriva`} unit={unit} />
+                <UnitHeading label={t`Limite de deriva`} unit={unit} />
               </TableHead>
             ) : null}
             {show.buoyancy ? (

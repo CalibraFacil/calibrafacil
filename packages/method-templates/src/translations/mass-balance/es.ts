@@ -13,7 +13,7 @@ export const es: TemplateTranslation = {
   "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
     "Suma de las incertidumbres estándar de las pesas (U/k de cada pesa)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Efecto del empuje",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Deriva de las pesas",
+  "field.pontos_indicacao.column.deriva_pesos.label": "Límite de deriva de las pesas (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Lectura 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Lectura 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Lectura 3",

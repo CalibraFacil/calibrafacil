@@ -185,7 +185,7 @@ def frequency(row, p):
             (var_mean, nu_mean, "normal"),
             (u_ref ** 2, None, "normal"),
             (half_width ** 2 / 3, None, "rectangular"),
-            (F(row["u_deriva_padrao"]) ** 2, None, "normal"),
+            (F(row["deriva_padrao"]) ** 2 / 3, None, "rectangular"),
             (F(row["u_resolucao_referencia"]) ** 2, None, "normal"),
         ],
     )
@@ -228,7 +228,7 @@ def weighing(inputs, p):
         "dI_rep": variance_single,
         "dI_ecc": half_width_ecc ** 2 / 3,
         "dm_B": F(row["u_empuxo"]) ** 2,
-        "dm_D": F(row["u_deriva"]) ** 2,
+        "dm_D": F(row["deriva"]) ** 2 / 3,
     }
     figures = linear_model(
         "erro_indicacao",
@@ -241,7 +241,7 @@ def weighing(inputs, p):
             (budget["dI_rep"], 4, "normal"),
             (budget["dI_ecc"], None, "rectangular"),
             (budget["dm_B"], None, "normal"),
-            (budget["dm_D"], None, "normal"),
+            (budget["dm_D"], None, "rectangular"),
         ],
     )
     for symbol, variance in budget.items():
@@ -433,8 +433,8 @@ SCENARIOS = {
         "table": "pontos_rotacao",
         "compute": lambda row: frequency(row, "0.9545"),
         "scenarios": {
-            "ponto_1500rpm": {"valor_referencia": "1500", "incerteza_referencia": "1", "k_referencia": "2", "resolucao": "1", "u_deriva_padrao": "0", "u_resolucao_referencia": "0", "leitura_1": "1502", "leitura_2": "1501", "leitura_3": "1503"},
-            "ponto_1500rpm_repeti_domina": {"valor_referencia": "1500", "incerteza_referencia": "0.02", "k_referencia": "2", "resolucao": "0.02", "u_deriva_padrao": "0", "u_resolucao_referencia": "0", "leitura_1": "1502", "leitura_2": "1501", "leitura_3": "1503"},
+            "ponto_1500rpm": {"valor_referencia": "1500", "incerteza_referencia": "1", "k_referencia": "2", "resolucao": "1", "deriva_padrao": "0", "u_resolucao_referencia": "0", "leitura_1": "1502", "leitura_2": "1501", "leitura_3": "1503"},
+            "ponto_1500rpm_repeti_domina": {"valor_referencia": "1500", "incerteza_referencia": "0.02", "k_referencia": "2", "resolucao": "0.02", "deriva_padrao": "0", "u_resolucao_referencia": "0", "leitura_1": "1502", "leitura_2": "1501", "leitura_3": "1503"},
         },
     },
     "electrical-indication": {
@@ -471,7 +471,7 @@ SCENARIOS = {
         "compute": lambda inputs: weighing(inputs, "0.9545"),
         "scenarios": {
             "ponto_100g_h1": {
-                "pontos_pesagem": [{"carga_nominal": "100", "m_ref": "99.9999", "indicacao": "100.0006", "incerteza_padrao": "0.00005", "k_referencia": "2", "resolucao": "0.0001", "u_empuxo": "0.000889", "u_deriva": "0.000036"}],
+                "pontos_pesagem": [{"carga_nominal": "100", "m_ref": "99.9999", "indicacao": "100.0006", "incerteza_padrao": "0.00005", "k_referencia": "2", "resolucao": "0.0001", "u_empuxo": "0.000889", "deriva": "0.0000625"}],
                 "repetibilidade": [{"carga": "100 g", "leitura_1": "100.0006", "leitura_2": "100.0003", "leitura_3": "100.0005", "leitura_4": "100.0004", "leitura_5": "100.0005"}],
                 "excentricidade": [
                     {"posicao": "2", "indicacao": "100.0004"},

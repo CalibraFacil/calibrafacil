@@ -12,8 +12,8 @@ export const es: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Factor k del certificado del patrón",
   "field.pontos_rotacao.column.resolucao.label": "Resolución del instrumento",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Incertidumbre por deriva/envejecimiento del patrón",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Límite de deriva/envejecimiento del patrón (± variación máxima)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Incertidumbre por resolución de lectura del patrón",
   "field.pontos_rotacao.column.leitura_1.label": "Lectura 1",
@@ -95,7 +95,7 @@ export const es: TemplateTranslation = {
     "El valor convencional, la incertidumbre expandida U y el factor k del patrón de referencia se completan automáticamente a partir del patrón de referencia seleccionado (editable); contrástelos con el certificado del patrón antes de emitir.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (deriva del patrón)",
   "governance.verificar.1.item":
-    "La incertidumbre estándar de la deriva/envejecimiento del patrón de referencia (u_deriva_padrao), rectangular ± la variación máxima dividida entre √3, se completa automáticamente a partir del patrón de referencia seleccionado cuando el certificado declara deriva (editable); 0 a falta de historial. Contrástela con el certificado.",
+    "El límite de deriva/envejecimiento del patrón de referencia (deriva_padrao), la mayor variación ± esperada entre calibraciones, entra como rectangular, u = límite/√3; se completa automáticamente a partir del patrón de referencia seleccionado cuando el patrón declara un límite de deriva (editable); 0 sin historial: contrástelo con el certificado.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (resolución de lectura del patrón)",
   "governance.verificar.2.item":

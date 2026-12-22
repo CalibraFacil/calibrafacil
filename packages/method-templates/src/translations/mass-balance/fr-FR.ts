@@ -14,7 +14,7 @@ export const frFR: TemplateTranslation = {
     "Somme des incertitudes-types des masses (U/k de chaque masse)",
   "field.pontos_indicacao.column.efeito_empuxo.label":
     "Effet de la poussée de l’air",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Dérive des poids",
+  "field.pontos_indicacao.column.deriva_pesos.label": "Limite de dérive des poids (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Lecture 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Lecture 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Lecture 3",

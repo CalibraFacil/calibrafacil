@@ -17,8 +17,8 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_pesagem.column.resolucao.label": "Resolução / divisão real (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Incerteza da impulsão do ar (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Incerteza da deriva dos padrões (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Limite de deriva dos padrões (D)",
   "model.erro_indicacao.label": "Erro de indicação (E)",
   "curveFit.aproximacao_erro.label":
     "Erro de indicação aproximado por uma reta pela origem (E_appr)",
@@ -75,7 +75,7 @@ export const ptPT: TemplateTranslation = {
     "E = I − m_ref, em que I é a indicação do ENSAIO DE ERRO (leitura líquida carga−sem carga) e m_ref é a massa convencional dos padrões. O desvio-padrão de repetibilidade s provém de um ensaio SEPARADO com ≥5 carregamentos — aqui mantidos distintos.",
   "governance.conformance.1.ref": "cg-18 (incerteza da indicação)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras no zero E na carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade. Num ponto de carga nominal nula a indicação é o próprio zero: só o arredondamento no zero e a repetibilidade contribuem, como no exemplo do guia, e o arredondamento na carga não entra.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arredondamento nas leituras no zero E na carga (cada uma retangular d/(2√3)), repetibilidade (Tipo A, s) e excentricidade. Num ponto sem peso (massa de referência nula) a indicação é o próprio zero: só o arredondamento no zero e a repetibilidade contribuem, como no exemplo do guia, e o arredondamento na carga não entra.",
   "governance.conformance.2.ref": "cg-18 (incerteza da massa de referência)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: valor certificado U/k, impulsão do ar e deriva.",
@@ -91,7 +91,7 @@ export const ptPT: TemplateTranslation = {
   "governance.conformance.5.note":
     "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as restantes somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado indica de que distribuição ele provém. O motor identifica a contribuição dominante; o ecrã de revisão mostra-a.",
   "governance.verificar.0.item":
-    "A impulsão u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-a pelas equações de impulsão da cg-18, pela massa volúmica do ar ou pelo erro máximo admissível da classe do peso. Para pesos E2/E1 a impulsão normalmente DOMINA o balanço — não use 0. A deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], segundo a cg-18) é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara a deriva (editável); verifique-a face ao certificado.",
+    "A impulsão u(δm_B) entra como incerteza-padrão (u_empuxo); calcule-a pelas equações de impulsão da cg-18, pela massa volúmica do ar ou pelo erro máximo admissível da classe do peso. Para pesos E2/E1 a impulsão normalmente DOMINA o balanço — não use 0. O limite de deriva D dos pesos (deriva: D = k_D·U, com k_D entre 1 e 3, ou o erro máximo admissível da classe sem histórico, segundo a cg-18) entra como retangular, u(δm_D) = D/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); verifique-o face ao certificado.",
   "governance.verificar.1.item":
     "A convecção é situacional — relevante para a classe F1 ou melhor e dependente da aclimatização; adicione u(δm_conv)=Δm_conv/√3 quando aplicável.",
   "governance.verificar.2.item":

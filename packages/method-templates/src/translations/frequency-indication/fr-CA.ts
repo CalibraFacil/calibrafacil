@@ -12,8 +12,8 @@ export const frCA: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Facteur k du certificat de l’étalon",
   "field.pontos_rotacao.column.resolucao.label": "Résolution de l’instrument",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Incertitude due à la dérive/au vieillissement de l’étalon",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Limite de dérive/vieillissement de l’étalon (± variation maximale)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Incertitude due à la résolution de lecture de l’étalon",
   "field.pontos_rotacao.column.leitura_1.label": "Lecture 1",
@@ -94,7 +94,7 @@ export const frCA: TemplateTranslation = {
     "La valeur conventionnelle, l’incertitude élargie U et le facteur k de l’étalon de référence sont remplis automatiquement à partir de l’étalon de référence sélectionné (modifiables); vérifiez-les par rapport au certificat de l’étalon avant l’émission.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (dérive de l’étalon)",
   "governance.verificar.1.item":
-    "L’incertitude-type de la dérive/du vieillissement de l’étalon de référence (u_deriva_padrao), de loi rectangulaire, ± la variation maximale divisée par √3, est remplie automatiquement à partir de l’étalon de référence sélectionné lorsque le certificat déclare une dérive (modifiable); 0 en l’absence d’historique — vérifiez-la par rapport au certificat.",
+    "La limite de dérive/vieillissement de l’étalon de référence (deriva_padrao), la plus grande variation ± attendue entre étalonnages, entre comme loi rectangulaire, u = limite/√3; elle est remplie automatiquement à partir de l’étalon de référence sélectionné lorsque l’étalon déclare une limite de dérive (modifiable); 0 en l’absence d’historique — vérifiez-la par rapport au certificat.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (résolution de lecture de l’étalon)",
   "governance.verificar.2.item":

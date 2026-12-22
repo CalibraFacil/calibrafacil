@@ -318,6 +318,32 @@ describe("what a laboratory can do about a tachometer whose repeatability comes 
     }
     return assessMonteCarloRun(outcome.result.monteCarlo).outcome;
   };
+  const againstGumWith = (degreesOfFreedom: string) => {
+    const [outcome] = engine.batch([
+      {
+        ...slot.request,
+        input: {
+          ...slot.request.input,
+          quantities: {
+            ...slot.request.input.quantities,
+            n_i: {
+              estimate: mean,
+              uncertainty: {
+                kind: "typeA",
+                standardDeviation: s,
+                averagedReadings: 3,
+              },
+              degreesOfFreedom,
+            },
+          },
+        },
+      },
+    ]);
+    if (!outcome?.ok || outcome.result.monteCarlo === undefined) {
+      throw new Error(JSON.stringify(outcome));
+    }
+    return outcome.result.monteCarlo.againstGum;
+  };
 
   it("ten readings, or a pooled repeatability of 9, 20 or 50 degrees of freedom, still leave the GUM interval short beyond δ: no realistic remedy reaches a validated interval, so approval cannot refuse on this ground", () => {
     expect(outcomeWith({ averagedReadings: 10 }, "9")).toBe("optimistic");
@@ -326,8 +352,13 @@ describe("what a laboratory can do about a tachometer whose repeatability comes 
     expect(outcomeWith({}, "50")).toBe("optimistic");
   }, 120_000);
 
-  it("thirty readings, or a pooled repeatability of 100 degrees of freedom, validate it", () => {
+  it("thirty readings validate it; a pooled repeatability of 100 degrees of freedom brings both endpoints within δ, where the run's own standard error leaves the upper one undecided", () => {
     expect(outcomeWith({ averagedReadings: 30 }, "29")).toBe("validated");
-    expect(outcomeWith({}, "100")).toBe("validated");
+    expect(outcomeWith({}, "100")).toBe("inconclusive");
+    const against = againstGumWith("100");
+    expect(against?.stateLow).toBe("within");
+    expect(against?.stateHigh).toBe("undecided");
+    expect(Number(against?.dLow)).toBeLessThan(Number(against?.delta));
+    expect(Number(against?.dHigh)).toBeLessThan(Number(against?.delta));
   }, 120_000);
 });

@@ -18,8 +18,8 @@ export const it: TemplateTranslation = {
   "field.pontos_pesagem.column.resolucao.label": "Risoluzione / divisione (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Incertezza della spinta aerostatica (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Incertezza della deriva dei campioni (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Limite di deriva dei pesi campione (D)",
   "model.erro_indicacao.label": "Errore di indicazione (E)",
   "curveFit.aproximacao_erro.label":
     "Errore di indicazione approssimato da una retta per l’origine (E_appr)",
@@ -77,7 +77,7 @@ export const it: TemplateTranslation = {
     "E = I − m_ref, dove I è l’indicazione della PROVA DI ERRORE (lettura netta carico−scarico) e m_ref è la massa convenzionale dei campioni. Lo scarto tipo di ripetibilità s deriva da una prova SEPARATA con ≥5 caricamenti: qui le due prove restano distinte.",
   "governance.conformance.1.ref": "cg-18 (incertezza dell’indicazione)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arrotondamento nelle letture a zero E sotto carico (ciascuna rettangolare d/(2√3)), ripetibilità (categoria A, s) ed eccentricità. In un punto di carico nominale nullo l’indicazione è lo zero stesso: contribuiscono solo l’arrotondamento a zero e la ripetibilità, come nell’esempio della guida, e l’arrotondamento sotto carico non entra.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): arrotondamento nelle letture a zero E sotto carico (ciascuna rettangolare d/(2√3)), ripetibilità (categoria A, s) ed eccentricità. In un punto senza pesi (massa di riferimento nulla) l’indicazione è lo zero stesso: contribuiscono solo l’arrotondamento a zero e la ripetibilità, come nell’esempio della guida, e l’arrotondamento sotto carico non entra.",
   "governance.conformance.2.ref":
     "cg-18 (incertezza della massa di riferimento)",
   "governance.conformance.2.note":
@@ -94,7 +94,7 @@ export const it: TemplateTranslation = {
   "governance.conformance.5.note":
     "Scelta dichiarata quando domina un contributo rettangolare, triangolare o a U (gli altri sommano al massimo 0,3 volte quello): il fattore di quella distribuzione. L’uscita ha allora essenzialmente la distribuzione di quel contributo e il metodo dei gradi di libertà effettivi non è applicabile; k è il fattore della distribuzione per la probabilità dichiarata (1,65 per quella rettangolare al 95 %), e il certificato indica da quale distribuzione proviene. Il motore individua il contributo dominante; la schermata di revisione lo mostra.",
   "governance.verificar.0.item":
-    "La spinta aerostatica u(δm_B) entra come incertezza tipo (u_empuxo); calcolala con le equazioni della spinta aerostatica della cg-18, dalla densità dell’aria o dall’emt della classe del peso. Per i pesi E2/E1 la spinta aerostatica di norma DOMINA il bilancio: non usare 0. La deriva u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], secondo la cg-18) è compilata automaticamente dal campione di riferimento selezionato quando il certificato dichiara la deriva (modificabile); confrontala con il certificato.",
+    "La spinta aerostatica u(δm_B) entra come incertezza tipo (u_empuxo); calcolala con le equazioni della spinta aerostatica della cg-18, dalla densità dell’aria o dall’emt della classe del peso. Per i pesi E2/E1 la spinta aerostatica di norma DOMINA il bilancio: non usare 0. Il limite di deriva D dei pesi (deriva: D = k_D·U, con k_D tra 1 e 3, o l’emt della classe in assenza di storico, secondo la cg-18) entra come rettangolare, u(δm_D) = D/√3; è compilato automaticamente dal campione di riferimento selezionato quando il campione dichiara un limite di deriva (modificabile); confrontalo con il certificato.",
   "governance.verificar.1.item":
     "La convezione dipende dalla situazione: è rilevante per la classe F1 o migliore e dipende dall’acclimatazione; aggiungi u(δm_conv)=Δm_conv/√3 quando si applica.",
   "governance.verificar.2.item":

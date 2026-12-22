@@ -13,7 +13,7 @@ export const en: TemplateTranslation = {
   "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
     "Sum of the standard uncertainties of the weights (U/k of each weight)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Air buoyancy effect",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Drift of the weights",
+  "field.pontos_indicacao.column.deriva_pesos.label": "Drift limit of the weights (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Reading 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Reading 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Reading 3",

@@ -12,8 +12,8 @@ export const it: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Fattore k del certificato del campione",
   "field.pontos_rotacao.column.resolucao.label": "Risoluzione dello strumento",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Incertezza di deriva/invecchiamento del campione",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Limite di deriva/invecchiamento del campione (± variazione massima)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Incertezza della risoluzione di lettura del campione",
   "field.pontos_rotacao.column.leitura_1.label": "Lettura 1",
@@ -95,7 +95,7 @@ export const it: TemplateTranslation = {
     "Il valore convenzionale, l’incertezza estesa U e il fattore k del campione di riferimento sono compilati automaticamente dal campione di riferimento selezionato (modificabili); confrontali con il certificato del campione prima dell’emissione.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (deriva del campione)",
   "governance.verificar.1.item":
-    "L’incertezza tipo della deriva/invecchiamento del campione di riferimento (u_deriva_padrao), rettangolare ± la variazione massima divisa per √3, è compilata automaticamente dal campione di riferimento selezionato quando il certificato dichiara la deriva (modificabile); 0 in mancanza di dati storici: confrontala con il certificato.",
+    "Il limite di deriva/invecchiamento del campione di riferimento (deriva_padrao), la massima variazione ± attesa tra due tarature, entra come rettangolare, u = limite/√3; è compilato automaticamente dal campione di riferimento selezionato quando il campione dichiara un limite di deriva (modificabile); 0 in mancanza di dati storici: confrontalo con il certificato.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (risoluzione di lettura del campione)",
   "governance.verificar.2.item":

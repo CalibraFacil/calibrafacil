@@ -89,9 +89,12 @@ A **Grandeza** define quais campos aparecem em **Dados metrológicos**: **Peso i
 **Força/Torque**, **Rotação**, **Genérico: valor único** e **Genérico: múltiplos canais**.
 
 - Um padrão de **valor único** tem **Valor de referência**, **Incerteza**, **Unidade**,
-  **Fator de abrangência (k)**, **Distribuição** (**Normal** ou **Retangular**) e **Deriva geral**.
+  **Fator de abrangência (k)**, **Distribuição** (**Normal** ou **Retangular**) e **Limite de deriva (D)**: o maior desvio do valor
+  esperado até a próxima calibração, como limite, nunca como incerteza-padrão. Um método o toma como
+  retangular, $u = D/\sqrt{3}$, como a EURAMET cg-18 faz com a deriva de um peso ($D = k_D U$, com
+  $k_D$ de 1 a 3, ou o erro máximo admissível da classe sem histórico).
 - Os de **massa** têm uma tabela de **Valores certificados de massa**, com o nominal, o valor, a
-  incerteza e, quando o certificado traz, erro máximo, deriva e empuxo. A OIML R 111-1 (5.2)
+  incerteza e, quando o certificado traz, erro máximo, limite de deriva e empuxo. A OIML R 111-1 (5.2)
   exige que a incerteza expandida da massa convencional de um peso, para $k = 2$, seja no
   máximo um terço do erro máximo admissível da sua classe. O formulário confere cada peso com a
   Tabela 1 da R 111: a classe vem do perfil ou é a cujo erro máximo é o informado, e a incerteza

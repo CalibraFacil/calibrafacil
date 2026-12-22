@@ -19,8 +19,8 @@ export const en: TemplateTranslation = {
     "Resolution / scale interval (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Air buoyancy uncertainty (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Drift uncertainty of the reference weights (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Drift limit of the reference weights (D)",
   "model.erro_indicacao.label": "Error of indication (E)",
   "curveFit.aproximacao_erro.label":
     "Error of indication approximated by a straight line through zero (E_appr)",
@@ -79,7 +79,7 @@ export const en: TemplateTranslation = {
     "E = I − m_ref, where I is the indication from the ERROR OF INDICATION TEST (net reading, load minus no load) and m_ref is the conventional mass of the reference weights. The repeatability standard deviation s comes from a SEPARATE test with ≥5 loadings — kept distinct here.",
   "governance.conformance.1.ref": "cg-18 (uncertainty of the indication)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): rounding error of the zero AND load readings (each rectangular, d/(2√3)), repeatability (Type A, s) and eccentricity. At a point of zero nominal load the indication is the zero itself: only the rounding at zero and the repeatability contribute, as in the guide's example, and the rounding under load does not enter.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): rounding error of the zero AND load readings (each rectangular, d/(2√3)), repeatability (Type A, s) and eccentricity. At a point with no weight (a reference mass of zero) the indication is the zero itself: only the rounding at zero and the repeatability contribute, as in the guide's example, and the rounding under load does not enter.",
   "governance.conformance.2.ref": "cg-18 (uncertainty of the reference mass)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: certified value U/k, air buoyancy and drift.",
@@ -95,7 +95,7 @@ export const en: TemplateTranslation = {
   "governance.conformance.5.note":
     "Declared choice when one rectangular, triangular or U-shaped contribution dominates (the others add up to at most 0.3 of it): that distribution's factor. The output is then distributed essentially as that contribution and the method of effective degrees of freedom does not apply; k is the distribution's factor for the declared probability (1.65 for a rectangular one at 95 %), and the certificate says which distribution it comes from. The engine identifies the dominant contribution; the review screen shows it.",
   "governance.verificar.0.item":
-    "Air buoyancy u(δm_B) enters as a standard uncertainty (u_empuxo); calculate it with the air buoyancy equations of cg-18, from the air density, or from the mpe of the weight class. For E2/E1 weights air buoyancy usually DOMINATES the budget — do not use 0. The drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], per cg-18) is filled in automatically from the selected reference standard when its certificate states a drift (editable); check it against the certificate.",
+    "Air buoyancy u(δm_B) enters as a standard uncertainty (u_empuxo); calculate it with the air buoyancy equations of cg-18, from the air density, or from the mpe of the weight class. For E2/E1 weights air buoyancy usually DOMINATES the budget — do not use 0. The drift limit D of the weights (deriva: D = k_D·U with k_D from 1 to 3, or the maximum permissible error of the class when there is no history, per cg-18) enters as rectangular, u(δm_D) = D/√3; it is filled in automatically from the selected reference standard when the standard states a drift limit (editable); check it against the certificate.",
   "governance.verificar.1.item":
     "Convection depends on the situation — relevant for class F1 or better and dependent on acclimatization; add u(δm_conv)=Δm_conv/√3 where it applies.",
   "governance.verificar.2.item":

@@ -13,7 +13,7 @@ export const pl: TemplateTranslation = {
   "field.pontos_indicacao.column.incerteza_padrao_pesos.label":
     "Suma niepewności standardowych odważników (U/k każdego odważnika)",
   "field.pontos_indicacao.column.efeito_empuxo.label": "Wpływ wyporu",
-  "field.pontos_indicacao.column.deriva_pesos.label": "Dryf odważników",
+  "field.pontos_indicacao.column.deriva_pesos.label": "Granica dryfu odważników (D)",
   "field.pontos_indicacao.column.antes_leitura_1.label": "Odczyt 1",
   "field.pontos_indicacao.column.antes_leitura_2.label": "Odczyt 2",
   "field.pontos_indicacao.column.antes_leitura_3.label": "Odczyt 3",

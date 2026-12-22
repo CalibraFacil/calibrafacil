@@ -17,8 +17,8 @@ export const de: TemplateTranslation = {
   "field.pontos_pesagem.column.resolucao.label": "Auflösung / Teilungswert (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Unsicherheit des Luftauftriebs (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Unsicherheit der Drift der Normalgewichte (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Driftgrenze der Normalgewichte (D)",
   "model.erro_indicacao.label": "Messabweichung der Anzeige (E)",
   "curveFit.aproximacao_erro.label":
     "Messabweichung der Anzeige, angenähert durch eine Gerade durch den Nullpunkt (E_appr)",
@@ -77,7 +77,7 @@ export const de: TemplateTranslation = {
     "E = I − m_ref, wobei I die Anzeige der MESSUNG DER ANZEIGEABWEICHUNG ist (Nettoablesung Last − Nulllast) und m_ref der konventionelle Wägewert der Normalgewichte. Die Standardabweichung der Wiederholpräzision s stammt aus einer GETRENNTEN Messung mit ≥5 Belastungen – beide werden hier getrennt geführt.",
   "governance.conformance.1.ref": "cg-18 (Unsicherheit der Anzeige)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): Rundung der Ablesungen bei Nulllast UND bei Belastung (jeweils rechteckverteilt d/(2√3)), Wiederholpräzision (Typ A, s) und außermittige Belastung. An einem Punkt mit der Nennlast null ist die Anzeige die Null selbst: nur die Rundung bei Nulllast und die Wiederholpräzision tragen bei, wie im Beispiel des Leitfadens, die Rundung bei Belastung entfällt.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc): Rundung der Ablesungen bei Nulllast UND bei Belastung (jeweils rechteckverteilt d/(2√3)), Wiederholpräzision (Typ A, s) und außermittige Belastung. An einem Punkt ohne Gewicht (Referenzmasse null) ist die Anzeige die Null selbst: nur die Rundung bei Nulllast und die Wiederholpräzision tragen bei, wie im Beispiel des Leitfadens, die Rundung bei Belastung entfällt.",
   "governance.conformance.2.ref": "cg-18 (Unsicherheit des Referenzgewichts)",
   "governance.conformance.2.note":
     "u²(m_ref) = u²(δm_c) + u²(δm_B) + u²(δm_D) [+ u²(δm_conv)]: kalibrierter Wert U/k, Luftauftrieb und Drift.",
@@ -93,7 +93,7 @@ export const de: TemplateTranslation = {
   "governance.conformance.5.note":
     "Erklärte Wahl, wenn ein rechteckiger, dreieckiger oder U-förmiger Beitrag dominiert (die übrigen ergeben zusammen höchstens das 0,3-Fache davon): der Faktor dieser Verteilung. Die Ausgangsgröße ist dann im Wesentlichen wie dieser Beitrag verteilt, und das Verfahren der effektiven Freiheitsgrade ist nicht anwendbar; k ist der Faktor der Verteilung für die erklärte Wahrscheinlichkeit (1,65 für die Rechteckverteilung bei 95 %), und das Zertifikat nennt die Verteilung, aus der er stammt. Der Rechenkern erkennt den dominierenden Beitrag; die Prüfansicht zeigt ihn.",
   "governance.verificar.0.item":
-    "Der Luftauftrieb u(δm_B) geht als Standardunsicherheit ein (u_empuxo); berechnen Sie ihn mit den Auftriebsgleichungen der cg-18, aus der Luftdichte oder aus der Fehlergrenze der Gewichtsklasse. Bei Gewichten der Klassen E2/E1 DOMINIERT der Luftauftrieb in der Regel das Budget – setzen Sie nicht 0 ein. Die Drift u(δm_D) (u_deriva: D = k_D·U, k_D∈[1,3], nach cg-18) wird automatisch aus dem gewählten Bezugsnormal übernommen, wenn dessen Kalibrierschein eine Drift angibt (bearbeitbar); gleichen Sie sie mit dem Kalibrierschein ab.",
+    "Der Luftauftrieb u(δm_B) geht als Standardunsicherheit ein (u_empuxo); berechnen Sie ihn mit den Auftriebsgleichungen der cg-18, aus der Luftdichte oder aus der Fehlergrenze der Gewichtsklasse. Bei Gewichten der Klassen E2/E1 DOMINIERT der Luftauftrieb in der Regel das Budget – setzen Sie nicht 0 ein. Die Driftgrenze D der Gewichte (deriva: D = k_D·U mit k_D zwischen 1 und 3, oder ohne Historie die Fehlergrenze der Klasse, nach cg-18) geht rechteckverteilt ein, u(δm_D) = D/√3; sie wird automatisch aus dem gewählten Bezugsnormal übernommen, wenn das Normal eine Driftgrenze angibt (bearbeitbar); gleichen Sie sie mit dem Kalibrierschein ab.",
   "governance.verificar.1.item":
     "Konvektion ist situationsabhängig – relevant ab Klasse F1 oder genauer und abhängig von der Akklimatisierung; addieren Sie u(δm_conv)=Δm_conv/√3, wenn zutreffend.",
   "governance.verificar.2.item":

@@ -94,7 +94,7 @@ function indicationModel(phase: "antes" | "apos") {
         uncertainty: {
           kind: "rectangular",
           halfWidth:
-            "if_zero(pontos_indicacao_carga_nominal, 0, pontos_indicacao_divisao / 2)",
+            "if_zero(pontos_indicacao_valor_padrao, 0, pontos_indicacao_divisao / 2)",
         },
       },
       {
@@ -226,7 +226,7 @@ const dataFields = [
         key: "deriva_pesos",
         type: "number",
         unit: "g",
-        label: "Deriva dos pesos",
+        label: "Limite de deriva dos pesos (D)",
         includeInCertificate: false,
       },
       {

@@ -12,8 +12,8 @@ export const de: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Erweiterungsfaktor k aus dem Kalibrierschein des Normals",
   "field.pontos_rotacao.column.resolucao.label": "Auflösung des Messgeräts",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Unsicherheit der Drift/Alterung des Normals",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Drift-/Alterungsgrenze des Bezugsnormals (± größte Änderung)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Unsicherheit der Ableseauflösung des Normals",
   "field.pontos_rotacao.column.leitura_1.label": "Ablesung 1",
@@ -95,7 +95,7 @@ export const de: TemplateTranslation = {
     "Der konventionelle Wert, die erweiterte Messunsicherheit U und der Erweiterungsfaktor k des Bezugsnormals werden automatisch aus dem gewählten Bezugsnormal übernommen (bearbeitbar); gleichen Sie sie vor dem Ausstellen mit dem Kalibrierschein des Normals ab.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (Drift des Normals)",
   "governance.verificar.1.item":
-    "Die Standardunsicherheit der Drift/Alterung des Bezugsnormals (u_deriva_padrao), rechteckverteilt ± die größte Änderung geteilt durch √3, wird automatisch aus dem gewählten Bezugsnormal übernommen, wenn dessen Kalibrierschein eine Drift angibt (bearbeitbar); 0, wenn keine Historie vorliegt – gleichen Sie sie mit dem Kalibrierschein ab.",
+    "Die Drift-/Alterungsgrenze des Bezugsnormals (deriva_padrao), die größte zwischen Kalibrierungen erwartete Änderung ±, geht rechteckverteilt ein, u = Grenze/√3; sie wird automatisch aus dem gewählten Bezugsnormal übernommen, wenn das Normal eine Driftgrenze angibt (bearbeitbar); 0, wenn keine Historie vorliegt – gleichen Sie sie mit dem Kalibrierschein ab.",
   "governance.verificar.2.ref": "EA-4/02 M:2022 (Ableseauflösung des Normals)",
   "governance.verificar.2.item":
     "Einzugebender WERT: Standardunsicherheit der ABLESEAUFLÖSUNG des Normals (u_resolucao_referencia), wenn die Referenz ABGELESEN wird (Stroboskop/Zähler) statt als kalibrierter konventioneller Wert vorzuliegen. Setzen Sie 0, wenn die Referenz ein kalibrierter Sollwert ist; andernfalls geben Sie die letzte Stelle Ihres Normals an.",

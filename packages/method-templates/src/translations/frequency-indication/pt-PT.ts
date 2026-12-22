@@ -12,8 +12,8 @@ export const ptPT: TemplateTranslation = {
   "field.pontos_rotacao.column.k_referencia.label":
     "Fator k do certificado do padrão",
   "field.pontos_rotacao.column.resolucao.label": "Resolução do instrumento",
-  "field.pontos_rotacao.column.u_deriva_padrao.label":
-    "Incerteza da deriva/envelhecimento do padrão",
+  "field.pontos_rotacao.column.deriva_padrao.label":
+    "Limite de deriva/envelhecimento do padrão (± variação máxima)",
   "field.pontos_rotacao.column.u_resolucao_referencia.label":
     "Incerteza da resolução de leitura do padrão",
   "field.pontos_rotacao.column.leitura_1.label": "Leitura 1",
@@ -94,7 +94,7 @@ export const ptPT: TemplateTranslation = {
     "O valor convencional, a incerteza expandida U e o fator k do padrão de referência são preenchidos automaticamente a partir do padrão de referência selecionado (editáveis); verifique-os face ao certificado do padrão antes de emitir.",
   "governance.verificar.1.ref": "EA-4/02 M:2022 (deriva do padrão)",
   "governance.verificar.1.item":
-    "A incerteza-padrão da deriva/envelhecimento do padrão de referência (u_deriva_padrao), retangular ± a variação máxima dividida por √3, é preenchida automaticamente a partir do padrão de referência selecionado quando o certificado declara a deriva (editável); 0 na falta de histórico — verifique-a face ao certificado.",
+    "O limite de deriva/envelhecimento do padrão de referência (deriva_padrao), a maior variação ± esperada entre calibrações, entra como retangular, u = limite/√3; é preenchido automaticamente a partir do padrão de referência selecionado quando o padrão declara um limite de deriva (editável); 0 na falta de histórico — verifique-o face ao certificado.",
   "governance.verificar.2.ref":
     "EA-4/02 M:2022 (resolução de leitura do padrão)",
   "governance.verificar.2.item":

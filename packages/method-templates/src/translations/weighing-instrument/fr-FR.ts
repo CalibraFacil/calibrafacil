@@ -18,8 +18,8 @@ export const frFR: TemplateTranslation = {
     "Résolution / échelon réel (d)",
   "field.pontos_pesagem.column.u_empuxo.label":
     "Incertitude due à la poussée de l’air (u(δm_B))",
-  "field.pontos_pesagem.column.u_deriva.label":
-    "Incertitude due à la dérive des étalons (u(δm_D))",
+  "field.pontos_pesagem.column.deriva.label":
+    "Limite de dérive des poids étalons (D)",
   "model.erro_indicacao.label": "Erreur d’indication (E)",
   "curveFit.aproximacao_erro.label":
     "Erreur d’indication approchée par une droite passant par l’origine (E_appr)",
@@ -77,7 +77,7 @@ export const frFR: TemplateTranslation = {
     "E = I − m_ref, où I est l’indication de l’ESSAI D’ERREUR D’INDICATION (lecture nette en charge − à vide) et m_ref la masse conventionnelle des étalons. L’écart-type de répétabilité s provient d’un essai DISTINCT de ≥5 chargements — les deux restent séparés ici.",
   "governance.conformance.1.ref": "cg-18 (incertitude de l’indication)",
   "governance.conformance.1.note":
-    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc) : arrondi des lectures au zéro ET en charge (chacune rectangulaire, d/(2√3)), répétabilité (type A, s) et excentration. À un point de charge nominale nulle, l’indication est le zéro lui-même : seuls l’arrondi au zéro et la répétabilité contribuent, comme dans l’exemple du guide, et l’arrondi en charge n’entre pas.",
+    "u²(I) = d₀²/12 + d_L²/12 + u²(δI_rep) + u²(δI_ecc) : arrondi des lectures au zéro ET en charge (chacune rectangulaire, d/(2√3)), répétabilité (type A, s) et excentration. À un point sans poids (masse de référence nulle), l’indication est le zéro lui-même : seuls l’arrondi au zéro et la répétabilité contribuent, comme dans l’exemple du guide, et l’arrondi en charge n’entre pas.",
   "governance.conformance.2.ref":
     "cg-18 (incertitude de la masse de référence)",
   "governance.conformance.2.note":
@@ -94,7 +94,7 @@ export const frFR: TemplateTranslation = {
   "governance.conformance.5.note":
     "Choix déclaré lorsqu’une contribution rectangulaire, triangulaire ou en U domine (les autres, ensemble, ne dépassent pas 0,3 fois celle-ci) : le facteur de cette loi. La sortie suit alors essentiellement la loi de cette contribution et la méthode des degrés de liberté effectifs ne s’applique pas. k est le facteur de la loi pour la probabilité déclarée (1,65 pour la loi rectangulaire à 95 %), et le certificat indique de quelle loi il provient. Le moteur identifie la contribution dominante, et l’écran de revue la montre.",
   "governance.verificar.0.item":
-    "La poussée de l’air u(δm_B) entre comme incertitude-type (u_empuxo) ; calculez-la par les équations de poussée de l’air de la cg-18, à partir de la masse volumique de l’air ou de l’EMT de la classe du poids. Pour des poids E2/E1, la poussée de l’air DOMINE généralement le bilan — n’utilisez pas 0. La dérive u(δm_D) (u_deriva : D = k_D·U, k_D∈[1,3], selon la cg-18) est renseignée automatiquement à partir de l’étalon de référence sélectionné lorsque le certificat indique une dérive (modifiable) ; vérifiez-la par rapport au certificat.",
+    "La poussée de l’air u(δm_B) entre comme incertitude-type (u_empuxo) ; calculez-la par les équations de poussée de l’air de la cg-18, à partir de la masse volumique de l’air ou de l’EMT de la classe du poids. Pour des poids E2/E1, la poussée de l’air DOMINE généralement le bilan — n’utilisez pas 0. La limite de dérive D des poids (deriva : D = k_D·U, k_D entre 1 et 3, ou l’EMT de la classe sans historique, selon la cg-18) entre comme loi rectangulaire, u(δm_D) = D/√3 ; elle est renseignée automatiquement à partir de l’étalon de référence sélectionné lorsque l’étalon indique une limite de dérive (modifiable) ; vérifiez-la par rapport au certificat.",
   "governance.verificar.1.item":
     "La convection dépend des conditions — à prendre en compte pour la classe F1 ou meilleure et selon l’acclimatation ; ajoutez u(δm_conv)=Δm_conv/√3 le cas échéant.",
   "governance.verificar.2.item":
