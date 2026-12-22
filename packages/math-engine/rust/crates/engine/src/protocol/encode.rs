@@ -540,6 +540,20 @@ pub fn body_members(
         ],
         ResultBody::Joint(result) => joint(result, full),
         ResultBody::Fit(result) => fit(result),
+        ResultBody::DominantCoverageFactor(result) => vec![
+            member(
+                "convolutionCoverageFactor",
+                text(&result.convolution_coverage_factor),
+            ),
+            member(
+                "distributionCoverageFactor",
+                text(&result.distribution_coverage_factor),
+            ),
+            member(
+                "distributionFactorCoverage",
+                text(&result.distribution_factor_coverage),
+            ),
+        ],
     }
 }
 

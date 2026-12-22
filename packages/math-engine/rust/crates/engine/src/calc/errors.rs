@@ -29,6 +29,13 @@ use crate::protocol::{
 };
 use crate::real::{Exact, RealError, Work};
 
+/// The work the two convolution figures of the dominant-contribution
+/// diagnostic may take (SPEC 5): 2^28 units, about a quarter of a second
+/// natively. The rectangular and triangular cases take a few million; the
+/// U-shaped one about 6·10^7 at a rest of a twentieth of the dominant part
+/// or more, and more as the rest shrinks (`stats::convolution`).
+const DOMINANT_WORK_LIMIT: u64 = 1 << 28;
+
 /// The code whose text a layer gives, or `ERR_INTERNAL` for a code the
 /// protocol does not have.
 fn code_of(text: &str) -> Option<ErrorCode> {
@@ -382,6 +389,38 @@ pub fn gum_diagnostic(
             if let Some(p) = coverage_probability {
                 let k = crate::stats::bounded_coverage_factor(shape, p, work)?.value;
                 params = params.text("coverageFactor", crate::real::to_text(&k, work)?);
+                // The convolution's factor and the coverage of the
+                // distribution's own factor, at the ratio as written, so that
+                // `statistics.dominantCoverageFactor` at the written ratio
+                // gives these very figures (SPEC 5). Computed under a limit of
+                // their own and charged to the request; where that limit is
+                // spent (a U-shaped contribution far above the rest, whose
+                // quadrature needs many nodes) or a digit is undecided, the
+                // two are absent.
+                let mut own_work = Work::new(DOMINANT_WORK_LIMIT);
+                let figures =
+                    crate::stats::convolution_coverage_factor(shape, p, &ratio, &mut own_work)
+                        .and_then(|convolution| {
+                            let coverage = crate::stats::convolution_coverage(
+                                shape,
+                                &k,
+                                &ratio,
+                                &mut own_work,
+                            )?;
+                            Ok((convolution.value, coverage.value))
+                        });
+                work.charge(own_work.spent().min(DOMINANT_WORK_LIMIT))?;
+                if let Ok((convolution, coverage)) = figures {
+                    params = params
+                        .text(
+                            "convolutionCoverageFactor",
+                            crate::real::to_text(&convolution, work)?,
+                        )
+                        .text(
+                            "distributionFactorCoverage",
+                            crate::real::to_text(&coverage, work)?,
+                        );
+                }
             }
             Diagnostic::new(DiagnosticCode::DominantNonNormalContribution, params)
         }

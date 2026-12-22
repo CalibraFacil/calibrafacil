@@ -135,6 +135,9 @@ impl Engine {
             }
             Request::ModelEvaluateJoint(joint) => joint::evaluate(joint, work),
             Request::CurveFit(request) => fit::fit(request, work),
+            Request::StatisticsDominantCoverageFactor(dominant) => {
+                stats_ops::dominant_coverage_factor(dominant, work)
+            }
         }
     }
 }

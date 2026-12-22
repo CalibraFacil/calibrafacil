@@ -256,6 +256,19 @@ pub struct CoverageFactorResult {
     pub coverage_degrees_of_freedom: String,
 }
 
+/// `statistics.dominantCoverageFactor`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DominantCoverageFactorResult {
+    /// The factor whose interval covers the probability under the
+    /// convolution of the dominant distribution with the normal rest.
+    pub convolution_coverage_factor: String,
+    /// The dominant distribution's own factor (EA-4/02 S9.8, cg-18 B4).
+    pub distribution_coverage_factor: String,
+    /// The coverage probability that factor, as written, gives under the
+    /// convolution.
+    pub distribution_factor_coverage: String,
+}
+
 /// `statistics.studentTQuantile` and `statistics.normalQuantile`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QuantileResult {
@@ -391,6 +404,7 @@ pub enum ResultBody {
     WelchSatterthwaite(WelchSatterthwaiteResult),
     Joint(Box<JointResult>),
     Fit(Box<FitResult>),
+    DominantCoverageFactor(DominantCoverageFactorResult),
 }
 
 /// What the calculation layer hands back for a request that has a result.

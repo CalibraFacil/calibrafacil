@@ -264,6 +264,7 @@ fn input_of(reader: &mut Reader<'_>, operation: Operation) -> Outcome<Request> {
         Operation::StatisticsNormalQuantile => stats::normal_quantile(reader),
         Operation::StatisticsWelchSatterthwaite => stats::welch_satterthwaite(reader),
         Operation::CurveFit => fit::fit(reader),
+        Operation::StatisticsDominantCoverageFactor => stats::dominant_coverage_factor(reader),
     }
 }
 

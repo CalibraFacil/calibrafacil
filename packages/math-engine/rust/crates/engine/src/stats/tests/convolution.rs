@@ -1,0 +1,223 @@
+//! The coverage factor of a dominant bounded contribution with a normal rest
+//! (`stats/convolution.rs`): against independent high-precision values (the
+//! oracle's `make_convolution.py` checks 231 more through the request path),
+//! the review's table, EA-4/02 S9's example, the limit of no rest, the
+//! errors and the cost.
+
+use crate::real::{self, Exact, NumberLimits, Work};
+use crate::stats::{
+    Shape, bounded_coverage_factor, convolution_coverage, convolution_coverage_factor,
+};
+
+const WIDE: NumberLimits = NumberLimits {
+    max_length: 100_000,
+    max_digits: 100_000,
+    max_exponent: 100_000,
+};
+
+fn dec(text: &str) -> Exact {
+    real::parse_decimal(text, &WIDE, &mut Work::default()).unwrap()
+}
+
+fn text(x: &Exact) -> String {
+    real::to_text(x, &mut Work::default()).unwrap()
+}
+
+fn factor(shape: Shape, p: &str, ratio: &str) -> String {
+    text(
+        &convolution_coverage_factor(shape, &dec(p), &dec(ratio), &mut Work::default())
+            .unwrap()
+            .value,
+    )
+}
+
+fn coverage(shape: Shape, k: &Exact, ratio: &str) -> Exact {
+    convolution_coverage(shape, k, &dec(ratio), &mut Work::default())
+        .unwrap()
+        .value
+}
+
+/// The coverage in per cent, to one decimal (half up, as a table prints).
+fn percent(value: &Exact) -> String {
+    let scaled = value
+        .mul(&Exact::from_i64(1000), &mut Work::default())
+        .unwrap()
+        .round(&mut Work::default())
+        .unwrap();
+    let tenths = scaled.numerator().to_u64().unwrap();
+    format!("{}.{}", tenths / 10, tenths % 10)
+}
+
+/// mpmath at 50 and 70 digits and Arb's enclosures of the coverage at the
+/// two rounding boundaries (`oracle/make_convolution.py`).
+#[test]
+fn the_factors_are_the_references() {
+    let rows = [
+        (
+            Shape::Rectangular,
+            "0.9545",
+            "0.3",
+            "1.748283030368573274573042182801597",
+        ),
+        (
+            Shape::Triangular,
+            "0.9545",
+            "0.3",
+            "1.933737815646719967990655840329595",
+        ),
+        (
+            Shape::UShaped,
+            "0.9545",
+            "0.3",
+            "1.635470795447290926844983942945133",
+        ),
+        (
+            Shape::Rectangular,
+            "0.95",
+            "0.1732050807568877293527446341505872",
+            "1.674547126064326115734579251373317",
+        ),
+    ];
+    for (shape, p, ratio, expected) in rows {
+        assert_eq!(factor(shape, p, ratio), expected, "{shape:?} {p} {ratio}");
+    }
+}
+
+/// The review's table (`review-metrology.md` A4): the coverage of the
+/// rectangular distribution's own factor, k = p·√3, under the convolution
+/// with a normal rest, at p = 0.9545 and 0.95; and the triangular one's at
+/// the edge of the criterion.
+#[test]
+fn the_reviews_table_is_reproduced() {
+    let table = [
+        ("0.9545", ["95.5", "95.1", "93.9", "92.9"]),
+        ("0.95", ["95.1", "94.8", "93.7", "92.7"]),
+    ];
+    for (p, printed) in table {
+        let own = bounded_coverage_factor(Shape::Rectangular, &dec(p), &mut Work::default())
+            .unwrap()
+            .value;
+        for (ratio, expected) in ["0.05", "0.1", "0.2", "0.3"].into_iter().zip(printed) {
+            assert_eq!(
+                percent(&coverage(Shape::Rectangular, &own, ratio)),
+                expected,
+                "{p} {ratio}"
+            );
+        }
+    }
+    let own = bounded_coverage_factor(Shape::Triangular, &dec("0.9545"), &mut Work::default())
+        .unwrap()
+        .value;
+    assert_eq!(percent(&coverage(Shape::Triangular, &own, "0.3")), "95.3");
+}
+
+/// EA-4/02 M:2022 S9: the voltmeter's resolution dominates with u_R/u_1 =
+/// 0,22, and S9.8 gives k = 1,65 at 95 %. Under the convolution 1,65 covers
+/// 93.6 %, and the factor that covers 95 % is 1.694 (to four digits).
+#[test]
+fn ea_4_02_s9() {
+    let printed = coverage(Shape::Rectangular, &dec("1.65"), "0.22");
+    assert_eq!(percent(&printed), "93.6");
+    assert_eq!(
+        factor(Shape::Rectangular, "0.95", "0.22"),
+        "1.693882645374137218909835546678826"
+    );
+}
+
+/// With no rest the convolution is the dominant distribution itself.
+#[test]
+fn no_rest_is_the_distribution_itself() {
+    for shape in [Shape::Rectangular, Shape::Triangular, Shape::UShaped] {
+        for p in ["0.5", "0.68", "0.95", "0.9545", "0.99"] {
+            let own = bounded_coverage_factor(shape, &dec(p), &mut Work::default()).unwrap();
+            assert_eq!(factor(shape, p, "0"), text(&own.value), "{shape:?} {p}");
+        }
+    }
+    // A factor at or beyond the half-width covers everything, exactly.
+    let all = convolution_coverage(
+        Shape::Rectangular,
+        &dec("2"),
+        &dec("0"),
+        &mut Work::default(),
+    )
+    .unwrap();
+    assert!(all.exact);
+    assert_eq!(text(&all.value), "1");
+    // Just inside it: x = k/√3 for the rectangular distribution.
+    assert_eq!(
+        text(&coverage(Shape::Rectangular, &dec("1.5"), "0")),
+        "0.8660254037844386467637231707529362"
+    );
+}
+
+/// The coverage grows with the factor and the factor with the probability.
+#[test]
+fn the_figures_are_monotone() {
+    for shape in [Shape::Rectangular, Shape::Triangular, Shape::UShaped] {
+        let mut previous = Exact::zero();
+        for k in ["0.5", "1", "1.4", "1.6", "2", "3"] {
+            let value = coverage(shape, &dec(k), "0.2");
+            assert!(
+                value
+                    .compare(&previous, &mut Work::default())
+                    .unwrap()
+                    .is_gt(),
+                "{shape:?} {k}"
+            );
+            previous = value;
+        }
+        let low = dec(&factor(shape, "0.9", "0.2"));
+        let high = dec(&factor(shape, "0.95", "0.2"));
+        assert!(low.compare(&high, &mut Work::default()).unwrap().is_lt());
+    }
+}
+
+#[test]
+fn the_errors() {
+    for p in ["0", "1", "1.5", "-0.1"] {
+        let error = convolution_coverage_factor(
+            Shape::Rectangular,
+            &dec(p),
+            &dec("0.1"),
+            &mut Work::default(),
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), "ERR_DOMAIN", "{p}");
+    }
+    let error = convolution_coverage_factor(
+        Shape::Triangular,
+        &dec("0.95"),
+        &dec("-0.1"),
+        &mut Work::default(),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), "ERR_DOMAIN");
+    let error = convolution_coverage(Shape::UShaped, &dec("0"), &dec("0.1"), &mut Work::default())
+        .unwrap_err();
+    assert_eq!(error.code(), "ERR_DOMAIN");
+    // A budget too small for the quadrature is refused, never guessed.
+    let error = convolution_coverage_factor(
+        Shape::UShaped,
+        &dec("0.95"),
+        &dec("0.1"),
+        &mut Work::new(1_000_000),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), "ERR_WORK_EXCEEDED");
+}
+
+/// The cost, in units of work (`stats::convolution`): the closed forms cost
+/// a few million; the quadrature of the U-shaped case tens of millions at a
+/// rest of a twentieth of the dominant part, more as the rest shrinks.
+#[test]
+fn the_cost() {
+    let spent = |shape, p: &str, ratio: &str| {
+        let mut work = Work::default();
+        convolution_coverage_factor(shape, &dec(p), &dec(ratio), &mut work).unwrap();
+        work.spent()
+    };
+    assert!(spent(Shape::Rectangular, "0.95", "0.3") < 5_000_000);
+    assert!(spent(Shape::Triangular, "0.95", "0.3") < 5_000_000);
+    assert!(spent(Shape::UShaped, "0.95", "0.05") < 100_000_000);
+    assert!(spent(Shape::UShaped, "0.95", "0.3") < 100_000_000);
+}

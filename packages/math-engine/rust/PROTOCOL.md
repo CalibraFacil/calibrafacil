@@ -1,4 +1,4 @@
-# The engine's wire protocol, version 1.3
+# The engine's wire protocol, version 1.4
 
 What a request and a response look like, which errors and diagnostics exist, how fingerprints are made, and which limits hold. [`SPEC.md`](./SPEC.md) says what the engine computes; this file says how it is asked and how it answers (SPEC sections 5, 8, 9 and 10, and the data of sections 3, 4, 6 and 7). Where the two differ, SPEC wins and this file is wrong. The code is `crates/engine/src/v1/protocol/`; tests there read the tables of this file and fail when the code and the file disagree.
 
@@ -69,6 +69,7 @@ The reader looks at every byte of a request at most three times (the request; th
 | `statistics.studentTCdf` | no | 4.7 |
 | `statistics.normalQuantile` | no | 4.7 |
 | `statistics.welchSatterthwaite` | no | 4.7 |
+| `statistics.dominantCoverageFactor` | no | 4.7 |
 
 The `message` of an error is English rendered from `code` and `params` by one function; it is not part of anything that is hashed. The `result` of a success holds, besides the members of section 5, `diagnostics`, `inputFingerprint`, `resultFingerprint` and `build` (`{ "engineVersion": … }`, section 8); `info`'s holds none of them. A host that knows the SHA-256 of the module it loaded records it as `build.moduleSha256` beside `build.engineVersion` (the module cannot hold its own digest, section 8.2).
 
@@ -243,6 +244,10 @@ A **bound** is exactly one of `halfWidth` (decimal ≥ 0) or `limits` (`{ "lower
 | `statistics.welchSatterthwaite` | `terms` | object symbol → term, 1 to 256 | yes | each term below |
 | | `correlations` | array of at most 32 640 `{ between, value }` | no | `between` two different terms of `terms`; `value` within [-1, 1]; each pair once |
 
+| `statistics.dominantCoverageFactor` | `distribution` | `rectangular`, `triangular` or `uShaped` | yes | the dominant contribution's distribution; another text is `ERR_UNKNOWN_VARIANT` (`value`, `allowed`) |
+| | `coverageProbability` | decimal | yes | strictly between 0 and 1 |
+| | `ratio` | decimal | yes | at least 0: `u_R/u_1`, the standard uncertainty of the rest of the budget over the dominant contribution's (SPEC 5) |
+
 A **term** is `{ "scaledUncertainty": decimal, "degreesOfFreedom": decimal or "Infinity" }`: the signed contribution `c_i · u_i` (required; the sign matters when terms are correlated) and its degrees of freedom (greater than 0; absent: infinite). The combined variance is derived from the terms and the correlations, so it is not an input.
 
 The correlations pass **the same positive-semidefinite check as a model's** (SPEC 4.1), a calculation: over the terms whose scaled uncertainty is not zero, the matrix of the correlations as given is accepted when no eigenvalue is below −10⁻³⁰; a refusal is `ERR_COVARIANCE_NOT_PSD` naming the term of the smallest index m, in the UTF-16 order of the symbols, for which the matrix of the terms up to m already fails. A combined variance below zero is refused the same way, naming the first term whose contribution is negative.
@@ -294,6 +299,7 @@ Every value is a string produced by the number layer (RN34 text, SPEC section 2.
 | `statistics.studentTQuantile`, `statistics.normalQuantile` | `quantile` |
 | `statistics.studentTCdf` | `cdf` |
 | `statistics.welchSatterthwaite` | `combinedVariance`, `effectiveDegreesOfFreedom` (`Infinity` when infinite) |
+| `statistics.dominantCoverageFactor` | `convolutionCoverageFactor` (the k for which y ± k·u_c covers the probability under the convolution of the dominant distribution with a normal rest, SPEC 5), `distributionCoverageFactor` (the distribution's own factor, √3·p, √6·(1 − √(1 − p)) or √2·sin(πp/2)), `distributionFactorCoverage` (the coverage probability that factor, as written, gives under the convolution); each RN34 |
 
 The **tree** of `formula.check` is nested JSON, one object per node, from the root; parentheses and unary plus are not nodes:
 
@@ -458,7 +464,7 @@ A diagnostic is `{ "code", "severity", "params" }`. The severity belongs to the 
 | `DIAG_DEGREES_OF_FREEDOM_CORRELATED` | info | 4.3 | a relationship is declared and u_c is not zero: ν_eff is the generalization to correlated inputs | none |
 | `DIAG_COVERAGE_FACTOR_FIXED` | info | 4.3 | k is the model's, no probability is stated | `coverageFactor` (decimal) |
 | `DIAG_TYPE_A_ESTIMATE_GIVEN` | info | 4.1 | a Type A quantity has an estimate of its own, not the mean | `quantity` (text) |
-| `DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION` | warning | 5 | one rectangular, triangular or U-shaped source dominates u_c: the quantity whose u_1² = g_i²/(c_i²u_i²) is the largest (g_i its contribution; with no relationship declared, c_i²u_i² itself), whose source has one of those shapes, has the rest u_R² = u_c² − u_1² at most (3/10)² of u_1² (u_R ≤ 0.3·u_1, EA-4/02 M:2022 S9.14 read for correlated terms, EURAMET cg-18 B4), so the output is distributed about as that source is and the Student t coverage factor overstates U (SPEC 5). The engine does not change k | `quantity` (text), `distribution` (one of `rectangular`, `triangular`, `uShaped`), `share` (decimal: its contribution over u_c²), `ratio` (decimal: u_R/u_1), `coverageFactor` (decimal: the coverage factor of that distribution at the model's probability, √3·p, √6·(1 − √(1 − p)) or √2·sin(πp/2), each RN34; absent when the model fixes k) |
+| `DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION` | warning | 5 | one rectangular, triangular or U-shaped source dominates u_c: the quantity whose u_1² = g_i²/(c_i²u_i²) is the largest (g_i its contribution; with no relationship declared, c_i²u_i² itself), whose source has one of those shapes, has the rest u_R² = u_c² − u_1² at most (3/10)² of u_1² (u_R ≤ 0.3·u_1, EA-4/02 M:2022 S9.14 read for correlated terms, EURAMET cg-18 B4), so the output is distributed about as that source is and the Student t coverage factor overstates U (SPEC 5). The engine does not change k | `quantity` (text), `distribution` (one of `rectangular`, `triangular`, `uShaped`), `share` (decimal: its contribution over u_c²), `ratio` (decimal: u_R/u_1), `coverageFactor` (decimal: the coverage factor of that distribution at the model's probability, √3·p, √6·(1 − √(1 − p)) or √2·sin(πp/2), each RN34; absent when the model fixes k), `convolutionCoverageFactor` (decimal: the k for which y ± k·u_c covers the model's probability under the convolution of that distribution with a normal rest, at the written `ratio`; absent when the model fixes k, and when its own work limit of 2^28 units is spent or a digit is undecided), `distributionFactorCoverage` (decimal: the coverage probability `coverageFactor` gives under that convolution; absent with `convolutionCoverageFactor`). Both are what `statistics.dominantCoverageFactor` answers at the written `ratio` |
 | `DIAG_SECOND_ORDER_SIGNIFICANT` | warning | 6 | the second-order terms raise u_c by more than 5 % (a decrease is not flagged) | `relativeIncrease` (decimal: the written figure) |
 | `DIAG_SECOND_ORDER_NEAR_DOMAIN_EDGE` | warning | 6 | the model stops being defined within one standard uncertainty of an estimate (f evaluated at x_i ± u_i and x_i ± u_i/2, one input at a time) | `quantity` (text) |
 | `DIAG_SECOND_ORDER_CORRELATED_INPUTS` | info | 6 | relationships are declared: the assessment takes the quantities they join as jointly normal (SPEC 6: GUM (H.10) for the estimate, the independent-input formula on the whitened inputs for the variance), whatever their own distributions | `count` (decimal: the number of relationships declared), `quantities` (list of text: the correlated quantities the assessment differentiates whose own distribution is not normal, in budget order; empty when there is none) |
@@ -527,6 +533,7 @@ So `(a+b)+c` is `a+b+c`, `a+(b+c)` is `a+(b+c)`, `-(2^2)` is `-2^2`, `(-2)^2` is
 | `statistics.studentTCdf` | `t`, `degreesOfFreedom` |
 | `statistics.normalQuantile` | `cumulativeProbability` |
 | `statistics.welchSatterthwaite` | `terms`: symbol → `{ scaledUncertainty, degreesOfFreedom }` (absent resolved to `Infinity`); `correlations`: array of `{ between: [low, high], value }` sorted by pair |
+| `statistics.dominantCoverageFactor` | `distribution`, `coverageProbability`, `ratio` |
 | `curve.fit` | `model`: `{ kind, degree, intercept, center }` or `{ kind, regressors, intercept }`, the defaults resolved; `points`: the array in the order given of `{ x or regressors, y, weight?, standardUncertainty? }` (weights that are all 1 are not written); `evaluateAt` or `evaluateAtRegressors` when not empty; the coverage when given, as for `model.evaluate`; `parameterNames` and `observationPrefix`, resolved |
 
 **The contract member.** A request an earlier contract could make keeps its fingerprint unless contract 1.3 changed what it computes. The member is `"1.3"` for a document that holds the operation `curve.fit`; a `model.evaluate` with the second-order assessment on (`secondOrder` `true`, the default), with `monteCarlo`, or with relationships declared; or a `model.evaluateJoint` with the second-order assessment on or relationships declared: contract 1.3 proves the second-order bounds and assesses correlated inputs, changes every Monte Carlo comparison, and reports the dominant-contribution diagnostic under relationships. Otherwise it is `"1.2"` for a document that holds something 1.1 did not define, which is any of: the operation `model.evaluateJoint`; a source `trapezoidal`, `curvilinearTrapezoid` or `influences`; a `typeA` source by its standard deviation or variance; `averagedReadings` (written only when it is not the count of the observations); a `standard` source written by its `variance` (below); and `"1.1"` for the rest.

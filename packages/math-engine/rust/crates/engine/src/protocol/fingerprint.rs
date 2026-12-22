@@ -21,7 +21,9 @@ use super::canon::{Canon, canonical_json, cmp_utf16};
 use super::decimal::Decimal;
 use super::encode::{body_members, diagnostic_canon};
 use super::error::{ErrorCode, Layer, Outcome, Params, ProtocolError};
-use super::limits::{CONTRACT_VERSION, CONTRACT_VERSION_1_1, CONTRACT_VERSION_1_2};
+use super::limits::{
+    CONTRACT_VERSION, CONTRACT_VERSION_1_1, CONTRACT_VERSION_1_2, CONTRACT_VERSION_1_3,
+};
 use super::path::{field_path, index_path};
 use super::request::{
     Bound, Coverage, Deviation, Dof, FitModel, FitRequest, FitX, FormulaEvaluateStepsRequest,
@@ -290,8 +292,11 @@ enum Level {
     One,
     /// Something contract 1.2 added, nothing 1.3 changed or added.
     Two,
-    /// Something contract 1.3 added, or whose computation it changed.
+    /// Something contract 1.3 added, or whose computation it changed, and
+    /// nothing 1.4 changed or added.
     Three,
+    /// Something contract 1.4 added, or whose computation it changed.
+    Four,
 }
 
 /// Whether contract 1.3 changed what a model request computes (SPEC.md 9):
@@ -302,10 +307,31 @@ fn model_changed(second_order: bool, monte_carlo: bool, relationships: bool) -> 
     second_order || monte_carlo || relationships
 }
 
+/// Whether contract 1.4 changed what a model request computes (SPEC.md 9):
+/// a Monte Carlo run (its streams are keyed by the quantities' symbols, and
+/// its work is stated), or a coverage probability beside a rectangular,
+/// triangular or U-shaped source (the dominant-contribution diagnostic
+/// states the factor of the convolution and the coverage of the
+/// distribution's own factor).
+fn model_changed_in_1_4(
+    quantities: &BTreeMap<String, Quantity>,
+    coverage: &Coverage,
+    monte_carlo: bool,
+) -> bool {
+    let bounded = quantities.values().any(|quantity| {
+        matches!(
+            quantity.uncertainty,
+            Uncertainty::Rectangular(_) | Uncertainty::Triangular(_) | Uncertainty::UShaped(_)
+        )
+    });
+    monte_carlo || (bounded && matches!(coverage, Coverage::Probability(..)))
+}
+
 /// The members of a request's `input`, and the contract level they hold.
 fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, Level) {
     let mut newer = false;
     let mut changed = false;
+    let mut latest = false;
     let members = match request {
         Request::Info => Vec::new(),
         Request::FormulaCheck(check) => {
@@ -328,6 +354,11 @@ fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, Level) {
                 model.options.second_order,
                 model.options.monte_carlo.is_some(),
                 !model.relationships.is_empty(),
+            );
+            latest = model_changed_in_1_4(
+                &model.quantities,
+                &model.coverage,
+                model.options.monte_carlo.is_some(),
             );
             let mut members = vec![
                 ("quantities", quantities),
@@ -406,8 +437,21 @@ fn input_members(request: &Request) -> (Vec<(&'static str, Canon)>, Level) {
             changed = true;
             fit_members(fit)
         }
+        Request::StatisticsDominantCoverageFactor(dominant) => {
+            latest = true;
+            vec![
+                ("distribution", Canon::str(dominant.distribution.name())),
+                (
+                    "coverageProbability",
+                    number(&dominant.coverage_probability),
+                ),
+                ("ratio", number(&dominant.ratio)),
+            ]
+        }
     };
-    let level = if changed {
+    let level = if latest {
+        Level::Four
+    } else if changed {
         Level::Three
     } else if newer {
         Level::Two
@@ -555,7 +599,8 @@ fn contract(level: Level) -> &'static str {
     match level {
         Level::One => CONTRACT_VERSION_1_1,
         Level::Two => CONTRACT_VERSION_1_2,
-        Level::Three => CONTRACT_VERSION,
+        Level::Three => CONTRACT_VERSION_1_3,
+        Level::Four => CONTRACT_VERSION,
     }
 }
 
@@ -697,6 +742,10 @@ fn body_matches(operation: Operation, body: &ResultBody) -> bool {
             )
             | (Operation::ModelEvaluateJoint, ResultBody::Joint(_))
             | (Operation::CurveFit, ResultBody::Fit(_))
+            | (
+                Operation::StatisticsDominantCoverageFactor,
+                ResultBody::DominantCoverageFactor(_)
+            )
     )
 }
 

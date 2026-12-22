@@ -24,11 +24,12 @@ pub enum Operation {
     StatisticsWelchSatterthwaite,
     ModelEvaluateJoint,
     CurveFit,
+    StatisticsDominantCoverageFactor,
 }
 
 impl Operation {
     /// Every operation, in the order of SPEC.md, section 8.
-    pub const ALL: [Operation; 14] = [
+    pub const ALL: [Operation; 15] = [
         Operation::Info,
         Operation::FormulaCheck,
         Operation::FormulaEvaluate,
@@ -43,6 +44,7 @@ impl Operation {
         Operation::StatisticsStudentTCdf,
         Operation::StatisticsNormalQuantile,
         Operation::StatisticsWelchSatterthwaite,
+        Operation::StatisticsDominantCoverageFactor,
     ];
 
     /// The name in the `op` member of a request.
@@ -63,6 +65,7 @@ impl Operation {
             Operation::StatisticsStudentTCdf => "statistics.studentTCdf",
             Operation::StatisticsNormalQuantile => "statistics.normalQuantile",
             Operation::StatisticsWelchSatterthwaite => "statistics.welchSatterthwaite",
+            Operation::StatisticsDominantCoverageFactor => "statistics.dominantCoverageFactor",
         }
     }
 
@@ -751,6 +754,51 @@ pub struct WelchSatterthwaiteRequest {
     pub correlations: Vec<Relationship>,
 }
 
+/// The shape of a dominant contribution (SPEC.md 5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DominantDistribution {
+    Rectangular,
+    Triangular,
+    UShaped,
+}
+
+impl DominantDistribution {
+    /// The names, in the order of the protocol's table.
+    pub const NAMES: &'static [&'static str] = &["rectangular", "triangular", "uShaped"];
+
+    /// The name on the wire.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            DominantDistribution::Rectangular => "rectangular",
+            DominantDistribution::Triangular => "triangular",
+            DominantDistribution::UShaped => "uShaped",
+        }
+    }
+
+    /// The distribution a name names.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<DominantDistribution> {
+        match name {
+            "rectangular" => Some(DominantDistribution::Rectangular),
+            "triangular" => Some(DominantDistribution::Triangular),
+            "uShaped" => Some(DominantDistribution::UShaped),
+            _ => None,
+        }
+    }
+}
+
+/// `statistics.dominantCoverageFactor` (SPEC.md 5): the coverage factor of
+/// a dominant rectangular, triangular or U-shaped contribution together with
+/// a normal rest.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DominantCoverageFactorRequest {
+    pub distribution: DominantDistribution,
+    pub coverage_probability: Decimal,
+    /// `u_R/u_1`, at least zero.
+    pub ratio: Decimal,
+}
+
 /// A request, read and validated.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
@@ -768,6 +816,7 @@ pub enum Request {
     StatisticsWelchSatterthwaite(WelchSatterthwaiteRequest),
     ModelEvaluateJoint(Box<JointRequest>),
     CurveFit(Box<FitRequest>),
+    StatisticsDominantCoverageFactor(DominantCoverageFactorRequest),
 }
 
 impl Request {
@@ -789,6 +838,9 @@ impl Request {
             Request::StatisticsWelchSatterthwaite(_) => Operation::StatisticsWelchSatterthwaite,
             Request::ModelEvaluateJoint(_) => Operation::ModelEvaluateJoint,
             Request::CurveFit(_) => Operation::CurveFit,
+            Request::StatisticsDominantCoverageFactor(_) => {
+                Operation::StatisticsDominantCoverageFactor
+            }
         }
     }
 }
