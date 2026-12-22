@@ -517,6 +517,7 @@ describe("the coverage read for one row", () => {
       degreesOfFreedomRule: "truncated",
     });
     expect(withRule("other", [row])).toBeNull();
+    expect(rowCoverageOf(modelJob({}), set, 5)).toBeNull();
     expect(
       rowCoverageOf(job({}, { formulas: [], models: [] }), set, 0),
     ).toBeNull();
