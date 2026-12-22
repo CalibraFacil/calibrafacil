@@ -121,19 +121,21 @@ endpoint is read with its side, and each point gets one of these results:
 
 ![The Monte Carlo validation section of a method in approval whose preview has a dominant rectangular contribution and which takes k from the t-distribution: the result Conservative and what it means, the date, the engine version and the tolerance, and the table with the point, y ± U [−0.001055, 0.003595] and the Monte Carlo interval [−0.000673, 0.003214], the lower endpoint 0.000382 wider (16.4 % of U) and the upper 0.000380 wider (16.4 % of U), both beyond δ = 0.000050 g (2.2 % of U), and 210,000 trials](./metodo-monte-carlo.en.webp)
 
-| Result             | What it means                                                                                                                                  | With doubt in the diagnostics                                  | Without doubt                  |
-| :----------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- | :----------------------------- |
-| **Validated**      | The endpoints of $y \pm U$ agree with Monte Carlo's within $\delta$                                                                             | Approval allowed                                               | Approval allowed               |
-| **Conservative**   | The endpoints that differ beyond $\delta$ are all wider: $y \pm U$ contains the Monte Carlo interval, and the table says by how much, as a share of $U$ | Approval allowed; the reviewer decides whether the margin is acceptable | Approval allowed      |
-| **Optimistic**     | An endpoint of $y \pm U$ falls short of Monte Carlo's by more than $\delta$ and two standard errors of the draws: the certificate would state a smaller uncertainty | **Approval refused**: revise the model and validate again | Approval allowed, with the result on record |
-| **Inconclusive**   | The difference is within two standard errors of $\delta$, or one endpoint is wider and the other shorter within the draws' error                | Approval allowed                                               | Approval allowed               |
-| **No comparison**  | The tolerance does not exist for the point; the table says why and what would make it possible, and shows the difference at each endpoint without judging it | Approval allowed                                    | Approval allowed               |
-| **Incomplete**     | Some point could not be simulated (the engine's work limit, arithmetic out of range)                                                           | It does not count: validate again                              | Approval allowed               |
+| Result            | What it means                                                                                                                                                       | With doubt in the diagnostics                                           | Without doubt                               |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------- | :------------------------------------------ |
+| **Validated**     | The endpoints of $y \pm U$ agree with Monte Carlo's within $\delta$                                                                                                 | Approval allowed                                                        | Approval allowed                            |
+| **Conservative**  | The endpoints that differ beyond $\delta$ are all wider: $y \pm U$ contains the Monte Carlo interval, and the table says by how much, as a share of $U$             | Approval allowed; the reviewer decides whether the margin is acceptable | Approval allowed                            |
+| **Optimistic**    | An endpoint of $y \pm U$ falls short of Monte Carlo's by more than $\delta$ and two standard errors of the draws: the certificate would state a smaller uncertainty | **Approval refused**: revise the model and validate again               | Approval allowed, with the result on record |
+| **Inconclusive**  | The difference is within two standard errors of $\delta$, or one endpoint is wider and the other shorter within the draws' error                                    | Approval allowed                                                        | Approval allowed                            |
+| **No comparison** | The tolerance does not exist for the point; the table says why and what would make it possible, and shows the difference at each endpoint without judging it        | Approval allowed                                                        | Approval allowed                            |
+| **Incomplete**    | Some point could not be simulated (the engine's work limit, arithmetic out of range)                                                                                | It does not count: validate again                                       | Approval allowed                            |
 
 **No comparison** shows mostly where a repeatability comes from three readings: in the propagation
 of distributions the mean of $n$ readings has a variance only for $n > 3$ (JCGM 101 6.4.9.4), and
 without the output's standard deviation the tolerance $\delta$ cannot be formed. With four
-readings or more, or with a pooled repeatability, the comparison becomes possible. The force,
+readings or more, or by taking the [pooled repeatability](./modelo-de-medicao.mdx#pooled-repeatability)
+from the method's history, with more than two degrees of freedom (JCGM 101 6.4.9.6), the comparison
+becomes possible. The force,
 tachometer and multimeter models shipped with the product are in this case.
 
 For an **optimistic** method with no doubt in its diagnostics, the validation was not asked for and

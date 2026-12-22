@@ -268,7 +268,7 @@
         "templateVersion": 7,
         "scenario": "ponto_100g_h1",
         "engine": "1.2.0",
-        "commit": "7bd9e8be3",
+        "commit": "7bd9e8be3, a102c50a1",
         "figures": {
           "value": "0.0007",
           "u_c": "0.0009001344566230758394675742188630193",
