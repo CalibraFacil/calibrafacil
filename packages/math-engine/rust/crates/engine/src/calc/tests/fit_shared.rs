@@ -119,6 +119,39 @@ fn the_uncorrelated_limit_is_the_weighted_fit_byte_for_byte() {
     }
 }
 
+/// The uncorrelated limit of a linear model, with and without its
+/// intercept: the regressors are the basis, and the generalised fit has the
+/// weighted fit's exact values.
+#[test]
+fn the_uncorrelated_limit_of_a_linear_model_is_the_weighted_fit_byte_for_byte() {
+    for intercept in ["true", "false"] {
+        let plain = format!(
+            r#"{{"op":"curve.fit","input":{{"model":{{"kind":"linear","regressors":2,"intercept":{intercept}}},"points":[{{"regressors":["1","0.5"],"y":"2.1","standardUncertainty":"0.1"}},{{"regressors":["2","0.1"],"y":"3.9","standardUncertainty":"0.2"}},{{"regressors":["3","1.5"],"y":"6.2","standardUncertainty":"0.1"}},{{"regressors":["4","0.7"],"y":"7.8","standardUncertainty":"0.3"}},{{"regressors":["5","2.2"],"y":"10.1","standardUncertainty":"0.1"}}],"evaluateAtRegressors":[["2.5","1"]],"coverageFactor":"2"}}}}"#
+        );
+        let shared = plain
+            .replace(
+                r#""standardUncertainty":"0.1"}"#,
+                r#""standardUncertainty":"0.1","influences":{"z":"3"}}"#,
+            )
+            .replace(
+                r#""evaluateAtRegressors""#,
+                r#""quantities":{"z":{"estimate":"0","uncertainty":{"kind":"standard","standardUncertainty":"0"}}},"evaluateAtRegressors""#,
+            );
+        let first = call(&plain);
+        let second = call(&shared);
+        assert!(first.starts_with(r#"{"ok":true"#), "{first}");
+        assert!(second.starts_with(r#"{"ok":true"#), "{second}");
+        for name in ["parameters", "covariance", "predictions", "fitted"] {
+            assert_eq!(raw(&first, name), raw(&second, name), "{intercept} {name}");
+        }
+        assert_eq!(
+            member(&first, 0, "residualSumOfSquares"),
+            member(&second, 0, "residualSumOfSquares"),
+            "{intercept}"
+        );
+    }
+}
+
 /// The fitted values at the points: φ(x_i)ᵀb, its standard uncertainty, the
 /// residual, and the coverage the request states; worked by hand for a line
 /// through (1, 1), (2, 3), (3, 2) by ordinary least squares: b = (1, 1/2),
@@ -148,6 +181,60 @@ fn a_shared_quantity_of_finite_degrees_of_freedom() {
     let predictions = raw(&response, "predictions");
     assert_eq!(member(predictions, 0, "coverageDegreesOfFreedom"), "9");
     assert_eq!(member(predictions, 0, "value"), "2");
+}
+
+/// Two shared quantities of finite degrees of freedom whose parts cancel:
+/// equal uncertainties, a correlation of −1 and equal sensitivities on every
+/// point, so the shared covariance C U Cᵀ is zero although each shared
+/// quantity is uncertain. Every value read from the fit then has no shared
+/// contribution, and its degrees of freedom are the own parts', infinite;
+/// the fit is the weighted one.
+#[test]
+fn shared_parts_that_cancel_leave_infinite_degrees_of_freedom() {
+    let response = call(
+        r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":0,"y":1,"standardUncertainty":"0.1","influences":{"a":1,"b":1}},{"x":1,"y":2.1,"standardUncertainty":"0.1","influences":{"a":1,"b":1}},{"x":2,"y":3,"standardUncertainty":"0.1","influences":{"a":1,"b":1}}],"quantities":{"a":{"estimate":0,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"},"degreesOfFreedom":4},"b":{"estimate":0,"uncertainty":{"kind":"standard","standardUncertainty":"0.1"},"degreesOfFreedom":6}},"relationships":[{"kind":"correlation","between":["a","b"],"value":"-1"}],"evaluateAt":["1"],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#,
+    );
+    assert!(response.starts_with(r#"{"ok":true"#), "{response}");
+    let predictions = raw(&response, "predictions");
+    assert_eq!(
+        member(predictions, 0, "coverageDegreesOfFreedom"),
+        "Infinity"
+    );
+    let fitted = raw(&response, "fitted");
+    assert_eq!(member(fitted, 0, "coverageDegreesOfFreedom"), "Infinity");
+}
+
+/// The fit as quantities of a later request is given while the
+/// observations, the parameters and the shared quantities are at most 256
+/// together, and omitted with `DIAG_FIT_QUANTITIES_OMITTED` above.
+#[test]
+fn the_stated_form_holds_at_most_256_quantities_with_the_shared_ones() {
+    let request = |points: usize| {
+        let body: Vec<String> = (0..points)
+            .map(|i| {
+                format!(
+                    r#"{{"x":{i},"y":"{}.{}","standardUncertainty":"0.1","influences":{{"o":1}}}}"#,
+                    2 * i + 1,
+                    i % 7
+                )
+            })
+            .collect();
+        format!(
+            r#"{{"op":"curve.fit","input":{{"model":{{"kind":"polynomial","degree":1}},"points":[{}],"quantities":{{"o":{{"estimate":0,"uncertainty":{{"kind":"standard","standardUncertainty":"0.1"}}}}}}}}}}"#,
+            body.join(",")
+        )
+    };
+    let within = call(&request(253));
+    assert!(within.starts_with(r#"{"ok":true"#), "{within}");
+    assert!(within.contains(r#""quantities":{"#), "253 + 2 + 1");
+    assert!(!within.contains("DIAG_FIT_QUANTITIES_OMITTED"));
+    let beyond = call(&request(254));
+    assert!(beyond.starts_with(r#"{"ok":true"#), "{beyond}");
+    assert!(!beyond.contains(r#""quantities":{"#), "254 + 2 + 1");
+    assert!(
+        beyond.contains(r#"{"code":"DIAG_FIT_QUANTITIES_OMITTED","severity":"info","params":{"points":"254","maximum":"253"}}"#),
+        "{beyond}"
+    );
 }
 
 #[test]

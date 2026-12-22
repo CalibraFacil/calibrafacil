@@ -624,7 +624,9 @@ pub fn mock_steps(worksheet: &crate::protocol::FormulaEvaluateStepsRequest) -> R
 }
 
 /// A valid request of every operation, written with member names in the
-/// order a host would write them.
+/// order a host would write them; and a second fit (shared influences) and a
+/// second joint evaluation (a measurand's coverage and a joint run), so that
+/// the fuzzers mutate what contract 1.4 added.
 pub fn valid_requests() -> Vec<(&'static str, String)> {
     vec![
         ("info", r#"{"op":"info"}"#.into()),
@@ -681,6 +683,14 @@ pub fn valid_requests() -> Vec<(&'static str, String)> {
         (
             "statistics.dominantCoverageFactor",
             r#"{"op":"statistics.dominantCoverageFactor","input":{"distribution":"rectangular","coverageProbability":"0.95","ratio":"0.2"}}"#.into(),
+        ),
+        (
+            "curve.fit",
+            r#"{"op":"curve.fit","input":{"model":{"kind":"polynomial","degree":1},"points":[{"x":1,"y":"2.1","standardUncertainty":"0.1","influences":{"s":"1"}},{"x":2,"y":"3.9","standardUncertainty":"0.1","influences":{"s":"1","t":"0.5"}},{"x":3,"y":"6.2","standardUncertainty":"0.2"}],"quantities":{"s":{"estimate":"0","uncertainty":{"kind":"standard","standardUncertainty":"0.05"},"degreesOfFreedom":"8"},"t":{"estimate":"0","uncertainty":{"kind":"rectangular","halfWidth":"0.1"}}},"relationships":[{"kind":"correlation","between":["s","t"],"value":"0.5"}],"evaluateAt":["2.5"],"coverageProbability":"0.95","degreesOfFreedomRule":"truncated"}}"#.into(),
+        ),
+        (
+            "model.evaluateJoint",
+            r#"{"op":"model.evaluateJoint","options":{"secondOrder":false,"monteCarlo":{"kind":"fixed","trials":1000,"coverageProbability":"0.95","seed":5,"maxWork":100000000}},"input":{"quantities":{"a":{"estimate":"1","uncertainty":{"kind":"standard","standardUncertainty":"0.1"}},"b":{"estimate":"2","uncertainty":{"kind":"rectangular","halfWidth":"0.2"}}},"measurands":[{"name":"m1","formula":"a+b"},{"name":"m2","formula":"m1*b","coverageFactor":"2"}],"coverageProbability":"0.95","degreesOfFreedomRule":"fractional"}}"#.into(),
         ),
     ]
 }
