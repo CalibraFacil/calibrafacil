@@ -153,17 +153,38 @@ impl McModel {
             .saturating_add(super::cost::TRIAL)
     }
 
-    /// The work of a run of `trials` trials (SPEC 7): trials times the work
-    /// of one.
+    /// The most work one trial can do: its static work and the most its
+    /// data-dependent paths can add (`Program::extra_bound`).
     #[must_use]
-    pub fn run_cost(&self, trials: u64) -> u64 {
-        trials.saturating_mul(self.trial_cost())
+    pub fn trial_bound(&self) -> u64 {
+        self.trial_cost().saturating_add(self.program.extra_bound())
     }
 
-    /// The most trials a run of this model may have within `limit` units.
+    /// The most work a run of `trials` trials can do (SPEC 7): a run starts a
+    /// trial only when the work so far and [`McModel::trial_bound`] stay
+    /// within its limit, so a run whose static work is `(trials − 1)` times
+    /// [`McModel::trial_cost`] has room for the last trial at its worst.
+    #[must_use]
+    pub fn run_cost(&self, trials: u64) -> u64 {
+        if trials == 0 {
+            return 0;
+        }
+        trials
+            .saturating_sub(1)
+            .saturating_mul(self.trial_cost())
+            .saturating_add(self.trial_bound())
+    }
+
+    /// The most trials a run of this model may have within `limit` units:
+    /// the largest `T` with [`McModel::run_cost`]`(T) <= limit`.
     #[must_use]
     pub fn trials_within(&self, limit: u64) -> u64 {
-        limit.checked_div(self.trial_cost()).unwrap_or(u64::MAX)
+        let Some(room) = limit.checked_sub(self.trial_bound()) else {
+            return 0;
+        };
+        room.checked_div(self.trial_cost())
+            .unwrap_or(u64::MAX)
+            .saturating_add(1)
     }
 
     /// The compiled program.

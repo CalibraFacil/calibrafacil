@@ -707,19 +707,22 @@ fn the_work_only_the_draws_decide_is_counted_against_the_limit() {
     assert_eq!(plain_report.work, plain.trial_cost().saturating_mul(10_000));
 
     // A limit the static work of 10 000 trials fits but the counted work
-    // does not: refused at the trial that passes it, the same one each time.
+    // does not: refused before the trial that could pass it (each trial at
+    // its worst is the static work and one long reduction), the same one
+    // each time, and the work never above the limit.
     let limit = static_work.saturating_mul(3);
     let refused = near.run_within(&fixed(1, 0.95, 10_000), limit);
     let per_trial = near
         .trial_cost()
         .saturating_add(super::super::cost::LARGE_REDUCTION);
-    let passing = limit / per_trial + 1;
+    assert_eq!(near.trial_bound(), per_trial);
+    let passing = limit / per_trial;
     assert_eq!(refused, Err(McError::WorkExceeded { evaluated: passing }));
     assert_eq!(near.run_within(&fixed(1, 0.95, 10_000), limit), refused);
     assert!(plain.run_within(&fixed(1, 0.95, 10_000), limit).is_ok());
 
-    // An adaptive run ends where the limit is spent, not stabilized, with
-    // the trials it has.
+    // An adaptive run ends before a trial could pass the limit, not
+    // stabilized, with the trials it has, its work within the limit.
     let adaptive = McOptions {
         procedure: Procedure::Adaptive(AdaptiveOptions {
             ndig: 4,
@@ -735,13 +738,13 @@ fn the_work_only_the_draws_decide_is_counted_against_the_limit() {
         panic!("not adaptive");
     };
     assert!(!outcome.stabilized && outcome.work_exhausted);
-    assert_eq!(report.trials, limit / per_trial + 1);
-    assert!(report.work > limit);
+    assert_eq!(report.trials, limit / per_trial);
+    assert!(report.work <= limit);
     assert_eq!(near.run_within(&adaptive, limit).unwrap(), report);
     // Too few trials for the interval when the limit is spent: refused.
     let tiny = per_trial.saturating_mul(10);
     assert_eq!(
         near.run_within(&adaptive, tiny),
-        Err(McError::WorkExceeded { evaluated: 11 })
+        Err(McError::WorkExceeded { evaluated: 10 })
     );
 }

@@ -59,8 +59,8 @@ pub use request::{
     WelchSatterthwaiteRequest, WelchTerm,
 };
 pub use response::{
-    BudgetEntry, CdfResult, CoverageFactorResult, DominantCoverageFactorResult, Evaluated, FitAt,
-    FitFitted, FitObservation, FitParameter, FitPrediction, FitResult, FitStated,
+    BudgetEntry, CdfResult, CoverageFactorResult, DominantCoverageFactorResult, EstimateResult,
+    Evaluated, FitAt, FitFitted, FitObservation, FitParameter, FitPrediction, FitResult, FitStated,
     FormulaCheckResult, FormulaEvaluateResult, FormulaEvaluateStepsResult, Interval, JointResult,
     McCheck, MeasurandResult, ModelResult, MonteCarloResult, QuantileResult, ResultBody,
     SecondOrderResult, StepOutcome, SyntaxNode, SyntaxOperator, SyntaxTree, TypeAResult,

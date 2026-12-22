@@ -823,6 +823,35 @@ impl Program {
         })
     }
 
+    /// The most one run of the program can do beyond [`Program::cost`]: the
+    /// long reduction of every `sin`, `cos` and `tan` (`cost::
+    /// LARGE_REDUCTION` each), and the Student t inverse at its most
+    /// (`student::MAX_ITERATIONS` iterations of `student::MAX_FRACTION_TERMS`
+    /// terms each, `cost::student_extra` of that). An upper bound, so that a
+    /// run can stop before a trial could take it past its limit (SPEC 7).
+    #[must_use]
+    pub fn extra_bound(&self) -> u64 {
+        let student = super::cost::student_extra(super::student::Spent {
+            terms: u64::from(super::student::MAX_ITERATIONS)
+                .saturating_mul(u64::from(super::student::MAX_FRACTION_TERMS)),
+            iterations: u64::from(super::student::MAX_ITERATIONS),
+        });
+        self.operations.iter().fold(0_u64, |total, operation| {
+            let extra = match operation {
+                Op::Unary {
+                    function: UnaryFn::Sin | UnaryFn::Cos | UnaryFn::Tan,
+                    ..
+                } => super::cost::LARGE_REDUCTION,
+                Op::Binary {
+                    function: BinaryFn::StudentTInverse2t,
+                    ..
+                } => student,
+                _ => 0,
+            };
+            total.saturating_add(extra)
+        })
+    }
+
     /// Runs the program on a register file whose first `input_count()`
     /// registers hold the inputs, adding to `spent` the work it did beyond
     /// [`Program::cost`] (the data-dependent paths of the functions, SPEC 7).

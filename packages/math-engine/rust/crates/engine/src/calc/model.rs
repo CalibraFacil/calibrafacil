@@ -629,7 +629,8 @@ pub fn core(
         ));
     }
     let budget = budget(&solved, work)?;
-    let second_order = if !request.options.second_order {
+    let estimating = matches!(whole, Request::ModelEstimate(_));
+    let second_order = if !request.options.second_order || estimating {
         None
     } else {
         Some(second::assess(
@@ -646,6 +647,22 @@ pub fn core(
         }
         None => (None, None),
     };
+    if estimating {
+        let Some(run) = &request.options.monte_carlo else {
+            return Err(internal_error("calc.estimateRun"));
+        };
+        let price = monte_carlo::estimate(&solved, run, work)?;
+        return Ok(Core {
+            evaluated: Evaluated {
+                normal_form: Some(written.normal_form().to_owned()),
+                diagnostics: Vec::new(),
+                body: ResultBody::Estimate(price),
+            },
+            symbols: solved.symbols.clone(),
+            sensitivities: Vec::new(),
+            combined_variance: solved.gum.combined.combined_variance.clone(),
+        });
+    }
     let monte_carlo = match &request.options.monte_carlo {
         Some(run) => monte_carlo::run(
             &solved,

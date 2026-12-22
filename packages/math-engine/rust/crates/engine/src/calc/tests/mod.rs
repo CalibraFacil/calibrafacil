@@ -11,6 +11,7 @@ mod coverage_rule;
 mod diagnostics;
 mod dominant;
 mod errors;
+mod estimate;
 mod fit;
 mod fit_shared;
 mod fuzz;

@@ -189,6 +189,10 @@ pub struct MonteCarloResult {
     pub achieved_tolerance: Option<String>,
     /// The seed used, as decimal text.
     pub seed: String,
+    /// The work the run did, in units of one arithmetic instruction (SPEC
+    /// 7), and the limit it ran under, which its work never exceeds.
+    pub work: u64,
+    pub work_limit: u64,
     /// `None` where the mean does not exist (a t input with two degrees of freedom or fewer).
     pub mean: Option<String>,
     pub standard_deviation: Option<String>,
@@ -267,6 +271,25 @@ pub struct DominantCoverageFactorResult {
     /// The coverage probability that factor, as written, gives under the
     /// convolution.
     pub distribution_factor_coverage: String,
+}
+
+/// `model.estimate`: the price of a Monte Carlo run, in units of one
+/// arithmetic instruction (SPEC 7), or why no run would be made.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EstimateResult {
+    Priced {
+        /// The static work of one trial.
+        trial_work: u64,
+        /// The most work one trial can do.
+        trial_work_bound: u64,
+        /// The trials the run may have: a fixed run's, an adaptive run's cap.
+        trials: u64,
+        work_limit: u64,
+        /// The most the run can spend, at most `work_limit`.
+        maximum_work: u64,
+    },
+    /// The `reason` a run would not be reported (`DIAG_MONTE_CARLO_UNAVAILABLE`).
+    Unavailable(&'static str),
 }
 
 /// `statistics.studentTQuantile` and `statistics.normalQuantile`.
@@ -420,6 +443,7 @@ pub enum ResultBody {
     Joint(Box<JointResult>),
     Fit(Box<FitResult>),
     DominantCoverageFactor(DominantCoverageFactorResult),
+    Estimate(EstimateResult),
 }
 
 /// What the calculation layer hands back for a request that has a result.
