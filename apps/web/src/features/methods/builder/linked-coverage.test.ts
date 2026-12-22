@@ -7,9 +7,17 @@ import {
 } from './measurement-model-forms'
 import type { MethodDraftMeasurementModel } from './types'
 
+type ModelCoverage =
+  | {
+      coverageProbability: string
+      degreesOfFreedomRule: 'truncated' | 'fractional'
+      dominantContributionCoverage?: 'student_t' | 'distribution_factor'
+    }
+  | { coverageFactor: string; coverageFactorProbability: string }
+
 function model(
   key: string,
-  coverage: Partial<MethodDraftMeasurementModel>,
+  coverage: ModelCoverage,
   reads: string[] = [],
 ): MethodDraftMeasurementModel {
   return {
