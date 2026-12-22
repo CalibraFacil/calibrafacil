@@ -54,9 +54,6 @@ const LAB_EMAIL = "admin@laboratorio.test";
 const TECHNICIAN_EMAIL = "tecnico@laboratorio.test";
 const PALETTE_QUERY = "E2";
 const PORTAL_EMAIL = "qualidade@coxilhabranca.example";
-const CALIBRATION = "CAL-2026-0054";
-const INSTRUMENT_TAG = "LCB-BAL-018";
-const INSTRUMENT_MODEL = /PX224/;
 const CLOCK = args.clock ? new Date(args.clock) : new Date();
 
 function required(name) {
@@ -212,27 +209,6 @@ const RECORD = {
     await page.locator("main table tbody tr").nth(4).waitFor();
   },
   variants: {
-    desktop: {
-      name: "record",
-      viewport: 1432,
-      scales: [1, 2],
-      crop: async (page) => {
-        const main = await box(page, "main");
-        const table = await box(page, "main table");
-        return { x: main.x, y: 8, width: 1136, height: bottom(table) + 10 - 8 };
-      },
-    },
-    tablet: {
-      name: "record-tablet",
-      viewport: 776,
-      collapsedPanel: true,
-      scales: [1, 2],
-      crop: async (page) => {
-        const main = await box(page, "main");
-        const table = await box(page, "main table");
-        return { x: main.x, y: 0, width: 720, height: bottom(table) + 10 };
-      },
-    },
     phone: {
       name: "record-phone",
       viewport: 343,
@@ -371,12 +347,6 @@ const VERIFY = {
       scales: [1, 2],
       crop: verifyCrop(440, true),
     },
-    tablet: {
-      name: "verify-tablet",
-      viewport: 720,
-      scales: [1, 2],
-      crop: verifyCrop(720, true),
-    },
     phone: {
       name: "verify-phone",
       viewport: 343,
@@ -396,46 +366,6 @@ function verifyCrop(width, withDetails) {
     return { x: 0, y: top, width, height: end - top };
   };
 }
-
-const PORTAL_CERT = {
-  url: async (page) => {
-    await page.goto(`${args.portal}/assets?q=${INSTRUMENT_TAG}`, {
-      waitUntil: "networkidle",
-    });
-    const href = await page
-      .locator("main a[href^='/assets/']")
-      .filter({ hasText: INSTRUMENT_MODEL })
-      .first()
-      .getAttribute("href");
-    if (!href) throw new Error(`no portal page for ${INSTRUMENT_TAG}`);
-    return `${args.portal}${href}`;
-  },
-  session: "portal",
-  variants: {
-    desktop: {
-      name: "portal-cert",
-      viewport: 362,
-      scales: [1, 2],
-      ready: async (page) => {
-        await page.locator("main ol").last().waitFor();
-      },
-      crop: async (page) => {
-        const timeline = page
-          .locator("main ol")
-          .filter({ hasText: CALIBRATION })
-          .first();
-        const rect = await timeline.boundingBox();
-        if (!rect) throw new Error("no timeline");
-        return {
-          x: 0,
-          y: rect.y - 18,
-          width: 362,
-          height: rect.height + 18 + 16,
-        };
-      },
-    },
-  },
-};
 
 const STILL_CSS = `
   html { scrollbar-gutter: auto !important; }
@@ -628,7 +558,6 @@ const VIEWS = {
   record: RECORD,
   portal: PORTAL,
   verify: VERIFY,
-  "portal-cert": PORTAL_CERT,
   app: APP,
   palette: PALETTE,
   inbox: INBOX,

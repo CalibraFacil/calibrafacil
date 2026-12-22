@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon } from "lucide-react";
 
 import { Button } from "@calibra-facil/ui/button";
 import { cn } from "@calibra-facil/ui/utils";
@@ -7,7 +7,7 @@ import { cn } from "@calibra-facil/ui/utils";
 import { HOME_PATHS, homePath } from "@/i18n";
 import { DOCS_URL, REPOSITORY_URL } from "@/lib/site";
 
-import { Container, EXTERNAL, PROOF_LINK } from "./section";
+import { Container, EXTERNAL, TEXT_LINK } from "./section";
 
 const OTHER_LANGUAGES = [
   {
@@ -78,13 +78,9 @@ export function NotFound() {
                 <a
                   href={language.href}
                   hrefLang={language.hreflang}
-                  className={cn(PROOF_LINK, "mt-2")}
+                  className={cn(TEXT_LINK, "mt-2 inline-block")}
                 >
                   {language.link}
-                  <ArrowRightIcon
-                    aria-hidden
-                    className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-                  />
                 </a>
               </div>
             ))}

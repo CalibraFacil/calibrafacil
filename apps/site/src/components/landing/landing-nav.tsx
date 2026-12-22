@@ -26,6 +26,7 @@ type NavLink = {
 const NAV_LINKS: NavLink[] = [
   { label: msg`Incerteza`, anchor: "incerteza" },
   { label: msg`Certificado`, anchor: "certificado" },
+  { label: msg`Dia a dia`, anchor: "dia-a-dia" },
   { label: msg`Portal`, anchor: "portal" },
   {
     label: msg({ message: "Documentação", context: "nav" }),
@@ -84,14 +85,14 @@ export function LandingNav() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 border-b border-line bg-[color-mix(in_srgb,var(--c-bg)_88%,transparent)] backdrop-blur-xl"
+      className="sticky top-0 z-50 bg-bg/90 backdrop-blur-lg"
       onBlur={(event) => {
         const next = event.relatedTarget;
         if (!open || !(next instanceof Node)) return;
         if (!event.currentTarget.contains(next)) setOpen(false);
       }}
     >
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-16">
+      <div className="mx-auto flex h-16 max-w-[1264px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href={homePath()}
           aria-label={t`CalibraFácil, início`}
@@ -106,7 +107,7 @@ export function LandingNav() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="inline-flex min-h-10 items-center rounded-full px-3.5 text-[0.8125rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11"
+                  className="inline-flex min-h-10 items-center rounded-lg px-3.5 text-[0.875rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:min-h-11"
                 >
                   {link.label}
                 </a>
@@ -117,20 +118,20 @@ export function LandingNav() {
 
         <div className="flex items-center gap-1.5">
           <div className="max-lg:hidden">
-            <LanguageMenu className="min-h-10 rounded-full px-2.5 text-[0.8125rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx" />
+            <LanguageMenu className="min-h-10 rounded-lg px-2.5 text-[0.875rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx" />
           </div>
           <a
             href={REPOSITORY_URL}
             {...EXTERNAL}
             aria-label={t`CalibraFácil no GitHub`}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-[0.8125rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx lg:min-h-10 pointer-coarse:min-h-11"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-[0.875rem] text-tx-2 transition-colors duration-150 ease-out hover:text-tx lg:min-h-10 pointer-coarse:min-h-11"
           >
             <GithubIcon aria-hidden className="size-4" />
             <span className="max-lg:hidden">GitHub</span>
           </a>
           <Button
             size="sm"
-            className="h-8 rounded-full px-3.5 text-[0.8125rem] transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] pointer-coarse:h-9"
+            className="h-9 rounded-lg px-3.5 text-[0.875rem] transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] pointer-coarse:h-9"
             render={<a href={runLocallyUrl()} />}
           >
             <Trans>Instalar</Trans>

@@ -4,11 +4,12 @@
 @source not "../../../packages/ui/src/hooks";
 
 @font-face {
-  font-family: "Schibsted Grotesk Variable";
+  font-family: "Mona Sans Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 400 900;
-  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2")
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2")
     format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -17,11 +18,12 @@
 }
 
 @font-face {
-  font-family: "Schibsted Grotesk Variable";
+  font-family: "Mona Sans Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 400 900;
-  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2")
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-ext-wdth-normal.woff2")
     format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -82,7 +84,7 @@
 }
 
 @font-face {
-  font-family: "Schibsted Grotesk Fallback";
+  font-family: "Mona Sans Fallback";
   src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
   size-adjust: 103.83%;
   ascent-override: 94.05%;
@@ -102,57 +104,47 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --c-bg: #ffffff;
-  --c-band: #f7f8f8;
-  --c-stage: #ffffff;
+  --c-bg: #f2f1ef;
   --c-s1: #ffffff;
-  --c-s2: #f4f5f6;
-  --c-s3: #ebedef;
-  --c-well: #f7f8f8;
-  --c-line: rgb(8 9 10 / 8.5%);
-  --c-line-2: rgb(8 9 10 / 14%);
-  --c-tx: #08090a;
-  --c-tx-2: #5c616a;
-  --c-tx-3: #6b707a;
-  --c-signal: oklch(0.6 0.19 259);
-  --c-signal-ink: oklch(0.5 0.2 262);
-  --c-signal-soft: oklch(0.6 0.19 259 / 0.1);
-  --c-focus: oklch(0.5 0.2 262);
-  --c-ok: oklch(0.596 0.145 163.225);
+  --c-s2: #f7f6f5;
+  --c-s3: #e0deda;
+  --c-line: rgb(13 17 22 / 11%);
+  --c-line-2: rgb(13 17 22 / 20%);
+  --c-tx: #0d1116;
+  --c-tx-2: #505860;
+  --c-tx-3: #5f6770;
+  --c-signal: #1d5fe0;
+  --c-focus: #1d5fe0;
+  --c-ok: #0b7a55;
   --c-warn: #d99a06;
-  --c-crit: #d1332b;
-  --c-frame-shadow: 0 1px 2px rgb(8 9 10 / 4%);
-  --c-frame-highlight: transparent;
-  --c-frame-ring: rgb(8 9 10 / 10%);
-  --c-ghost: rgb(8 9 10 / 4%);
-  --c-ghost-hover: rgb(8 9 10 / 7%);
+  --c-crit: #c42b24;
+  --c-ghost: rgb(13 17 22 / 5%);
+  --c-ghost-hover: rgb(13 17 22 / 9%);
+  --c-window-shadow:
+    0 0 0 1px rgb(13 17 22 / 9%), 0 1px 2px rgb(13 17 22 / 6%),
+    0 18px 40px -20px rgb(13 17 22 / 28%);
+  --c-sheet: #ffffff;
 }
 
 .dark {
-  --c-bg: #08090a;
-  --c-band: #0e0f11;
-  --c-stage: #08090a;
-  --c-s1: #0f1011;
-  --c-s2: #151618;
-  --c-s3: #1d1e21;
-  --c-well: #0b0c0d;
-  --c-line: rgb(255 255 255 / 8%);
-  --c-line-2: rgb(255 255 255 / 13%);
-  --c-tx: #f7f8f8;
-  --c-tx-2: #8a8f98;
-  --c-tx-3: #7c818a;
-  --c-signal: oklch(0.66 0.17 257);
-  --c-signal-ink: oklch(0.74 0.14 254);
-  --c-signal-soft: oklch(0.66 0.17 257 / 0.16);
-  --c-focus: oklch(0.74 0.14 254);
-  --c-ok: oklch(0.765 0.177 163.223);
+  --c-bg: #0a0b0f;
+  --c-s1: #12141a;
+  --c-s2: #191c23;
+  --c-s3: #262a33;
+  --c-line: rgb(255 255 255 / 10%);
+  --c-line-2: rgb(255 255 255 / 19%);
+  --c-tx: #f1f3f5;
+  --c-tx-2: #a0a7af;
+  --c-tx-3: #8b929b;
+  --c-signal: #6a9dff;
+  --c-focus: #8bb3ff;
+  --c-ok: #43c997;
   --c-warn: #f0b347;
   --c-crit: #f26d6d;
-  --c-frame-shadow: 0 0 0 transparent;
-  --c-frame-highlight: rgb(255 255 255 / 4%);
-  --c-frame-ring: rgb(255 255 255 / 9%);
-  --c-ghost: rgb(255 255 255 / 5%);
-  --c-ghost-hover: rgb(255 255 255 / 9%);
+  --c-ghost: rgb(255 255 255 / 6%);
+  --c-ghost-hover: rgb(255 255 255 / 11%);
+  --c-window-shadow: 0 0 0 1px rgb(255 255 255 / 11%);
+  --c-sheet: #e9e8e4;
 }
 
 :root,
@@ -192,11 +184,9 @@
 
 @theme inline {
   --font-sans:
-    "Schibsted Grotesk Variable", "Schibsted Grotesk Fallback", ui-sans-serif,
-    sans-serif;
+    "Mona Sans Variable", "Mona Sans Fallback", ui-sans-serif, sans-serif;
   --font-heading:
-    "Schibsted Grotesk Variable", "Schibsted Grotesk Fallback", ui-sans-serif,
-    sans-serif;
+    "Mona Sans Variable", "Mona Sans Fallback", ui-sans-serif, sans-serif;
   --font-mono:
     "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, SFMono-Regular,
     Menlo, Consolas, monospace;
@@ -205,17 +195,12 @@
   --color-s1: var(--c-s1);
   --color-s2: var(--c-s2);
   --color-s3: var(--c-s3);
-  --color-well: var(--c-well);
-  --color-band: var(--c-band);
-  --color-stage: var(--c-stage);
   --color-line: var(--c-line);
   --color-line-2: var(--c-line-2);
   --color-tx: var(--c-tx);
   --color-tx-2: var(--c-tx-2);
   --color-tx-3: var(--c-tx-3);
   --color-signal: var(--c-signal);
-  --color-signal-ink: var(--c-signal-ink);
-  --color-signal-soft: var(--c-signal-soft);
   --color-ok: var(--c-ok);
   --color-warn: var(--c-warn);
   --color-crit: var(--c-crit);
@@ -249,54 +234,24 @@
 }
 
 @layer components {
-  .c-frame,
-  .c-sheet {
-    position: relative;
+  .c-window {
     border-radius: 12px;
     overflow: hidden;
-    box-shadow:
-      0 0 0 1px var(--c-frame-ring),
-      var(--c-frame-shadow);
-  }
-  .c-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 1px 0 var(--c-frame-highlight);
-    pointer-events: none;
-  }
-
-  .c-track {
-    display: block;
-    flex: 1 1 auto;
-    min-width: 2.5rem;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--c-s3);
-    overflow: hidden;
-  }
-  .c-bar {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: var(--c-signal);
+    background: var(--c-s1);
+    box-shadow: var(--c-window-shadow);
   }
 
   .c-sheet {
-    background: #ffffff;
-    color: #0b0c0e;
-  }
-  .dark .c-sheet {
-    background: #e9e7e1;
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--c-sheet);
+    box-shadow: var(--c-window-shadow);
   }
   .dark .c-sheet img {
     mix-blend-mode: multiply;
   }
 
   .c-term {
-    background: var(--c-s1);
-    border-color: var(--c-line);
     --muted-foreground: var(--c-tx-2);
     --accent: var(--c-s3);
     --accent-foreground: var(--c-tx);
@@ -304,42 +259,66 @@
   .c-term pre:focus-visible {
     outline-offset: -2px;
   }
-}
 
-@keyframes c-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+  .c-bar {
+    transform-origin: left;
+    transition: transform 260ms var(--ease-settle);
+  }
+
+  .c-range {
+    --thumb: 12px;
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .c-range::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--c-line-2);
+  }
+  .c-range::-moz-range-track {
+    height: 1px;
+    background: var(--c-line-2);
+  }
+  .c-range::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: 24px;
+    margin-top: -12px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--c-tx);
+    transition: transform 140ms ease-out;
+  }
+  .c-range::-moz-range-thumb {
+    width: var(--thumb);
+    height: 24px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--c-tx);
+    transition: transform 140ms ease-out;
+  }
+  .c-range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  .c-range:active::-moz-range-thumb {
+    transform: scale(1.12);
+  }
+  .c-range:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -4px;
+    border-radius: 8px;
   }
 }
 
-@keyframes c-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
-  }
+:root {
+  --ease-settle: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .c-rise {
-    animation: c-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .c-enter {
-    animation: c-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-  }
-
-  .reveal [data-reveal] {
-    transition:
-      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: calc(var(--i, 0) * 55ms);
-  }
-  .reveal [data-reveal]:not([data-in]) {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
   html {
     scroll-behavior: smooth;
   }
@@ -360,7 +339,7 @@
   }
   html {
     @apply font-sans;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4.5rem;
     -webkit-text-size-adjust: 100%;
   }
   body {

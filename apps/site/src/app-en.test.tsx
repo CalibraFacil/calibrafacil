@@ -71,14 +71,16 @@ function section(html: string, id: string): string {
 describe("English home page", () => {
   it("speaks English: the headline, the sections and the footer", () => {
     const visible = text(HOME);
-    expect(visible).toContain("From request to verifiable certificate");
-    expect(visible).toContain("The uncertainty calculation is done for you");
+    expect(visible).toContain("Calibration that shows its work");
+    expect(visible).toContain(
+      "Change a reading and watch the uncertainty change",
+    );
     expect(visible).toContain("Customers verify the certificate themselves");
     expect(visible).toContain("Your lab, on your own server");
     expect(visible).toContain("Open source under the MIT license.");
     for (const phrase of [
-      "Do pedido ao",
-      "O cálculo de incerteza",
+      "Calibração com",
+      "Mude uma leitura",
       "Seu laboratório",
       "Código aberto sob",
       "Ver como funciona",
@@ -110,13 +112,10 @@ describe("English home page", () => {
       const path = fileURLToPath(new URL(`../public${file}`, import.meta.url));
       expect(() => readFileSync(path), file).not.toThrow();
     }
-    expect(text(section(HOME, "certificado"))).toContain(
-      "Certificate CAL-2026-0054 in English,",
-    );
   });
 
   it("describes the pictures in English", () => {
-    const record = alts(section(HOME, "produto"))[0] ?? "";
+    const record = alts(section(HOME, "dia-a-dia"))[0] ?? "";
     expect(record).toContain("The record of calibration CAL-2026-0054");
     expect(record).toContain("10.0000 g: error 0.00000 g, U 0.00022 g, k 2.02");
     expect(record).toContain(

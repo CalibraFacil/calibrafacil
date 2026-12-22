@@ -15,7 +15,6 @@ import {
   VALIDATION_URL,
 } from "@/lib/site";
 
-import { BrandLockup } from "./brand";
 import { LanguageListItems } from "./language-link";
 import { Container, EXTERNAL } from "./section";
 import { ThemeSwitch } from "./theme-switch";
@@ -35,8 +34,8 @@ const COLUMNS: { title: MessageDescriptor; links: FooterLink[] }[] = [
     links: [
       { label: msg`Incerteza`, href: () => `${homePath()}#incerteza` },
       { label: msg`Certificado`, href: () => `${homePath()}#certificado` },
-      { label: msg`Portal`, href: () => `${homePath()}#portal` },
       { label: msg`Dia a dia`, href: () => `${homePath()}#dia-a-dia` },
+      { label: msg`Portal`, href: () => `${homePath()}#portal` },
     ],
   },
   {
@@ -100,10 +99,38 @@ export function LandingFooter() {
   const languagesId = useId();
   return (
     <footer className="border-t border-line">
-      <Container className="pt-14 pb-10 sm:pt-16">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] lg:px-8">
-          <div className="col-span-2 sm:col-span-4 lg:col-span-1">
-            <BrandLockup />
+      <Container className="pt-14 pb-8 sm:pt-20 sm:pb-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))]">
+          <div className="col-span-2 max-w-[24rem] space-y-3 text-[0.8125rem] leading-[1.6] text-tx-2 max-lg:order-last sm:col-span-4 lg:col-span-1">
+            <p>
+              <Trans>
+                Capturas do laboratório de demonstração, com nomes e dados
+                fictícios.
+              </Trans>
+            </p>
+            <p>
+              <Trans>
+                Projeto independente, sem vínculo com o ITI, o Inmetro ou
+                qualquer organismo de acreditação. Esta página não carrega
+                analytics nem scripts de terceiros.
+              </Trans>
+            </p>
+            <p>
+              <Trans>
+                Código aberto sob a{" "}
+                <a
+                  href={LICENSE_URL}
+                  {...EXTERNAL}
+                  className="text-tx underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-tx pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                >
+                  licença MIT
+                </a>
+                .
+              </Trans>
+            </p>
+            <div className="pt-3">
+              <ThemeSwitch />
+            </div>
           </div>
           {COLUMNS.map((column) => (
             <FooterColumn
@@ -124,40 +151,14 @@ export function LandingFooter() {
             </ul>
           </div>
         </div>
-
-        <div className="mt-14 flex flex-col gap-6 border-t border-line pt-6 text-[0.8125rem] leading-[1.6] text-tx-3 lg:flex-row lg:items-start lg:justify-between lg:gap-10 lg:px-8">
-          <div className="space-y-1">
-            <p>
-              <Trans>
-                Capturas do laboratório de demonstração, com nomes e dados
-                fictícios.
-              </Trans>
-            </p>
-            <p>
-              <Trans>
-                Projeto independente, sem vínculo com o ITI, o Inmetro ou
-                qualquer organismo de acreditação. Esta página não carrega
-                analytics nem scripts de terceiros.
-              </Trans>
-            </p>
-            <p>
-              <Trans>
-                Código aberto sob a{" "}
-                <a
-                  href={LICENSE_URL}
-                  {...EXTERNAL}
-                  className="underline decoration-line-2 underline-offset-4 transition-colors duration-150 ease-out hover:text-tx pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-                >
-                  licença MIT
-                </a>
-                .
-              </Trans>
-            </p>
-          </div>
-          <div className="shrink-0">
-            <ThemeSwitch />
-          </div>
-        </div>
+        <p
+          aria-hidden
+          className="@container mt-16 leading-[0.8] font-medium tracking-[-0.06em] text-tx select-none sm:mt-28"
+        >
+          <span className="-ml-[0.04em] block text-[17.7cqw] whitespace-nowrap">
+            CalibraFácil
+          </span>
+        </p>
       </Container>
     </footer>
   );

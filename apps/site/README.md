@@ -5,29 +5,30 @@ with Vite and React and prerendered to HTML at build time, with the user documen
 (`apps/docs`) published under `/docs`.
 
 The home page is published in pt-BR at `/`, in English at `/en/`, in Canadian French at `/fr/`
-and in Spanish at `/es/` (see "Languages" below). Its design: a near-black page (with a light
-theme), Schibsted Grotesk and IBM Plex Mono, both
-self-hosted, hairlines as alpha borders, pill buttons, and no background ornaments. Every section
-opens with one two-tone heading (a white claim, then a short grey phrase) and shows its product in
-joined cells (`CellGroup` in `section.tsx`), each a screenshot cut by the cell edge, ending on a row
-or fading out, with a one-line caption. In order: the hero, with the release notes link and the
-whole lab app (sidebar included) on the record of one calibration (CAL-2026-0054, the Ohaus PX224
-balance LCB-BAL-018 of the story demo seed), with the public verification card over its corner; the
-uncertainty budget of one of its points, with the engine pin and the coverage factors the engine
-computes beside an independent reference (the dossier's three-decimal table); the certificate
-beside the public page its QR code opens; the client portal with the offline desktop and the
-database isolation; what a lab in Brazil or abroad sets, as ruled rows (the four languages, numbers
-per locale, any accrediting body, currency and time zone, SSO, and the Brazil-only ERP integrations,
-each marked as Brazil's); everyday work in the lab app (the calibrations list, a technician's home,
-the command palette and the inbox); how to install and run it, with the catalog of method
-templates; and a closing band.
+and in Spanish at `/es/` (see "Languages" below). It is set in Mona Sans (IBM Plex Mono only for
+the terminal), both self-hosted, on a studio grey with a dark counterpart; blue is used only for
+measured data. One 7/5 column grid runs down the page, and each section carries one idea. In order:
 
-The product appears as real screenshots of the demo laboratory (see "Screenshots"). The budget, the
-chart and the G.2 table are drawn from the numbers themselves:
+1. The hero: the lab app on a laptop and the public verification page on a phone, on a worn table
+   in a calibration laboratory (`desk-*` in `public/shots`, by day in the light theme and by night in
+   the dark one, in each page's language), then the five points of one calibration (CAL-2026-0054, the
+   Ohaus PX224 balance LCB-BAL-018 of the story demo seed), each with its error and uncertainty on one
+   scale. Choosing a point opens its calculation.
+2. The workflow in one sentence (`statement-section.tsx`).
+3. The live calculation (`uncertainty-section.tsx`): moving one of the five readings recomputes the
+   budget with the math engine itself, in the browser (`live-budget.ts`). The 1.5 MB WebAssembly
+   module is fetched only when the reader reaches for a control. Below it, the engine's coverage
+   factors beside an independent reference.
+4. The certificate beside the public page its QR code opens, in any of the four languages.
+5. Everyday work in the lab app, as tabs over real screens.
+6. The client portal, with the offline desktop and the database isolation.
+7. What a lab in Brazil or abroad sets, each Brazil-only feature marked as Brazil's.
+8. How to install and run it, with the catalog of method templates, and the closing call.
+
 `src/components/landing/calibration-example.ts` holds the weighing-instrument template's inputs and
-its results on the math engine, and a test recomputes them. The theme follows the OS unless the
-reader picks one in the footer (kept in `localStorage`); blocks fade in once as they scroll into
-view, and nothing moves under `prefers-reduced-motion`.
+its results on the math engine; tests recompute them, and check that the live calculation returns
+the certificate's numbers at every point. The theme follows the OS unless the reader picks one in
+the footer (kept in `localStorage`); nothing moves under `prefers-reduced-motion`.
 
 ```bash
 pnpm --dir apps/site dev       # http://localhost:3002, the home page only
@@ -100,8 +101,7 @@ It signs in through Mailpit, aborts every request that is not a GET except the s
 counts, and freezes the clock at `--clock` (by default, now). `--job` takes the record's public
 id, `--token` the verification token. The views:
 
-- `record` (`record`, `record-tablet`, `record-phone`): the calibration's record at the
-  certificate stage.
+- `record` (`record-phone`): the calibration's record at the certificate stage, on a phone.
 - `app`: the same record inside the whole lab app at 1216×760, sidebar and queue counts included.
 - `palette`: the command palette over the record, searching "E2".
 - `inbox`: the first seven notifications of the admin's inbox.
@@ -111,9 +111,8 @@ id, `--token` the verification token. The views:
   main column (1080 wide).
 - `portal` (`portal`, `portal-tablet`, `portal-phone`): the client portal's instruments by next
   calibration.
-- `verify` (`verify`, `verify-tablet`, `verify-phone`): the public verification page; the script
+- `verify` (`verify`, `verify-phone`): the public verification page; the script
   sets the response's certificate language to the one the page's certificate crops show.
-- `portal-cert`: the instrument's timeline in the portal, with the issued certificate.
 - `og` (pt-BR only): `public/og-image.jpg`, the lab app's home at 1200×630, shared by every
   language.
 
@@ -146,9 +145,17 @@ node apps/site/scripts/capture-certificate.mjs --input /tmp/certificate-input.js
   --gotenberg http://localhost:3001
 ```
 
-The uncertainty walkthrough (`src/components/landing/calibration-example.ts`) holds the same
-calibration's inputs and results; the walkthrough truncates ν_eff (141) to teach where k comes
-from, while the certificate's description prints it as the certificate does (>100).
+The calculation truncates ν_eff (141) to show where k comes from, while the certificate prints it
+as >100.
+
+## The hero picture
+
+The picture is not a photograph. The table and what lies on it are a 3D scene; the laboratory
+behind them and a light finish over the objects were generated with an open image model
+(Z-Image-Turbo, Apache 2.0). The two screens, the printed certificate and the keyboard are then put
+back from the 3D scene, whose screens are this site's own captures (`app-*`, `verify-*` and
+`cert-page`), so no text of the product is generated. After recapturing those files, make the picture
+again in the four languages.
 
 ## Tests
 
@@ -165,6 +172,8 @@ from, while the certificate's description prints it as the certificate does (>10
   screenshots, the head (`lang`, canonical URL, `hreflang` alternates, `og:locale`), the
   language links both ways and the 404's lines in the other languages.
 - `app-fr-es.test.tsx` does the same for the French and Spanish pages.
+- `live-budget.test.ts` runs the live calculation on the engine: the certificate's readings give the
+  certificate's numbers at every point, and equal or spread readings behave as they should.
 - `app-daily.test.tsx` checks the everyday-work section's place and translation in all four
   languages.
 - `landing-nav.test.tsx` covers the mobile menu (inert while closed, Escape returns focus to the

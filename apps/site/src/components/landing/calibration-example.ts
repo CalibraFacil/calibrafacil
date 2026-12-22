@@ -191,10 +191,6 @@ export const BUDGET: readonly BudgetComponent[] = [
   },
 ];
 
-export function share(component: BudgetComponent, uc: number): number {
-  return ((component.u * component.u) / (uc * uc)) * 100;
-}
-
 export const ENGINE_VERSION = "1.0.0";
 
 export function fixed(value: number, digits: number): string {

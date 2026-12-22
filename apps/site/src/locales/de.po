@@ -8,8 +8,8 @@ msgstr ""
 "Language: de\n"
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "{bodies} e outros. O número sai no certificado exatamente como foi registrado, e o selo da Cgcre só aparece para os laboratórios que ela acredita."
-msgstr "{bodies} und weitere. Die Nummer erscheint auf dem Kalibrierschein genau so, wie sie erfasst wurde, und das Akkreditierungssymbol der Cgcre erscheint nur bei Laboren, die sie akkreditiert."
+msgid "{bodies} e outros. O número sai no certificado exatamente como foi registrado."
+msgstr "{bodies} und weitere. Die Nummer steht auf dem Kalibrierschein genau so, wie sie erfasst wurde."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "{nominal} g: erro {error} g, U {expanded} g, k {k}"
@@ -43,10 +43,6 @@ msgstr "# Zugangslink: {inboxUrl}"
 msgid "<0>u</0> informada"
 msgstr "<0>u</0> wie eingegeben"
 
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "<0>ν</0>, escala logarítmica"
-msgstr "<0>ν</0>, logarithmische Skala"
-
 #: apps/site/src/components/landing/shots.ts
 msgid "A caixa de entrada com os avisos não lidos: calibrações enviadas para revisão, novas solicitações de calibração e não conformidades registradas."
 msgstr "Der Posteingang mit ungelesenen Hinweisen: zur Prüfung eingereichte Kalibrierungen, neue Kalibrieranfragen und erfasste Nichtkonformitäten."
@@ -64,8 +60,8 @@ msgid "A moeda e o fuso horário do laboratório"
 msgstr "Währung und Zeitzone des Labors"
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "A nota de cada cobrança sai pelo sistema nacional só depois que uma pessoa confere, com o DANFSe gerado na hora. Nesta versão, para prestadores do Simples Nacional."
-msgstr "Die Rechnung zu jeder Forderung geht erst über das nationale System, nachdem eine Person sie geprüft hat, und das DANFSe wird sofort erzeugt. In dieser Version für Leistungserbringer im Simples Nacional."
+msgid "A nota sai só depois que uma pessoa confere. Nesta versão, para prestadores do Simples Nacional."
+msgstr "Die Rechnung geht erst raus, wenn ein Mensch sie geprüft hat. In dieser Version für Anbieter im Simples Nacional."
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "A página diz o que o PDF é"
@@ -78,14 +74,6 @@ msgstr "Die öffentliche Prüfseite, die der QR-Code des Kalibrierscheins öffne
 #: apps/site/src/components/landing/shots.ts
 msgid "A paleta de comandos aberta com a busca “E2”: um jogo de pesos padrão, um peso padrão de 1 kg e uma não conformidade, agrupados por módulo."
 msgstr "Die Befehlspalette mit der Suche „E2“: ein Gewichtssatz, ein 1-kg-Normalgewicht und eine Nichtkonformität, nach Modul gruppiert."
-
-#: apps/site/src/components/landing/daily-section.tsx
-msgid "A paleta de comandos busca em todos os módulos e nas configurações, leva a qualquer página e começa um registro novo. Os atalhos de teclado ficam todos numa folha de referência."
-msgstr "Die Befehlspalette durchsucht alle Module und die Einstellungen, führt zu jeder Seite und legt neue Datensätze an. Alle Tastenkürzel stehen auf einer Übersichtsseite."
-
-#: apps/site/src/components/landing/field-section.tsx
-msgid "A política tenant_isolation, gerada para cada tabela do laboratório; a da tabela calibration_job: {policy}"
-msgstr "Die Richtlinie tenant_isolation, für jede Labortabelle erzeugt; die der Tabelle calibration_job: {policy}"
 
 #: apps/site/src/components/landing/shots.ts
 msgid "A primeira página do certificado CAL-2026-0054, do título aos resultados: cliente Laticínios Coxilha Branca Ltda; item Balança Analítica Ohaus PX224, série GKKN33BSA, identificação LCB-BAL-018; calibração em {date} no Laboratório Modelo; método de calibração de instrumento de pesagem não automático por erro de indicação (EURAMET cg-18); ambiente a {temperature} °C e {humidity}; o jogo de pesos padrão E2, certificado LRM-0412/26, válido até {validUntil}; o QR code da verificação de autenticidade, com o endereço portal.laboratorio-modelo.example/v/7854d0db-a545-4ac0-b924-5ecf9446aa24; e a seção 7, resultados da calibração em gramas: {results}."
@@ -107,10 +95,6 @@ msgstr "Menü öffnen"
 msgid "Abrir no GitHub Codespaces"
 msgstr "In GitHub Codespaces öffnen"
 
-#: apps/site/src/components/landing/certificate-section.tsx
-msgid "Aprovada, a calibração congela e vira o certificado com o que a <0>ISO/IEC 17025</0> pede."
-msgstr "Nach der Freigabe wird die Kalibrierung eingefroren und zum Kalibrierschein mit allem, was die <0>ISO/IEC 17025</0> fordert."
-
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Arredondamento na carga"
 msgstr "Rundung bei Belastung"
@@ -119,9 +103,25 @@ msgstr "Rundung bei Belastung"
 msgid "Arredondamento no zero"
 msgstr "Rundung am Nullpunkt"
 
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Banco · política em cada tabela"
-msgstr "Datenbank · eine Richtlinie für jede Tabelle"
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "As cinco leituras da balança"
+msgstr "Die fünf Ablesungen der Waage"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "As leituras do certificado, calculadas pelo motor {version}"
+msgstr "Die Ablesungen des Kalibrierscheins, berechnet vom Rechenkern {version}"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Avisos"
+msgstr "Meldungen"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Busca"
+msgstr "Suche"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Busca em todos os módulos e configurações, abre qualquer página e começa um registro novo."
+msgstr "Durchsucht alle Module und Einstellungen, öffnet jede Seite und legt neue Datensätze an."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "Cada instrumento mostra o certificado em vigor, com o PDF e o link de verificação para repassar."
@@ -131,9 +131,13 @@ msgstr "Jedes Messgerät zeigt den gültigen Kalibrierschein, mit dem PDF und de
 msgid "Cada laboratório vê só os seus dados"
 msgstr "Jedes Labor sieht nur seine eigenen Daten"
 
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Calibrações"
-msgstr "Kalibrierungen"
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Cada marca é uma divisão da balança, {division} g."
+msgstr "Jeder Strich ist ein Teilungsschritt der Waage, {division} g."
+
+#: apps/site/src/components/landing/hero.tsx
+msgid "Calibração com os cálculos à vista"
+msgstr "Kalibrierung mit offenem Rechenweg"
 
 #: apps/site/src/head.ts
 msgid "CalibraFácil · software de código aberto para laboratórios de calibração"
@@ -151,38 +155,34 @@ msgstr "CalibraFácil, Startseite"
 msgid "Capturas do laboratório de demonstração, com nomes e dados fictícios."
 msgstr "Bildschirmfotos aus dem Demolabor, mit fiktiven Namen und Daten."
 
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Carregando o motor de cálculo…"
+msgstr "Rechenkern wird geladen…"
+
 #: apps/site/src/components/landing/landing-footer.tsx
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Certificado"
 msgstr "Kalibrierschein"
 
-#: apps/site/src/components/landing/run-section.tsx
-msgid "Cinco comandos sobem um laboratório de demonstração com cerca de 80 calibrações em todas as etapas, como as desta página."
-msgstr "Fünf Befehle starten ein Demolabor mit rund 80 Kalibrierungen in allen Phasen, wie die auf dieser Seite."
-
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Clientes"
-msgstr "Kunden"
-
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Clientes, serviços e cobranças sincronizam com o ERP. Os dois lançam só em reais; para outro ERP, há um conector HTTP genérico."
-msgstr "Kunden, Leistungen und Forderungen werden mit dem ERP synchronisiert. Beide buchen nur in Real; für jedes andere ERP gibt es einen generischen HTTP-Konnektor."
+msgid "Clientes, serviços e cobranças sincronizam com o ERP, só em reais."
+msgstr "Kunden, Leistungen und Forderungen werden mit dem ERP synchronisiert, nur in brasilianischen Real."
 
 #: apps/site/src/components/landing/landing-footer.tsx
 msgid "Código aberto sob a <0>licença MIT</0>."
 msgstr "Open Source unter der <0>MIT-Lizenz</0>."
 
 #: apps/site/src/components/landing/run-section.tsx
-msgid "Código aberto, sem versão hospedada"
-msgstr "Open Source, ohne gehostete Version"
+msgid "Código aberto, sem versão hospedada. Cinco comandos sobem o laboratório de demonstração."
+msgstr "Open Source, ohne gehostete Version. Fünf Befehle starten das Demolabor."
 
 #: apps/site/src/components/landing/certificate-section.tsx
 msgid "Código da assinatura"
 msgstr "Code der Signatur"
 
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Com as entradas guardadas na calibração, o motor {version}, fixado por hash, chega aos mesmos valores, até a última casa."
-msgstr "Mit den in der Kalibrierung gespeicherten Eingangsgrößen kommt der per Hash fixierte Rechenkern {version} auf dieselben Werte, bis zur letzten Stelle."
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "Com a vírgula ou o ponto decimal do idioma, ao digitar e ao ler."
+msgstr "Mit dem Dezimalkomma oder -punkt der Sprache, beim Eingeben und beim Lesen."
 
 #: apps/site/src/components/landing/closing-section.tsx
 msgid "Comece pelo laboratório de demonstração"
@@ -224,21 +224,14 @@ msgstr "Installationsbefehle kopieren"
 msgid "Deriva dos padrões"
 msgstr "Drift der Normale"
 
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Desktop · sem conexão"
-msgstr "Desktop · offline"
-
 #: apps/site/src/components/landing/landing-footer.tsx
+#: apps/site/src/components/landing/landing-nav.tsx
 msgid "Dia a dia"
 msgstr "Arbeitsalltag"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Distribuição"
 msgstr "Verteilung"
-
-#: apps/site/src/components/landing/hero.tsx
-msgid "Do pedido ao <0>certificado verificável</0>"
-msgstr "Von der Anfrage zum <0>prüfbaren Kalibrierschein</0>"
 
 #: apps/site/src/components/landing/not-found.tsx
 msgid "Documentação"
@@ -263,12 +256,12 @@ msgid "Dossiês de validação"
 msgstr "Validierungsdossiers"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "É a incerteza expandida do ponto de {nominal} g da balança desta página, como o registro e o certificado a escrevem."
-msgstr "Das ist die erweiterte Messunsicherheit am Messpunkt {nominal} g der Waage auf dieser Seite, so wie Datensatz und Kalibrierschein sie angeben."
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "E confere com uma referência independente"
 msgstr "Und sie stimmt mit einer unabhängigen Referenz überein"
+
+#: apps/site/src/components/landing/field-section.tsx
+msgid "Ele vê o que venceu, pede a calibração e baixa o certificado, num portal com o domínio do laboratório."
+msgstr "Sie sehen, was überfällig ist, beauftragen die Kalibrierung und laden den Kalibrierschein herunter, in einem Portal unter der Domain des Labors."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Elétrica"
@@ -286,13 +279,17 @@ msgstr "Anmeldung mit dem Firmenkonto"
 msgid "Erro 404 · fora da tolerância"
 msgstr "Fehler 404 · außerhalb der Toleranz"
 
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Esta calibração, {nominal} g"
-msgstr "Diese Kalibrierung, {nominal} g"
+#: apps/site/src/components/landing/hero.tsx
+msgid "Escolha um peso para refazer a conta"
+msgstr "Wählen Sie ein Gewicht, um neu zu rechnen"
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Excentricidade"
 msgstr "Außermittige Belastung"
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Execução, revisão e certificado em etapas, com a próxima ação no topo."
+msgstr "Durchführung, Prüfung und Kalibrierschein in Schritten, mit der nächsten Aktion ganz oben."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Fator de abrangência k para p = {probability}, com três casas: referência independente e motor {version}"
@@ -307,8 +304,8 @@ msgid "Feito para o trabalho de todo dia"
 msgstr "Gemacht für die tägliche Arbeit"
 
 #: apps/site/src/components/landing/daily-section.tsx
-msgid "Filtros em chips, agrupamento e colunas à escolha, visões salvas só suas ou do laboratório, várias linhas selecionadas de uma vez e a prévia de um registro sem sair da lista."
-msgstr "Filter als Chips, Gruppierung und frei wählbare Spalten, gespeicherte Ansichten nur für Sie oder für das ganze Labor, Mehrfachauswahl von Zeilen und die Vorschau eines Datensatzes, ohne die Liste zu verlassen."
+msgid "Filtros, agrupamento e colunas à escolha, com visões salvas só suas ou do laboratório."
+msgstr "Filter, Gruppierung und Spalten nach Wahl, mit gespeicherten Ansichten nur für Sie oder für das ganze Labor."
 
 #: apps/site/src/head.ts
 msgid "Fluxo de calibração, incerteza conforme o GUM, certificados com verificação pública e portal do cliente, em quatro idiomas. Licença MIT."
@@ -322,10 +319,6 @@ msgstr "Kraft"
 msgid "Frequência"
 msgstr "Frequenz"
 
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Gráfico do fator de abrangência k contra os graus de liberdade ν, em escala logarítmica, para p = {probability}: os valores do motor coincidem, com três casas, com os de uma referência independente em todos os pontos, de ν = 3 a ν = ∞; marcado, o ponto de {nominal} g desta página, com ν_eff = {veff} e k = {k}."
-msgstr "Diagramm des Erweiterungsfaktors k über den Freiheitsgraden ν, in logarithmischer Skala, für p = {probability}: Die Werte des Rechenkerns stimmen in allen Punkten auf drei Nachkommastellen mit denen einer unabhängigen Referenz überein, von ν = 3 bis ν = ∞; markiert ist der Messpunkt {nominal} g dieser Seite, mit ν_eff = {veff} und k = {k}."
-
 #: apps/site/src/components/landing/run-section.tsx
 msgid "Guia de hospedagem"
 msgstr "Hosting-Anleitung"
@@ -338,6 +331,10 @@ msgstr "Benutzerhandbuch"
 msgid "Hospedagem"
 msgstr "Hosting"
 
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "Idioma do certificado"
+msgstr "Sprache des Kalibrierscheins"
+
 #: apps/site/src/components/landing/language-link.tsx
 msgid "Idioma: {name}"
 msgstr "Sprache: {name}"
@@ -347,6 +344,10 @@ msgstr "Sprache: {name}"
 msgid "Incerteza"
 msgstr "Messunsicherheit"
 
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Início"
+msgstr "Start"
+
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Instalar"
 msgstr "Installieren"
@@ -354,10 +355,6 @@ msgstr "Installieren"
 #: apps/site/src/lib/site.ts
 msgid "Instalar no seu servidor"
 msgstr "Auf Ihrem Server installieren"
-
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Instrumentos"
-msgstr "Messgeräte"
 
 #: apps/site/src/app.tsx
 msgid "Ir para o conteúdo"
@@ -367,41 +364,37 @@ msgstr "Zum Inhalt springen"
 msgid "Ir para o início"
 msgstr "Zur Startseite"
 
-#: apps/site/src/components/landing/lab-section.tsx
-msgid "Leituras se digitam e se leem com a vírgula ou o ponto decimal do idioma. Em espanhol, o formato segue a região do navegador."
-msgstr "Ablesungen werden mit dem Dezimalkomma oder -punkt der jeweiligen Sprache eingegeben und angezeigt. Im Spanischen richtet sich das Format nach der Region des Browsers."
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Leitura {number}"
+msgstr "Ablesung {number}"
 
 #: apps/site/src/components/landing/closing-section.tsx
 msgid "Ler a documentação"
 msgstr "Dokumentation lesen"
 
 #: apps/site/src/components/landing/daily-section.tsx
+msgid "Listas"
+msgstr "Listen"
+
+#: apps/site/src/components/landing/daily-section.tsx
 msgid "Listas que guardam o seu jeito"
 msgstr "Listen, die sich Ihre Arbeitsweise merken"
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Login único (SSO) por OIDC, com o provedor de identidade do laboratório. Numa instalação de um só laboratório, a tela de entrada pode ser um botão só."
-msgstr "Single Sign-on (SSO) über OIDC mit dem Identitätsanbieter des Labors. Bei einer Installation für ein einziges Labor kann die Anmeldeseite aus einer einzigen Schaltfläche bestehen."
-
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Menos <0>e-mail</0> e telefone para a sua equipe: o cliente vê o que venceu, pede a calibração e baixa o certificado."
-msgstr "Weniger <0>E-Mails</0> und Anrufe für Ihr Team: Kunden sehen, was fällig ist, beauftragen die Kalibrierung und laden den Kalibrierschein herunter."
+msgid "Login único (SSO) por OIDC, com o provedor de identidade do laboratório."
+msgstr "Single Sign-on (SSO) über OIDC, mit dem Identitätsanbieter des Labors."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Modelos de método no catálogo:"
-msgstr "Methodenvorlagen im Katalog:"
-
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Modo offline. Alterações locais serão sincronizadas quando a conexão voltar."
-msgstr "Offline-Modus. Lokale Änderungen werden synchronisiert, sobald die Verbindung wiederhergestellt ist."
+msgid "Modelos de método no catálogo"
+msgstr "Methodenvorlagen im Katalog"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Motor"
 msgstr "Rechenkern"
 
-#: apps/site/src/components/landing/lab-section.tsx
-msgid "Na língua da equipe e do cliente"
-msgstr "In der Sprache des Teams und der Kunden"
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Mude uma leitura e veja a incerteza mudar"
+msgstr "Ändern Sie eine Ablesung und sehen Sie, wie sich die Unsicherheit ändert"
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "No aplicativo desktop, executa as calibrações atribuídas, abre ordens de serviço e cadastra instrumentos. A fila sincroniza ao reconectar."
@@ -419,42 +412,25 @@ msgstr "In Brasilien wird das PDF mit dem A1-Zertifikat <0>ICP-Brasil</0> des La
 msgid "No Brasil, Conta Azul e Omie"
 msgstr "In Brasilien Conta Azul und Omie"
 
-#: apps/site/src/components/landing/shots.ts
-msgid "No portal, a linha do tempo da balança LCB-BAL-018: certificado emitido CAL-2026-0054, de {date}, com os botões para baixar o PDF e copiar o link de verificação."
-msgstr "Im Portal der Verlauf der Waage LCB-BAL-018: Kalibrierschein CAL-2026-0054 ausgestellt am {date}, mit den Schaltflächen zum Herunterladen des PDFs und zum Kopieren des Prüflinks."
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "No idioma do cliente"
+msgstr "In der Sprache des Kunden"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Normal"
 msgstr "Normal"
 
-#: apps/site/src/components/landing/hero.tsx
 #: apps/site/src/components/landing/landing-footer.tsx
 msgid "Notas da versão"
 msgstr "Versionshinweise"
 
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Num portal com o domínio do laboratório"
-msgstr "In einem Portal unter der Domain des Labors"
+#: apps/site/src/components/landing/shots.ts
+msgid "Numa mesa de madeira gasta em um laboratório de calibração, um notebook mostra no CalibraFácil o certificado CAL-2026-0054 emitido; ao lado, um celular com a página pública de verificação, o certificado impresso, uma caneta e uma xícara de café."
+msgstr "Auf einem abgenutzten Holztisch in einem Kalibrierlabor zeigt ein Laptop den in CalibraFácil ausgestellten Kalibrierschein CAL-2026-0054; daneben ein Handy mit der öffentlichen Prüfseite, der gedruckte Kalibrierschein, ein Stift und eine Tasse Kaffee."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Números como se escrevem no seu país"
 msgstr "Zahlen, wie man sie in Ihrem Land schreibt"
-
-#: apps/site/src/components/landing/field-section.tsx
-msgid "O aplicativo desktop sem conexão: disponível offline para {areas}, com o aviso “{status}”"
-msgstr "Die Desktop-App ohne Verbindung: offline verfügbar für {areas}, mit dem Hinweis „{status}“"
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "O cálculo de incerteza sai pronto"
-msgstr "Die Messunsicherheit ist fertig berechnet"
-
-#: apps/site/src/components/landing/certificate-section.tsx
-msgid "O certificado CAL-2026-0054, em português, gerado pelo modelo de certificado do sistema, que também o emite em inglês, francês e espanhol."
-msgstr "Der Kalibrierschein CAL-2026-0054 auf Englisch, erzeugt mit der Kalibrierscheinvorlage des Systems, die ihn auch auf Portugiesisch, Französisch und Spanisch ausstellt."
-
-#: apps/site/src/components/landing/certificate-section.tsx
-msgid "O certificado em PDF"
-msgstr "Der Kalibrierschein als PDF"
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "O certificado no idioma do cliente"
@@ -472,33 +448,45 @@ msgstr "Der Kunde lädt die Kalibrierscheine herunter"
 msgid "O cliente confere o certificado sozinho"
 msgstr "Der Kunde prüft den Kalibrierschein selbst"
 
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "O fator <0>k</0> vem dos {dof} graus de liberdade efetivos, e <1>{k} × {uc}</1> dá os <2>{expanded} mg</2>. Abaixo, as sete fontes que a compõem."
-msgstr "Der Faktor <0>k</0> ergibt sich aus den {dof} effektiven Freiheitsgraden, und <1>{k} × {uc}</1> ergibt die <2>{expanded} mg</2>. Darunter die sieben Quellen, aus denen sie sich zusammensetzt."
-
 #: apps/site/src/components/landing/shots.ts
 msgid "O início de uma técnica: as calibrações devolvidas para correção, as vencidas e as com prazo nos próximos 7 dias, cada uma com o prazo e o próximo passo."
 msgstr "Die Startseite einer Technikerin: zur Korrektur zurückgegebene, überfällige und in den nächsten 7 Tagen fällige Kalibrierungen, jeweils mit Frist und nächstem Schritt."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "O motor refaz cada número"
-msgstr "Der Rechenkern rechnet jede Zahl nach"
+msgid "O motor não carregou neste navegador. Os números são os do certificado."
+msgstr "Der Rechenkern wurde in diesem Browser nicht geladen. Die Zahlen sind die des Kalibrierscheins."
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "O motor que calcula os certificados refaz a conta aqui, no seu navegador."
+msgstr "Der Rechenkern, der die Kalibrierscheine berechnet, rechnet hier in Ihrem Browser neu."
+
+#: apps/site/src/components/landing/statement-section.tsx
+msgid "O pedido entra. A balança é lida cinco vezes com cada <0>peso <1/>,</0> o motor chega a <2>±{expanded} mg</2>, a revisão <3>aprova <4/></3> e o cliente confere o <5>certificado <6/></5> pelo celular."
+msgstr "Der Auftrag geht ein. Die Waage wird mit jedem <0>Gewicht <1/></0> fünfmal abgelesen, der Rechenkern kommt auf <2>±{expanded} mg</2>, die Prüfung <3>gibt frei <4/></3> und der Kunde prüft den <5>Kalibrierschein <6/></5> am Handy."
 
 #: apps/site/src/components/landing/field-section.tsx
 msgid "O próprio banco recusa toda consulta que não informe o laboratório."
 msgstr "Die Datenbank selbst lehnt jede Abfrage ab, die kein Labor angibt."
 
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "O QR code do papel abre uma página pública que confirma o registro."
+msgstr "Der QR-Code auf dem Papier öffnet eine öffentliche Seite, die den Datensatz bestätigt."
+
 #: apps/site/src/components/landing/shots.ts
 msgid "O registro da calibração CAL-2026-0054 no sistema do laboratório, na etapa do certificado: Balança Analítica Ohaus PX224, LCB-BAL-018, série GKKN33BSA, da Laticínios Coxilha Branca Ltda, vigente, com a execução concluída, a revisão aprovada e o certificado CAL-2026-0054 emitido; maior incerteza expandida ±{largest} g, no ponto de {largestNominal} g, com k de {kMin} a {kMax}. Resultados por ponto: {results}."
 msgstr "Der Datensatz der Kalibrierung CAL-2026-0054 im Laborsystem, im Schritt Kalibrierschein: Balança Analítica Ohaus PX224, LCB-BAL-018, Seriennummer GKKN33BSA, der Laticínios Coxilha Branca Ltda, gültig, mit abgeschlossener Durchführung, freigegebener Prüfung und ausgestelltem Kalibrierschein CAL-2026-0054; größte erweiterte Messunsicherheit ±{largest} g, am Messpunkt {largestNominal} g, mit k von {kMin} bis {kMax}. Ergebnisse je Messpunkt: {results}."
 
-#: apps/site/src/components/landing/lab-section.tsx
-msgid "O sistema do laboratório e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu, e o francês é o do Canadá."
-msgstr "Das Laborsystem und das Kundenportal in allen vier Sprachen. Jede Person wählt ihre eigene, und das Französisch ist kanadisches Französisch."
+#: apps/site/src/components/landing/hero.tsx
+msgid "O sistema de código aberto para laboratórios sob a <0>ISO/IEC 17025</0>, do pedido ao certificado."
+msgstr "Das Open-Source-System für Labore nach <0>ISO/IEC 17025</0>, vom Auftrag bis zum Kalibrierschein."
 
 #: apps/site/src/components/landing/shots.ts
 msgid "O sistema do laboratório, com o menu lateral de Operações aberto."
 msgstr "Das System des Labors mit geöffneter Seitenleiste „Betrieb“."
+
+#: apps/site/src/components/landing/lab-section.tsx
+msgid "O sistema e o portal do cliente nos quatro idiomas. Cada pessoa escolhe o seu."
+msgstr "Das System und das Kundenportal in allen vier Sprachen. Jede Person wählt ihre eigene."
 
 #: apps/site/src/components/landing/not-found.tsx
 msgid "O site do CalibraFácil é uma página só; o guia de uso está na documentação e o código, no repositório."
@@ -509,8 +497,8 @@ msgid "O técnico trabalha sem internet"
 msgstr "Techniker arbeiten ohne Internet"
 
 #: apps/site/src/components/landing/daily-section.tsx
-msgid "O técnico vê as próprias calibrações agrupadas pelo prazo; quem atende o cliente vê o progresso de cada solicitação; quem administra vê a carga da equipe na semana."
-msgstr "Techniker sehen ihre eigenen Kalibrierungen nach Frist gruppiert; der Kundenservice sieht den Fortschritt jeder Anfrage; die Verwaltung sieht die Wochenauslastung des Teams."
+msgid "O técnico vê o que vence primeiro; quem atende, cada solicitação; quem administra, a carga da equipe."
+msgstr "Die Technik sieht, was zuerst fällig ist; der Empfang jede Anfrage; die Leitung die Auslastung des Teams."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "O teste que fixa o motor"
@@ -520,24 +508,19 @@ msgstr "Der Test, der den Rechenkern fixiert"
 msgid "Orçamento do ponto de {nominal} g"
 msgstr "Budget für den Messpunkt {nominal} g"
 
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Ordens de serviço"
-msgstr "Serviceaufträge"
-
 #: apps/site/src/components/landing/daily-section.tsx
-msgid "Os avisos de cada pessoa numa página só, com os não lidos, os urgentes e o registro a um clique."
-msgstr "Die Benachrichtigungen jeder Person auf einer Seite, mit den ungelesenen und dringenden und dem Datensatz einen Klick entfernt."
+msgid "Os avisos de cada pessoa, com o registro a um clique."
+msgstr "Die Meldungen jeder Person, der Datensatz nur einen Klick entfernt."
+
+#: apps/site/src/components/landing/hero.tsx
+msgid "Os cinco pontos do certificado CAL-2026-0054, com a incerteza de cada um."
+msgstr "Die fünf Messpunkte des Kalibrierscheins CAL-2026-0054, jeweils mit ihrer Unsicherheit."
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Os mesmos <0>k</0>, até a terceira casa, de <1><2>ν</2> = 3</1> a <3><4>ν</4> = ∞</3>, como os de um cálculo independente de alta precisão. Da Tabela G.2 do GUM, o motor reproduz os algarismos impressos de 167 das 168 células; na outra, o GUM imprime 1,70 onde o valor é 1,69."
 msgstr "Dieselben <0>k</0> bis zur dritten Nachkommastelle, von <1><2>ν</2> = 3</1> bis <3><4>ν</4> = ∞</3>, wie eine unabhängige Rechnung mit hoher Genauigkeit. Von Tabelle G.2 des GUM gibt der Rechenkern die gedruckten Ziffern von 167 der 168 Zellen wieder; in der übrigen druckt der GUM 1,70, wo der Wert 1,69 ist."
 
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Os vencimentos primeiro"
-msgstr "Fälligkeiten zuerst"
-
 #: apps/site/src/components/landing/landing-footer.tsx
-#: apps/site/src/components/landing/language-link.tsx
 msgid "Outros idiomas"
 msgstr "Weitere Sprachen"
 
@@ -557,34 +540,26 @@ msgstr "Seite nicht gefunden. <0>Die Adresse existiert nicht oder hat sich geän
 msgid "Para laboratórios no Brasil e fora dele"
 msgstr "Für Labore in Brasilien und darüber hinaus"
 
-#: apps/site/src/components/landing/hero.tsx
-msgid "Para laboratórios sob a <0>ISO/IEC 17025</0>: a incerteza sai calculada, e cada número pode ser refeito numa auditoria."
-msgstr "Für Labore nach <0>ISO/IEC 17025</0>: Die Messunsicherheit wird berechnet, und jede Zahl lässt sich in einem Audit nachrechnen."
-
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Pelo GUM, ponto a ponto"
-msgstr "Nach GUM, Punkt für Punkt"
-
-#: apps/site/src/components/landing/certificate-section.tsx
-msgid "Pelo QR code, numa página pública"
-msgstr "Über den QR-Code, auf einer öffentlichen Seite"
-
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Pesagem"
 msgstr "Wägung"
+
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Ponto da calibração"
+msgstr "Messpunkt"
+
+#: apps/site/src/components/landing/hero.tsx
+msgid "Ponto de {nominal} g: erro {error} g, incerteza {expanded} g, k {k}. Refazer esta conta"
+msgstr "Messpunkt {nominal} g: Abweichung {error} g, Unsicherheit {expanded} g, k {k}. Diese Rechnung wiederholen"
 
 #: apps/site/src/components/landing/landing-footer.tsx
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Portal"
 msgstr "Portal"
 
-#: apps/site/src/components/landing/field-section.tsx
-msgid "Portal · Balança Analítica Ohaus PX224"
-msgstr "Portal · Balança Analítica Ohaus PX224"
-
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Português, inglês, francês canadense ou espanhol, também o do México, ou francês e inglês no mesmo certificado. Com o selo da Cgcre, as frases que ela prescreve ficam em português, com a tradução."
-msgstr "Portugiesisch, Englisch, kanadisches Französisch oder Spanisch, auch mexikanisches Spanisch, oder Französisch und Englisch auf demselben Kalibrierschein. Mit dem Akkreditierungssymbol der Cgcre bleiben die von ihr vorgeschriebenen Sätze auf Portugiesisch, mit Übersetzung."
+msgid "Português, inglês, francês canadense ou espanhol, ou francês e inglês no mesmo certificado."
+msgstr "Portugiesisch, Englisch, kanadisches Französisch oder Spanisch, oder Französisch und Englisch auf demselben Kalibrierschein."
 
 #: apps/site/src/components/landing/lab-section.tsx
 msgid "Português, inglês, francês e espanhol"
@@ -595,8 +570,8 @@ msgid "Precisa de Node.js 24, pnpm 11, Bun 1.x e Docker com Compose. O Docker so
 msgstr "Erforderlich sind Node.js 24, pnpm 11, Bun 1.x und Docker mit Compose. Docker startet PostgreSQL, S3-Speicher, Gotenberg und das lokale Postfach."
 
 #: apps/site/src/components/landing/lab-section.tsx
-msgid "Preços e cobranças na moeda do laboratório, sem conversão. Prazos, vencimentos e as datas dos documentos e dos e-mails no fuso dele, e os e-mails agendados saem na hora local do laboratório."
-msgstr "Preise und Forderungen in der Währung des Labors, ohne Umrechnung. Fristen, Fälligkeiten und die Daten in Dokumenten und E-Mails in seiner Zeitzone; geplante E-Mails gehen zur Ortszeit des Labors hinaus."
+msgid "Preços na moeda do laboratório, sem conversão, e os e-mails agendados saem na hora local do laboratório."
+msgstr "Preise in der Währung des Labors, ohne Umrechnung, und geplante E-Mails gehen zur Ortszeit des Labors raus."
 
 #: apps/site/src/components/landing/landing-nav.tsx
 msgid "Principal"
@@ -626,17 +601,17 @@ msgstr "Jede Akkreditierungsstelle"
 msgid "Qualquer registro a um Ctrl+K"
 msgstr "Jeder Datensatz mit Strg+K"
 
-#: apps/site/src/components/landing/daily-section.tsx
-msgid "Qualquer registro, pelo teclado"
-msgstr "Jeder Datensatz, über die Tastatur"
+#: apps/site/src/components/landing/uncertainty-section.tsx
+msgid "Recalculado agora pelo motor {version}, neste navegador"
+msgstr "Gerade neu berechnet vom Rechenkern {version}, in diesem Browser"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
 msgid "Referência"
 msgstr "Referenz"
 
-#: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Referência e motor {version}: o mesmo valor"
-msgstr "Referenz und Rechenkern {version}: derselbe Wert"
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Registro"
+msgstr "Datensatz"
 
 #: apps/site/src/components/landing/calibration-example.ts
 msgid "Repetibilidade"
@@ -665,6 +640,10 @@ msgstr "Open-Source-Software (MIT-Lizenz) für Kalibrierlabore nach ISO/IEC 1702
 #: apps/site/src/head.ts
 msgid "Software de código aberto para laboratórios de calibração: cálculo de incerteza conforme o GUM, certificados com revisão, aprovação e verificação pública, assinatura ICP-Brasil no Brasil e portal do cliente, em português, inglês, francês e espanhol."
 msgstr "Open-Source-Software für Kalibrierlabore: Berechnung der Messunsicherheit nach GUM, Kalibrierscheine mit Prüfung, Freigabe und öffentlicher Echtheitsprüfung, ICP-Brasil-Signatur in Brasilien und Kundenportal, auf Portugiesisch, Englisch, Französisch und Spanisch."
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Telas do sistema"
+msgstr "Ansichten des Systems"
 
 #: apps/site/src/components/landing/theme-switch.tsx
 msgid "Tema"
@@ -702,6 +681,14 @@ msgstr "Titel des Kalibrierscheins: Kalibrierschein, CAL-2026-0054."
 msgid "Todos são rascunhos: o metrologista revisa e publica."
 msgstr "Alle sind Entwürfe: Fachleute der Metrologie prüfen und veröffentlichen sie."
 
+#: apps/site/src/components/landing/certificate-section.tsx
+msgid "Troque o idioma. Os números não mudam: a primeira linha dos resultados traz os {expanded} g do cálculo acima."
+msgstr "Wechseln Sie die Sprache. Die Zahlen bleiben gleich: Die erste Zeile der Ergebnisse enthält die {expanded} g aus der Rechnung oben."
+
+#: apps/site/src/components/landing/daily-section.tsx
+msgid "Tudo de uma calibração numa página"
+msgstr "Alles zu einer Kalibrierung auf einer Seite"
+
 #: apps/site/src/components/landing/daily-section.tsx
 msgid "Um início para cada função"
 msgstr "Eine Startseite für jede Rolle"
@@ -720,9 +707,9 @@ msgid "Ver no GitHub"
 msgstr "Auf GitHub ansehen"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "Volume"
-msgstr "Volumen"
+msgid "Voltar às leituras do certificado"
+msgstr "Zurück zu den Ablesungen des Kalibrierscheins"
 
 #: apps/site/src/components/landing/uncertainty-section.tsx
-msgid "zero neste ponto"
-msgstr "null in diesem Punkt"
+msgid "Volume"
+msgstr "Volumen"

@@ -1,119 +1,150 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ArrowRightIcon } from "lucide-react";
 
 import { cn } from "@calibra-facil/ui/utils";
 
-import {
-  RELEASE,
-  RELEASE_URL,
-  REPOSITORY_URL,
-  runLocallyLabel,
-  runLocallyUrl,
-} from "@/lib/site";
+import { homePath } from "@/i18n";
+import { REPOSITORY_URL, runLocallyLabel, runLocallyUrl } from "@/lib/site";
 
+import { type ExamplePoint, POINTS, fixed } from "./calibration-example";
 import { Nowrap } from "./citation";
 import { GithubIcon } from "./github-icon";
+import { formatGrams, formatUncertaintyGrams } from "./report-format";
 import {
+  BUTTON_PRIMARY,
+  BUTTON_QUIET,
   Container,
+  DISPLAY,
   EXTERNAL,
-  INSET,
-  PILL_GHOST,
-  PILL_PRIMARY,
+  LEAD,
 } from "./section";
 import { Shot } from "./shot";
-import { appShot, verificationShot } from "./shots";
+import { deskShot } from "./shots";
 
-function ReleaseLink({ className }: { className?: string }) {
+const BODY_DIAMETERS_MM = [10, 13, 18, 22, 28];
+const COLUMN_MM = 40;
+const LARGEST_EXPANDED = Math.max(...POINTS.map((point) => point.expanded));
+const HALF_CHART_REM = 2.75;
+
+function Interval({ point, index }: { point: ExamplePoint; index: number }) {
+  const rem = (milligrams: number) =>
+    (milligrams / LARGEST_EXPANDED) * HALF_CHART_REM;
+  const width = ((BODY_DIAMETERS_MM[index] ?? 10) / COLUMN_MM) * 100;
   return (
-    <a
-      href={RELEASE_URL}
-      {...EXTERNAL}
-      className={cn(
-        "group inline-flex h-9 items-center gap-2.5 rounded-full py-1 pr-3.5 pl-1 text-[0.8125rem] text-tx-2 ring-1 ring-line ring-inset transition-colors duration-150 ease-out hover:text-tx pointer-coarse:h-11",
-        className,
-      )}
+    <span
+      aria-hidden
+      className="relative block"
+      style={{ height: `${HALF_CHART_REM * 2 + 1.5}rem` }}
     >
-      <span className="inline-flex h-7 items-center rounded-full bg-ghost px-2.5 font-medium text-tx tabular-nums ring-1 ring-line ring-inset">
-        {RELEASE}
-      </span>
-      <Trans>Notas da versão</Trans>
-      <ArrowRightIcon
-        aria-hidden
-        className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+      <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
+      <span
+        className="absolute left-1/2 block -translate-x-1/2 border-y-2 border-signal bg-signal/15 transition-colors duration-200 ease-out group-hover:bg-signal/35"
+        style={{
+          width: `${width}%`,
+          height: `${rem(point.expanded * 2)}rem`,
+          top: `calc(50% - ${rem(point.error + point.expanded)}rem)`,
+        }}
       />
-    </a>
+    </span>
   );
 }
 
-export function Hero() {
+function PointColumn({
+  point,
+  index,
+  onChoose,
+}: {
+  point: ExamplePoint;
+  index: number;
+  onChoose: (index: number) => void;
+}) {
+  const nominal = point.nominal;
+  const expanded = formatUncertaintyGrams(point.expanded);
+  const error = formatGrams(point.error, point.expanded, true);
+  const k = fixed(point.k, 2);
   return (
-    <section
-      id="produto"
-      aria-labelledby="hero-title"
-      className="relative overflow-hidden border-b border-line"
-    >
-      <Container className="pt-16 sm:pt-24 lg:pt-32">
-        <div className={INSET}>
-          <ReleaseLink className="c-rise mb-8 sm:mb-10" />
-          <h1
-            id="hero-title"
-            className="c-rise max-w-[15ch] text-[clamp(2.375rem,1.55rem+3.3vw,4rem)] leading-[1.02] font-semibold tracking-[-0.038em] text-tx"
-          >
+    <li className="min-w-0">
+      <a
+        href={`${homePath()}#incerteza`}
+        onClick={() => onChoose(index)}
+        aria-label={t`Ponto de ${nominal} g: erro ${error} g, incerteza ${expanded} g, k ${k}. Refazer esta conta`}
+        className="group block text-center"
+      >
+        <span className="block text-[0.9375rem] font-medium text-tx sm:text-xl">
+          {nominal} g
+        </span>
+        <Interval point={point} index={index} />
+        <span className="block text-[0.6875rem] font-medium text-tx-2 tabular-nums transition-colors duration-200 ease-out group-hover:text-tx sm:text-[0.9375rem]">
+          ±{expanded}
+          <span className="max-sm:hidden"> g</span>
+        </span>
+      </a>
+    </li>
+  );
+}
+
+export function Hero({ onChoose }: { onChoose: (index: number) => void }) {
+  return (
+    <section id="produto" aria-labelledby="hero-title">
+      <Container className="pt-12 pb-12 sm:pt-16 lg:pt-20">
+        <h1 id="hero-title" className={cn(DISPLAY, "max-w-[48rem]")}>
+          <Trans>Calibração com os cálculos à vista</Trans>
+        </h1>
+        <div className="mt-7 flex flex-wrap items-end justify-between gap-x-16 gap-y-7">
+          <p className={cn(LEAD, "max-w-[30rem]")}>
             <Trans>
-              Do pedido ao{" "}
-              <span className="min-[370px]:whitespace-nowrap">
-                certificado verificável
-              </span>
-            </Trans>
-          </h1>
-          <p
-            className="c-rise mt-5 max-w-[34rem] text-[1.0625rem] leading-[1.55] text-tx-2 sm:mt-6 sm:text-lg"
-            style={{ animationDelay: "90ms" }}
-          >
-            <Trans>
-              Para laboratórios sob a <Nowrap>ISO/IEC 17025</Nowrap>: a
-              incerteza sai calculada, e cada número pode ser refeito numa
-              auditoria.
+              O sistema de código aberto para laboratórios sob a{" "}
+              <Nowrap>ISO/IEC 17025</Nowrap>, do pedido ao certificado.
             </Trans>
           </p>
-          <div
-            className="c-rise mt-8 flex flex-wrap items-center gap-3 sm:mt-10"
-            style={{ animationDelay: "180ms" }}
-          >
+          <div className="flex flex-wrap gap-2.5 max-sm:w-full">
             <a
               href={runLocallyUrl()}
-              className={cn(PILL_PRIMARY, "max-sm:w-full")}
+              className={cn(BUTTON_PRIMARY, "max-sm:w-full")}
             >
               {runLocallyLabel()}
-              <ArrowRightIcon
-                aria-hidden
-                className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-              />
             </a>
             <a
               href={REPOSITORY_URL}
               {...EXTERNAL}
-              className={cn(PILL_GHOST, "max-sm:w-full")}
+              className={cn(BUTTON_QUIET, "max-sm:w-full")}
             >
               <GithubIcon aria-hidden className="size-4" />
               <Trans>Ver no GitHub</Trans>
             </a>
           </div>
         </div>
+      </Container>
 
-        <figure className="c-enter relative m-0 mt-14 mb-16 sm:mt-20 lg:mb-24">
-          <div className="overflow-hidden rounded-[20px] border border-line bg-s1 p-1.5 max-sm:h-[560px] max-sm:[mask-image:linear-gradient(to_bottom,#000_78%,transparent)] sm:p-2">
-            <div className="h-full overflow-hidden rounded-[13px] bg-bg ring-1 ring-line">
-              <Shot
-                spec={appShot()}
-                className="sm:max-lg:w-[1100px]"
-                imgClassName="max-w-none"
+      <div className="mx-auto max-w-[120rem] sm:px-6 lg:px-8">
+        <div className="overflow-hidden sm:rounded-2xl">
+          <Shot spec={deskShot()} />
+        </div>
+      </div>
+
+      <Container className="pt-8 pb-10 sm:pt-12">
+        <figure className="m-0">
+          <figcaption className="mb-8 flex flex-wrap justify-between gap-x-10 gap-y-1 text-[0.9375rem] leading-[1.6] text-tx-2">
+            <span>
+              <Trans>
+                Os cinco pontos do certificado CAL-2026-0054, com a incerteza de
+                cada um.
+              </Trans>
+            </span>
+            <span className="text-tx">
+              <Trans>Escolha um peso para refazer a conta</Trans>
+            </span>
+          </figcaption>
+          <ol className="grid grid-cols-5">
+            {POINTS.map((point, index) => (
+              <PointColumn
+                key={point.nominal}
+                point={point}
+                index={index}
+                onChoose={onChoose}
               />
-            </div>
-          </div>
-          <div className="absolute right-8 bottom-8 hidden h-[288px] w-[440px] overflow-hidden rounded-2xl bg-bg shadow-[0_24px_64px_-16px_rgb(0_0_0/0.55)] ring-1 ring-line-2 lg:block">
-            <Shot spec={verificationShot()} />
-          </div>
+            ))}
+          </ol>
         </figure>
       </Container>
     </section>

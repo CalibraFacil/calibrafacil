@@ -252,23 +252,10 @@ describe("home page", () => {
     );
   });
 
-  it("gives every drawing a text alternative", () => {
-    const labels = [...html.matchAll(/<div[^>]*role="img"[^>]*>/g)].map(
-      (match) => match[0].match(/aria-label="([^"]*)"/)?.[1] ?? "",
-    );
-
-    expect(labels.map((label) => label.split(/[:,]/)[0])).toEqual([
-      "Gráfico do fator de abrangência k contra os graus de liberdade ν",
-      "O aplicativo desktop sem conexão",
-      "A política tenant_isolation",
-    ]);
-    expect(labels.filter((label) => label.length < 60)).toEqual([]);
-  });
-
   it("serves every screenshot in both themes, at two pixel densities, with its size", () => {
-    const pictures = [...html.matchAll(/<picture[\s\S]*?<\/picture>/g)].map(
-      (match) => match[0],
-    );
+    const pictures = [...html.matchAll(/<picture[\s\S]*?<\/picture>/g)]
+      .map((match) => match[0])
+      .filter((picture) => picture.includes("/shots/"));
     expect(pictures.length).toBeGreaterThan(0);
     for (const picture of pictures) {
       const img = picture.match(/<img\s[^>]*>/)?.[0] ?? "";
@@ -290,6 +277,14 @@ describe("home page", () => {
     expect(count(html, /<picture data-theme="dark"/g)).toBeGreaterThan(0);
   });
 
+  it("opens on the app: the hero's picture, described, before the five points", () => {
+    const hero = section(html, "produto");
+    expect(imageFiles(hero)).toContain("/shots/desk-light-1344.webp");
+    expect(imageFiles(hero)).toContain("/shots/desk-phone-dark-1200.webp");
+    expect(alts(hero)[0]).toContain("um notebook mostra no CalibraFácil");
+    expect(hero.indexOf("/shots/desk-")).toBeLessThan(hero.indexOf("<ol"));
+  });
+
   it("gives every content image a text alternative and marks the decorative ones", () => {
     const images = [...html.matchAll(/<img\s[^>]*>/g)].map((match) => match[0]);
 
@@ -304,12 +299,11 @@ describe("home page", () => {
 
   it("shows crops of the calibration's issued certificate, with its numbers, and says it is unsigned", () => {
     const certificate = section(html, "certificado");
-    const crops = imageFiles(certificate).filter((path) =>
-      path.startsWith("/shots/cert-"),
-    );
-    expect(crops.filter((path) => path.endsWith("-600.webp"))).toEqual([
-      "/shots/cert-page-600.webp",
-    ]);
+    expect(
+      imageFiles(certificate).filter((path) =>
+        path.startsWith("/shots/cert-page-"),
+      ),
+    ).toEqual(["/shots/cert-page-600.webp", "/shots/cert-page-1200.webp"]);
 
     const descriptions = alts(certificate);
     expect(descriptions.some((alt) => alt.includes("CAL-2026-0054"))).toBe(
@@ -361,8 +355,12 @@ describe("home page", () => {
     );
   });
 
-  it("follows one calibration from the record to the certificate and the portal", () => {
-    for (const id of ["produto", "certificado", "portal"]) {
+  it("follows one calibration from the hero to the certificate and the record", () => {
+    expect(calibrations(section(html, "produto"))).toEqual(
+      new Set(["CAL-2026-0054"]),
+    );
+    expect(section(html, "portal")).toContain("Laticínios Coxilha Branca");
+    for (const id of ["certificado", "dia-a-dia"]) {
       expect(calibrations(section(html, id)), id).toEqual(
         new Set(["CAL-2026-0054"]),
       );
@@ -399,7 +397,7 @@ describe("home page", () => {
   });
 
   it("describes the record's results as the lab app prints them", () => {
-    const record = alts(section(html, "produto"))[0];
+    const record = alts(section(html, "dia-a-dia"))[0];
     for (const row of [
       "10,0000 g: erro 0,00000 g, U 0,00022 g, k 2,02",
       "20,0000 g: erro 0,00000 g, U 0,00038 g, k 2,00",
@@ -439,6 +437,20 @@ describe("home page", () => {
     ]);
   });
 
+  it("shows in the hero each point's error and uncertainty, as the certificate prints them", () => {
+    const hero = section(html, "produto");
+    const columns = [...hero.matchAll(/<a\s[^>]*aria-label="([^"]*)"/g)].map(
+      (match) => match[1] ?? "",
+    );
+    expect(columns).toHaveLength(POINTS.length);
+    CERTIFICATE_RESULTS.forEach((row, index) => {
+      const label = columns[index] ?? "";
+      expect(label).toContain(`Ponto de ${POINTS[index]?.nominal} g`);
+      expect(label).toContain(`incerteza ${row.expanded} g, k ${row.k}`);
+      expect(text(hero)).toContain(`±${row.expanded}`);
+    });
+  });
+
   it("states k with its coverage probability in the budget's result", () => {
     const budget = section(html, "incerteza");
     const results = [
@@ -448,10 +460,10 @@ describe("home page", () => {
     ].map((match) => [text(match[1] ?? ""), text(match[2] ?? "")]);
 
     expect(results).toEqual([
+      ["U = k·uc", "±0,22 mg"],
       ["uc", "0,109 mg"],
       ["νeff", "141"],
       ["k (p ≈ 95,45 %)", fixed(BUDGET_POINT.k, 2)],
-      ["U = k·uc", "±0,22 mg"],
     ]);
   });
 });
@@ -572,11 +584,6 @@ describe("the coverage factors against the independent reference", () => {
       expect(caption).not.toMatch(/G\.2|GUM/);
       expect(caption).toMatch(/0[.,]9545|95[.,]45/);
       expect(text(budget)).toMatch(/167\D+168/);
-      const chart = [...budget.matchAll(/\srole="img" aria-label="([^"]*)"/g)]
-        .map((match) => match[1] ?? "")
-        .find((label) => label.includes("ν = ∞"));
-      expect(chart, "the chart's description").toBeDefined();
-      expect(chart).not.toMatch(/G\.2|GUM/);
       expect(text(budget)).not.toMatch(
         /(?:G\.2|GUM)[^.;]*(?:3[.,]307|2[.,]005)/,
       );
