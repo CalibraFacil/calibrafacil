@@ -874,7 +874,6 @@ function TextField({
 function DateField(props: {
   id: string
   label: string
-  description?: string
   value: string
   onChange: (value: string) => void
   error?: string
@@ -899,6 +898,7 @@ function DateField(props: {
 function NumberField(props: {
   id: string
   label: string
+  description?: string
   value: string
   onChange: (value: string) => void
   error?: string
