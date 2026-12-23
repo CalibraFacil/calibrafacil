@@ -5,6 +5,18 @@ Every release of Calibra Fácil, newest first. Entries are written by
 [Conventional Commits](https://www.conventionalcommits.org/) merged to `main`; see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#updating) before updating an instance.
 
+## [2.1.0](https://github.com/CalibraFacil/calibrafacil/compare/v2.0.1...v2.1.0) (2026-12-23)
+
+
+### Features
+
+* **desktop:** a Mac disk image for Apple silicon with every release ([#541](https://github.com/CalibraFacil/calibrafacil/issues/541)) ([b533494](https://github.com/CalibraFacil/calibrafacil/commit/b533494002579b1e82987f0ed2226b44f9db7801))
+
+
+### Bug fixes
+
+* **desktop:** the installed app shows its sign-in screen again ([81af018](https://github.com/CalibraFacil/calibrafacil/commit/81af018c695b6792d15cadaaabfd0a7af72624ad))
+
 ## [2.0.1](https://github.com/CalibraFacil/calibrafacil/compare/v2.0.0...v2.0.1) (2026-12-23)
 
 
