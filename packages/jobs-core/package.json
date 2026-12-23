@@ -22,6 +22,7 @@
     "./instrument-catalog-sync": "./src/instrument-catalog-sync.ts",
     "./retention-sweep": "./src/retention-sweep.ts",
     "./method-monte-carlo": "./src/method-monte-carlo.ts",
+    "./monte-carlo-simulator": "./src/monte-carlo-simulator.ts",
     "./certificate-input": "./src/certificate/certificate-input.ts",
     "./runtime-env": "./src/runtime-env.ts",
     "./billing-document-pdf": "./src/billing-document-pdf.ts",

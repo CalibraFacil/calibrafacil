@@ -114,6 +114,9 @@ keep these in parity:
   the per-type handlers) and driven by `apps/worker`, a thin runtime (queue poll loop, Bun entry):
   in-process in development (`BACKGROUND_JOBS_MODE=local`), via the database
   queue (`app_queue_job`) drained by the always-on worker in production (`BACKGROUND_JOBS_MODE=queue`).
+  The worker polls two lanes of that queue (`apps/worker/src/lanes.ts`): Monte Carlo validations
+  (`LONG_QUEUE_JOB_TYPES`) in one, everything else in the other, and a validation simulates on its own
+  thread (`packages/jobs-core/src/monte-carlo-simulator.ts`), so a certificate never waits for one in either mode.
   The API is self-hosted only: `apps/api/src/bun.ts` serves the app plus the `/api/cron/*` handlers,
   and `apps/api/src/lib/cron-scheduler.ts` schedules them in-process (`CRON_SCHEDULER=internal`). The Hono app itself
   is wired in `apps/api/src/app.ts` and mounts each domain's routers (`apps/api/src/server/route-mounts.ts`); the code is organised

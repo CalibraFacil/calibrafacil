@@ -46,7 +46,12 @@ import {
   unexaminedFirstOrderDoubtCodes,
   MONTE_CARLO_WORK_LIMITS,
   methodContentFingerprint,
+  monteCarloMaximumSeconds,
   monteCarloScenarioRefusal,
+  monteCarloSlots,
+  priceMonteCarloSlots,
+  storedMethodDraft,
+  type MethodPreviewScenario,
   type MonteCarloWorkRefusal,
 } from "@calibra-facil/method-definition";
 import { readObservabilityConfig } from "@calibra-facil/config";
@@ -1272,11 +1277,49 @@ mount(
   },
 );
 
-const MONTE_CARLO_REFUSALS: Record<MonteCarloWorkRefusal["kind"], string> = {
-  too_many_scenarios: `Uma validação por Monte Carlo compara no máximo ${MONTE_CARLO_WORK_LIMITS.scenarios} cenários`,
-  too_many_rows: `Uma validação por Monte Carlo aceita no máximo ${MONTE_CARLO_WORK_LIMITS.rowsPerTable} linhas por tabela em cada cenário`,
-  too_many_slots: `Uma validação por Monte Carlo simula no máximo ${MONTE_CARLO_WORK_LIMITS.slots} resultados`,
-};
+function monteCarloRefusalText(refusal: MonteCarloWorkRefusal): string {
+  switch (refusal.kind) {
+    case "too_many_scenarios":
+      return `Uma validação por Monte Carlo compara no máximo ${MONTE_CARLO_WORK_LIMITS.scenarios} cenários, e há ${refusal.count}`;
+    case "too_many_rows":
+      return `Uma validação por Monte Carlo aceita no máximo ${MONTE_CARLO_WORK_LIMITS.rowsPerTable} linhas por tabela em cada cenário, e há uma tabela com ${refusal.count}`;
+    case "too_many_slots":
+      return `Uma validação por Monte Carlo simula no máximo ${MONTE_CARLO_WORK_LIMITS.slots} resultados, e os cenários dão ${refusal.count}`;
+    case "too_costly":
+      return `O modelo “${refusal.model}” custa tanto por ensaio que a simulação não terminaria no tempo de uma validação (resultados nessa situação: ${refusal.count}). Simplifique a equação ou reduza os cenários`;
+  }
+}
+
+function monteCarloTooMuchWork(refusal: MonteCarloWorkRefusal) {
+  return invalid(
+    "method_monte_carlo_too_much_work",
+    monteCarloRefusalText(refusal),
+    { details: { ...refusal } },
+  );
+}
+
+function pricedMonteCarloResults(
+  method: Parameters<typeof storedMethodDraft>[0],
+  previewScenarios: MethodPreviewScenario[],
+): number {
+  const engine = methodEngine();
+  const compiled = compileMethodDraft(storedMethodDraft(method), {
+    engine,
+    requirePublishable: true,
+    previewScenarios,
+    includePreviewScenariosInFingerprint: false,
+  });
+  if (!compiled.ok) {
+    throw invalid(
+      "method_monte_carlo_not_compiled",
+      "O método não compila com os cenários da validação: corrija o que a compilação aponta e peça de novo",
+    );
+  }
+  const { slots } = monteCarloSlots(compiled.method, previewScenarios, engine);
+  const price = priceMonteCarloSlots(slots, engine);
+  if (!price.ok) throw monteCarloTooMuchWork(price.refusal);
+  return slots.length;
+}
 
 function monteCarloRunView(run: typeof methodMonteCarloRun.$inferSelect) {
   return {
@@ -1284,6 +1327,8 @@ function monteCarloRunView(run: typeof methodMonteCarloRun.$inferSelect) {
     status: run.status,
     slots: run.slots,
     slotsDone: run.slotsDone,
+    maximumSeconds:
+      run.slots === null ? null : monteCarloMaximumSeconds(run.slots),
     verdict: run.verdict,
     failure: run.failure,
     requestedAt: run.requestedAt.toISOString(),
@@ -1328,12 +1373,7 @@ mount(
           );
         }
         const refusal = monteCarloScenarioRefusal(previewScenarios);
-        if (refusal !== null) {
-          throw invalid(
-            "method_monte_carlo_too_much_work",
-            MONTE_CARLO_REFUSALS[refusal.kind],
-          );
-        }
+        if (refusal !== null) throw monteCarloTooMuchWork(refusal);
         const active = await ctx.o
           .select({
             id: methodMonteCarloRun.id,
@@ -1358,6 +1398,7 @@ mount(
             "Outra validação por Monte Carlo deste laboratório está em andamento: cada laboratório valida um método por vez. Tente de novo quando ela terminar",
           );
         }
+        const slots = pricedMonteCarloResults(existing, previewScenarios);
         const [run] = await ctx.o
           .insert(methodMonteCarloRun)
           .values({
@@ -1370,6 +1411,7 @@ mount(
             ),
             contentFingerprint: methodContentFingerprint(existing),
             scenarios: previewScenarios,
+            slots,
             requestedBy: session.user.id,
           })
           .returning();

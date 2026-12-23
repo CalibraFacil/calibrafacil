@@ -1925,6 +1925,10 @@ msgstr "{minutes, plural, =0 {0 Minuten} one {# Minute} other {# Minuten}}"
 msgid "{minutes, plural, =0 {há 0 min} one {há # min} other {há # min}}"
 msgstr "{minutes, plural, =0 {vor 0 Min.} one {vor # Min.} other {vor # Min.}}"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "{minutes} minutos"
+msgstr "{minutes} Minuten"
+
 #: apps/web/src/features/quality/labels.ts
 msgid "{missing, plural, =0 {{base} Escreva ao menos {min} caracteres (faltam 0).} one {{base} Escreva ao menos {min} caracteres (falta #).} other {{base} Escreva ao menos {min} caracteres (faltam #).}}"
 msgstr "{missing, plural, =0 {{base} Schreiben Sie mindestens {min} Zeichen (es fehlen 0).} one {{base} Schreiben Sie mindestens {min} Zeichen (es fehlt #).} other {{base} Schreiben Sie mindestens {min} Zeichen (es fehlen #).}}"
@@ -21467,6 +21471,10 @@ msgstr "vor {abs, plural, =0 {0 Tagen} one {# Tag} other {# Tagen}}"
 msgid "Há {candidateCount} certificados válidos, mas só o padrão assina."
 msgstr "Es gibt {candidateCount} gültige Zertifikate, aber nur das Standardzertifikat signiert."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Há {count} cenários, mais do que uma validação por Monte Carlo compara. Reduza os cenários e peça de novo."
+msgstr "Es gibt {count} Szenarien, mehr als eine Monte-Carlo-Validierung vergleicht. Verringern Sie die Szenarien und fordern Sie sie erneut an."
+
 #: apps/web/src/features/jobs/board/board-model.ts
 msgid "há {days} d"
 msgstr "vor {days} d"
@@ -25569,8 +25577,8 @@ msgid "Na fila de envio"
 msgstr "In der Versandwarteschlange"
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
-msgid "Na fila do servidor: a simulação começa quando as validações e os documentos pedidos antes terminarem."
-msgstr "In der Warteschlange des Servers: Die Simulation beginnt, wenn die zuvor angeforderten Validierungen und Dokumente fertig sind."
+msgid "Na fila do servidor: a simulação começa quando as validações pedidas antes terminarem."
+msgstr "In der Warteschlange des Servers: Die Simulation beginnt, wenn die zuvor angeforderten Validierungen abgeschlossen sind."
 
 #: apps/web/src/features/settings/integrations/einvoice-section.tsx
 msgid "Na Itália a fatura legal sai de um emissor ligado ao SdI. O Fatture in Cloud emite cada fatura e nota de crédito como fatura eletrônica, transmite ao SdI e devolve o número, os recibos do SdI, o PDF e o XML."
@@ -30235,6 +30243,10 @@ msgid "O método não calcula um resultado por ponto."
 msgstr "Die Methode berechnet kein Ergebnis je Messpunkt."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O método não compila com os cenários da validação: corrija o que a compilação aponta e peça de novo."
+msgstr "Die Methode lässt sich mit den Szenarien der Validierung nicht kompilieren: Korrigieren Sie, was die Kompilierung meldet, und fordern Sie sie erneut an."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "O método não compilou no servidor com os cenários da validação, e nada foi simulado."
 msgstr "Die Methode ließ sich auf dem Server mit den Szenarien der Validierung nicht kompilieren, und nichts wurde simuliert."
 
@@ -30282,6 +30294,10 @@ msgstr "Die gesetzliche Mindestfrist beträgt {minimumYears}: Die Frist kann nur
 #: apps/web/src/features/settings/environment-form.ts
 msgid "O mínimo não pode ser maior que o máximo."
 msgstr "Das Minimum darf nicht größer als das Maximum sein."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "O modelo “{model}” custa tanto por ensaio que a simulação não terminaria no tempo de uma validação. Simplifique a equação ou reduza os cenários."
+msgstr "Das Modell „{model}“ kostet pro Durchlauf so viel, dass die Simulation in der Zeit einer Validierung nicht fertig würde. Vereinfachen Sie die Gleichung oder verringern Sie die Szenarien."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O modelo {field} declara uma probabilidade de abrangência, mas não diz em que graus de liberdade k é tomado: escolha truncados para o inteiro abaixo, como pedem a EA e a Cgcre, ou com a fração, que o GUM também aceita."
@@ -31982,6 +31998,10 @@ msgstr "SA storniert"
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Os cenários dão {0} resultados para simular, mais do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo."
 msgstr "Die Szenarien ergeben {0} zu simulierende Ergebnisse, mehr als eine Validierung annimmt. Verringern Sie die Szenarien oder die Tabellenzeilen und validieren Sie erneut."
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Os cenários dão {count} resultados para simular, mais do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo."
+msgstr "Die Szenarien ergeben {count} zu simulierende Ergebnisse, mehr als eine Validierung annimmt. Verringern Sie die Szenarien oder die Tabellenzeilen und validieren Sie erneut."
 
 #: apps/web/src/features/methods/monte-carlo-model.ts
 msgid "Os cenários dão mais resultados para simular do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo."
@@ -37809,6 +37829,10 @@ msgstr "Ergebnisse"
 msgid "Resultados"
 msgstr "Ergebnisse"
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Resultados a simular: {results}. Depois de começar, a validação leva no máximo cerca de {duration}, e os certificados não esperam por ela."
+msgstr "Zu simulierende Ergebnisse: {results}. Nach dem Start dauert die Validierung höchstens etwa {duration}, und Kalibrierscheine warten nicht auf sie."
+
 #: apps/web/src/features/proficiency-tests/detail-page.tsx
 msgid "Resultados avaliados"
 msgstr "Bewertete Ergebnisse"
@@ -42844,6 +42868,14 @@ msgstr "Für den Portalzugang des Kunden wurde ein Einladungslink erzeugt. Kopie
 msgid "Um link mais recente foi enviado para este email. Use o link do email mais recente."
 msgstr "An diese E-Mail-Adresse wurde ein neuerer Link gesendet. Verwenden Sie den Link aus der neuesten E-Mail."
 
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "um minuto"
+msgstr "eine Minute"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Um modelo do método custa tanto por ensaio que a simulação não terminaria no tempo de uma validação, e nada foi simulado. Simplifique a equação ou reduza os cenários."
+msgstr "Ein Modell der Methode kostet pro Durchlauf so viel, dass die Simulation in der Zeit einer Validierung nicht fertig würde, und es wurde nichts simuliert. Vereinfachen Sie die Gleichung oder verringern Sie die Szenarien."
+
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "Um nome da expressão é longo demais para o motor (máximo de {maximum} caracteres)."
 msgstr "Ein Name im Ausdruck ist zu lang für den Rechenkern (höchstens {maximum} Zeichen)."
@@ -43112,6 +43144,10 @@ msgstr "Eine Berichtigung hat einen neuen Kalibrierschein ausgestellt; dieser bl
 #: apps/web/src/features/settings/certificate-numbering-page.tsx
 msgid "Uma sequência independente por chave"
 msgstr "Eine unabhängige Sequenz je Schlüssel"
+
+#: apps/web/src/features/methods/monte-carlo-model.ts
+msgid "Uma tabela dos cenários tem {count} linhas, mais do que uma validação por Monte Carlo aceita. Reduza as linhas e peça de novo."
+msgstr "Eine Tabelle der Szenarien hat {count} Zeilen, mehr als eine Monte-Carlo-Validierung annimmt. Verringern Sie die Zeilen und fordern Sie sie erneut an."
 
 #: apps/web/src/features/settings/certificates-page.tsx
 msgid "Uma unidade que já teve certificado de assinatura não emite sem assinatura quando o certificado expira ou é revogado: a emissão fica bloqueada até um novo certificado. Ative só se o laboratório decidiu, de forma deliberada, deixar de assinar. A decisão exige justificativa, fica na trilha de auditoria e aparece em cada certificado emitido sem assinatura."

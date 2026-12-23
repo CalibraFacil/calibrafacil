@@ -90,6 +90,8 @@ import {
   firstOrderInDoubt,
   monteCarloFindingToConfirm,
   monteCarloJobActive,
+  monteCarloPriceText,
+  monteCarloRefusalText,
   type MonteCarloJobView,
   measurementModelLabels,
   readMonteCarloValidation,
@@ -235,9 +237,14 @@ export function MethodDetailPage({ id }: { id: string }) {
     onSuccess: (run) => {
       queryClient.setQueryData(methodKeys.monteCarloRun(id), run)
       queryClient.invalidateQueries({ queryKey: methodKeys.audit(id) })
-      toast.success(t`Validação por Monte Carlo pedida ao servidor`)
+      toast.success(t`Validação por Monte Carlo pedida ao servidor`, {
+        description: monteCarloPriceText(run) ?? undefined,
+      })
     },
-    onError: (mutationError) => toast.error(mutationError.message),
+    onError: (mutationError) =>
+      toast.error(
+        monteCarloRefusalText(mutationError) ?? mutationError.message,
+      ),
   })
 
   const cancelMonteCarloMutation = useMutation({

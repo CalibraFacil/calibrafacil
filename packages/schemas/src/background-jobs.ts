@@ -212,6 +212,10 @@ export type BackgroundJobMessage = z.infer<typeof BackgroundJobMessageSchema>;
 export type BackgroundJobType = NonNullable<BackgroundJobMessage["type"]>;
 export type QueueJobType = NonNullable<QueueMessage["type"]>;
 
+export const LONG_QUEUE_JOB_TYPES = [
+  "METHOD_MONTE_CARLO_VALIDATION",
+] as const satisfies readonly QueueJobType[];
+
 type RetryPolicy = {
   maxAttempts: number;
   firstDelayMs: number;

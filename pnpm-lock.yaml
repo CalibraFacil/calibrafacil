@@ -827,6 +827,9 @@ importers:
         specifier: ^8.21.0
         version: 8.21.0
     devDependencies:
+      '@calibra-facil/math-engine':
+        specifier: workspace:^
+        version: link:../../packages/math-engine
       '@calibra-facil/nfse':
         specifier: workspace:^
         version: link:../../packages/nfse

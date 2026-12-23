@@ -67,6 +67,7 @@ const monteCarloRunSchema = z.object({
   status: z.enum(METHOD_MONTE_CARLO_RUN_STATUSES),
   slots: z.number().nullable(),
   slotsDone: z.number(),
+  maximumSeconds: z.number().nullable(),
   verdict: z.string().nullable(),
   failure: z.string().nullable(),
   requestedAt: z.string(),

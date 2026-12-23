@@ -11,7 +11,7 @@ import { closeDatabases } from "@calibra-facil/db";
 import { assertRlsStartup } from "@calibra-facil/db/rls-startup";
 import { installGracefulShutdown } from "@calibra-facil/shared/graceful-shutdown";
 import { touchHeartbeat } from "./heartbeat.js";
-import { createPollLoop } from "./poll-loop.js";
+import { createLanes } from "./lanes.js";
 import {
   createWorkerEnv,
   processQueueBatch,
@@ -56,12 +56,13 @@ const env = createWorkerEnv();
 
 console.log(`[Worker] Starting ${config.workerId}`);
 
-const poll = createPollLoop({
-  intervalMs: config.pollIntervalMs,
-  task: async (isStopping) => {
+const poll = createLanes({
+  config,
+  process: async (lane, isStopping) => {
+    if (lane.lane === "long") return processQueueBatch(env, lane, isStopping);
     await touchHeartbeat();
     try {
-      return await processQueueBatch(env, config, isStopping);
+      return await processQueueBatch(env, lane, isStopping);
     } finally {
       await touchHeartbeat();
     }

@@ -11,6 +11,7 @@ import {
   failQueueJob,
   releaseStaleQueueJobs,
   type ClaimedQueueJob,
+  type QueueLane,
 } from "@calibra-facil/db/queue";
 import { rejectDeadLetteredCertificateRenders } from "@calibra-facil/db/queue-render-recovery";
 import {
@@ -33,6 +34,7 @@ export type QueueRuntimeConfig = {
   batchSize: number;
   pollIntervalMs: number;
   staleAfterMs: number;
+  lane?: QueueLane;
 };
 
 export function defaultWorkerId(): string {
@@ -123,8 +125,7 @@ async function settleReceipt(
 
 async function claimAndProcessBatch(
   env: WorkerEnv,
-  workerId: string,
-  batchSize: number,
+  { workerId, batchSize, lane }: QueueRuntimeConfig,
   isStopping: () => boolean,
 ): Promise<number> {
   const mode = readQueueReceiptsMode();
@@ -133,7 +134,7 @@ async function claimAndProcessBatch(
   for (let slot = 0; slot < batchSize; slot += 1) {
     if (isStopping()) break;
     // oxlint-disable-next-line eslint/no-await-in-loop
-    const [job] = await claimQueueJobs(workerId, 1);
+    const [job] = await claimQueueJobs(workerId, 1, lane);
     if (!job) break;
     claimedCount += 1;
 
@@ -192,10 +193,5 @@ export async function processQueueBatch(
   isStopping: () => boolean = () => false,
 ): Promise<number> {
   await reclaimStaleJobs(config.staleAfterMs);
-  return claimAndProcessBatch(
-    env,
-    config.workerId,
-    config.batchSize,
-    isStopping,
-  );
+  return claimAndProcessBatch(env, config, isStopping);
 }
