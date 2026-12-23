@@ -1012,6 +1012,12 @@ function validationRecordHtml(locale) {
         ]),
       templateAwaitsValidation: true,
       templateName: product.name,
+      scope: {
+        at: "2026-12-16T15:30:00.000Z",
+        inside: true,
+        reason: "inside",
+        lines: 2,
+      },
     },
     engine,
     (id) => id,
