@@ -589,6 +589,9 @@ describe("the distribution a conformity probability is taken from", () => {
         modelSource({
           result: { effectiveDegreesOfFreedom: "12" },
           dominantDistribution: {
+            taken: "distribution_factor",
+            coverageFactor: "1.65",
+            enlargedQuantities: [],
             distribution: "rectangular",
             probability: "0.9545",
             quantity: "d",

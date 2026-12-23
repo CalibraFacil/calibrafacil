@@ -15,7 +15,7 @@ import {
   type UncertaintySource,
 } from "@calibra-facil/math-engine";
 import { errorDiagnostic } from "./diagnostics";
-import { dominantFactorAdmitted } from "./dominant-coverage";
+import { dominantCoverages } from "./dominant-coverage";
 import {
   engineFailureOf,
   type EngineFailure,
@@ -660,11 +660,7 @@ function evaluateModels(
   }
   if (requests.length === 0) return results;
   const answered = engine.batch(requests);
-  const retakes: {
-    request: { op: "model.evaluate"; input: ModelInput };
-    slot: { key: string; index: number };
-    dominant: DominantDistributionCoverage;
-  }[] = [];
+  const evaluated: EvaluatedModel[] = [];
   answered.forEach((outcome, position) => {
     const slot = slots[position];
     const request = requests[position];
@@ -687,84 +683,89 @@ function evaluateModels(
     const model = method.measurementModels.find(
       (item) => item.key === slot.key,
     );
-    const retake =
-      model === undefined
-        ? null
-        : distributionFactorRetake(model, request.input, outcome.result);
-    if (retake) retakes.push({ ...retake, slot });
+    if (model === undefined) return;
+    evaluated.push({
+      model,
+      request: request.input,
+      result: outcome.result,
+      target,
+      index: slot.index,
+    });
   });
-  if (retakes.length === 0) return results;
-  const retaken = engine.batch(retakes.map((retake) => retake.request));
-  retaken.forEach((outcome, position) => {
-    const retake = retakes[position];
-    if (!retake) return;
-    recordCall(calls, "model.evaluate", outcome);
-    const target = results.get(retake.slot.key);
-    if (!target) return;
-    target[retake.slot.index] = outcome.ok
-      ? {
-          ok: true,
-          result: outcome.result,
-          request: retake.request.input,
-          dominant: retake.dominant,
-        }
-      : { ok: false, failure: ownFailure(engineFailureOf(outcome.error)) };
-  });
+  takeDominantCoverage(engine, evaluated, calls);
   return results;
 }
 
-function distributionFactorRetake(
-  model: CompiledMeasurementModelDefinition,
-  input: ModelInput,
-  result: ModelResult,
-): {
-  request: { op: "model.evaluate"; input: ModelInput };
-  dominant: DominantDistributionCoverage;
-} | null {
-  if (model.coverage.kind !== "probability") return null;
-  if (model.coverage.dominantContributionCoverage !== "distribution_factor") {
-    return null;
-  }
-  const diagnostic = result.diagnostics.find(
-    (item) => item.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
-  );
-  if (diagnostic?.code !== "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION") return null;
-  const factor = diagnostic.params.coverageFactor;
-  if (
-    factor === undefined ||
-    result.coverageProbability === undefined ||
-    result.coverageDegreesOfFreedom === undefined ||
-    !dominantFactorAdmitted(
-      diagnostic.params.distribution,
-      result.coverageProbability,
-      diagnostic.params.ratio,
-    )
-  ) {
-    return null;
-  }
+type EvaluatedModel = {
+  readonly model: CompiledMeasurementModelDefinition;
+  readonly request: ModelInput;
+  readonly result: ModelResult;
+  readonly target: ModelOutcome[];
+  readonly index: number;
+};
+
+function atFixedFactor(request: ModelInput, factor: DecimalText): ModelInput {
   const {
     coverageProbability: _probability,
     degreesOfFreedomRule: _rule,
     ...common
-  } = input;
-  return {
-    request: {
-      op: "model.evaluate",
-      input: { ...common, coverageFactor: factor },
-    },
-    dominant: {
-      probability: result.coverageProbability,
-      quantity: diagnostic.params.quantity,
-      distribution: diagnostic.params.distribution,
-      share: diagnostic.params.share,
-      ratio: diagnostic.params.ratio,
-      studentT: {
-        coverageFactor: result.coverageFactor,
-        coverageDegreesOfFreedom: result.coverageDegreesOfFreedom,
-        expandedUncertainty: result.expandedUncertainty,
+  } = request;
+  return { ...common, coverageFactor: factor };
+}
+
+function takeDominantCoverage(
+  engine: MethodEngine,
+  evaluated: readonly EvaluatedModel[],
+  calls: EngineCallRecord[],
+): void {
+  const models = evaluated.flatMap((entry) =>
+    entry.model.coverage.kind === "probability"
+      ? [{ ...entry, taken: entry.model.coverage.dominantContributionCoverage }]
+      : [],
+  );
+  if (models.length === 0) return;
+  const retakes: {
+    entry: EvaluatedModel;
+    request: { op: "model.evaluate"; input: ModelInput };
+    dominant: DominantDistributionCoverage;
+  }[] = [];
+  dominantCoverages(engine, models, calls).forEach((dominant, position) => {
+    const entry = models[position];
+    if (dominant === null || entry === undefined) return;
+    if (dominant.taken === "student_t") {
+      entry.target[entry.index] = {
+        ok: true,
+        result: entry.result,
+        request: entry.request,
+        dominant,
+      };
+      return;
+    }
+    retakes.push({
+      entry,
+      request: {
+        op: "model.evaluate",
+        input: atFixedFactor(entry.request, dominant.coverageFactor),
       },
-    },
-  };
+      dominant,
+    });
+  });
+  if (retakes.length === 0) return;
+  engine
+    .batch(retakes.map((retake) => retake.request))
+    .forEach((outcome, position) => {
+      const retake = retakes[position];
+      if (!retake) return;
+      recordCall(calls, "model.evaluate", outcome);
+      retake.entry.target[retake.entry.index] = outcome.ok
+        ? {
+            ok: true,
+            result: outcome.result,
+            request: retake.request.input,
+            dominant: retake.dominant,
+          }
+        : { ok: false, failure: ownFailure(engineFailureOf(outcome.error)) };
+    });
 }
 
 type JointBuilt =
@@ -1007,12 +1008,7 @@ function evaluateJointGroups(
     });
     if (requests.length === 0) continue;
     const answered = engine.batch(requests);
-    const retakes: {
-      request: { op: "model.evaluate"; input: ModelInput };
-      key: string;
-      index: number;
-      dominant: DominantDistributionCoverage;
-    }[] = [];
+    const taken: EvaluatedModel[] = [];
     answered.forEach((outcome, position) => {
       const slot = pending[position];
       if (!slot) return;
@@ -1047,28 +1043,10 @@ function evaluateJointGroups(
         if (!measurand || !request || !target) continue;
         const result = measurandModelResult(measurand, outcome.result);
         target[slot.index] = { ok: true, result, request };
-        const retake = distributionFactorRetake(model, request, result);
-        if (retake)
-          retakes.push({ ...retake, key: model.key, index: slot.index });
+        taken.push({ model, request, result, target, index: slot.index });
       }
     });
-    if (retakes.length === 0) continue;
-    const retaken = engine.batch(retakes.map((retake) => retake.request));
-    retaken.forEach((outcome, position) => {
-      const retake = retakes[position];
-      if (!retake) return;
-      recordCall(calls, "model.evaluate", outcome);
-      const target = results.get(retake.key);
-      if (!target) return;
-      target[retake.index] = outcome.ok
-        ? {
-            ok: true,
-            result: outcome.result,
-            request: retake.request.input,
-            dominant: retake.dominant,
-          }
-        : { ok: false, failure: ownFailure(engineFailureOf(outcome.error)) };
-    });
+    takeDominantCoverage(engine, taken, calls);
   }
   return records;
 }

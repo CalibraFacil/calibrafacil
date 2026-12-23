@@ -170,9 +170,8 @@ function notesOf(
     Array.isArray(result.diagnostics) ? result.diagnostics : []
   ).filter(isModelDiagnostic)
   if (dominant === null) return diagnostics.map(modelDiagnosticText)
-  const k = fieldText(result, 'coverageFactor')
   return [
-    ...(k === null ? [] : [dominantDistributionText(dominant, k)]),
+    ...dominantDistributionText(dominant),
     ...diagnostics
       .filter((diagnostic) => !REPLACED_BY_DOMINANT_NOTE.has(diagnostic.code))
       .map(modelDiagnosticText),

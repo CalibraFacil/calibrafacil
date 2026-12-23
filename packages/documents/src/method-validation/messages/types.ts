@@ -52,6 +52,8 @@ export type MethodValidationRecordMessages = {
     student_t: string;
     none: string;
   };
+  dominantTaken: (quantity: string, distribution: string, k: string) => string;
+  enlargedQuantities: (quantities: string) => string;
   noCoverage: string;
   quantities: string;
   symbol: string;

@@ -6,7 +6,9 @@ import {
   type ReportGrid,
 } from "./decimal/report";
 import {
+  DOMINANT_CONTRIBUTION_COVERAGES,
   DOMINANT_DISTRIBUTIONS,
+  type DominantContributionCoverage,
   type DominantDistribution,
   type MethodTableColumnRole,
   type MethodTableRole,
@@ -577,11 +579,14 @@ export function reportedModelsOf(value: unknown): ReportedModelLike[] {
 }
 
 export type RecordedDominantDistribution = {
+  taken: DominantContributionCoverage;
   probability: string;
   quantity: string;
   distribution: DominantDistribution;
   share: string;
   ratio: string;
+  coverageFactor: string;
+  enlargedQuantities: string[];
   studentT: {
     coverageFactor: string;
     coverageDegreesOfFreedom: string;
@@ -597,17 +602,29 @@ function readDominantDistribution(
   value: unknown,
 ): RecordedDominantDistribution | null {
   if (!isRecord(value) || !isRecord(value.studentT)) return null;
+  const taken = DOMINANT_CONTRIBUTION_COVERAGES.find(
+    (item) => item === value.taken,
+  );
   const distribution = dominantDistributionOf(value.distribution);
   const probability = probabilityTextOf(value.probability);
   const quantity = textOf(value.quantity);
   const share = textOf(value.share);
   const ratio = textOf(value.ratio);
+  const coveringFactor = textOf(value.coverageFactor);
+  const enlarged = Array.isArray(value.enlargedQuantities)
+    ? value.enlargedQuantities.filter(
+        (item: unknown): item is string => typeof item === "string",
+      )
+    : null;
   const coverageFactor = textOf(value.studentT.coverageFactor);
   const coverageDegreesOfFreedom = textOf(
     value.studentT.coverageDegreesOfFreedom,
   );
   const expandedUncertainty = textOf(value.studentT.expandedUncertainty);
   if (
+    taken === undefined ||
+    coveringFactor === null ||
+    enlarged === null ||
     distribution === null ||
     probability === null ||
     quantity === null ||
@@ -620,11 +637,14 @@ function readDominantDistribution(
     return null;
   }
   return {
+    taken,
     probability,
     quantity,
     distribution,
     share,
     ratio,
+    coverageFactor: coveringFactor,
+    enlargedQuantities: enlarged,
     studentT: { coverageFactor, coverageDegreesOfFreedom, expandedUncertainty },
   };
 }

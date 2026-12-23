@@ -69,10 +69,14 @@ export const en: MethodValidationRecordMessages = {
   },
   dominantContribution: {
     distribution_factor:
-      "dominant non-normal contribution: factor of the dominant distribution",
+      "dominant non-normal contribution: factor of the dominant distribution with the other contributions",
     student_t: "dominant non-normal contribution: factor of the t distribution",
     none: "treatment of a dominant contribution not declared",
   },
+  dominantTaken: (quantity, distribution, k) =>
+    `Dominant contribution: ${quantity} (${distribution}); k = ${k}, from its distribution with the other contributions.`,
+  enlargedQuantities: (quantities) =>
+    `Contributions enlarged by their own t factor: ${quantities}.`,
   noCoverage: "not declared",
   quantities: "Input quantities",
   symbol: "Symbol",

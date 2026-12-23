@@ -683,11 +683,14 @@ export type FormulaPreviewResult = {
 };
 
 export type DominantDistributionCoverage = {
+  taken: DominantContributionCoverage;
   probability: DecimalText;
   quantity: string;
   distribution: DominantDistribution;
   share: DecimalText;
   ratio: DecimalText;
+  coverageFactor: DecimalText;
+  enlargedQuantities: string[];
   studentT: {
     coverageFactor: DecimalText;
     coverageDegreesOfFreedom: DegreesOfFreedomText;

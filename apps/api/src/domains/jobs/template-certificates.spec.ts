@@ -1245,7 +1245,7 @@ describe("the mass-balance certificate where the buoyancy term dominates", () =>
   });
   const dominated = withBuoyancy("0.05");
 
-  it("states k of the rectangular distribution and says so, with no ν(eff), where the others are well within 0.114 of it", () => {
+  it("states k of the rectangular distribution with the others and says so, with no ν(eff)", () => {
     const layout = massBalanceCertificate("pt-BR", dominated);
     if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
     const rows = layout.data.resultTables.flatMap((table) => table.rows);
@@ -1253,7 +1253,7 @@ describe("the mass-balance certificate where the buoyancy term dominates", () =>
     expect(rows.every((row) => row.coverageFactor === "1,65")).toBe(true);
     expect(rows.every((row) => !row.effectiveDegreesOfFreedom)).toBe(true);
     expect(layout.data.uncertaintyStatement).toContain(
-      "k = 1,65, o qual foi obtido da distribuição retangular da contribuição que domina a incerteza combinada",
+      "k = 1,65, o qual foi obtido da distribuição retangular da contribuição que domina a incerteza combinada, em conjunto com as demais contribuições",
     );
   });
 
@@ -1265,20 +1265,17 @@ describe("the mass-balance certificate where the buoyancy term dominates", () =>
     );
   });
 
-  it("keeps Student's factor and says the interval covers more, where the others are above 0.114 of the dominant term and the rectangular factor would cover less than 94.95 %", () => {
+  it("states each point's k where the others move it", () => {
     const layout = massBalanceCertificate("en", withBuoyancy("0.009"));
     if (!layout.ok) throw new Error(JSON.stringify(layout.reasons));
     const [before] = layout.data.resultTables;
     expect(before?.rows.map((row) => row.coverageFactor)).toEqual([
-      "2.00",
-      "2.00",
-      "2.00",
+      "1.71",
+      "1.71",
+      "1.76",
     ]);
     expect(layout.data.uncertaintyStatement).toContain(
-      "Results before adjustment: The reported expanded measurement uncertainty is stated as the standard measurement uncertainty multiplied by the coverage factor k = 2.00, which for a t-distribution",
-    );
-    expect(layout.data.uncertaintyStatement).toContain(
-      "Where a contribution with a rectangular distribution dominates the combined uncertainty, the t-distribution factor is larger than that distribution's, and the coverage probability of the interval is higher than approximately 95 %.",
+      "at the points where a rectangular, triangular or U-shaped contribution dominates the combined uncertainty, has been derived from that contribution's distribution together with the other contributions and, at the other points, from a t-distribution",
     );
   });
 });

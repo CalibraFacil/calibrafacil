@@ -3577,16 +3577,24 @@ msgid "A conta do portal também é usada por outro laboratório"
 msgstr "Konto portalu jest też używane przez inne laboratorium"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = {k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada."
-msgstr "Udział {quantity} ({distribution}) dominuje w niepewności złożonej ({share} % u_c²); wynik ma ten rozkład, a EA i EURAMET przyjmują jego współczynnik, k = {k}, zamiast współczynnika rozkładu t, który jest większy i pokrywa więcej niż zadeklarowane prawdopodobieństwo."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição com as demais contribuições, e o fator que cobre a probabilidade declarada é {k}, não o da distribuição t."
+msgstr "Udział {quantity} ({distribution}) dominuje w niepewności złożonej ({share} % u_c²); wynik ma ten rozkład łącznie z pozostałymi udziałami, a współczynnik, który pokrywa zadeklarowane prawdopodobieństwo, wynosi {k}, a nie jak dla rozkładu t."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição com as demais contribuições, não a distribuição t."
+msgstr "Udział {quantity} ({distribution}) dominuje w niepewności złożonej ({share} % u_c²); wynik ma ten rozkład łącznie z pozostałymi udziałami, a nie rozkład t."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
 msgstr "Udział {quantity} ({distribution}) dominuje w niepewności złożonej ({share} % u_c²); wynik ma ten rozkład, a nie normalny, który zakłada stały współczynnik rozszerzenia: przyjmij rozszerzenie z prawdopodobieństwa."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²): a saída tem essa distribuição, e o método toma o fator dela, k = {k}, como a EA e a EURAMET. O fator da distribuição t seria {studentK}, com U = {studentU}."
-msgstr "Udział {quantity} ({distribution}) dominuje w niepewności złożonej ({share} % u_c²): wynik ma ten rozkład, a metoda przyjmuje jego współczynnik, k = {k}, jak EA i EURAMET. Współczynnik rozkładu t wynosiłby {studentK}, przy U = {studentU}."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²): o método mantém o fator da distribuição t, {studentK}. O fator que cobre a probabilidade declarada, dessa distribuição com as demais contribuições, seria {k}."
+msgstr "Udział {quantity} ({distribution}) dominuje w niepewności złożonej ({share} % u_c²): metoda zachowuje współczynnik rozkładu t, {studentK}. Współczynnik pokrywający zadeklarowane prawdopodobieństwo, dla tego rozkładu łącznie z pozostałymi udziałami, wynosiłby {k}."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²): o método toma o fator dessa distribuição com as demais contribuições, k = {k}, que cobre a probabilidade declarada. O fator da distribuição t seria {studentK}, com U = {studentU}."
+msgstr "Udział {quantity} ({distribution}) dominuje w niepewności złożonej ({share} % u_c²): metoda przyjmuje współczynnik tego rozkładu łącznie z pozostałymi udziałami, k = {k}, który pokrywa zadeklarowane prawdopodobieństwo. Współczynnik rozkładu t wynosiłby {studentK}, przy U = {studentU}."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
@@ -7085,6 +7093,10 @@ msgstr "ustawień prywatności"
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "Ustawienia podatkowe NFS-e nie zostały jeszcze uzupełnione dla tego oddziału."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "As contribuições com graus de liberdade finitos entram ampliadas pelo próprio fator t: {enlarged}."
+msgstr "Udziały o skończonej liczbie stopni swobody wchodzą powiększone własnym współczynnikiem t: {enlarged}."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "As correlações informadas para {symbol} são incompatíveis entre si."

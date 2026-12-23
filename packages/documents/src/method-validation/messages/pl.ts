@@ -70,10 +70,14 @@ export const pl: MethodValidationRecordMessages = {
   },
   dominantContribution: {
     distribution_factor:
-      "dominujący udział nienormalny: współczynnik rozkładu dominującego",
+      "dominujący udział nienormalny: współczynnik rozkładu dominującego z pozostałymi udziałami",
     student_t: "dominujący udział nienormalny: współczynnik rozkładu t",
     none: "postępowanie z dominującym udziałem niezadeklarowane",
   },
+  dominantTaken: (quantity, distribution, k) =>
+    `Udział dominujący: ${quantity} (${distribution}); k = ${k}, z jego rozkładu z pozostałymi udziałami.`,
+  enlargedQuantities: (quantities) =>
+    `Udziały powiększone własnym współczynnikiem t: ${quantities}.`,
   noCoverage: "niezadeklarowane",
   quantities: "Wielkości wejściowe",
   symbol: "Symbol",
