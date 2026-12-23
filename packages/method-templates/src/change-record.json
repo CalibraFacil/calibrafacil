@@ -827,6 +827,22 @@
           "U": "0.001800422711667145262316259841253149"
         },
         "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes the factor that distribution has together with the other contributions (engine 1.4's convolution), instead of the distribution's factor alone where it covered the declared probability to within 0.5 percentage points and Student's factor elsewhere: a rectangular contribution at 95.45 % gives k from 1.65 with no others to 1.75 with the others at 0.3 of it. A contribution with finite degrees of freedom enters enlarged by its own Student factor over the normal one, and one of two readings (fewer than 7 degrees of freedom below 95 %) has its expanded uncertainty added, so that few readings never make the interval cover less than the declared probability by more than 0.25 percentage points at 95 % and above. The template's texts say so. No figure of this example moves."
+      },
+      {
+        "templateVersion": 14,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.4.0",
+        "commits": [
+          "feat(method-definition)!: a fitted curve is fitted with what its points share, and its scatter counts at its degrees of freedom"
+        ],
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001378357415342716837695513886242",
+          "nu_eff": "15538.5093814291835264862593809336",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800422711667145262316259841253149"
+        },
+        "change": "The approximation of the error of indication (EURAMET cg-18 v4.0 C2.2-16) is fitted by generalised least squares with the reference masses, their buoyancy and their drift stated as influences the points share (C2.2-3a, C2.2-3b; engine 1.4), instead of a fit that took the points as independent and added the shared variance back. On the four loads of example H1: a1 6.4297E-6 (was 6.7096E-6), u(a1) 2.1524E-6 (was 2.4255E-6), χ² 1.061 for 3 degrees of freedom (was 0.298: the shared part no longer hides in each point's weight), U of the approximation at 100 g 0.000430 g (was 0.000485 g). Where the points scatter more than their own and their shared uncertainties explain, the scatter is added and the curve fitted again as before, and its part of the expanded uncertainty now counts with the t factor of its n − p degrees of freedom instead of k = 2. The figures of the example's point results do not move."
       }
     ]
   }

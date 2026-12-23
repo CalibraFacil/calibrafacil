@@ -6,11 +6,7 @@ import {
   type MethodDraft,
 } from "@calibra-facil/method-definition";
 import { loadMathEngine } from "@calibra-facil/math-engine";
-import {
-  compareDecimals,
-  roundsToWrittenFigure,
-  toExactDecimal,
-} from "@calibra-facil/shared/decimal";
+import { compareDecimals, toExactDecimal } from "@calibra-facil/shared/decimal";
 
 import { TEMPLATE_REGISTRY } from "./index";
 
@@ -106,8 +102,8 @@ function fitOf(method: CompiledMethod, inputs: Record<string, unknown>) {
   return { execution, fit };
 }
 
-function figure(value: string | undefined, written: string) {
-  expect(roundsToWrittenFigure(value ?? "", written)).toBe(true);
+function leading(value: string | undefined, digits: string) {
+  expect(value?.slice(0, digits.length)).toBe(digits);
 }
 
 function atMost(left: string, right: string): boolean {
@@ -120,7 +116,7 @@ function atMost(left: string, right: string): boolean {
 describe("a weighing approximation whose points scatter more than their stated uncertainties explain is fitted again, as EURAMET cg-18 v4.0 C2.2.2.2 does", () => {
   const method = compiled();
 
-  it("the demo seed's calibration that CI's approval refused (3200 g, d = 0,01 g, five loads): χ² = 5,170 for ν = 4; s_fit = √(Σv²/ν) = 0,008985 g, each u(E) combined with it, the refit's χ² = 1,902; every figure as an independent computation in exact fractions gives it, to 30 significant digits", () => {
+  it("the demo seed's five loads (3200 g, d = 0,01 g): χ² = 6,565 for ν = 4; s_fit = √(Σv²/ν) = 0,007923 g, each point's own u combined with it, the refit's χ² = 2,479; every figure as an independent calculation gives it (mpmath, 60 digits)", () => {
     const { execution, fit } = fitOf(method, SEED_JOB);
     expect(fit.points.map((point) => [point.x, point.y])).toEqual([
       ["100.01", "0.010012"],
@@ -132,27 +128,16 @@ describe("a weighing approximation whose points scatter more than their stated u
     expect(fit.consistent).toBe(false);
     const refit = fit.refit;
     if (!refit) throw new Error("not refitted");
-    figure(refit.firstChiSquared, "5.16995528429838227328869354090");
-    figure(refit.standardDeviation, "0.00898468608444182308642622262008");
-    figure(refit.chiSquared, "1.90210798283829015415088634352");
+    leading(refit.firstChiSquared, "6.5645652245033497513411190");
+    leading(refit.standardDeviation, "0.0079225801099020270030227");
+    leading(refit.chiSquared, "2.4787891221013555792304587");
     expect(fit.residualSumOfSquares).toBe(refit.chiSquared);
-    [
-      "0.0108759391450483885034156938941",
-      "0.0109985100674347040636033025759",
-      "0.0118220614369968998734221807289",
-      "0.0143829670919909940487102827337",
-      "0.0217941632255854810216798227854",
-    ].forEach((written, index) =>
-      figure(fit.points[index]?.refitStandardUncertainty, written),
-    );
     const [a1] = fit.parameters;
-    figure(a1?.value, "0.00000667860252425629168847534507493");
-    figure(a1?.fitStandardUncertainty, "0.00000804272073728819806301865011096");
-    figure(fit.sharedSensitivity?.[0], "0.00000900549092010220421146655525822");
-    figure(a1?.standardUncertainty, "0.0000120741137799032215696656473124");
-    const at1000 = fit.predictions[3];
-    figure(at1000?.value, "0.00667860252425629168847534507493");
-    figure(at1000?.standardUncertainty, "0.0120741137799032215696656473124");
+    leading(a1?.value, "0.0000054478995321608362684590");
+    leading(a1?.standardUncertainty, "0.000010231660156097506235256");
+    const last = fit.predictions[4];
+    leading(last?.value, "0.010895853543316994145280785");
+    leading(last?.standardUncertainty, "0.020463422628796573445574852");
     expect(refit.firstInputFingerprint).not.toBe(fit.inputFingerprint);
     expect(execution.calls.map((call) => call.op)).toContain("curve.fit");
     expect(execution.diagnostics).toEqual([
@@ -169,30 +154,15 @@ describe("a weighing approximation whose points scatter more than their stated u
     ]);
   });
 
-  it("the shared reference masses are added back once, from each point's own u(E) and share, through the refit's weights: g = U(â)·Σ x·u(E)·√share / (u²(E) + s²)", () => {
+  it("the part of each value's uncertainty that comes from the scatter counts at its 4 degrees of freedom: k = 2,1175 and U = 0,0433 g at 2000 g, between the 2,00 of an uncertainty without it and the 2,87 of one that is all scatter", () => {
     const { fit } = fitOf(method, SEED_JOB);
-    const [a1] = fit.parameters;
-    const fitted = Number(a1?.fitStandardUncertainty);
-    const g = Number(fit.sharedSensitivity?.[0]);
-    const recomputed =
-      fitted ** 2 *
-      fit.points.reduce(
-        (sum, point) =>
-          sum +
-          (Number(point.x) *
-            Number(point.standardUncertainty) *
-            Math.sqrt(Number(point.sharedVariance))) /
-            Number(point.refitStandardUncertainty) ** 2,
-        0,
-      );
-    expect(g / recomputed).toBeCloseTo(1, 12);
-    expect(Number(a1?.standardUncertainty) ** 2).toBeCloseTo(
-      fitted ** 2 + g ** 2,
-      24,
-    );
+    const last = fit.predictions[4];
+    leading(fit.refit?.studentFactor, "2.8693");
+    leading(last?.coverageFactor, "2.1175091852866430126471432");
+    leading(last?.expandedUncertainty, "0.043331485378879286878921821");
   });
 
-  it("leaves a fit whose condition holds at once as it was: H1 (χ² 0,298 for ν = 3) has no refit", () => {
+  it("leaves a fit whose condition holds at once as it was: H1 (χ² 1,061 for ν = 3) has no refit", () => {
     const h1 = template.previewScenarios.find(
       (scenario) => scenario.key === "aproximacao_h1",
     );
@@ -289,6 +259,6 @@ describe("a scattered fit over more than 64 points is refitted like any other", 
     );
     expect(
       execution.calls.filter((call) => call.op === "curve.fit"),
-    ).toHaveLength(8);
+    ).toHaveLength(2);
   }, 120_000);
 });
