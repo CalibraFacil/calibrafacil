@@ -48,19 +48,9 @@ env:
 
 jobs:
   build-mac:
-    name: Build Mac disk image (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
+    name: Build Mac disk image
+    runs-on: macos-15
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: arm64
-            runner: macos-15
-            binary_arch: arm64
-          - arch: x64
-            runner: macos-15-intel
-            binary_arch: x86_64
 
     steps:
       - name: Checkout
@@ -97,11 +87,9 @@ jobs:
 
       - name: Install from the disk image, verify and launch
         timeout-minutes: 10
-        env:
-          BINARY_ARCH: ${{ matrix.binary_arch }}
         run: |
           set -euo pipefail
-          image=$(ls apps/desktop/out/CalibraFacil-*-mac-${{ matrix.arch }}.dmg)
+          image=$(ls apps/desktop/out/CalibraFacil-*-mac-arm64.dmg)
           mount="$RUNNER_TEMP/calibrafacil-image"
           installed="$RUNNER_TEMP/installed"
           mkdir -p "$installed"
@@ -111,20 +99,20 @@ jobs:
           app="$installed/CalibraFácil.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           binary="$app/Contents/MacOS/CalibraFácil"
-          test "$(lipo -archs "$binary")" = "$BINARY_ARCH"
+          test "$(lipo -archs "$binary")" = "arm64"
           node scripts/smoke-desktop-local-server.mjs "$binary"
           node scripts/smoke-desktop-launch.mjs "$binary"
 
       - name: Keep the disk image
         uses: actions/upload-artifact@v7
         with:
-          name: desktop-mac-${{ matrix.arch }}
+          name: desktop-mac
           path: apps/desktop/out/*.dmg
           if-no-files-found: error
           retention-days: 7
 
   publish:
-    name: Attach the Mac disk images to the release
+    name: Attach the Mac disk image to the release
     if: ${{ inputs.tag != '' }}
     needs: build-mac
     runs-on: ubuntu-latest
@@ -132,12 +120,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download the disk images
+      - name: Download the disk image
         uses: actions/download-artifact@v8
         with:
-          pattern: desktop-mac-*
+          name: desktop-mac
           path: images
-          merge-multiple: true
 
       - name: Upload Mac release assets
         env:
@@ -146,5 +133,4 @@ jobs:
         run: |
           set -euo pipefail
           ls -l images
-          test "$(ls images/*.dmg | wc -l)" -eq 2
           gh release upload "$TAG_NAME" images/*.dmg --repo "$GITHUB_REPOSITORY" --clobber

@@ -47,17 +47,17 @@ installers attached to this repository's **GitHub releases**.
 
 ## Publishing a release
 
-Every project release attaches the Windows installer and the Mac disk images on its own:
+Every project release attaches the Windows installer and the Mac disk image on its own:
 merging the release pull request (see [`CONTRIBUTING.md`](../CONTRIBUTING.md#releases)) tags
 `vX.Y.Z`, bumps `apps/desktop/package.json` to the same version, and runs two workflows:
 
 - **Desktop Windows Release** builds the installer, runs the artifact smoke test and uploads
   the installer, its `.blockmap` and `latest.yml` to the release (the feed an update check
   would read once the updater is wired up; see the status note above).
-- **Desktop Mac Release** builds one `.dmg` on an Apple silicon runner (`arm64`) and one on an
-  Intel runner (`x64`), installs the app from each image, checks its signature, starts its
+- **Desktop Mac Release** builds a `.dmg` for Apple silicon (`arm64`; Intel Macs are not
+  supported), installs the app from the image, checks its signature, starts its
   local server and opens its window (`scripts/smoke-desktop-local-server.mjs`,
-  `scripts/smoke-desktop-launch.mjs`), then uploads both images. It also runs, without
+  `scripts/smoke-desktop-launch.mjs`), then uploads the image. It also runs, without
   uploading to a release, on pull requests that touch the desktop app.
 
 To (re)build the files for an existing release, run the workflow by hand with the release's

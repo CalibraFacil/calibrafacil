@@ -235,8 +235,8 @@ Por isso um build precisa saber o endereço dela, embutido no build:
 um build contra outro ambiente.
 
 - **Builds.** Cada versão do projeto anexa ao release no GitHub o instalador Windows (o workflow
-  **Desktop Windows Release**) e as imagens de disco para Mac, uma para Apple silicon (`arm64`) e uma
-  para Intel (`x64`) (o workflow **Desktop Mac Release**). Eles leem as variáveis de repositório
+  **Desktop Windows Release**) e a imagem de disco para Mac com Apple silicon (o workflow **Desktop Mac
+  Release**; Macs com Intel não têm suporte). Eles leem as variáveis de repositório
   `DESKTOP_AUTH_API_URL` e `DESKTOP_AUTH_ORIGIN`; o repositório principal as deixa vazias, então os instaladores dele
   apontam para `localhost`. Para distribuir à sua equipe, faça um fork que defina essas variáveis,
   ou construa localmente com elas no ambiente: `pnpm dist:desktop:win` (no Windows),

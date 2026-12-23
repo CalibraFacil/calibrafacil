@@ -52,4 +52,5 @@ mac:
   identity: "-"
   hardenedRuntime: false
   target:
-    - dmg
+    - target: dmg
+      arch: arm64
