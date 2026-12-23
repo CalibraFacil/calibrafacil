@@ -38,7 +38,7 @@ const child = spawn(
 child.stdout.on("data", (chunk) => output.push(chunk));
 child.stderr.on("data", (chunk) => output.push(chunk));
 const exited = new Promise((resolve) => {
-  child.once("exit", (code, signal) => resolve({ code, signal }));
+  child.once("close", (code, signal) => resolve({ code, signal }));
 });
 
 try {
