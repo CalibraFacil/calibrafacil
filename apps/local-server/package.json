@@ -28,7 +28,7 @@
     "@calibra-facil/schemas": "workspace:^",
     "@calibra-facil/shared": "workspace:^",
     "@hono/node-server": "^2.1.8",
-    "hono": "^4.13.18",
+    "hono": "^4.13.26",
     "serialport": "^13.0.0",
     "usb": "^2.19.1"
   },
