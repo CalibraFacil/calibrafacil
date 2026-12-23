@@ -295,6 +295,8 @@ jobs:
           pnpm smoke:desktop:artifact
           pnpm smoke:desktop:local-server
           pnpm smoke:desktop:electron
+          pnpm smoke:desktop:local-server "$PWD/apps/desktop/out/linux-unpacked/calibrafacil"
+          xvfb-run -a node scripts/smoke-desktop-launch.mjs "$PWD/apps/desktop/out/linux-unpacked/calibrafacil"
 
   web-e2e:
     name: Web e2e

@@ -91,3 +91,15 @@ jobs:
       tag: ${{ needs.release-please.outputs.tag_name }}
       ref: ${{ needs.release-please.outputs.tag_name }}
     secrets: inherit
+
+  desktop-mac:
+    name: Desktop (Mac)
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/desktop-mac-release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+      ref: ${{ needs.release-please.outputs.tag_name }}
+    secrets: inherit

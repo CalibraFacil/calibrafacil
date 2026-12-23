@@ -18,6 +18,7 @@ const stagedLocalServerDir = path.join(desktopDir, "dist/local-server");
 const electronBuilderArgs = [
   ...process.argv.slice(2),
   ...updateFeedArgs(),
+  ...macBundleNameArgs(),
   "--publish=never",
 ];
 const requireFromDesktop = createRequire(path.join(desktopDir, "package.json"));
@@ -87,6 +88,10 @@ function updateFeedArgs() {
   if (!owner || !repo) return [];
 
   return [`-c.publish.owner=${owner}`, `-c.publish.repo=${repo}`];
+}
+
+function macBundleNameArgs() {
+  return process.platform === "darwin" ? ["-c.productName=CalibraFacil"] : [];
 }
 
 function originRepository() {

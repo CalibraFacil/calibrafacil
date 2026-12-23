@@ -47,5 +47,12 @@ win:
     - nsis
 mac:
   icon: assets/icon.icns
+  executableName: CalibraFacil
+  extendInfo:
+    CFBundleDisplayName: CalibraFácil
+  category: public.app-category.business
+  identity: "-"
+  hardenedRuntime: false
   target:
-    - dmg
+    - target: dmg
+      arch: arm64

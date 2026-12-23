@@ -234,14 +234,16 @@ Por isso um build precisa saber o endereço dela, embutido no build:
 `CALIBRA_DESKTOP_AUTH_API_URL` e `CALIBRA_DESKTOP_AUTH_ORIGIN` as substituem na execução, para testar
 um build contra outro ambiente.
 
-- **Builds.** Cada versão do projeto anexa o instalador Windows ao release no GitHub (o workflow
-  **Desktop Windows Release**). Ele lê as variáveis de repositório `DESKTOP_AUTH_API_URL` e
-  `DESKTOP_AUTH_ORIGIN`; o repositório principal as deixa vazias, então os instaladores dele
+- **Builds.** Cada versão do projeto anexa ao release no GitHub o instalador Windows (o workflow
+  **Desktop Windows Release**) e a imagem de disco para Mac com Apple silicon (o workflow **Desktop Mac
+  Release**; Macs com Intel não têm suporte). Eles leem as variáveis de repositório
+  `DESKTOP_AUTH_API_URL` e `DESKTOP_AUTH_ORIGIN`; o repositório principal as deixa vazias, então os instaladores dele
   apontam para `localhost`. Para distribuir à sua equipe, faça um fork que defina essas variáveis,
   ou construa localmente com elas no ambiente: `pnpm dist:desktop:win` (no Windows),
   `pnpm dist:desktop:mac` (no macOS) ou `pnpm dist:desktop:linux` (AppImage e deb).
-- **Assinatura de código.** Os instaladores não são assinados; o SmartScreen (Windows) e o
-  Gatekeeper (macOS) avisam na instalação.
+- **Assinatura de código.** Os instaladores não são assinados por um desenvolvedor identificado; o
+  SmartScreen (Windows) e o Gatekeeper (macOS) avisam na instalação. No Mac, a primeira abertura
+  precisa ser [autorizada](../plataforma/aplicativo-desktop.mdx#abrir-no-mac-pela-primeira-vez).
 - **Atualização.** O atualizador automático existe no código, mas nada o chama ainda: o app
   instalado não procura atualizações sozinho. Instale o instalador novo do release.
 - **Versão mínima.** A nuvem recusa sincronizar com um desktop abaixo de 0.3.0, ou abaixo de

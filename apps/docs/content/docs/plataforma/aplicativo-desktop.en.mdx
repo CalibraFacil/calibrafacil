@@ -13,9 +13,10 @@ desktop.
 
 ## Installing and signing in
 
-Each Calibra Fácil release publishes the **Windows installer** on the project's
-[releases page](https://github.com/CalibraFacil/calibrafacil/releases). For Linux (AppImage and
-deb) and macOS (dmg) the installer is built from the source code. Whoever hosts the system looks
+Each Calibra Fácil release publishes the **Windows installer** and the **Mac disk image** on the
+project's [releases page](https://github.com/CalibraFacil/calibrafacil/releases). The Mac needs
+Apple silicon (M1 or later); Intel Macs are not supported. For Linux (AppImage and
+deb) the installer is built from the source code. Whoever hosts the system looks
 after the installer and after pointing it at the lab's instance (see [Deploying without Docker
 Compose](../auto-hospedagem/implantacao.mdx)).
 
@@ -35,6 +36,19 @@ opens the app next, without a connection, does not land in the previous account'
 there are changes not yet sent, it asks first (**Sign out anyway**). The changes stay on the
 computer, under the account of whoever made them, and are only sent when that person signs in
 again with a connection. No one else who uses the computer sees them.
+
+### Opening it on a Mac for the first time
+
+Open the `.dmg` file and drag **CalibraFacil** (the file name has no accent) to the **Applications**
+folder. The app is not signed
+by a developer registered with Apple, so macOS blocks the first launch:
+
+1. Open **CalibraFacil** and close the warning.
+2. Go to **System Settings**, **Privacy & Security**.
+3. At the bottom of the page, next to the app's name, click **Open Anyway** and confirm.
+
+Only do this with a file that came from your lab, from whoever hosts the system or from the project's
+releases page. macOS may ask again after each new version.
 
 ## What works offline
 

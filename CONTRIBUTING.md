@@ -126,7 +126,7 @@ Calibra Fácil produces regulated records. Changes here get a stricter review:
 ## Releases and dependencies
 
 `release-please` keeps a release pull request open on `main`. Merging it tags `vX.Y.Z`, publishes
-the Docker images to GHCR (amd64 and arm64) and attaches the Windows desktop installer.
+the Docker images to GHCR (amd64 and arm64) and attaches the Windows installer and the Mac disk image.
 
 Versions follow [Semantic Versioning](https://semver.org/). A change that breaks the public API
 (`/api/v1`), the self-host configuration or the upgrade of an existing install is marked in its

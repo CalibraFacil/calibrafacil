@@ -235,14 +235,16 @@ build has to know its address, baked in at build time:
 `CALIBRA_DESKTOP_AUTH_API_URL` and `CALIBRA_DESKTOP_AUTH_ORIGIN` override them at run time, to test a
 build against another environment.
 
-- **Builds.** Every project release attaches the Windows installer to its GitHub release (the
-  **Desktop Windows Release** workflow). It reads the repository variables `DESKTOP_AUTH_API_URL`
-  and `DESKTOP_AUTH_ORIGIN`; the main repository leaves them unset, so its installers point at
+- **Builds.** Every project release attaches to its GitHub release the Windows installer (the
+  **Desktop Windows Release** workflow) and the disk image for Macs with Apple silicon (the
+  **Desktop Mac Release** workflow; Intel Macs are not supported). They read the repository
+  variables `DESKTOP_AUTH_API_URL` and `DESKTOP_AUTH_ORIGIN`; the main repository leaves them unset, so its installers point at
   `localhost`. To ship the app to your team, use a fork that sets those variables, or build locally
   with them in the environment: `pnpm dist:desktop:win` (on Windows), `pnpm dist:desktop:mac` (on
   macOS) or `pnpm dist:desktop:linux` (AppImage and deb).
-- **Code signing.** The installers are not signed; SmartScreen (Windows) and Gatekeeper (macOS) warn
-  on install.
+- **Code signing.** The installers are not signed by an identified developer; SmartScreen (Windows)
+  and Gatekeeper (macOS) warn on install. On a Mac, the first launch has to be
+  [allowed](../plataforma/aplicativo-desktop.mdx#opening-it-on-a-mac-for-the-first-time).
 - **Updates.** The auto-updater exists in the code, but nothing calls it yet: an installed app does
   not look for updates on its own. Install the newer installer from the release.
 - **Minimum version.** The cloud refuses to sync with a desktop below 0.3.0, or below
