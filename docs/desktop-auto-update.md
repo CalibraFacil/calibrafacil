@@ -78,6 +78,10 @@ pnpm dist:desktop:win     # NSIS installer (on Windows)
   semantic versions, not tags.
 - Unsigned installers trigger SmartScreen (Windows) and Gatekeeper (macOS) warnings.
   Code-signing certificates are not part of this repository.
+- On the Mac the bundle and its helper apps are named `CalibraFacil`, without the accent
+  (`macBundleNameArgs` in `scripts/build-desktop-artifact.mjs`): Electron crashes at launch
+  (SIGTRAP, before any of our code runs) when their names carry it. The window still says
+  CalibraFácil.
 - The Mac app is signed ad hoc (`identity: "-"` in `electron-builder.yml`): Apple silicon runs
   no unsigned code, but an ad-hoc signature names no developer and is not notarized, so the
   person has to allow the app the first time. With an Apple Developer ID certificate, remove

@@ -47,7 +47,9 @@ win:
     - nsis
 mac:
   icon: assets/icon.icns
-  executableName: CalibraFácil
+  executableName: CalibraFacil
+  extendInfo:
+    CFBundleDisplayName: CalibraFácil
   category: public.app-category.business
   identity: "-"
   hardenedRuntime: false

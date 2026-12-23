@@ -65,8 +65,7 @@ function findBuiltBinary() {
   const candidates = [
     path.join(out, "linux-unpacked/calibrafacil"),
     path.join(out, "win-unpacked/calibrafacil.exe"),
-    path.join(out, "mac-arm64/CalibraFácil.app/Contents/MacOS/CalibraFácil"),
-    path.join(out, "mac/CalibraFácil.app/Contents/MacOS/CalibraFácil"),
+    path.join(out, "mac-arm64/CalibraFacil.app/Contents/MacOS/CalibraFacil"),
   ];
   const found = candidates.find((candidate) => fs.existsSync(candidate));
   if (!found) {
