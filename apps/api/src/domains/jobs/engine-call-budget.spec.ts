@@ -179,7 +179,7 @@ describe("the engine calls of a request, and the requests and their kinds in eac
     ]);
   });
 
-  it("weighing instrument (the demo's mass method, a GUM model): compiling over its two preview scenarios is seven calls, 18 checks, each scenario's worksheet and models (one point, then four), the four-load fit and the steps that add back the variance its points share; dimensions one call of 8 checks; saving one worksheet and one model", () => {
+  it("weighing instrument (the demo's mass method, a GUM model): compiling over its two preview scenarios is seven calls, 18 checks, each scenario's worksheet and models (one point, then four), the steps that give each load's own uncertainty and the four-load fit; dimensions one call of 8 checks; saving one worksheet and one model", () => {
     const template = listTemplates().find(
       (entry) => entry.key === "weighing-instrument",
     );
@@ -206,8 +206,8 @@ describe("the engine calls of a request, and the requests and their kinds in eac
       "model.evaluate×1",
       "formula.evaluateSteps×1",
       "model.evaluate×4",
-      "curve.fit×1",
       "formula.evaluateSteps×1",
+      "curve.fit×1",
     ]);
 
     const dimensions = counting();
