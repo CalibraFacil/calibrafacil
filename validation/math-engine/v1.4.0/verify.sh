@@ -48,6 +48,15 @@ step() {
 step "1. The repository against manifest.json (version, module digest and size, toolchain, oracle counts)"
 node --test "$package/test/dossier.test.ts"
 
+step "1b. The digest of the engine's sources is the manifest's (source-digest.mjs)"
+stated="$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).source.sha256' "$here/manifest.json")"
+computed="$(node "$here/source-digest.mjs")"
+if [ "$computed" != "$stated" ]; then
+  echo "the sources have digest $computed; the dossier is of $stated" >&2
+  exit 1
+fi
+echo "$computed"
+
 step "2. The committed module is what the source builds (wasm:check)"
 (cd "$package" && node rust/build-wasm.mjs --check)
 
