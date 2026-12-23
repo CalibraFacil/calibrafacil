@@ -465,7 +465,49 @@ export type MonteCarloJobView = {
   status: string
   slots: number | null
   slotsDone: number
+  maximumSeconds: number | null
   failure: string | null
+}
+
+function durationText(seconds: number): string {
+  if (seconds <= 60) return t`um minuto`
+  const minutes = Math.ceil(seconds / 60)
+  return t`${minutes} minutos`
+}
+
+export function monteCarloPriceText(
+  run: Pick<MonteCarloJobView, 'slots' | 'maximumSeconds'>,
+): string | null {
+  if (run.slots === null || run.maximumSeconds === null) return null
+  const results = run.slots
+  const duration = durationText(run.maximumSeconds)
+  return t`Resultados a simular: ${results}. Depois de começar, a validação leva no máximo cerca de ${duration}, e os certificados não esperam por ela.`
+}
+
+export function monteCarloRefusalText(error: unknown): string | null {
+  const payload =
+    isRecord(error) && isRecord(error.payload) ? error.payload : null
+  if (payload === null) return null
+  if (payload.code === 'method_monte_carlo_not_compiled') {
+    return t`O método não compila com os cenários da validação: corrija o que a compilação aponta e peça de novo.`
+  }
+  if (payload.code !== 'method_monte_carlo_too_much_work') return null
+  const details = isRecord(payload.details) ? payload.details : {}
+  const count = typeof details.count === 'number' ? details.count : 0
+  switch (details.kind) {
+    case 'too_many_scenarios':
+      return t`Há ${count} cenários, mais do que uma validação por Monte Carlo compara. Reduza os cenários e peça de novo.`
+    case 'too_many_rows':
+      return t`Uma tabela dos cenários tem ${count} linhas, mais do que uma validação por Monte Carlo aceita. Reduza as linhas e peça de novo.`
+    case 'too_many_slots':
+      return t`Os cenários dão ${count} resultados para simular, mais do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo.`
+    case 'too_costly': {
+      const model = text(details.model) ?? ''
+      return t`O modelo “${model}” custa tanto por ensaio que a simulação não terminaria no tempo de uma validação. Simplifique a equação ou reduza os cenários.`
+    }
+    default:
+      return null
+  }
 }
 
 export function monteCarloJobActive(
@@ -486,6 +528,8 @@ function monteCarloFailureText(run: MonteCarloJobView): string {
       return run.slots === null
         ? t`Os cenários dão mais resultados para simular do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo.`
         : t`Os cenários dão ${run.slots} resultados para simular, mais do que uma validação aceita. Reduza os cenários ou as linhas das tabelas e valide de novo.`
+    case 'too_costly':
+      return t`Um modelo do método custa tanto por ensaio que a simulação não terminaria no tempo de uma validação, e nada foi simulado. Simplifique a equação ou reduza os cenários.`
     default:
       return t`A validação falhou no servidor, e nada foi registrado. Valide de novo.`
   }
@@ -499,7 +543,12 @@ export function monteCarloJobStatusText(
     case 'QUEUED':
       return {
         tone: 'info',
-        text: t`Na fila do servidor: a simulação começa quando as validações e os documentos pedidos antes terminarem.`,
+        text: [
+          t`Na fila do servidor: a simulação começa quando as validações pedidas antes terminarem.`,
+          monteCarloPriceText(run),
+        ]
+          .filter((part) => part !== null)
+          .join(' '),
       }
     case 'RUNNING':
       return {

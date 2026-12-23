@@ -1,12 +1,13 @@
-import type {
-  MathEngineError,
-  ModelInput,
-  ModelOptions,
-  ModelResult,
-  MonteCarloDeltaBasis,
-  MonteCarloResult,
-  MonteCarloSide,
-  MonteCarloVerdict,
+import {
+  BOUNDARY_LIMITS,
+  type MathEngineError,
+  type ModelInput,
+  type ModelOptions,
+  type ModelResult,
+  type MonteCarloDeltaBasis,
+  type MonteCarloResult,
+  type MonteCarloSide,
+  type MonteCarloVerdict,
 } from "@calibra-facil/math-engine";
 import {
   addDecimals,
@@ -43,10 +44,34 @@ export const MONTE_CARLO_WORK_LIMITS = {
   slots: 32,
 } as const;
 
+const RUN_WORK = BOUNDARY_LIMITS.monteCarloWork;
+const VALIDATION_WORK = 24_000_000_000;
+const RUNS_PER_SLOT = 2;
+const SLOWEST_WORK_PER_SECOND = 100_000_000;
+
 export type MonteCarloWorkRefusal =
   | { readonly kind: "too_many_scenarios"; readonly count: number }
   | { readonly kind: "too_many_rows"; readonly count: number }
-  | { readonly kind: "too_many_slots"; readonly count: number };
+  | { readonly kind: "too_many_slots"; readonly count: number }
+  | {
+      readonly kind: "too_costly";
+      readonly count: number;
+      readonly model: string;
+    };
+
+export function monteCarloRunWork(slots: number): number {
+  return Math.min(
+    RUN_WORK,
+    Math.floor(VALIDATION_WORK / (RUNS_PER_SLOT * Math.max(slots, 1))),
+  );
+}
+
+export function monteCarloMaximumSeconds(slots: number): number {
+  return Math.ceil(
+    (slots * RUNS_PER_SLOT * monteCarloRunWork(slots)) /
+      SLOWEST_WORK_PER_SECOND,
+  );
+}
 
 export function monteCarloScenarioRefusal(
   scenarios: readonly Pick<MethodPreviewScenario, "inputs">[],
@@ -67,12 +92,70 @@ export function monteCarloScenarioRefusal(
     : null;
 }
 
-export function monteCarloSlotRefusal(
-  slots: readonly unknown[],
-): MonteCarloWorkRefusal | null {
-  return slots.length > MONTE_CARLO_WORK_LIMITS.slots
-    ? { kind: "too_many_slots", count: slots.length }
-    : null;
+function withinWork(slot: MonteCarloSlot, maxWork: number): MonteCarloSlot {
+  const monteCarlo = slot.request.options.monteCarlo;
+  if (maxWork >= RUN_WORK || monteCarlo === undefined) return slot;
+  return {
+    ...slot,
+    request: {
+      ...slot.request,
+      options: {
+        ...slot.request.options,
+        monteCarlo: { ...monteCarlo, maxWork },
+      },
+    },
+  };
+}
+
+export type MonteCarloPrice =
+  | { readonly ok: true; readonly slots: readonly MonteCarloSlot[] }
+  | { readonly ok: false; readonly refusal: MonteCarloWorkRefusal };
+
+export function priceMonteCarloSlots(
+  slots: readonly MonteCarloSlot[],
+  engine: MethodEngine,
+): MonteCarloPrice {
+  if (slots.length > MONTE_CARLO_WORK_LIMITS.slots) {
+    return {
+      ok: false,
+      refusal: { kind: "too_many_slots", count: slots.length },
+    };
+  }
+  const maxWork = monteCarloRunWork(slots.length);
+  const bounded = slots.map((slot) => withinWork(slot, maxWork));
+  const priced = engine.batch(
+    bounded.flatMap(({ request }) => {
+      const { monteCarlo, ...options } = request.options;
+      return monteCarlo === undefined
+        ? []
+        : [
+            {
+              op: "model.estimate" as const,
+              input: request.input,
+              options: { ...options, monteCarlo },
+            },
+          ];
+    }),
+  );
+  const tooCostly = bounded.filter((_, index) => {
+    const outcome = priced[index];
+    return (
+      outcome !== undefined &&
+      !outcome.ok &&
+      outcome.error.code === "ERR_WORK_EXCEEDED"
+    );
+  });
+  const [first] = tooCostly;
+  return first === undefined
+    ? { ok: true, slots: bounded }
+    : {
+        ok: false,
+        refusal: {
+          kind: "too_costly",
+          count: tooCostly.length,
+          model: first.modelLabel,
+        },
+      };
 }
 
 export const FIRST_ORDER_DOUBT_CODES = [
@@ -750,13 +833,14 @@ export async function runMonteCarloValidationStepwise(input: {
   readonly ranBy: string;
   readonly ranAt: () => string;
 }): Promise<MonteCarloStepwiseOutcome> {
-  const { slots, failures } = monteCarloSlots(
+  const { slots: asked, failures } = monteCarloSlots(
     input.method,
     input.scenarios,
     input.engine,
   );
-  const refusal = monteCarloSlotRefusal(slots);
-  if (refusal !== null) return { kind: "refused", refusal };
+  const price = priceMonteCarloSlots(asked, input.engine);
+  if (!price.ok) return { kind: "refused", refusal: price.refusal };
+  const { slots } = price;
   const outcomes: Array<MonteCarloEngineOutcome | undefined> = [];
   await input.progress(0, slots.length);
   for (const slot of slots) {

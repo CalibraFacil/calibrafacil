@@ -119,6 +119,7 @@ export const API_ERROR_CODES = [
   "method_monte_carlo_type_a_unconfirmed",
   "method_monte_carlo_no_scenarios",
   "method_monte_carlo_too_much_work",
+  "method_monte_carlo_not_compiled",
   "method_monte_carlo_running",
   "method_monte_carlo_lab_busy",
   "method_monte_carlo_not_running",

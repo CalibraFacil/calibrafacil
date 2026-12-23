@@ -14,7 +14,10 @@ import {
   monteCarloFindingToConfirm,
   previewScenariosFingerprint,
   MONTE_CARLO_WORK_LIMITS,
+  monteCarloMaximumSeconds,
   monteCarloScenarioRefusal,
+  monteCarloSlots,
+  priceMonteCarloSlots,
   runMonteCarloValidation,
   runMonteCarloValidationStepwise,
   type MethodDraft,
@@ -52,6 +55,9 @@ function method(
   expression: string,
   quantities: Quantity[],
   values: Record<string, string>,
+  dominantContributionCoverage:
+    | "student_t"
+    | "distribution_factor" = "student_t",
 ): MethodDraft {
   return {
     id: key,
@@ -73,7 +79,7 @@ function method(
         expression,
         coverageProbability: "0.95",
         degreesOfFreedomRule: "fractional",
-        dominantContributionCoverage: "student_t",
+        dominantContributionCoverage,
         quantities,
       },
     ],
@@ -162,6 +168,30 @@ describe("Monte Carlo validation of a method (JCGM 101:2008 clause 8) on the cla
         code: "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
       },
     ]);
+  }, 120_000);
+
+  it("9.2, Table 4 with the factor of the dominant distribution and the others: the interval is Monte Carlo's to within δ at both ends", () => {
+    const { record } = validate(
+      method(
+        "table_4_distribution",
+        "x1 + x2 + x3 + x4",
+        [
+          rectangular("x1", SQRT3),
+          rectangular("x2", SQRT3),
+          rectangular("x3", SQRT3),
+          rectangular("x4", TEN_SQRT3),
+        ],
+        { x1: "0", x2: "0", x3: "0", x4: "0" },
+        "distribution_factor",
+      ),
+    );
+    const run = onlyRun(record);
+    expect(run.assessment).toMatchObject({
+      outcome: "validated",
+      low: { state: "within" },
+      high: { state: "within" },
+    });
+    expect(record.verdict).toBe("validated");
   }, 120_000);
 
   it("9.3: the mass calibration, at the published δ = 0.005 mg the first-order interval is not validated and the second-order one is", () => {
@@ -705,5 +735,79 @@ describe("a Monte Carlo validation run slot by slot, as the background job runs 
       },
     });
     expect(ran).toBe(0);
+  });
+
+  describe("the price of a validation before it runs", () => {
+    const slotsOf = (draft: MethodDraft, count: number) => {
+      const [scenario] = draft.previewScenarios;
+      if (!scenario) throw new Error("no scenario");
+      return monteCarloSlots(
+        compiled(draft),
+        Array.from({ length: count }, (_, index) => ({
+          ...scenario,
+          key: `s${index}`,
+        })),
+        engine,
+      ).slots;
+    };
+
+    it("leaves the engine's own limit on each run of a small validation, so its draws are the ones the engine alone would make", () => {
+      const slots = slotsOf(table2, 1);
+      const price = priceMonteCarloSlots(slots, engine);
+      expect(price).toEqual({ ok: true, slots });
+    });
+
+    it("bounds each run of a large one, so that every run and its check for few readings fit the time a validation has on a slow server", () => {
+      const price = priceMonteCarloSlots(
+        slotsOf(table2, MONTE_CARLO_WORK_LIMITS.slots),
+        engine,
+      );
+      if (!price.ok) throw new Error(JSON.stringify(price.refusal));
+      expect(
+        price.slots.map((slot) => slot.request.options.monteCarlo?.maxWork),
+      ).toEqual(
+        Array.from(
+          { length: MONTE_CARLO_WORK_LIMITS.slots },
+          () => 375_000_000,
+        ),
+      );
+      for (let slots = 1; slots <= MONTE_CARLO_WORK_LIMITS.slots; slots += 1) {
+        expect(monteCarloMaximumSeconds(slots)).toBeLessThanOrEqual(240);
+      }
+      expect(monteCarloMaximumSeconds(1)).toBe(10);
+    });
+
+    it("refuses a model whose trials cost so much that a run could not make its first batches, and names it", async () => {
+      const costly = method(
+        "costly",
+        Array.from(
+          { length: 10 },
+          () => `(${Array.from({ length: 12 }, () => "a^b").join("+")})`,
+        ).join("+"),
+        [standard("a", "0.01"), standard("b", "0.01")],
+        { a: "0.5", b: "0.5" },
+      );
+      const refusal = { kind: "too_costly", count: 1, model: "Y" };
+      expect(priceMonteCarloSlots(slotsOf(costly, 1), engine)).toEqual({
+        ok: false,
+        refusal,
+      });
+      let ran = 0;
+      const outcome = await runMonteCarloValidationStepwise({
+        method: compiled(costly),
+        scenarios: costly.previewScenarios,
+        engine,
+        run: async () => {
+          ran += 1;
+          return undefined;
+        },
+        stop: async () => null,
+        progress: async () => {},
+        ranBy: "metrologist",
+        ranAt: () => "2026-12-21T12:00:00.000Z",
+      });
+      expect(outcome).toEqual({ kind: "refused", refusal });
+      expect(ran).toBe(0);
+    });
   });
 });

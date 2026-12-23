@@ -14,6 +14,7 @@ import {
   monteCarloFindingToConfirm,
   monteCarloJobActive,
   monteCarloJobStatusText,
+  monteCarloRefusalText,
   type MonteCarloJobView,
   typeAExplanation,
 } from './monte-carlo-model'
@@ -341,6 +342,7 @@ describe('the state of the last Monte Carlo validation asked of the server', () 
       status,
       slots: null,
       slotsDone: 0,
+      maximumSeconds: null,
       failure: null,
       ...extra,
     })
@@ -366,6 +368,44 @@ describe('the state of the last Monte Carlo validation asked of the server', () 
         ?.text,
     ).toContain('O método mudou')
     expect(monteCarloJobStatusText(job('TIMED_OUT'))?.tone).toBe('warning')
+    expect(
+      monteCarloJobStatusText(job('QUEUED', { slots: 12, maximumSeconds: 120 }))
+        ?.text,
+    ).toContain(
+      '12. Depois de começar, a validação leva no máximo cerca de 2 minutos',
+    )
+    expect(
+      monteCarloJobStatusText(job('FAILED', { failure: 'too_costly' }))?.text,
+    ).toContain('custa tanto por ensaio')
     expect(monteCarloJobStatusText(job('COMPLETED'))).toBeNull()
+  })
+})
+
+describe('a validation refused before it runs', () => {
+  const refused = (details: Record<string, unknown>) => ({
+    payload: { code: 'method_monte_carlo_too_much_work', details },
+  })
+
+  it('says why in a sentence, with the count and the model the server names', () => {
+    expect(
+      monteCarloRefusalText(refused({ kind: 'too_many_slots', count: 40 })),
+    ).toContain('40 resultados')
+    expect(
+      monteCarloRefusalText(refused({ kind: 'too_many_rows', count: 65 })),
+    ).toContain('65 linhas')
+    expect(
+      monteCarloRefusalText(refused({ kind: 'too_many_scenarios', count: 9 })),
+    ).toContain('9 cenários')
+    expect(
+      monteCarloRefusalText(
+        refused({ kind: 'too_costly', count: 1, model: 'Erro' }),
+      ),
+    ).toContain('“Erro”')
+    expect(
+      monteCarloRefusalText({
+        payload: { code: 'method_monte_carlo_not_compiled' },
+      }),
+    ).toContain('não compila')
+    expect(monteCarloRefusalText(new Error('outra'))).toBeNull()
   })
 })

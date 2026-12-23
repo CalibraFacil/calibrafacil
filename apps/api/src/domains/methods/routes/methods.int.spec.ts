@@ -1306,8 +1306,27 @@ describe("approval of a method version whose first-order interval is in doubt", 
       "method_monte_carlo_too_much_work",
     );
 
+    const tooManyResults = await post(methodId, "monte-carlo-validation", {
+      pontos: Array.from({ length: 33 }, () => ({
+        nominal: "20",
+        indicacao: "20.1",
+      })),
+    });
+    expect(tooManyResults.status).toBe(400);
+    expect(await tooManyResults.json()).toMatchObject({
+      code: "method_monte_carlo_too_much_work",
+      details: { kind: "too_many_slots", count: 33 },
+    });
+
     const latest = await methodsRouter.request(`/${otherId}/monte-carlo-run`);
     expect(await latest.json()).toMatchObject({ status: "CANCELLED" });
+
+    const priced = await post(
+      methodId,
+      "monte-carlo-validation",
+      DOUBTED_SAMPLE,
+    );
+    expect(await priced.json()).toMatchObject({ slots: 1, maximumSeconds: 10 });
   });
 
   it("a validation optimistic only through the t distribution of a Type A input is approved with the approver's confirmation, which the publication evidence and the audit record, and refused without it", async () => {

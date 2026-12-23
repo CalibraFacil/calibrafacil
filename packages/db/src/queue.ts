@@ -4,6 +4,7 @@ import { appQueueJob, type AppQueueJobStatus } from "./schema.js";
 import {
   backgroundJobType,
   isQueueJobType,
+  LONG_QUEUE_JOB_TYPES,
   parseQueueMessage,
   queueJobMaxAttempts,
   queueJobRetryDelayMs,
@@ -107,13 +108,31 @@ export async function enqueueQueueJob(
   return jobId;
 }
 
-async function claimQueueRows(workerId: string, batchSize: number) {
+export type QueueLane = "long" | "short";
+
+function inLane(lane: QueueLane | undefined) {
+  if (lane === undefined) return sql``;
+  const types = sql.join(
+    LONG_QUEUE_JOB_TYPES.map((type) => sql`${type}`),
+    sql`, `,
+  );
+  return lane === "long"
+    ? sql`and type in (${types})`
+    : sql`and type not in (${types})`;
+}
+
+async function claimQueueRows(
+  workerId: string,
+  batchSize: number,
+  lane: QueueLane | undefined,
+) {
   const result = await db.execute(sql`
     with claimed as (
       select id
       from app_queue_job
       where status = 'PENDING'
         and available_at <= now()
+        ${inLane(lane)}
       order by created_at asc
       for update skip locked
       limit ${batchSize}
@@ -140,13 +159,14 @@ async function claimQueueRows(workerId: string, batchSize: number) {
 export async function claimQueueJobs(
   workerId: string,
   batchSize = 10,
+  lane?: QueueLane,
 ): Promise<ClaimedQueueJob[]> {
   const jobs: ClaimedQueueJob[] = [];
   let wanted = batchSize;
 
   while (wanted > 0) {
     // oxlint-disable-next-line eslint/no-await-in-loop
-    const rows = await claimQueueRows(workerId, wanted);
+    const rows = await claimQueueRows(workerId, wanted, lane);
     if (rows.length === 0) break;
 
     let deadLettered = 0;

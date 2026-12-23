@@ -9,13 +9,12 @@ import {
   methodAuditLog,
   methodMonteCarloRun,
 } from "@calibra-facil/db/schema";
-import { loadMathEngine } from "@calibra-facil/math-engine";
+import { loadMathEngine, type MathEngine } from "@calibra-facil/math-engine";
 import {
   compileMethodDraft,
   methodContentFingerprint,
   runMonteCarloValidationStepwise,
   storedMethodDraft,
-  type MethodEngine,
   type MethodPreviewScenario,
   type MonteCarloRunStop,
 } from "@calibra-facil/method-definition";
@@ -28,18 +27,23 @@ import {
 } from "@calibra-facil/schemas/machines";
 import { isRecord } from "@calibra-facil/shared/record";
 import { and, eq, inArray } from "drizzle-orm";
+import {
+  threadSimulator,
+  type MonteCarloSimulator,
+} from "./monte-carlo-simulator";
 
 export const MONTE_CARLO_RUN_DEADLINE_MS = 5 * 60_000;
 
 export type MethodMonteCarloDeps = {
   readonly application: OrgExecutor;
-  readonly engine: () => Promise<MethodEngine>;
+  readonly engine: () => Promise<MathEngine>;
+  readonly simulator: (engine: MathEngine) => MonteCarloSimulator;
   readonly now: () => Date;
 };
 
-let loadedEngine: Promise<MethodEngine> | undefined;
+let loadedEngine: Promise<MathEngine> | undefined;
 
-async function verifiedEngine(): Promise<MethodEngine> {
+async function verifiedEngine(): Promise<MathEngine> {
   const engine = await loadMathEngine();
   if (!engine.identity.verified) {
     throw new Error(
@@ -58,6 +62,7 @@ const defaultDeps: MethodMonteCarloDeps = {
     });
     return loadedEngine;
   },
+  simulator: threadSimulator,
   now: () => new Date(),
 };
 
@@ -248,11 +253,12 @@ export async function processMethodMonteCarloValidation(
     return deps.now().getTime() > deadlineAt.getTime() ? "timed_out" : null;
   };
 
+  const simulator = deps.simulator(engine);
   const outcome = await runMonteCarloValidationStepwise({
     method: compiled.method,
     scenarios,
     engine,
-    run: async (request) => engine.batch([request])[0],
+    run: simulator.run,
     stop,
     progress: async (done, total) => {
       await lab.transaction((tx) =>
@@ -269,7 +275,7 @@ export async function processMethodMonteCarloValidation(
     },
     ranBy: run.requestedBy,
     ranAt: () => deps.now().toISOString(),
-  });
+  }).finally(simulator.close);
 
   if (outcome.kind === "refused") {
     await settle(
