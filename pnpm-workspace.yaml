@@ -48,7 +48,8 @@ overrides:
   basic-ftp: ^5.3.1
   rollup: ^4.59.0
   svgo: ^4.0.1
-  "@xmldom/xmldom": ^0.8.15
+  "@xmldom/xmldom@<0.8.15": ^0.8.15
+  "plist@<5.0.1": ^5.2.2
   fast-uri: ^3.1.9
   browserslist: ^4.28.7
   samlify: ^2.13.0
@@ -113,8 +114,3 @@ minimumReleaseAge: 4320
 
 minimumReleaseAgeExclude:
   - node-gyp@13.2.0
-
-auditConfig:
-  ignoreGhsas:
-    - GHSA-fc5q-39xc-vjpf
-    - GHSA-c6wh-w8c3-cv3g
