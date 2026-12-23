@@ -15,10 +15,14 @@ measurement model's coverage factor is the quantile at the degrees of freedom
 its declared rule gives (truncated: the integer part of the effective degrees
 of freedom, as EA-4/02 Appendix E and NIT-DICLA-021 Appendix E read their
 Table E.1; fractional: the real effective degrees of freedom); where one
-rectangular contribution dominates (the rest of the combined variance at
-most 0.09 of its own, EA-4/02 S9.14) and the method takes that
-distribution's factor, it is p times the square root of 3 (EA-4/02 S9.8);
-the normal coverage factor is the normal quantile.
+rectangular, triangular or U-shaped contribution dominates (the rest of the
+combined variance at most 0.09 of its own, EA-4/02 S9.14) and the method
+takes that distribution's factor, it is the factor that covers p under the
+convolution of that distribution with a normal rest, each contribution of the
+rest with finite degrees of freedom enlarged by its own Student t quantile over
+the normal one, and one of fewer than 2 degrees of freedom (7 at p below 0.95)
+left out of the convolution and its expanded uncertainty added; the normal
+coverage factor is the normal quantile.
 
 Rerun from the repository root, and commit the file it writes:
 
@@ -80,9 +84,8 @@ DISTRIBUTION_FACTORS = {
 }
 
 
-def convolution_coverage(shape, p, ratio):
-    k = DISTRIBUTION_FACTORS[shape](mpf(p))
-    big = k * sqrt(1 + ratio ** 2)
+def convolution_coverage(shape, big, ratio):
+    """P(|Y1 + ratio Z| <= big), Y1 of the shape with standard deviation 1, Z standard normal."""
     if shape == "rectangular":
         half = sqrt(3)
         density = lambda x: 1 / (2 * half)
@@ -91,12 +94,42 @@ def convolution_coverage(shape, p, ratio):
         density = lambda x: (half - abs(x)) / 6
     else:
         half = sqrt(2)
-        density = lambda x: 1 / (mp.pi * sqrt(max(2 - x * x, mpf(10) ** -60)))
-    if ratio == 0:
-        return mpf(1) if big >= half else quad(density, [-big, 0, big])
-    marks = sorted({x for x in [-half, -big, 0, big, half] if -half <= x <= half})
+        inside = lambda a: ncdf((big - half * mp.cos(a)) / ratio) - ncdf((-big - half * mp.cos(a)) / ratio)
+        return quad(inside, mp.linspace(0, mp.pi, 17)) / mp.pi
     inside = lambda x: density(x) * (ncdf((big - x) / ratio) - ncdf((-big - x) / ratio))
-    return mp.re(quad(inside, marks))
+    marks = {-half, 0, half}
+    for centre in (-big, big):
+        marks |= {x for x in (centre - 8 * ratio, centre, centre + 8 * ratio) if -half < x < half}
+    return quad(inside, sorted(marks))
+
+
+def convolution_interval(shape, p, ratio):
+    own = DISTRIBUTION_FACTORS[shape](mpf(p))
+    if ratio == 0:
+        return own
+    top = own + normal_factor(p) * ratio
+    return findroot(
+        lambda big: convolution_coverage(shape, big, ratio) - mpf(p), (own * mpf("0.99"), top), solver="anderson"
+    )
+
+
+def dominant_factor(shape, p, dominant, rest):
+    """rest: (variance, its degrees of freedom or None) of every other contribution."""
+    fewest = 2 if mpf(p) >= mpf("0.95") else 7
+    combined = mpf(0)
+    added = mpf(0)
+    for variance, nu in rest:
+        relative = to_mp(variance) / to_mp(dominant)
+        if nu is None:
+            combined += relative
+            continue
+        student = t_factor(p, floor(mpf(nu)))
+        if F(nu) < fewest:
+            added += student * sqrt(relative)
+        else:
+            combined += relative * (student / normal_factor(p)) ** 2
+    total = sum((to_mp(variance) / to_mp(dominant) for variance, _ in rest), mpf(0))
+    return (convolution_interval(shape, p, sqrt(combined)) + added) / sqrt(1 + total)
 
 
 def linear_model(prefix, p, value, terms, rule="truncated", dominant="distribution_factor"):
@@ -113,9 +146,13 @@ def linear_model(prefix, p, value, terms, rule="truncated", dominant="distributi
         and shape in DISTRIBUTION_FACTORS
         and variance > 0
         and rest <= Fraction(9, 100) * variances[largest]
-        and convolution_coverage(shape, p, sqrt(to_mp(rest) / to_mp(variances[largest]))) >= mpf(p) - mpf("0.005")
     ):
-        k = DISTRIBUTION_FACTORS[shape](mpf(p))
+        k = dominant_factor(
+            shape,
+            p,
+            variances[largest],
+            [(v, nu) for i, (v, (_, nu, _)) in enumerate(zip(variances, terms)) if i != largest and v != 0],
+        )
     else:
         k = model_coverage_factor(p, nu_eff if nu_eff == mp.inf else F_floor(nu_eff, rule), "fractional")
     u_c = sqrt(to_mp(variance))

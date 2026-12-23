@@ -160,7 +160,7 @@ describe("mass-balance template on the 1.0 engine", () => {
     );
     expect(execution.diagnostics).toEqual([]);
     expect(execution.ok).toBe(true);
-    expect(counter.calls).toBe(3);
+    expect(counter.calls).toBe(7);
     const reference = executeCompiledMethod(
       compiled.method,
       { inputs: { ...inputs(200), pontos_indicacao: indicationRows(8) } },

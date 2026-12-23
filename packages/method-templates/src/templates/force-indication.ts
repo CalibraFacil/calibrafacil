@@ -243,7 +243,7 @@ const certificateContent = {
       title: "INCERTEZA DE MEDIÇÃO",
       paragraphs: [
         "A incerteza-padrão combinada foi determinada conforme a EURAMET cg-4 v3.0, equações (30) a (32), e a EA-4/02, combinando por soma quadrática a repetibilidade (desvio-padrão da média das três séries), a resolução do indicador no zero e na força aplicada, a incerteza da força de referência (U/k do certificado do padrão), o efeito da temperatura e a deriva da sensibilidade do padrão e a aproximação à sua equação de interpolação.",
-        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45 % (EA-4/02 Apêndice E). Como a repetibilidade vem de três séries (menos de dez observações), um k = 2 fixo não se aplica (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14). O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
+        "A incerteza expandida é U = k·u_c, com o fator de abrangência k determinado a partir dos graus de liberdade efetivos (Welch–Satterthwaite) e da distribuição t-Student para uma probabilidade de abrangência de aproximadamente 95,45 % (EA-4/02 Apêndice E). Como a repetibilidade vem de três séries (menos de dez observações), um k = 2 fixo não se aplica (EA-4/02 §5.3): k tende a 2 quando os termos Tipo B predominam e aumenta quando a repetibilidade predomina. Quando uma contribuição retangular domina (as demais somam no máximo 0,3 dela), k é o fator da distribuição retangular, 1,65 para 95 % (EA-4/02 §S9.14). O 1,65 é o fator dessa distribuição sozinha: o método toma o que ela tem em conjunto com as demais contribuições, que cobre a probabilidade declarada (para uma retangular a 95,45 %, de 1,65 sem nenhuma outra a 1,75 com as demais em 0,3 dela); uma contribuição de poucos graus de liberdade entra ampliada pelo próprio fator de Student.",
         "Os resultados valem para forças crescentes e para o modo de carregamento (tração ou compressão) da calibração. As contribuições do uso posterior do instrumento (reversibilidade em forças decrescentes, condições de introdução da força, componentes parasitas, perfil tempo-carga, indicador substituto, força dinâmica, efeitos eletromagnéticos; EURAMET cg-4 seção 7.1) não fazem parte desta incerteza de calibração.",
       ],
     },
@@ -379,7 +379,7 @@ const governance: MetrologyGovernance = {
     },
     {
       ref: "EA-4/02 e EURAMET cg-18 (contribuição dominante)",
-      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra. O método só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a menos de 0,5 ponto percentual (para uma retangular a 95,45 %, quando as demais somam no máximo 0,114 dela); fora disso mantém o fator de Student, e o certificado diz que o intervalo cobre mais que a probabilidade declarada.",
+      note: "Escolha declarada quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3 dela): o fator dessa distribuição. A saída tem então essencialmente a distribuição dessa contribuição e o método dos graus de liberdade efetivos não se aplica; k é o fator da distribuição para a probabilidade declarada (1,65 para a retangular a 95 %), e o certificado diz de qual distribuição ele vem. O motor identifica a contribuição dominante; a tela de revisão a mostra. O 1,65 é o fator dessa distribuição sozinha: o método toma o que ela tem em conjunto com as demais contribuições, que cobre a probabilidade declarada (para uma retangular a 95,45 %, de 1,65 sem nenhuma outra a 1,75 com as demais em 0,3 dela); uma contribuição de poucos graus de liberdade entra ampliada pelo próprio fator de Student.",
     },
   ],
   verificarItems: [
@@ -464,7 +464,7 @@ const governance: MetrologyGovernance = {
 
 export const forceIndicationTemplate = defineTemplate({
   key: "force-indication",
-  templateVersion: 8,
+  templateVersion: 9,
   discipline: "force",
   citations: ["EURAMET cg-04 v3.0", "EA-4/02 M:2022"],
   assetTypeSlug: FORCE_ASSET_TYPE_SLUG,

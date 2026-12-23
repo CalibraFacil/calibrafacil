@@ -142,40 +142,29 @@ describe("the mass-balance budget on the data of EURAMET cg-18 v4.0 Appendix H1/
     });
   });
 
-  it("takes k from the dominant buoyancy term only where the others are at most 0.114 of it (DOMINANT_RATIO_LIMITS): 1.65 at 150 g and 220 g (0.102 and 0.094), with U 0.00221 g and 0.00325 g against the guide's 0.00268 g and 0.00394 g at Student's 2.00; Student's 2.00 at 50 g and 100 g (0.194 and 0.119), where the rectangular factor would cover less than 94.95 %", () => {
+  it("takes k from the rectangular distribution of the dominant buoyancy term with the others, where the guide takes Student's 2.00: U 0.00223 g at 150 g and 0.00327 g at 220 g against its 0.00268 g and 0.00394 g", () => {
     const dominant = Array.isArray(before?.dominantDistribution)
       ? before.dominantDistribution
       : [];
-    const ratioOf = (index: number) => {
-      const diagnostic = rows[index]?.diagnostics.find(
-        (entry) => entry.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
-      );
-      return diagnostic?.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION"
-        ? significant(diagnostic.params.ratio, 3)
-        : null;
-    };
-    expect([1, 2, 3, 4].map(ratioOf)).toEqual([
-      "0.194",
-      "0.119",
-      "0.102",
-      "0.0941",
+    expect(
+      [1, 2, 3, 4].map((index) => [
+        significant(dominant[index]?.ratio, 3),
+        significant(rows[index]?.coverageFactor, 4),
+        significant(rows[index]?.expandedUncertainty, 3),
+        significant(dominant[index]?.studentT.expandedUncertainty, 3),
+      ]),
+    ).toEqual([
+      ["0.194", "1.741", "0.000793", "0.000911"],
+      ["0.119", "1.680", "0.00150", "0.00179"],
+      ["0.102", "1.667", "0.00223", "0.00267"],
+      ["0.0941", "1.662", "0.00327", "0.00394"],
     ]);
-    expect(dominant[1]).toBeNull();
-    expect(dominant[2]).toBeNull();
-    expect(significant(rows[1]?.coverageFactor, 3)).toBe("2.00");
-    expect(significant(rows[2]?.coverageFactor, 3)).toBe("2.00");
-    expect(significant(rows[1]?.expandedUncertainty, 3)).toBe("0.000911");
-    expect(significant(rows[2]?.expandedUncertainty, 3)).toBe("0.00179");
     expect(dominant[3]).toMatchObject({
+      taken: "distribution_factor",
       quantity: "dm_B",
       distribution: "rectangular",
+      enlargedQuantities: ["dI_rep"],
     });
-    expect(significant(dominant[3]?.studentT.expandedUncertainty, 3)).toBe(
-      "0.00267",
-    );
-    expect(significant(rows[3]?.coverageFactor, 3)).toBe("1.65");
-    expect(significant(rows[3]?.expandedUncertainty, 3)).toBe("0.00221");
-    expect(significant(rows[4]?.expandedUncertainty, 3)).toBe("0.00325");
   });
 
   it("sums the weights' standard uncertainties, as the guide's 150 g column does (0.000025 + 0.000015 = 0.000040 g), where a sum of squares would understate them", () => {
