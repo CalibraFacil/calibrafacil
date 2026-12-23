@@ -5,6 +5,13 @@ Every release of Calibra Fácil, newest first. Entries are written by
 [Conventional Commits](https://www.conventionalcommits.org/) merged to `main`; see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#updating) before updating an instance.
 
+## [2.0.1](https://github.com/CalibraFacil/calibrafacil/compare/v2.0.0...v2.0.1) (2026-12-23)
+
+
+### Bug fixes
+
+* **config:** the policy line is found in a headers file with Windows line endings ([2e236f6](https://github.com/CalibraFacil/calibrafacil/commit/2e236f6e4949fb62982ab4777324f9895c03ef1d))
+
 ## [2.0.0](https://github.com/CalibraFacil/calibrafacil/compare/v1.0.0...v2.0.0) (2026-12-23)
 
 
