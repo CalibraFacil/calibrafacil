@@ -4,10 +4,6 @@ import {
   portalExportJob,
 } from "@calibra-facil/db/schema";
 import { eq } from "drizzle-orm";
-import {
-  formatCalendarDate,
-  formatInstant,
-} from "@calibra-facil/shared/format";
 import { inOrg, findAuditPackLaboratory } from "../lab-scope";
 import { buildCertificateAmendedLinks } from "../portal-links";
 import { getLabEmailBrand, getPortalBaseUrl } from "../delivery";
@@ -17,7 +13,6 @@ import {
   adminsAndOwners,
   listPortalRecipientIds,
   getCustomerPortalContact,
-  getLabTimeZone,
 } from "./lookups";
 import { recordPath } from "./record-paths";
 import type { NotificationRecipes } from "./types";

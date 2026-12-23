@@ -332,7 +332,7 @@ function batchEvents(
   return [...groups.values()].map((group) => ({
     lotId: group.lotId,
     markId: group.ids.length === 1 ? (group.ids[0] ?? null) : null,
-    markIds: [...group.ids].sort((a, b) => a - b),
+    markIds: [...group.ids].toSorted((a, b) => a - b),
     command,
     fromStatus: group.from,
     toStatus: MARK_MACHINE.requireTargetOf(group.from, command),
@@ -1011,13 +1011,14 @@ export async function getOverview(
         lt(markLot.returnDueOn, soonDay),
       ),
     );
-  const expiredIds = authorizations
-    .filter(({ row }) => row.validUntil !== null && row.validUntil < todayDay)
-    .map(({ row }) => row.id);
+  const expiredIds = new Set(
+    authorizations
+      .filter(({ row }) => row.validUntil !== null && row.validUntil < todayDay)
+      .map(({ row }) => row.id),
+  );
   const expiredWithMarks = stock.filter(
     (s) =>
-      expiredIds.includes(s.authorizationId) &&
-      s.available + s.withTechnicians > 0,
+      expiredIds.has(s.authorizationId) && s.available + s.withTechnicians > 0,
   ).length;
   const jobLabel = (row: {
     soNumber: string | null;

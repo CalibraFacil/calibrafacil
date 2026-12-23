@@ -39,10 +39,10 @@ function listSpecs(dir) {
   return found;
 }
 
-const HARNESS_SELF_TESTS = [
+const HARNESS_SELF_TESTS = new Set([
   "src/lib/__tests__/tenant-sql-guard.int.spec.ts",
   "src/lib/app-role-harness.int.spec.ts",
-];
+]);
 
 function selectedFiles() {
   const explicit = argument("files");
@@ -50,8 +50,7 @@ function selectedFiles() {
   const prefixes = (argument("group") ?? "").split(",").filter(Boolean);
   return listSpecs(path.join(apiDir, "src"))
     .filter(
-      (file) =>
-        matchesGroup(file, prefixes) && !HARNESS_SELF_TESTS.includes(file),
+      (file) => matchesGroup(file, prefixes) && !HARNESS_SELF_TESTS.has(file),
     )
     .toSorted();
 }

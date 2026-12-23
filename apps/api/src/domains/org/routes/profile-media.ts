@@ -21,7 +21,11 @@ import { sniffRasterImage } from "../../../lib/image-sniff";
 import { invalid, notFound } from "../../../lib/domain-errors";
 import { mount } from "../../../lib/endpoint-mount";
 const MAX_AVATAR_FILE_SIZE = 2 * 1024 * 1024;
-const ALLOWED_AVATAR_CONTENT_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const ALLOWED_AVATAR_CONTENT_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
 const AVATAR_URL_EXPIRY = 300;
 
 function getAvatarApiUrl(): string {
@@ -51,7 +55,7 @@ mount(
       throw invalid("invalid_request", "Nenhum arquivo enviado");
     }
 
-    if (!ALLOWED_AVATAR_CONTENT_TYPES.includes(file.type)) {
+    if (!ALLOWED_AVATAR_CONTENT_TYPES.has(file.type)) {
       throw invalid(
         "invalid_request",
         "Formato inválido. Use PNG, JPG ou WebP.",

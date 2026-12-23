@@ -177,9 +177,9 @@ describe("local server: the calibration record on execute and submit", () => {
         blocks: { ensaio_b: { mode: "not_performed", reason: "Sem acesso" } },
       },
     });
-    const [event] = listPendingOutboxEvents(database, 50, {
+    const event = listPendingOutboxEvents(database, 50, {
       includeDeferred: true,
-    }).filter((entry) => entry.entityType === "calibration_job");
+    }).find((entry) => entry.entityType === "calibration_job");
     expect(event?.operation).toBe("save_local_execution");
     expect(event?.payload).toMatchObject({
       calibrationLocationSnapshot: { addressText: "Rua A, 1" },

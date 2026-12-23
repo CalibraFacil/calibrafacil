@@ -145,7 +145,7 @@ describe("reference-data endpoints: real responses honor the contract schemas (P
       await assetsRouter.request("/?page=1&limit=20"),
       assetEndpoints.list.response,
     );
-    expect(list.data.map((item) => item.tag).sort()).toEqual([
+    expect(list.data.map((item) => item.tag).toSorted()).toEqual([
       "TAG-NEW",
       "TAG-REF",
     ]);

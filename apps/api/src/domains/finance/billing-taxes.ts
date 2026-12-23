@@ -88,7 +88,7 @@ function addressOf(address: Record<string, unknown> | null | undefined) {
 
 function snapshotIdentifiers(rows: readonly IdentifierRow[]) {
   return [...rows]
-    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+    .toSorted((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
     .map((row) => ({
       scheme: row.scheme,
       value: row.value,

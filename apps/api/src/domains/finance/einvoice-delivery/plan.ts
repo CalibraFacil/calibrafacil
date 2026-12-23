@@ -510,12 +510,11 @@ export function offeredChannels(
   sellerCountry: string | null,
   connections: readonly PlannedConnection[],
 ): EInvoiceDeliveryChannel[] {
-  const fromCountry = einvoiceDeliveryProvidersForCountry(sellerCountry)
-    .filter((provider) => !isConnectFirstProvider(provider))
-    .map((provider) => einvoiceDeliveryChannelOf(provider));
-  const fromConnections = connections.map((connection) => connection.channel);
-  return EINVOICE_DELIVERY_CHANNELS.filter(
-    (channel) =>
-      fromCountry.includes(channel) || fromConnections.includes(channel),
-  );
+  const offered = new Set([
+    ...einvoiceDeliveryProvidersForCountry(sellerCountry)
+      .filter((provider) => !isConnectFirstProvider(provider))
+      .map((provider) => einvoiceDeliveryChannelOf(provider)),
+    ...connections.map((connection) => connection.channel),
+  ]);
+  return EINVOICE_DELIVERY_CHANNELS.filter((channel) => offered.has(channel));
 }

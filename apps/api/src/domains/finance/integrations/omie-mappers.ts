@@ -214,7 +214,7 @@ function resolveOmieInstallments(
   today: Date = new Date(),
 ): OmieInstallmentInput[] {
   if (installments.length > 0) {
-    return [...installments].sort(
+    return [...installments].toSorted(
       (left, right) => left.installmentNumber - right.installmentNumber,
     );
   }

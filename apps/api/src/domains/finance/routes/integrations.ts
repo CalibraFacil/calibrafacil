@@ -3,10 +3,7 @@ import { errorMessage } from "@calibra-facil/shared/telemetry";
 import { isDatabaseError } from "../../../lib/db-errors";
 import { reportServerError } from "../../../lib/observability";
 import { createRouter } from "../../../server/router";
-import {
-  integrationEndpoints,
-  type ContaAzulCatalogKey,
-} from "@calibra-facil/contracts";
+import { integrationEndpoints } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { and, desc, eq, isNull, ne } from "drizzle-orm";
@@ -53,7 +50,6 @@ import {
   getProviderCapabilities,
   normalizeFinancialErpConnectionConfig,
   normalizeContaAzulConnectionConfig,
-  normalizeIntegrationBaseUrl,
   validateIntegrationMappings,
   type IntegrationObjectLinkTarget,
   type IntegrationSyncTarget,
@@ -63,7 +59,6 @@ import {
   buildIntegrationDriftQueue,
 } from "../integrations/integration-drift";
 import { contaAzulPollEvents } from "../integrations/constants";
-import { getContaAzulPollDefinition } from "../integrations/conta-azul-due";
 
 const DRIFT_TARGETS: ReadonlySet<string> = new Set<IntegrationObjectLinkTarget>(
   [
@@ -672,24 +667,6 @@ async function refuseScopeTaken(params: {
 }
 
 const adminOnly = [...requireLabProtected, requireRole(["admin", "owner"])];
-
-const CATALOG_FAILURE_MESSAGE: Record<ContaAzulCatalogKey, string> = {
-  accounts: "Falha ao carregar contas financeiras",
-  categories: "Falha ao carregar categorias",
-  "cost-centers": "Falha ao carregar centros de custo",
-  balances: "Falha ao carregar catálogo da Conta Azul",
-  "dre-categories": "Falha ao carregar catálogo da Conta Azul",
-  "product-categories": "Falha ao carregar catálogo da Conta Azul",
-  "product-cest": "Falha ao carregar catálogo da Conta Azul",
-  "product-ecommerce-brands": "Falha ao carregar catálogo da Conta Azul",
-  "product-ecommerce-categories": "Falha ao carregar catálogo da Conta Azul",
-  "product-ncm": "Falha ao carregar catálogo da Conta Azul",
-  products: "Falha ao carregar catálogo da Conta Azul",
-  "product-units": "Falha ao carregar catálogo da Conta Azul",
-  sellers: "Falha ao carregar catálogo da Conta Azul",
-  services: "Falha ao carregar catálogo da Conta Azul",
-  transfers: "Falha ao carregar catálogo da Conta Azul",
-};
 
 export const integrationsRouter = createRouter<{
   Variables: AuthVariables;

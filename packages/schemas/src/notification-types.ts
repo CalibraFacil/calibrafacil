@@ -67,12 +67,12 @@ export const PORTAL_NOTIFICATION_TYPES = [
 
 export type PortalNotificationType = (typeof PORTAL_NOTIFICATION_TYPES)[number];
 
-const EMAIL_OFF_BY_DEFAULT: readonly NotificationType[] = [
+const EMAIL_OFF_BY_DEFAULT: ReadonlySet<NotificationType> = new Set([
   "JOB_ASSIGNED",
   "CERTIFICATE_ISSUED",
   "VISIT_SCHEDULED",
   "VISIT_CUSTOMER_CONFIRMED",
-];
+]);
 
 export type NotificationChannels = { inApp: boolean; email: boolean };
 
@@ -81,6 +81,6 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: Partial<
 > = Object.fromEntries(
   NOTIFICATION_TYPES.map((type) => [
     type,
-    { inApp: true, email: !EMAIL_OFF_BY_DEFAULT.includes(type) },
+    { inApp: true, email: !EMAIL_OFF_BY_DEFAULT.has(type) },
   ]),
 );

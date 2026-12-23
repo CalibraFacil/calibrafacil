@@ -1,7 +1,6 @@
 import { createRouter } from "../../../server/router";
 import { customerGroupEndpoints } from "@calibra-facil/contracts";
 import { customer, customerGroup } from "@calibra-facil/db/schema";
-import {} from "@calibra-facil/auth/access";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { type AuthVariables } from "../../../middleware/permission";
 import { requireGroupRouteId, requireLabGroup } from "../customer-group-access";

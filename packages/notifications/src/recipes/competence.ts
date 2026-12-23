@@ -1,7 +1,6 @@
 import { personnelCompetence } from "@calibra-facil/db/schema";
 import { eq, and } from "drizzle-orm";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
-import { formatCalendarDate } from "@calibra-facil/shared/format";
 import { inOrg } from "../lab-scope";
 import {
   findUserName,

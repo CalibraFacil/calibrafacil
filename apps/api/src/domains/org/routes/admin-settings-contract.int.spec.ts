@@ -17,7 +17,6 @@ import {
   emailDomainEndpoints,
   notificationEndpoints,
 } from "@calibra-facil/contracts";
-import { db } from "@calibra-facil/db";
 import { notification } from "@calibra-facil/db/schema";
 import { apiKeysRouter } from "./api-keys";
 import { emailDomainsRouter } from "./email-domains";

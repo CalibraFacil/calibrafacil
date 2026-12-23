@@ -138,7 +138,7 @@ export function buildUnitCoverage(
 ): UnitErpCoverage[] {
   const active = integrations
     .filter((integration) => integration.status === "ACTIVE")
-    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    .toSorted((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
   return units.map((unit) => {
     const serving =
       active.find((integration) => integration.unitId === unit.id) ??

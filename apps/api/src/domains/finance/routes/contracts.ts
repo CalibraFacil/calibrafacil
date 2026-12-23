@@ -484,7 +484,7 @@ financeContractsRouter.put(
         if ((input.status ?? existing.status) === "ACTIVE") {
           const customerIdsToSync = [
             ...new Set([existing.customerId, input.customerId]),
-          ].sort((a, b) => a - b);
+          ].toSorted((a, b) => a - b);
           for (const customerId of customerIdsToSync) {
             await syncCustomerComplianceContract(
               ctx.o,

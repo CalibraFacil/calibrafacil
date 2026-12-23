@@ -69,7 +69,7 @@ class RequestMetrics {
       "# HELP calibra_http_requests_total HTTP requests served, by method and status class.",
       "# TYPE calibra_http_requests_total counter",
     ];
-    for (const [key, value] of [...this.requests].sort()) {
+    for (const [key, value] of [...this.requests].toSorted()) {
       const [method, status] = key.split("|");
       lines.push(
         `calibra_http_requests_total{method="${method}",status="${status}"} ${value}`,
@@ -113,7 +113,7 @@ export function renderMetrics(input: {
     "# HELP calibra_cron_last_success_age_seconds Seconds since each scheduled job last succeeded.",
     "# TYPE calibra_cron_last_success_age_seconds gauge",
   );
-  for (const cron of [...input.crons].sort((a, b) =>
+  for (const cron of [...input.crons].toSorted((a, b) =>
     a.job.localeCompare(b.job),
   )) {
     if (!cron.lastSuccessAt) continue;

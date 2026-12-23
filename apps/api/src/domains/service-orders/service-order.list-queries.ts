@@ -359,7 +359,7 @@ export async function getServiceOrderSummaryReport(member: ServiceOrderScope) {
     byUnit: Array.from(byUnit.values()),
     byTechnician: Array.from(byTechnician.values()),
     topCustomers: Array.from(byCustomer.values())
-      .sort((a, b) => b.total - a.total)
+      .toSorted((a, b) => b.total - a.total)
       .slice(0, 10),
     approval: {
       approvedQuoteCount,

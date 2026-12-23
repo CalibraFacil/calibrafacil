@@ -160,7 +160,9 @@ describe("non-conformances endpoints: real responses honor the definitions' resp
       await capaRouter.request("/?page=1&limit=20"),
       capaEndpoints.list.response,
     );
-    expect(list.data.map((row) => row.id).sort()).toEqual([capaId, id].sort());
+    expect(list.data.map((row) => row.id).toSorted()).toEqual(
+      [capaId, id].toSorted(),
+    );
     await parsedBody(
       await capaRouter.request("/summary"),
       capaEndpoints.summary.response,

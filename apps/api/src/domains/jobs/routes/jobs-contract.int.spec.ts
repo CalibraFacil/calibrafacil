@@ -180,7 +180,7 @@ async function linkedStandardIds(jobId: number) {
     .select({ standardId: jobStandard.standardId })
     .from(jobStandard)
     .where(eq(jobStandard.jobId, jobId));
-  return rows.map((row) => row.standardId).sort();
+  return rows.map((row) => row.standardId).toSorted();
 }
 
 function post(path: string, body: unknown) {

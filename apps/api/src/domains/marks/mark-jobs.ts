@@ -55,7 +55,7 @@ import {
   type MarkJobNotApplicableReason,
   type MarkNoticeKind,
 } from "@calibra-facil/shared/marks";
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   conflict,
   forbidden,
@@ -1068,7 +1068,7 @@ export async function recordEntries(
       .map((entry) =>
         entry.performedAt ? new Date(entry.performedAt) : new Date(),
       )
-      .sort((a, b) => a.getTime() - b.getTime())[0];
+      .toSorted((a, b) => a.getTime() - b.getTime())[0];
     await openAccountability(
       ctx,
       memberData,

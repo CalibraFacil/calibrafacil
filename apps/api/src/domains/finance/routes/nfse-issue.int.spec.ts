@@ -407,7 +407,7 @@ describe("checking whether the NFS-e of a billing document can be issued", () =>
     );
     expect(check.body.canIssue).toBe(false);
     expect(
-      check.body.blockers.map((b: { code: string }) => b.code).sort(),
+      check.body.blockers.map((b: { code: string }) => b.code).toSorted(),
     ).toEqual([
       "already_linked",
       "customer_tax_id_invalid",
@@ -985,7 +985,9 @@ describe("confirming a draft", () => {
       call(lab, `/documents/${id}/confirm`, { method: "POST" }),
       call(lab, `/documents/${id}/confirm`, { method: "POST" }),
     ]);
-    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+    expect(results.map((result) => result.status).toSorted()).toEqual([
+      200, 409,
+    ]);
     const refused = results.find((result) => result.status === 409);
     expect(refused?.body.code).toBe("nfse_not_draft");
 
@@ -1014,7 +1016,7 @@ describe("confirming a draft", () => {
     const numbers = [
       (await recordOf(first)).dpsNumber,
       (await recordOf(second)).dpsNumber,
-    ].sort();
+    ].toSorted();
     expect(numbers).toEqual([5, 6]);
     const [profile] = await db.select().from(nfseFiscalProfile);
     expect(profile?.nextDpsNumber).toBe(7);

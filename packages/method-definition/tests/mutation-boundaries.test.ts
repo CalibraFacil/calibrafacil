@@ -5,7 +5,6 @@ import type {
   ModelResult,
 } from "@calibra-facil/math-engine";
 import type { DecisionRule } from "@calibra-facil/shared/decision-rule";
-import { toExactDecimal } from "@calibra-facil/shared/decimal";
 import {
   recordedResultSource,
   type ReportedResultSet,

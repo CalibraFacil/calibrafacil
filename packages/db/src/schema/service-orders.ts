@@ -32,7 +32,7 @@ import type {
 } from "@calibra-facil/shared";
 import { organization, organizationUnit, user } from "./identity";
 import { customer } from "./customers";
-import { asset, assetType } from "./assets";
+import { asset } from "./assets";
 import { material } from "./catalog";
 import { automaticSendRule, billingDocument, billingGroup } from "./finance";
 

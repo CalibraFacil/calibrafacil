@@ -217,7 +217,9 @@ describe("portal GET /certificates assetId filter", () => {
       headers: LOCAL_ORIGIN,
     });
     expect(
-      (await all.json()).data.map((row: { jobId: string }) => row.jobId).sort(),
+      (await all.json()).data
+        .map((row: { jobId: string }) => row.jobId)
+        .toSorted(),
     ).toEqual(["CAL-7", "CAL-8"]);
 
     const scoped = await portalRouter.request(

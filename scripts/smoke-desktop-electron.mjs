@@ -14,7 +14,7 @@ const { desktopBridgeMethods } = await tsImport(
   "../packages/contracts/src/desktop-bridge.ts",
   import.meta.url,
 );
-const expectedBridgeKeys = [...desktopBridgeMethods].sort();
+const expectedBridgeKeys = [...desktopBridgeMethods].toSorted();
 const expectedLocalDbSchemaVersion = 5;
 
 await runCaptured("pnpm", ["--dir", "apps/desktop", "run", "build"]);

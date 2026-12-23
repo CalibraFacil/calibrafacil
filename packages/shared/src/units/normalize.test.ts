@@ -11,7 +11,6 @@ import {
   normalizeSpecificationsForStorage,
   resolveDisplayUnit,
 } from "./index";
-import {} from "../mass-units";
 
 const thermoDefinition: SpecificationFieldLike[] = [
   { key: "faixaMax", type: "number", unit: "°C" },

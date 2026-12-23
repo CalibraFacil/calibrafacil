@@ -703,9 +703,9 @@ describe(
         einvoiceDeliveryEndpoints.testConnection.response,
       );
       expect(tokenCalls()).toBe(exchanged + 1);
-      const refresh = provider.calls
-        .filter((call) => call.url.endsWith("/tokens/bearer"))
-        .pop();
+      const refresh = provider.calls.findLast((call) =>
+        call.url.endsWith("/tokens/bearer"),
+      );
       expect(new URLSearchParams(refresh?.body).get("grant_type")).toBe(
         "refresh_token",
       );

@@ -337,7 +337,7 @@ portalRequestsRouter.post(
       linkedCustomer.labOrganizationId,
       requestActor(c),
       async (ctx) => {
-        const lockAssetIds = [...input.assetIds].sort(
+        const lockAssetIds = [...input.assetIds].toSorted(
           (left, right) => left - right,
         );
 
@@ -495,7 +495,7 @@ mount(
       async (ctx) => {
         const lockPairs = assets
           .map((item) => ({ customerId: item.customerId, assetId: item.id }))
-          .sort(
+          .toSorted(
             (left, right) =>
               left.customerId - right.customerId ||
               left.assetId - right.assetId,

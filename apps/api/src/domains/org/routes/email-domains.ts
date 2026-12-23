@@ -4,8 +4,6 @@ import { createRouter } from "../../../server/router";
 import { emailDomainEndpoints } from "@calibra-facil/contracts";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
-import { zValidator } from "@hono/zod-validator";
-import { z } from "zod";
 import { organizationEmailDomain } from "@calibra-facil/db/schema";
 import {
   decryptResendApiKey,
@@ -36,11 +34,6 @@ import {
   saveManagedEmailDomain,
   removeEmailDomain,
 } from "../email-domain-lifecycle";
-
-const CreateEmailDomainSchema = z.object({
-  hostname: z.string().trim().min(4).max(253),
-  fromLocalPart: z.string().trim().min(1).max(64),
-});
 
 function resendFailureMessage(failureClass: ResendFailureClass): string {
   switch (failureClass) {

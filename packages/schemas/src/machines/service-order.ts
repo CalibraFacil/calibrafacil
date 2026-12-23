@@ -66,7 +66,7 @@ const SERVICE_ORDER_WORK_IN_PROGRESS_STATUSES = [
   "awaiting_final_review",
 ] as const satisfies readonly ServiceOrderStatus[];
 
-const FINAL: readonly ServiceOrderStatus[] = ["closed", "canceled"];
+const FINAL: ReadonlySet<ServiceOrderStatus> = new Set(["closed", "canceled"]);
 
 function rows(): Row[] {
   const table: Row[] = [
@@ -131,7 +131,7 @@ function rows(): Row[] {
   );
 
   for (const from of SERVICE_ORDER_STATUSES) {
-    if (FINAL.includes(from)) continue;
+    if (FINAL.has(from)) continue;
     const onBench = SERVICE_ORDER_WORK_IN_PROGRESS_STATUSES.some(
       (status) => status === from,
     );

@@ -357,7 +357,7 @@ async function readRevenueLeakage(
 
     const firstOverdue = installments
       .filter((i) => i.status === "OVERDUE")
-      .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())[0];
+      .toSorted((a, b) => a.dueDate.getTime() - b.dueDate.getTime())[0];
 
     const classes = evaluateRevenueLeakage(
       {

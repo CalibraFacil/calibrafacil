@@ -204,7 +204,7 @@ async function resolveEvents(
     const entry = first.get(`${event.entityType}:${event.entityId}`);
     return entry ? entry.position : { xid: 0n, seq: 0n };
   };
-  return [...events].sort((left, right) =>
+  return [...events].toSorted((left, right) =>
     compareSyncChangePositions(order(left), order(right)),
   );
 }

@@ -24,10 +24,7 @@ import { emailOTP } from "better-auth/plugins/email-otp";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { passkey } from "@better-auth/passkey";
 import { sso } from "@better-auth/sso";
-import {
-  isPlatformEmailConfigured,
-  sanitizeMailHeader,
-} from "@calibra-facil/email-sender";
+import { isPlatformEmailConfigured } from "@calibra-facil/email-sender";
 import { resolveLabEmailSender } from "@calibra-facil/lab-email-domain";
 import type {} from "@simplewebauthn/server";
 import {

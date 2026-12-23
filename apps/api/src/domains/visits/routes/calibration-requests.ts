@@ -14,7 +14,7 @@ import {
   service,
   user,
 } from "@calibra-facil/db/schema";
-import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import {
   AWAITING_CONVERSION_CALIBRATION_REQUEST_STATUSES,
   CALIBRATION_REQUEST_MACHINE,
@@ -309,7 +309,7 @@ mount(
           );
         }
 
-        for (const assetId of [...body.assetIds].sort((a, b) => a - b)) {
+        for (const assetId of [...body.assetIds].toSorted((a, b) => a - b)) {
           await ctx.o.advisoryXactLock(foundCustomer.id, assetId);
         }
 

@@ -44,7 +44,7 @@ export async function seedAmendment(
     const original = jobs
       .filter((job) => job.planned.final === "APPROVED")
       .slice()
-      .sort(
+      .toSorted(
         (a, b) =>
           (b.planned.decidedAt?.getTime() ?? 0) -
           (a.planned.decidedAt?.getTime() ?? 0),

@@ -5,7 +5,6 @@ import {
   organization as organizationTable,
   organizationUnit,
 } from "@calibra-facil/db/schema";
-import type { RoleName } from "@calibra-facil/auth/access";
 import { and, asc, eq } from "drizzle-orm";
 import type { MemberData } from "../../middleware/permission";
 import { isGlobalUnitManager, type ResolvedUnit } from "../../lib/units";

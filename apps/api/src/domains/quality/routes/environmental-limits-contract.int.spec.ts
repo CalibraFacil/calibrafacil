@@ -79,7 +79,7 @@ describe("environmental-limits endpoints: real responses honor the contract sche
       environmentalLimitEndpoints.list.response,
     );
     expect(list.limits).toHaveLength(2);
-    expect(list.limits.map((limit) => limit.assetTypeName).sort()).toEqual([
+    expect(list.limits.map((limit) => limit.assetTypeName).toSorted()).toEqual([
       "Balança",
       null,
     ]);

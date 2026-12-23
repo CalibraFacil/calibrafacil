@@ -1,7 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { Buffer } from "node:buffer";
 import os from "node:os";
-import path from "node:path";
 import { app } from "electron";
 import type {
   DesktopSettings,

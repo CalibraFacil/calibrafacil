@@ -158,14 +158,15 @@ export const reportRoutes = createRouter<PublicApiRouteEnv>()
         (row) => row.healthStatus !== "healthy",
       );
       const highestVolumeUnit =
-        [...comparison].sort(
+        [...comparison].toSorted(
           (a, b) => b.createdInPeriod - a.createdInPeriod,
         )[0] ?? null;
       const bestApprovalUnit =
-        [...comparison].sort((a, b) => b.approvalRate - a.approvalRate)[0] ??
-        null;
+        [...comparison].toSorted(
+          (a, b) => b.approvalRate - a.approvalRate,
+        )[0] ?? null;
       const attentionUnit =
-        [...attentionCandidates].sort((a, b) => {
+        [...attentionCandidates].toSorted((a, b) => {
           const severity = (status: string) =>
             status === "critical" ? 2 : status === "attention" ? 1 : 0;
           return (

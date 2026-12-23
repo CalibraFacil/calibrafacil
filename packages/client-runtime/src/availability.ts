@@ -70,11 +70,11 @@ const unavailableMessages = uiTextRecord({
   ),
 } as const satisfies Record<OperationUnavailableReason, string>);
 
-const RESOLVABLE_BY_SYNC: readonly OperationUnavailableReason[] = [
+const RESOLVABLE_BY_SYNC: ReadonlySet<OperationUnavailableReason> = new Set([
   "initial-sync-required",
   "entity-not-synced",
   "entity-has-pending-changes",
-];
+]);
 
 export type EvaluateOperationAvailabilityInput<
   TNamespace extends CalibraApiNamespace,
@@ -240,6 +240,6 @@ function unavailable(
     reason,
     policy,
     message: unavailableMessages[reason],
-    resolvableBySync: RESOLVABLE_BY_SYNC.includes(reason),
+    resolvableBySync: RESOLVABLE_BY_SYNC.has(reason),
   };
 }

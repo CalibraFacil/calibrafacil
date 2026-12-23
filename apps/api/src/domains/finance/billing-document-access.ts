@@ -25,7 +25,7 @@ import {
   documentTaxWarnings,
   loadDocumentTaxContext,
 } from "./billing-taxes";
-import { forbidden, invalid, notFound } from "../../lib/domain-errors";
+import { forbidden, notFound } from "../../lib/domain-errors";
 import type { MemberData } from "../../middleware/permission";
 
 export async function getDocumentById(

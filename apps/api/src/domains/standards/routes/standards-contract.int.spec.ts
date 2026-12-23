@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { standardEndpoints } from "@calibra-facil/contracts";
-import { db } from "@calibra-facil/db";
 import { massCompositionProfile } from "@calibra-facil/db/schema";
 import { standardsRouter } from "./standards";
 import { loginAs } from "../../../../test/integration/setup";

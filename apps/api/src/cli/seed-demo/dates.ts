@@ -161,7 +161,7 @@ export function spreadApprovals(
       all.splice(0, moved.length, ...moved);
     }
   }
-  return all.sort((a, b) => a.getTime() - b.getTime());
+  return all.toSorted((a, b) => a.getTime() - b.getTime());
 }
 
 export function spreadRejections(now: Date, rng: Rng): Date[] {
@@ -182,7 +182,7 @@ export function spreadRejections(now: Date, rng: Rng): Date[] {
     1,
     rng,
   );
-  return [...earlier, ...inMonth].sort((a, b) => a.getTime() - b.getTime());
+  return [...earlier, ...inMonth].toSorted((a, b) => a.getTime() - b.getTime());
 }
 
 export function labTimeOnDay(now: Date, dayOffset: number, hour: number): Date {

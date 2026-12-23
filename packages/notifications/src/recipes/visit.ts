@@ -5,11 +5,9 @@ import {
   calibrationVisit,
   visitRescheduleRequest,
   organization,
-  customerGroup,
 } from "@calibra-facil/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { formatAddress } from "@calibra-facil/shared/address";
-import { formatInstant } from "@calibra-facil/shared/format";
 import { inOrg, findVisitLaboratory } from "../lab-scope";
 import {
   getUserPreferences,

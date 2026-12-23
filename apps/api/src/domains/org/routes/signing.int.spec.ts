@@ -703,7 +703,7 @@ describe("signingRouter — real DB + real middleware", () => {
       setAt: null,
     });
     const audit = await auditRows(org.orgId);
-    expect(audit.map((row) => row.action).sort()).toEqual([
+    expect(audit.map((row) => row.action).toSorted()).toEqual([
       "signing.unsigned_issuance_disabled",
       "signing.unsigned_issuance_enabled",
     ]);
@@ -880,7 +880,7 @@ describe("signingRouter — real DB + real middleware", () => {
       patchUnsigned(org, { enabled: true, reason: REASON }),
     ]);
 
-    expect(results.map((res) => res.status).sort()).toEqual([200, 409]);
+    expect(results.map((res) => res.status).toSorted()).toEqual([200, 409]);
     const [row] = await db
       .select({
         requireSignature: organizationUnit.requireSignature,

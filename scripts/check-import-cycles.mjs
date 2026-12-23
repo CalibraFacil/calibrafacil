@@ -19,7 +19,7 @@ function sourceDirs() {
       if (existsSync(path.join(repoRoot, dir, "src"))) dirs.push(dir);
     }
   }
-  return dirs.sort();
+  return dirs.toSorted();
 }
 
 const failures = [];

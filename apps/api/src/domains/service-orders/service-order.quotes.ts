@@ -33,7 +33,7 @@ import {
   revokeActiveTokensForQuote,
   revokeSupersededServiceOrderTokens,
 } from "./service-order-workflow";
-import { conflict, notFound } from "../../lib/domain-errors";
+import { conflict } from "../../lib/domain-errors";
 import type { OrgContext } from "../../lib/org-context";
 import { buildUnitScopeCondition } from "../../lib/units";
 import {

@@ -1,5 +1,4 @@
 import { ConfigError, isProductionEnv, type EnvSource } from "./define";
-import { parseEnvFile, type EnvFile } from "./env-file";
 import {
   loadApiConfig,
   loadLocalServerConfig,

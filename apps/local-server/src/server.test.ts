@@ -76,11 +76,6 @@ function numberFromRecord(record: Record<string, unknown>, key: string) {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
-function maybeNumberFromRecord(record: Record<string, unknown>, key: string) {
-  const value = record[key];
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
 function parseSyncPushBody(body: unknown) {
   const parsed = toRecord(JSON.parse(String(body)));
   const events = Array.isArray(parsed.events)

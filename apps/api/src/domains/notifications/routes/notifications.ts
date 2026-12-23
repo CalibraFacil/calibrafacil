@@ -1,24 +1,13 @@
 import { createRouter } from "../../../server/router";
 import { notificationEndpoints } from "@calibra-facil/contracts";
 import { isLabNotificationContent } from "@calibra-facil/contracts/notification-content";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@calibra-facil/schemas";
+import { notification, notificationPreference } from "@calibra-facil/db/schema";
 import {
-  DEFAULT_NOTIFICATION_PREFERENCES,
-  ListNotificationsQuerySchema,
-  MarkNotificationsReadSchema,
-  UpdateNotificationPreferencesSchema,
-} from "@calibra-facil/schemas";
-import { zValidator } from "@hono/zod-validator";
-import {
-  notification,
-  notificationPreference,
-  type NotificationPreferenceMap,
-} from "@calibra-facil/db/schema";
-import {
-  withLabPermission,
   requireLabProtected,
   type AuthVariables,
 } from "../../../middleware/permission";
-import { eq, and, desc, count, inArray, sql } from "drizzle-orm";
+import { eq, and, desc, count, inArray } from "drizzle-orm";
 
 import { invalid, notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";

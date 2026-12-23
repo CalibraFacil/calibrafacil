@@ -99,8 +99,10 @@ describe("calendar-date columns (migration 0116)", () => {
     const converted = alterStatements().map(
       ({ table, column }) => `${table}.${column}`,
     );
-    expect(converted.sort()).toEqual(
-      MIGRATED_COLUMNS.map(([table, column]) => `${table}.${column}`).sort(),
+    expect(converted.toSorted()).toEqual(
+      MIGRATED_COLUMNS.map(
+        ([table, column]) => `${table}.${column}`,
+      ).toSorted(),
     );
   });
 

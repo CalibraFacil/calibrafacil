@@ -14,7 +14,6 @@ import {
   customerAuditLog,
   customerGroup,
   material,
-  member,
   organizationEventLog,
   service,
   serviceAuditLog,

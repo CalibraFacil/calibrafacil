@@ -197,7 +197,7 @@ describe("audit hash chain (migration 0131)", () => {
     for (const target of [a, b]) {
       const links = await linksOf(target.orgId);
       expect(links).toHaveLength(6 * 4);
-      const bySeq = [...links].sort(
+      const bySeq = [...links].toSorted(
         (left, right) => (left.chainSeq ?? 0) - (right.chainSeq ?? 0),
       );
       expect(bySeq.map((link) => link.chainSeq)).toEqual(

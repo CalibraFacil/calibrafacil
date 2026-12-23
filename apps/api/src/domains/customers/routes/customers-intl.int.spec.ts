@@ -141,10 +141,9 @@ describe("customers: country and identifiers", () => {
     });
 
     const rows = await list();
-    expect(rows.map((row: { country: string }) => row.country).sort()).toEqual([
-      "DE",
-      "US",
-    ]);
+    expect(
+      rows.map((row: { country: string }) => row.country).toSorted(),
+    ).toEqual(["DE", "US"]);
     expect(
       rows.every(
         (row: { identifiers: unknown[] }) => row.identifiers.length > 0,

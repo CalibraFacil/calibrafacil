@@ -254,7 +254,7 @@ describe("public API: idempotency record commits with the mutation (Q38)", () =>
         send(world.key, scenario.method, scenario.path, body, "race-1"),
         send(world.key, scenario.method, scenario.path, body, "race-1"),
       ]);
-      const statuses = [first.status, second.status].sort();
+      const statuses = [first.status, second.status].toSorted();
       expect(statuses).toEqual([201, 409]);
       const loser = first.status === 409 ? first : second;
       const winner = first.status === 409 ? second : first;
@@ -464,7 +464,7 @@ describe("public API: idempotency record commits with the mutation (Q38)", () =>
         send(world.key, "POST", `/jobs/${jobId}/reject`, body, "reject-race"),
         send(world.key, "POST", `/jobs/${jobId}/reject`, body, "reject-race"),
       ]);
-      expect([first.status, second.status].sort()).toEqual([200, 409]);
+      expect([first.status, second.status].toSorted()).toEqual([200, 409]);
       const loser = first.status === 409 ? first : second;
       expect(errorCodeOf(await bodyOf(loser))).toBe("idempotency_in_progress");
       expect(await rejections(jobId)).toBe(1);

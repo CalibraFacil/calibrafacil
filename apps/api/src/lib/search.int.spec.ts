@@ -278,8 +278,8 @@ describe("search candidates under row-level security", () => {
           ),
         );
     });
-    expect(rows.map((row) => row.id).sort((x, y) => x - y)).toEqual(
-      [a.jobId, second.id].sort((x, y) => x - y),
+    expect(rows.map((row) => row.id).toSorted((x, y) => x - y)).toEqual(
+      [a.jobId, second.id].toSorted((x, y) => x - y),
     );
   });
 

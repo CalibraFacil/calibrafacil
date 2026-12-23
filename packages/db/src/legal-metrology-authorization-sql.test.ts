@@ -14,8 +14,7 @@ const LATEST = readdirSync(new URL("../drizzle/", import.meta.url))
   .filter((name) => /^\d{4}_.*\.sql$/.test(name))
   .sort()
   .map((name) => read(`../drizzle/${name}`))
-  .filter((text) => text.includes(`ADD CONSTRAINT ${CONSTRAINT}`))
-  .at(-1);
+  .findLast((text) => text.includes(`ADD CONSTRAINT ${CONSTRAINT}`));
 
 function checkedCategories(sqlText: string): string[] {
   const start = sqlText.indexOf(`ADD CONSTRAINT ${CONSTRAINT}`);

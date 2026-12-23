@@ -301,8 +301,8 @@ describe("AUTOMATIC_SEND_MILESTONE_FIRES", () => {
   }
 
   it("lists every milestone", () => {
-    expect(Object.keys(AUTOMATIC_SEND_MILESTONE_FIRES).sort()).toEqual(
-      [...AUTOMATIC_SEND_MILESTONES].sort(),
+    expect(Object.keys(AUTOMATIC_SEND_MILESTONE_FIRES).toSorted()).toEqual(
+      [...AUTOMATIC_SEND_MILESTONES].toSorted(),
     );
   });
 

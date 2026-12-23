@@ -4,7 +4,6 @@ import {
   type RuleContext,
   type RuleModule,
   toRecord,
-  type UnknownRecord,
 } from "../lib/rule-support.ts";
 
 const OWNER_PATTERN = /(^|\/)packages\/db\/src\/job-events\.ts$/;

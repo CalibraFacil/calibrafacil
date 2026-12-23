@@ -72,7 +72,7 @@ describe("financeAutomaticSendRouter — org-default uniqueness (real DB)", () =
         body: JSON.stringify({ milestone: "certificate_approved" }),
       });
     const [a, b] = await Promise.all([attempt(), attempt()]);
-    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect([a.status, b.status].toSorted()).toEqual([200, 409]);
 
     const rows = await db
       .select({ id: automaticSendRule.id })
