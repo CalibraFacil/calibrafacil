@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { assert, getAvailablePort } from "./lib/script-helpers.mjs";
 import {
   connectChromeDevTools,
@@ -75,4 +76,24 @@ async function exercise() {
     JSON.stringify(info).includes(version),
     `the app does not report version ${version}: ${JSON.stringify(info)}`,
   );
+
+  await waitForSignInScreen(page);
+}
+
+async function waitForSignInScreen(page) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < 30_000) {
+    const visible = await evaluate(
+      page,
+      "Boolean(document.querySelector('input[type=email]')?.checkVisibility())",
+    );
+    if (visible) return;
+    await sleep(250);
+  }
+
+  const shown = await evaluate(
+    page,
+    "JSON.stringify({ url: location.href, text: document.body.innerText.slice(0, 500) })",
+  );
+  throw new Error(`the sign-in screen did not appear: ${shown}`);
 }

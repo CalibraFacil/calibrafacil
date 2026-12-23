@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "apps/desktop/**"
+      - "packages/auth/src/auth-client*"
       - "apps/local-server/package.json"
       - "packages/local-db/package.json"
       - "scripts/build-desktop-artifact.mjs"

@@ -4,8 +4,8 @@ export function getApiBaseURL(): string {
   if (typeof window !== "undefined") {
     if (isDesktopRuntime()) {
       return (
-        import.meta.env.VITE_DESKTOP_AUTH_API_URL ??
-        import.meta.env.VITE_API_URL ??
+        import.meta.env.VITE_DESKTOP_AUTH_API_URL ||
+        import.meta.env.VITE_API_URL ||
         "http://localhost:3000"
       );
     }

@@ -1,6 +1,15 @@
 name: Desktop Windows Release
 
 on:
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "packages/auth/src/auth-client*"
+      - "scripts/build-desktop-artifact.mjs"
+      - "scripts/check-desktop-fuses.mjs"
+      - "scripts/smoke-desktop-*.mjs"
+      - "scripts/lib/**"
+      - ".github/workflows/desktop-windows-release.yml"
   workflow_call:
     inputs:
       tag:
@@ -27,8 +36,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: desktop-windows-release-${{ inputs.tag }}
-  cancel-in-progress: false
+  group: desktop-windows-release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -64,6 +73,7 @@ jobs:
           bun-version-file: .bun-version
 
       - name: Check release exists
+        if: ${{ inputs.tag != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ inputs.tag }}
@@ -85,7 +95,12 @@ jobs:
       - name: Verify staged desktop artifact
         run: bun run smoke:desktop:artifact
 
+      - name: Open the packaged app
+        timeout-minutes: 5
+        run: node scripts/smoke-desktop-launch.mjs apps/desktop/out/win-unpacked/calibrafacil.exe
+
       - name: Upload Windows release assets
+        if: ${{ inputs.tag != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ inputs.tag }}
