@@ -8,7 +8,8 @@
 // same engine version and the client the same contract version; that the
 // committed module is the bytes the manifest pins (SHA-256 and size), which the
 // client's constant and the build record pin too; that the build record's
-// toolchain and Cargo.lock digest are the manifest's; and that the oracle's
+// toolchain and Cargo.lock digest are the manifest's; that the engine's
+// non-test sources have the digest the manifest cites them by; and that the oracle's
 // cases and expected answers have the counts the manifest states, file by file,
 // with every withheld second-order assessment a case of the corpus.
 
@@ -104,6 +105,34 @@ test("the committed module is the one the manifest pins, and the client and the 
   assert.equal(sha256(readFileSync(join(packageDir, "rust", "Cargo.lock"))), manifest.cargoLock, "rust/Cargo.lock is that file");
   const tex = readFileSync(join(dossierDir, "dossier.tex"), "utf8");
   assert.ok(tex.includes(`\\newcommand{\\moduleSha}{${digest}}`), "dossier.tex defines \\moduleSha as the pinned digest");
+});
+
+test("the engine's sources have the digest the manifest and the dossier cite them by", (context) => {
+  const manifest = json(manifestPath);
+  if (manifest.source === undefined) return context.skip("this version's dossier cites no digest of its sources");
+  const source = record(manifest.source, "manifest.source");
+  const root = join(repositoryDir, text(source.path, "source.path"));
+  const files = [".cargo/config.toml", "Cargo.lock", "Cargo.toml", "build-pins.json", "rust-toolchain.toml"];
+  const walk = (directory: string): void => {
+    for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
+      const path = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (entry.name !== "tests" && entry.name !== "probe") walk(path);
+      } else if (entry.name === "Cargo.toml" || (/\.rs$/.test(entry.name) && !/^(tests|test_support)\.rs$/.test(entry.name))) {
+        files.push(path);
+      }
+    }
+  };
+  walk("crates");
+  const listing = files
+    .toSorted((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
+    .map((path) => `${sha256(readFileSync(join(root, path)))}  ${path}\n`)
+    .join("");
+  const digest = text(source.sha256, "source.sha256");
+  assert.equal(files.length, count(source.files, "source.files"));
+  assert.equal(sha256(listing), digest, "SHA-256 of the listing of the sources");
+  const tex = readFileSync(join(dossierDir, "dossier.tex"), "utf8");
+  assert.ok(tex.includes(`\\newcommand{\\sourceDigest}{${digest}}`), "dossier.tex defines \\sourceDigest as that digest");
 });
 
 test("the oracle's corpus has the counts the manifest states, file by file", () => {

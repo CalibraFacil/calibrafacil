@@ -1,14 +1,19 @@
 {
   "dossier": {
     "id": "CF-VAL-MATH-ENGINE-1.4.0",
-    "revision": "1.0",
+    "revision": "1.1",
     "date": "2026-12-22",
     "language": "en",
     "source": "dossier.tex"
   },
   "engineVersion": "1.4.0",
   "contractVersion": "1.4",
-  "sourceCommit": "c1df32078d31b96f2f23ca8745e2d49beda7c04f",
+  "source": {
+    "path": "packages/math-engine/rust",
+    "sha256": "05040e40f51658af78a53924e7f2b61c3a4bda8a4b72368635e770b18efea3c3",
+    "files": 138,
+    "listing": "source-digest.mjs"
+  },
   "module": {
     "path": "packages/math-engine/wasm/calibra_math_engine.wasm",
     "sha256": "2e0541c83c97994431641d0fb59f008322a5aa7962b1954061d5eeaea097c19e",

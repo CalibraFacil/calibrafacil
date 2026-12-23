@@ -1,6 +1,6 @@
 % !TEX program = pdflatex
 % Validation dossier of the measurement-uncertainty engine of Calibra Fácil,
-% version 1.4.0, revision 1.0. The single source of the document: the PDF is
+% version 1.4.0, revision 1.1. The single source of the document: the PDF is
 % built from it with `make` and is not committed.
 %
 % Two parts of this file are read by programs, so their layout is fixed:
@@ -33,7 +33,7 @@
 \usepackage{caption}
 \usepackage{needspace}
 \usepackage[
-  pdftitle={Validation dossier: measurement-uncertainty engine 1.4.0 (rev. 1.0)},
+  pdftitle={Validation dossier: measurement-uncertainty engine 1.4.0 (rev. 1.1)},
   pdfsubject={Evidence for the numbers of the Calibra Facil math engine},
   pdfkeywords={GUM, JCGM 101, EA-4/02, ISO/IEC 17025, measurement uncertainty, validation},
   colorlinks=true,
@@ -45,8 +45,8 @@
 \newcommand{\contractVersion}{1.4}
 \newcommand{\moduleSha}{2e0541c83c97994431641d0fb59f008322a5aa7962b1954061d5eeaea097c19e}
 \newcommand{\moduleBytes}{2\,124\,854}
-\newcommand{\sourceCommit}{c1df32078d31b96f2f23ca8745e2d49beda7c04f}
-\newcommand{\docRevision}{1.0}
+\newcommand{\sourceDigest}{05040e40f51658af78a53924e7f2b61c3a4bda8a4b72368635e770b18efea3c3}
+\newcommand{\docRevision}{1.1}
 \newcommand{\docId}{CF-VAL-MATH-ENGINE-1.4.0}
 \newcommand{\docDate}{2026-12-22}
 
@@ -111,7 +111,7 @@
     Engine version & \engineVersion{} (contract version \contractVersion) \\
     Module & \code{packages/math-engine/wasm/calibra\_math\_engine.wasm}, \moduleBytes{} bytes \\
     SHA-256 & \shaline{\moduleSha} \\
-    Built from & commit \shaline{\sourceCommit} \\
+    Sources, SHA-256 & \shaline{\sourceDigest} \\
     \bottomrule
   \end{tabular}
   \vfill
@@ -146,9 +146,11 @@ Appendix~\ref{app:log} lists every proof with its kind, command, time and result
 Numbers in tables and prose use the decimal comma. Text the engine writes (its responses, digests,
 requests) is quoted as it is, in a typewriter face, with the decimal point of the wire format.
 
-The dossier is committed in the commit after \shaline{\sourceCommit}; the engine it describes is
-the module of that commit, whose digest is above. Section~\ref{sec:verify} shows how to check that
-the repository you have still holds that module and still gives these results.
+The engine this dossier describes is the module whose digest is above, built from the sources whose
+digest is beside it. A commit is cited by its title, not by its hash, which changes when a branch is
+rebased; the digest of the sources does not. Section~\ref{sec:verify} shows how to check that the
+repository you have still holds that module and those sources and still gives these results, and how to
+find the commits that hold them.
 
 % ---------------------------------------------------------------------------
 \section{Identity}
@@ -173,7 +175,9 @@ answers and the responses it writes are \code{packages/math-engine/rust/PROTOCOL
     Interface & imports \code{fd\_read}, \code{fd\_write}, \code{environ\_get}, \code{environ\_sizes\_get},
       \code{proc\_exit} of \code{wasi\_snapshot\_preview1}; exports \code{memory}, \code{\_start},
       \code{\_\_main\_void}; linear memory 18 pages initially, at most 16\,384 (1 GiB); stack 1 MiB \\
-    Source & commit \shaline{\sourceCommit} \\
+    Source & \code{packages/math-engine/rust}: SHA-256 \shaline{\sourceDigest} of the listing of its 138
+      non-test sources and build files (\code{source-digest.mjs}, which says which they are and finds the
+      commits that hold them) \\
     Toolchain & Rust 1.99.1 (commit \shaline{58cf8f9c35b355199727627d07ae34a4e2846d67}),
       LLVM 23.1.1, host \code{x86\_64-unknown-linux-gnu}; SHA-256 of the \code{wasm32-wasip1}
       libraries \shaline{d085c49e0ca83143210fa613531084e58eb16c9119f10d0c6895d34fe5cde8f3}
@@ -203,7 +207,7 @@ pinned SHA-256 before compiling them and refuses any other module. Every result 
 version and the digest of the module that computed it (\code{build.engineVersion},
 \code{build.moduleSha256}, and \code{build.moduleVerified}, which says whether this process checked
 the bytes). The server records them beside the method and result fingerprints with every
-calibration (commit \code{345fdbd96}: new columns of \code{certificate\_input}). A result is
+calibration (commit ``feat(api)!: the server side runs on the 1.0 engine, and a certificate states only what was recorded'': new columns of \code{certificate\_input}). A result is
 therefore tied to these exact bytes, and through this dossier to the evidence below. A different
 module, even one that computes the same numbers, has a different digest and needs its own dossier.
 
@@ -560,7 +564,7 @@ Datasets (univariate) and the examples above.
       made with mpmath 1.4.1, python-flint 0.9.0 (Arb), the system's 3.14.8 for the comparison scripts,
       \code{h1\_gls.py} and the ledger (standard library only) \\
     Tools & cargo-mutants 27.1.0, cargo-llvm-cov 0.9.4 \\
-    Source & commit \shaline{\sourceCommit}, with the changes of this dossier \\
+    Source & sources of SHA-256 \shaline{\sourceDigest}, with the changes of this dossier \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -1168,7 +1172,7 @@ and every case of the corpus was regenerated with it (\code{oracle/regenerate.sh
 The generated fit \code{fit-00294} found a defect while the corpus was being built: a prediction
 whose terms reduce to coprime denominators was refused as \code{ERR\_INTERNAL}
 (\code{calc.fitDenominator}); the prediction now takes the least common multiple of its terms'
-denominators (commit \code{fe9b80ee9}, with a regression test in \code{calc/tests/fit.rs}). It refused;
+denominators (commit ``fix(math-engine): a fit's prediction takes the least common multiple of its terms' denominators'', with a regression test in \code{calc/tests/fit.rs}). It refused;
 it gave no wrong number.
 
 \subsection{Contract 1.4 against the oracle}
@@ -1326,7 +1330,7 @@ admission price of 6\,900\,150.
 \((T-1)\) trials' static work and one bound, as the most a run can spend. A run whose trials keep to their
 static paths spends that; the huge-argument run spent three times it. The work limit itself held (a run
 starts a trial only when its bound fits); the estimate did not. \code{maximumWork} is now \(T\) bounds, at
-most the limit (commit \code{9a6df47ad}, with a test that runs that model to completion and under a
+most the limit (commit ``fix(math-engine)!: model.estimate's maximumWork is every trial at its bound'', with a test that runs that model to completion and under a
 \code{maxWork} it reaches, refused there).
 
 \paragraph{The streams keyed by symbol.} Every run draws other numbers than in 1.3. On the product's
@@ -1336,7 +1340,7 @@ inconclusive 22 and 21; the tachometer with a pooled repeatability of 50 degrees
 9 and 13, with 100 inconclusive 19 and 17, with thirty readings validated 24 and 24), and the same time.
 The product tests had pinned the verdict of their one default-seeded draw, which for three of them was
 the minority; they now pin the 1.4 draw, under titles that claim only what the spread supports (commit
-\code{58e02158d}, whose message gives the spread).
+``test: the product's pinned engine facts follow engine 1.4.0'', whose message gives the spread).
 
 \subsection{Fitting a calibration curve against published data}
 \label{sec:fit}
@@ -1872,7 +1876,7 @@ texts to 28 digits under Python's default context, and evaluated Student's \(t\)
 tail side, minutes per case. No human metrologist or numerical analyst has reviewed 1.1.0 either.
 
 \subsection{The numerics review}
-Commit \code{27cb258f7} records ``no wrong digit found'' and two defects of cost, both fixed there:
+Commit ``feat(math-engine): the 1.0 engine answers requests end to end'' records ``no wrong digit found'' and two defects of cost, both fixed there:
 \begin{enumerate}
   \item the positive-semidefinite decision could spend the whole budget on one tiny correlation; it is
     now a sparse LDL factorization on fractions (\code{gum/psd.rs}, its tests in
@@ -1882,14 +1886,15 @@ Commit \code{27cb258f7} records ``no wrong digit found'' and two defects of cost
     (\code{real::tests::oracle::hardest\_legal\_arguments\_within\_a\_quarter\_of\_the\_budget}, re-run in
     Section~\ref{sec:functions}).
 \end{enumerate}
-A third defect, found after it by the constructed hard cases and fixed in \code{4a23d0dd2}: above
+A third defect, found after it by the constructed hard cases and fixed in ``fix(math-engine): logarithms of arguments far from 1 above 640 bits'': above
 640 bits the logarithm's correction step multiplied before taking out the power of two, and the
 product underflowed, so \code{log}, \code{log10} and \code{pow} answered \code{ERR\_ROUNDING\_UNDECIDED}
 on 193 of 900 constructed hard cases (reported in the commit, not re-run) where the contract promises
 an answer. It refused; it never gave a wrong digit. Held by \code{real/tables/extreme.tsv}.
 
 \subsection{The security review of the request path}
-Fixed in \code{e640d9c9e} (engine) and \code{f3c11a0f7} (client); the labels are those of
+Fixed in ``fix(math-engine): the findings of the security review of the request path'' (engine) and
+``fix(math-engine): the client claims no digest it did not check, and reads own members only'' (client); the labels are those of
 \code{rust/crates/engine/src/calc/tests/review.rs}, which holds a test for each.
 \begin{longtable}{@{}lL{0.46\textwidth}L{0.36\textwidth}@{}}
   \toprule
@@ -1938,7 +1943,7 @@ Two further changes came from the same round: the cost of a Monte Carlo trial be
 counted as it is spent, and the machine-word charges of the big integers follow their measured time,
 so that the Welch--Satterthwaite combination of 256 terms with every pair correlated, which had been
 refused, is answered (0,72~s natively and 1,16~s through the module here, Section~\ref{sec:robustness};
-\code{b09db21a3} reports 0,7~s).
+commit ``feat(math-engine)!: 1.0.0: the Rust engine is the engine'' reports 0,7~s).
 
 % ---------------------------------------------------------------------------
 \section{Known limitations and residual risk}
@@ -2139,8 +2144,8 @@ machine of Section~\ref{sec:environment} from an empty target directory, needs t
 \code{rust-toolchain.toml} installed, and stops at the first difference:
 \begin{enumerate}
   \item the repository against \code{manifest.json} (\code{packages/math-engine/test/dossier.test.ts}):
-    the engine version, the contract version, the module's digest and size, the toolchain, the lockfile
-    and the oracle's case counts;
+    the engine version, the contract version, the module's digest and size, the digest of its sources, the
+    toolchain, the lockfile and the oracle's case counts;
   \item \code{wasm:check}: the committed module is what the source builds;
   \item \code{cargo test --locked --release --workspace};
   \item the second-order bounds and the oracle comparison, checked against the per-file counts, the
@@ -2151,6 +2156,9 @@ machine of Section~\ref{sec:environment} from an empty target directory, needs t
   \item the ledger of published examples the project did not write (\code{test/ledger.test.ts}): every printed figure reproduced or a documented defect of its publication;
   \item optionally (\code{--runtimes}), \code{test:runtimes} on Node, Bun and Deno.
 \end{enumerate}
+\code{node validation/math-engine/v1.4.0/source-digest.mjs --find} lists the commits of the repository
+that hold the sources of this engine, by their digest, whatever hashes they have after a rebase.
+
 The long proofs (the sweeps, the differentials, the fuzzers, \code{wasm:reproduce}) are run weekly by
 the \code{long-proofs} job of \code{.github/workflows/math-engine.yml}, and by hand with the commands of
 Appendix~\ref{app:log}. On every pull request that touches the engine, the \code{proofs} job of the
@@ -2163,7 +2171,7 @@ had not run on GitHub when this dossier was written; its steps were run locally 
 \begin{itemize}
   \item \textbf{One changes the module:} measuring \code{model.estimate} against the work spent found that its
     \code{maximumWork} was the admission price, not the most a run can spend (Section~\ref{sec:mc-limit});
-    fixed and the module rebuilt (commit \code{9a6df47ad}) before the proofs of Appendix~\ref{app:log} were
+    fixed and the module rebuilt (commit ``fix(math-engine)!: model.estimate's maximumWork is every trial at its bound'') before the proofs of Appendix~\ref{app:log} were
     run (only the first mutation run had started, on files the fix does not touch). Every change after it
     is to tests, documents or tools, and the digest above is the module's since then.
   \item mutation testing of the new code found four untested behaviours, closed by tests
