@@ -12,9 +12,10 @@ Todo o resto continua exigindo a nuvem, e uma tela nova nasce exigindo a nuvem n
 
 ## Instalar e entrar
 
-Cada versão do Calibra Fácil publica o **instalador para Windows** na página de
-[releases do projeto](https://github.com/CalibraFacil/calibrafacil/releases). Para Linux (AppImage e
-deb) e macOS (dmg) o instalador é gerado a partir do código-fonte. Quem hospeda o sistema cuida do
+Cada versão do Calibra Fácil publica o **instalador para Windows** e as **imagens de disco para Mac**
+na página de [releases do projeto](https://github.com/CalibraFacil/calibrafacil/releases). No Mac,
+escolha o arquivo `mac-arm64` para Apple silicon (M1 ou mais novo) ou `mac-x64` para Intel. Para Linux
+(AppImage e deb) o instalador é gerado a partir do código-fonte. Quem hospeda o sistema cuida do
 instalador e de apontá-lo para a instância do laboratório (veja [Implantação sem Docker
 Compose](../auto-hospedagem/implantacao.mdx)).
 
@@ -35,6 +36,18 @@ abrir o aplicativo em seguida, sem conexão, não cai no banco de dados da conta
 há alterações não enviadas, ele pergunta antes (**Sair mesmo assim**). As alterações continuam
 guardadas no computador, na conta de quem as fez, e só são enviadas quando essa pessoa entrar de
 novo com conexão. Ninguém mais que use o computador as vê.
+
+### Abrir no Mac pela primeira vez
+
+Abra o arquivo `.dmg` e arraste o **CalibraFácil** para a pasta **Aplicativos**. O aplicativo não é
+assinado por um desenvolvedor registrado na Apple, então o macOS bloqueia a primeira abertura:
+
+1. Abra o **CalibraFácil** e feche o aviso.
+2. Vá em **Ajustes do Sistema**, **Privacidade e Segurança**.
+3. No fim da página, ao lado do nome do aplicativo, clique em **Abrir Mesmo Assim** e confirme.
+
+Só faça isso com um arquivo que veio do seu laboratório, de quem hospeda o sistema ou da página de
+releases do projeto. Depois de cada versão nova, o macOS pode pedir a autorização outra vez.
 
 ## O que funciona offline
 

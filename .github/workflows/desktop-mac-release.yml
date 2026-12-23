@@ -1,0 +1,148 @@
+name: Desktop Mac Release
+
+on:
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "apps/local-server/package.json"
+      - "packages/local-db/package.json"
+      - "scripts/build-desktop-artifact.mjs"
+      - "scripts/check-desktop-fuses.mjs"
+      - "scripts/smoke-desktop-*.mjs"
+      - "scripts/lib/**"
+      - ".github/workflows/desktop-mac-release.yml"
+  workflow_call:
+    inputs:
+      tag:
+        description: "Existing GitHub release tag to upload Mac assets to"
+        required: true
+        type: string
+      ref:
+        description: "Git ref to build from"
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing GitHub release tag to upload Mac assets to (e.g. v0.1.0)"
+        required: true
+        type: string
+      ref:
+        description: "Git ref to build from"
+        required: true
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-mac-release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  VITE_DESKTOP_AUTH_API_URL: ${{ vars.DESKTOP_AUTH_API_URL }}
+  VITE_DESKTOP_AUTH_ORIGIN: ${{ vars.DESKTOP_AUTH_ORIGIN }}
+
+jobs:
+  build-mac:
+    name: Build Mac disk image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            binary_arch: arm64
+          - arch: x64
+            runner: macos-15-intel
+            binary_arch: x86_64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Check blocked dependencies
+        run: node scripts/check-blocked-deps.mjs
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the disk image
+        run: pnpm dist:desktop:mac
+
+      - name: Verify Electron fuses on the packaged binary
+        run: pnpm check:desktop:fuses
+
+      - name: Verify staged desktop artifact
+        run: pnpm smoke:desktop:artifact
+
+      - name: Install from the disk image, verify and launch
+        timeout-minutes: 10
+        env:
+          BINARY_ARCH: ${{ matrix.binary_arch }}
+        run: |
+          set -euo pipefail
+          image=$(ls apps/desktop/out/CalibraFacil-*-mac-${{ matrix.arch }}.dmg)
+          mount="$RUNNER_TEMP/calibrafacil-image"
+          installed="$RUNNER_TEMP/installed"
+          mkdir -p "$installed"
+          hdiutil attach "$image" -nobrowse -readonly -mountpoint "$mount"
+          ditto "$mount/CalibraFácil.app" "$installed/CalibraFácil.app"
+          hdiutil detach "$mount"
+          app="$installed/CalibraFácil.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          binary="$app/Contents/MacOS/CalibraFácil"
+          test "$(lipo -archs "$binary")" = "$BINARY_ARCH"
+          node scripts/smoke-desktop-local-server.mjs "$binary"
+          node scripts/smoke-desktop-launch.mjs "$binary"
+
+      - name: Keep the disk image
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-mac-${{ matrix.arch }}
+          path: apps/desktop/out/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Attach the Mac disk images to the release
+    if: ${{ inputs.tag != '' }}
+    needs: build-mac
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download the disk images
+        uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-mac-*
+          path: images
+          merge-multiple: true
+
+      - name: Upload Mac release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          ls -l images
+          test "$(ls images/*.dmg | wc -l)" -eq 2
+          gh release upload "$TAG_NAME" images/*.dmg --repo "$GITHUB_REPOSITORY" --clobber

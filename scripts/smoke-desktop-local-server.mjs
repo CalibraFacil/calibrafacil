@@ -16,6 +16,18 @@ const stagedServerPath = path.join(
   root,
   "apps/desktop/dist/local-server/server.cjs",
 );
+const [packagedBinary] = process.argv.slice(2);
+const serverCommand = packagedBinary
+  ? {
+      executable: packagedBinary,
+      serverPath: path.join(
+        path.dirname(packagedBinary),
+        process.platform === "darwin" ? "../Resources" : "resources",
+        "app.asar/dist/local-server/server.cjs",
+      ),
+      env: { ELECTRON_RUN_AS_NODE: "1" },
+    }
+  : { executable: process.execPath, serverPath: stagedServerPath, env: {} };
 const readinessPath = "/.well-known/calibra/local-environment";
 const localToken = "local-smoke-token";
 const desktopRunId = "desktop-smoke-run";
@@ -142,10 +154,11 @@ try {
 }
 
 function spawnLocalServer() {
-  const child = spawn(process.execPath, [stagedServerPath], {
+  const child = spawn(serverCommand.executable, [serverCommand.serverPath], {
     cwd: root,
     env: {
       ...process.env,
+      ...serverCommand.env,
       CALIBRA_LOCAL_DB_PATH: dbPath,
       CALIBRA_LOCAL_STORAGE_DIR: path.join(tempDir, "files"),
       CALIBRA_LOCAL_PORT: String(port),

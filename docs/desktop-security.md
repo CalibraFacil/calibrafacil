@@ -73,8 +73,8 @@ bridge (only `getSecretStatuses` and `deleteSecret` are).
 `apps/desktop/electron-builder.yml` (`electronFuses`) flips these on the packaged binary
 right before signing; `pnpm check:desktop:fuses` (`scripts/check-desktop-fuses.mjs`)
 reads the fuse wire of the unpacked build with `@electron/fuses` and fails on any
-difference. CI runs it in the **Desktop** job of `safety-net.yml` (Linux) and in
-`desktop-windows-release.yml`, right after packaging.
+difference. CI runs it in the **Desktop** job of `safety-net.yml` (Linux), in
+`desktop-windows-release.yml` and in `desktop-mac-release.yml`, right after packaging.
 
 | Fuse                                    | State         | Why                                                                           |
 | --------------------------------------- | ------------- | ----------------------------------------------------------------------------- |
