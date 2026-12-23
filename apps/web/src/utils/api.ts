@@ -24,7 +24,7 @@ export function getApiBaseURL(): string {
 
 export function getLocalApiBaseURL(): string {
   if (isDesktopRuntime()) {
-    return import.meta.env.VITE_LOCAL_API_URL ?? getDefaultDesktopLocalApiUrl()
+    return import.meta.env.VITE_LOCAL_API_URL || getDefaultDesktopLocalApiUrl()
   }
 
   return getCloudApiBaseUrl()
