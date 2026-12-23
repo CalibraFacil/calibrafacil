@@ -247,13 +247,13 @@ export const nl: MethodValidationRecordMessages = {
   fitStandardUncertainty: "Standaardonzekerheid",
   fitPoints: (count, low, high) => `${count} punten, x van ${low} tot ${high}.`,
   fitStatedTest: (chi, nu) =>
-    `Elk punt weegt het omgekeerde van het kwadraat van de u_c van zijn model. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} tegen ν = ${nu}, geslaagd.`,
+    `De punten wegen naar de u_c van hun modellen. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} tegen ν = ${nu}, geslaagd.`,
   fitRefitted: (firstChi, nu, s, chi) =>
-    `Elk punt weegt het omgekeerde van het kwadraat van de u_c van zijn model. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} tegen ν = ${nu}, niet voldaan: de punten spreiden meer rond de curve dan hun onzekerheden verklaren. De standaardafwijking van de aanpassing uit de residuen, s = ${s}, is kwadratisch gecombineerd met de u_c van elk punt en de curve is met die gewichten opnieuw aangepast (C2.2-18b, C2.2-18c): χ²obs = ${chi}, waarmee aan de toets is voldaan.`,
+    `De punten wegen naar de u_c van hun modellen. Chikwadraattoets van de opgegeven onzekerheden (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} tegen ν = ${nu}, niet voldaan: de punten spreiden meer rond de curve dan hun onzekerheden verklaren. De standaardafwijking van de aanpassing uit de residuen, s = ${s}, is kwadratisch gecombineerd met de u_c van elk punt en de curve is met die gewichten opnieuw aangepast (C2.2-18b, C2.2-18c): χ²obs = ${chi}, waarmee aan de toets is voldaan. In de uitgebreide onzekerheid van de curve telt het deel dat van s komt met de t-factor voor ${nu} vrijheidsgraden.`,
   fitResiduals: (s, nu) =>
     `Gelijke gewichten; de onzekerheid wordt geschat uit de residuen: s = ${s}, met ${nu} vrijheidsgraden (GUM H.3).`,
   fitShared: (share) =>
-    `Tot ${share} % van de variantie van een punt komt van invloeden die de punten delen; de aanpassing weegt de punten als onafhankelijk, en de onzekerheden van de curve tellen dat gedeelde deel opnieuw op als volledig gecorreleerd tussen de punten (EURAMET cg-18 v4.0 C2.2-3b), zonder de verkleining die de aanpassing het geeft.`,
+    `Tot ${share} % van de variantie van een punt komt van invloeden die de punten delen; de aanpassing met de gegeneraliseerde kleinste-kwadratenmethode neemt ze als volledig gecorreleerd tussen de punten (EURAMET cg-18 v4.0 C2.2-3b), en elk punt weegt naar het deel dat alleen van dat punt is.`,
   toleranceHeading: "Tolerantie δ",
   endpointsHeading: "Grenzen van y ± U",
   deltaBasis: {

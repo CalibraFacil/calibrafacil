@@ -7,7 +7,6 @@ import {
 import {
   approximateCoveragePercent,
   formatAsRecorded,
-  formatCoverageFactor,
   formatExpandedUncertainty,
   formatSharePercent,
   readReportValue,
@@ -17,6 +16,7 @@ import {
 } from "@calibra-facil/shared/decimal";
 import { isRecord } from "@calibra-facil/shared/record";
 import {
+  coverageFactorRange,
   curveFitEquation,
   curveFitParameterSymbol,
   recordedFitResults,
@@ -134,15 +134,18 @@ function statementsOf(
           formatExpandedUncertainty(result.refit.standardDeviation),
           fit.outputUnit,
         ),
+        dof: result.residualDegreesOfFreedom ?? "",
       }),
     );
   }
-  const [first] = result.predictions;
+  const factors = coverageFactorRange(
+    result.predictions.filter((prediction) => prediction.atPoint),
+  );
   const percent = approximateCoveragePercent(fit.coverageProbability);
-  if (first?.coverageFactor && percent !== null) {
+  if (factors !== null && percent !== null) {
     statements.push(
       fillMessage(m.curveFitCoverage, {
-        k: formatCoverageFactor(first.coverageFactor) ?? "",
+        k: factors,
         percent,
       }),
     );

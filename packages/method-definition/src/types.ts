@@ -724,8 +724,15 @@ export type CurveFitPoint = {
   x: DecimalText;
   y: DecimalText;
   standardUncertainty?: DecimalText;
+  ownStandardUncertainty?: DecimalText;
+  influences?: Record<string, DecimalText>;
   sharedVariance?: DecimalText;
   refitStandardUncertainty?: DecimalText;
+};
+
+export type CurveFitSharedQuantity = {
+  symbol: string;
+  degreesOfFreedom: DegreesOfFreedomText;
 };
 
 export type CurveFitRefit = {
@@ -734,6 +741,7 @@ export type CurveFitRefit = {
   chiSquared: DecimalText;
   firstInputFingerprint: string;
   firstResultFingerprint: string;
+  studentFactor: DecimalText;
 };
 
 export type CurveFitParameterResult = {
@@ -741,7 +749,6 @@ export type CurveFitParameterResult = {
   power: number;
   value: DecimalText;
   standardUncertainty: DecimalText;
-  fitStandardUncertainty?: DecimalText;
 };
 
 export type CurveFitPredictionResult = {
@@ -750,8 +757,6 @@ export type CurveFitPredictionResult = {
   standardUncertainty: DecimalText;
   coverageFactor?: DecimalText;
   expandedUncertainty?: DecimalText;
-  fitStandardUncertainty?: DecimalText;
-  fitExpandedUncertainty?: DecimalText;
   atPoint: boolean;
 };
 
@@ -773,8 +778,7 @@ export type CurveFitResult = {
   predictions: CurveFitPredictionResult[];
   range: { low: DecimalText; high: DecimalText };
   diagnostics: Diagnostic[];
-  fitCovariance?: DecimalText[][];
-  sharedSensitivity?: DecimalText[];
+  sharedQuantities?: CurveFitSharedQuantity[];
 };
 
 export type AcceptanceCriterionPreviewResult = {

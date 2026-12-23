@@ -7123,8 +7123,8 @@ msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t
 msgstr "Die Formeln lesen die deklarierte Überdeckung nicht: verwenden Sie student_t_inverse_2t(1 - coverage_probability, ν) oder coverage_factor, wenn der Faktor fest ist."
 
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
-msgid "As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta a variância que vem delas como totalmente correlacionada entre os pontos; o certificado diz quanto da variância de cada ponto vem delas."
-msgstr "Die Größen des Modells, die allen Punkten gemeinsam sind, etwa das Bezugsnormal. Die Ausgleichsrechnung gewichtet die Punkte als unabhängig, und die Unsicherheiten der Kurve fügen die Varianz, die von ihnen stammt, als zwischen den Punkten vollständig korreliert wieder hinzu; der Kalibrierschein sagt, wie viel der Varianz jedes Punktes von ihnen stammt."
+msgid "As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste toma a variância que vem delas como totalmente correlacionada entre os pontos, e as incertezas da curva a incluem por inteiro; o certificado diz quanto da variância de cada ponto vem delas."
+msgstr "Die Größen des Modells, die allen Punkten gemeinsam sind, etwa das Bezugsnormal. Die Ausgleichsrechnung nimmt die Varianz, die von ihnen stammt, als zwischen den Punkten vollständig korreliert, und die Unsicherheiten der Kurve enthalten sie ganz; der Kalibrierschein sagt, wie viel der Varianz jedes Punktes von ihnen stammt."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
@@ -7432,8 +7432,8 @@ msgid "até {maxText} {unit}"
 msgstr "bis {maxText} {unit}"
 
 #: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Até {share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta essa parte como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá."
-msgstr "Bis zu {share} % der Varianz eines Punktes stammen aus den Einflüssen, die die Punkte teilen. Die Ausgleichsrechnung gewichtet die Punkte als unabhängig, und die Unsicherheiten der Kurve fügen diesen Anteil als zwischen den Punkten vollständig korreliert wieder hinzu, ohne die Verringerung, die die Ausgleichsrechnung ihm gibt."
+msgid "Até {share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste toma essa parte como totalmente correlacionada entre os pontos, e as incertezas da curva a incluem por inteiro."
+msgstr "Bis zu {share} % der Varianz eines Punktes stammen aus den Einflüssen, die die Punkte teilen. Die Ausgleichsrechnung nimmt diesen Anteil als zwischen den Punkten vollständig korreliert, und die Unsicherheiten der Kurve enthalten ihn ganz."
 
 #: apps/web/src/features/settings/accredited-scope-forms.ts
 msgid "até {untilText}"
@@ -8766,10 +8766,6 @@ msgstr "Für jeden Teil des Umfangs muss innerhalb der geplanten Häufigkeit ein
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
 msgid "Cada ponto entra com a incerteza-padrão do resultado do modelo que dá y, e pesa o inverso do quadrado dela. Os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado diz se a curva descreve os pontos dentro das suas incertezas; quando não descreve, o desvio-padrão da dispersão dos pontos é combinado com a incerteza de cada um e a curva é ajustada de novo. Use quando y vem de um modelo de medição com o seu orçamento."
 msgstr "Jeder Punkt geht mit der Standardunsicherheit des Ergebnisses des Modells ein, das y liefert, und wird mit dem Kehrwert ihres Quadrats gewichtet. Die Parameter haben unendlich viele Freiheitsgrade, und der Chi-Quadrat-Test sagt, ob die Kurve die Punkte innerhalb ihrer Unsicherheiten beschreibt; wenn nicht, wird die Standardabweichung der Streuung der Punkte mit der Unsicherheit jedes Punktes kombiniert und die Kurve erneut angepasst. Verwenden Sie dies, wenn y aus einem Messmodell mit seinem Budget stammt."
-
-#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Cada ponto pesa o inverso do quadrado da sua incerteza, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas ({nu} graus de liberdade)."
-msgstr "Jeder Punkt wird mit dem Kehrwert des Quadrats seiner Unsicherheit gewichtet, und der Chi-Quadrat-Test ist bestanden: Die Kurve beschreibt die Punkte innerhalb ihrer Unsicherheiten ({nu} Freiheitsgrade)."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Cada serviço usa o preço negociado nas calibrações novas do cliente."
@@ -29184,6 +29180,10 @@ msgid "O ajuste {field} lê as linhas de {table}, que não é uma tabela do mét
 msgstr "Die Anpassung {field} liest die Zeilen von {table}, das keine Tabelle des Verfahrens ist."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} partilha uma grandeza relacionada a outra: {quantity} e {other}. Marque as duas como partilhadas, com a relação dada como correlação, ou nenhuma."
+msgstr "Die Ausgleichskurve {field} teilt eine Größe, die mit einer anderen in Beziehung steht: {quantity} und {other}. Markieren Sie beide als gemeinsam, mit der Beziehung als Korrelation angegeben, oder keine."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O ajuste {field} precisa de pelo menos {minimum} pontos com x e y, e há {points}: ele não é feito, e o certificado não o traz."
 msgstr "Die Anpassung {field} braucht mindestens {minimum} Punkte mit x und y und hat {points}: Sie wird nicht durchgeführt, und das Zertifikat enthält sie nicht."
 
@@ -32302,8 +32302,12 @@ msgid "Os pontos pesam o mesmo, e a incerteza é estimada pela dispersão deles 
 msgstr "Die Punkte werden gleich gewichtet, und die Unsicherheit wird aus ihrer Streuung um die Kurve geschätzt, mit n − p Freiheitsgraden. Verwenden Sie dies, wenn y keine eigene Unsicherheit hat oder die Streuung der Punkte ihr bestes Maß ist."
 
 #: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = {s}, foi combinado com a incerteza de cada ponto, cada ponto pesa o inverso do quadrado do resultado, e a curva foi ajustada de novo, como o certificado diz ({nu} graus de liberdade). Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos."
-msgstr "Die Punkte streuen stärker um die Kurve, als ihre Unsicherheiten erklären: Die Standardabweichung dieser Streuung, s = {s}, wurde mit der Unsicherheit jedes Punktes kombiniert, jeder Punkt wird mit dem Kehrwert des Quadrats des Ergebnisses gewichtet, und die Kurve wurde erneut angepasst, wie das Zertifikat angibt ({nu} Freiheitsgrade). Wenn s gegenüber den Unsicherheiten der Punkte groß ist, beschreibt ein anderer Grad die Punkte womöglich besser."
+msgid "Os pontos pesam pelas suas incertezas, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas ({nu} graus de liberdade)."
+msgstr "Die Punkte werden nach ihren Unsicherheiten gewichtet, und der Chi-Quadrat-Test ist bestanden: Die Kurve beschreibt die Punkte innerhalb ihrer Unsicherheiten ({nu} Freiheitsgrade)."
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = {s}, foi combinado com a incerteza de cada ponto, e a curva foi ajustada de novo, como o certificado diz. A parte da incerteza que vem dessa dispersão conta com o fator t de {nu} graus de liberdade. Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos."
+msgstr "Die Punkte streuen stärker um die Kurve, als ihre Unsicherheiten erklären: Die Standardabweichung dieser Streuung, s = {s}, wurde mit der Unsicherheit jedes Punktes kombiniert, und die Kurve wurde erneut angepasst, wie das Zertifikat angibt. Der Anteil der Unsicherheit, der aus dieser Streuung stammt, zählt mit dem t-Faktor für {nu} Freiheitsgrade. Wenn s gegenüber den Unsicherheiten der Punkte groß ist, beschreibt ein anderer Grad die Punkte womöglich besser."
 
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "os prazos de retenção"

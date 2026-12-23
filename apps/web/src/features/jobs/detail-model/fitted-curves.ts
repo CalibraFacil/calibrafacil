@@ -1,7 +1,6 @@
 import {
   canonicalDecimalText,
   formatAsRecorded,
-  formatCoverageFactor,
   formatExpandedUncertainty,
   formatSharePercent,
   readReportValue,
@@ -10,6 +9,7 @@ import {
   subtractDecimals,
 } from '@calibra-facil/shared/decimal'
 import {
+  coverageFactorRange,
   curveFitEquation,
   curveFitParameterSymbol,
   recordedFitResults,
@@ -199,7 +199,7 @@ export function buildFittedCurves(
               high: formatAsRecorded(result.range.high) ?? result.range.high,
             }
           : null,
-        coverageFactor: formatCoverageFactor(atPoints[0]?.coverageFactor),
+        coverageFactor: coverageFactorRange(atPoints),
         degreesOfFreedom: result.residualDegreesOfFreedom,
         chiSquared: result.residualSumOfSquares,
         scatter: scatterText(result.refit?.standardDeviation, fit.outputUnit),

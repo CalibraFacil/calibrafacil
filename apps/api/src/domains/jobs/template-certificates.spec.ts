@@ -863,7 +863,7 @@ describe("the weighing certificate states the approximation of the error of indi
   );
   if (!scenario) throw new Error("no H1 approximation scenario");
 
-  it("prints f(x) = a₁·x with a₁ and u(a₁) to three digits of u, the range of the indications, the approximated error and its U at each load with the shared part added back, k, and how", () => {
+  it("prints f(x) = a₁·x with a₁ and u(a₁) to three digits of u, the range of the indications, the approximated error and its U at each load with what the points share, k, and how", () => {
     const data = printed(attempt(weighing, scenario.inputs));
     const [fit] = data.curveFits ?? [];
     expect(fit).toMatchObject({
@@ -873,21 +873,21 @@ describe("the weighing certificate states the approximation of the error of indi
       parameters: [
         {
           symbol: "a₁",
-          value: "0,00000671",
-          standardUncertainty: "0,00000243",
+          value: "0,00000643",
+          standardUncertainty: "0,00000215",
         },
       ],
       points: [
-        { x: "50,0004", value: "0,00034", expandedUncertainty: "0,00024" },
-        { x: "100,0006", value: "0,00067", expandedUncertainty: "0,00049" },
-        { x: "150,0009", value: "0,00101", expandedUncertainty: "0,00073" },
-        { x: "220,0014", value: "0,0015", expandedUncertainty: "0,0011" },
+        { x: "50,0004", value: "0,00032", expandedUncertainty: "0,00022" },
+        { x: "100,0006", value: "0,00064", expandedUncertainty: "0,00043" },
+        { x: "150,0009", value: "0,00096", expandedUncertainty: "0,00065" },
+        { x: "220,0014", value: "0,00141", expandedUncertainty: "0,00095" },
       ],
     });
     expect(fit?.statements).toEqual([
-      "A aproximação f(x) = a₁·x, ajustada por mínimos quadrados aos 4 pontos de calibração, cada um ponderado pelo inverso do quadrado da sua incerteza-padrão, vale para Indicação no ensaio de erro (I) de 50,0004 g a 220,0014 g.",
+      "A aproximação f(x) = a₁·x, ajustada por mínimos quadrados aos 4 pontos de calibração, ponderados pelas suas incertezas-padrão, vale para Indicação no ensaio de erro (I) de 50,0004 g a 220,0014 g.",
       "A incerteza expandida do valor aproximado em cada ponto é U = k·u, com k = 2,00, para uma probabilidade de abrangência de aproximadamente 95 %; ela não inclui a incerteza da leitura em que a aproximação é usada.",
-      "Os pontos de calibração partilham Massa convencional dos padrões, Empuxo do ar, Deriva dos padrões, que respondem por até 87,2 % da variância de um ponto; o ajuste pondera os pontos como independentes, e as incertezas da aproximação somam de volta essa parte partilhada como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá, de modo que não ficam subestimadas.",
+      "Os pontos de calibração partilham Massa convencional dos padrões, Empuxo do ar, Deriva dos padrões, que respondem por até 87,2 % da variância de um ponto; o ajuste toma essa parte como totalmente correlacionada entre os pontos, e as incertezas da aproximação a incluem por inteiro.",
     ]);
   });
 
@@ -932,19 +932,19 @@ describe("the weighing certificate states the approximation of the error of indi
       parameters: [
         {
           symbol: "a₁",
-          value: "0,00000890",
-          standardUncertainty: "0,00000500",
+          value: "0,00000873",
+          standardUncertainty: "0,00000456",
         },
       ],
       points: [
-        { x: "50,0004", value: "0,00045", expandedUncertainty: "0,00050" },
-        { x: "100,0026", value: "0,0009", expandedUncertainty: "0,0010" },
-        { x: "150,0009", value: "0,0013", expandedUncertainty: "0,0015" },
-        { x: "220,0014", value: "0,0020", expandedUncertainty: "0,0022" },
+        { x: "50,0004", value: "0,00044", expandedUncertainty: "0,00070" },
+        { x: "100,0026", value: "0,0009", expandedUncertainty: "0,0014" },
+        { x: "150,0009", value: "0,0013", expandedUncertainty: "0,0021" },
+        { x: "220,0014", value: "0,0019", expandedUncertainty: "0,0031" },
       ],
     });
     expect(fit?.statements[1]).toBe(
-      "Os pontos se dispersam em torno da aproximação mais do que as suas incertezas-padrão explicam; por isso, o desvio-padrão dessa dispersão, s = 0,0012 g, foi combinado em quadratura com a incerteza-padrão de cada ponto, e a aproximação foi ajustada novamente com as incertezas resultantes.",
+      "Os pontos se dispersam em torno da aproximação mais do que as suas incertezas-padrão explicam; por isso, o desvio-padrão dessa dispersão, s = 0,0012 g, foi combinado em quadratura com a incerteza-padrão de cada ponto, e a aproximação foi ajustada novamente com as incertezas resultantes. Na incerteza expandida, a parte que vem dessa dispersão conta com o fator da distribuição t para 3 graus de liberdade.",
     );
     expect(fit?.statements).toHaveLength(4);
     const [bilingual] =

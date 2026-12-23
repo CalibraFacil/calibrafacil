@@ -91,15 +91,15 @@ export const nl: CertificateMessages = {
   columnFitStandardUncertainty: "Standaardonzekerheid",
   columnFitApproximated: "Benaderde waarde",
   curveFitStated:
-    "De benadering {equation}, met de kleinste-kwadratenmethode aangepast aan de {count} kalibratiepunten, elk gewogen met het omgekeerde van het kwadraat van zijn standaardonzekerheid, geldt voor {x} van {low} tot {high}.",
+    "De benadering {equation}, met de kleinste-kwadratenmethode aangepast aan de {count} kalibratiepunten, gewogen naar hun standaardonzekerheden, geldt voor {x} van {low} tot {high}.",
   curveFitResiduals:
     "De benadering {equation}, met de kleinste-kwadratenmethode aangepast aan de {count} kalibratiepunten, met de onzekerheid geschat uit de spreiding van de punten rond de curve ({dof} vrijheidsgraden), geldt voor {x} van {low} tot {high}.",
   curveFitCoverage:
     "De uitgebreide onzekerheid van de benaderde waarde in elk punt is U = k·u, met k = {k}, voor een dekkingswaarschijnlijkheid van ongeveer {percent} %; ze omvat niet de onzekerheid van de aflezing waarbij de benadering wordt gebruikt.",
   curveFitShared:
-    "De kalibratiepunten delen {quantities}, die tot {share} % van de variantie van een punt uitmaken; de aanpassing weegt de punten als onafhankelijk, en de onzekerheden van de benadering tellen dat gedeelde deel opnieuw op als volledig gecorreleerd tussen de punten, zonder de verkleining die de aanpassing het geeft, zodat ze niet te klein zijn.",
+    "De kalibratiepunten delen {quantities}, die tot {share} % van de variantie van een punt uitmaken; de aanpassing neemt dat deel als volledig gecorreleerd tussen de punten, en de onzekerheden van de benadering omvatten het geheel.",
   curveFitScatter:
-    "De punten spreiden meer rond de benadering dan hun standaardonzekerheden verklaren; de standaardafwijking van die spreiding, s = {s}, is daarom kwadratisch gecombineerd met de standaardonzekerheid van elk punt, en de benadering is opnieuw aangepast met de resulterende onzekerheden.",
+    "De punten spreiden meer rond de benadering dan hun standaardonzekerheden verklaren; de standaardafwijking van die spreiding, s = {s}, is daarom kwadratisch gecombineerd met de standaardonzekerheid van elk punt, en de benadering is opnieuw aangepast met de resulterende onzekerheden. In de uitgebreide onzekerheid telt het deel dat van die spreiding komt met de factor van de t-verdeling voor {dof} vrijheidsgraden.",
   eccentricityDiagramLabel: "Positie van de aanwijsinrichting",
   positionFallback: "Positie {n}",
 

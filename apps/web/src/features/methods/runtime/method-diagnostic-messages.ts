@@ -363,6 +363,11 @@ function codeText(
       const quantity = named('quantity')
       return t`O ajuste ${field} diz que os pontos partilham ${quantity}, que não é grandeza do modelo que dá y.`
     }
+    case 'CURVE_FIT_SHARED_QUANTITY_RELATED': {
+      const quantity = named('quantity')
+      const other = named('other')
+      return t`O ajuste ${field} partilha uma grandeza relacionada a outra: ${quantity} e ${other}. Marque as duas como partilhadas, com a relação dada como correlação, ou nenhuma.`
+    }
     case 'CURVE_FIT_POINTS_LEFT_OUT': {
       const rows = detailText(diagnostic, 'rows')
       return t`O ajuste ${field} deixou de fora as linhas ${rows}, em que x ou y não foram calculados.`

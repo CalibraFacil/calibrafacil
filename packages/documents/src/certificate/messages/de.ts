@@ -91,15 +91,15 @@ export const de: CertificateMessages = {
   columnFitStandardUncertainty: "Standardunsicherheit",
   columnFitApproximated: "Angenäherter Wert",
   curveFitStated:
-    "Die Näherung {equation}, nach der Methode der kleinsten Quadrate an die {count} Kalibrierpunkte angepasst, jeder mit dem Kehrwert des Quadrats seiner Standardunsicherheit gewichtet, gilt für {x} von {low} bis {high}.",
+    "Die Näherung {equation}, nach der Methode der kleinsten Quadrate an die {count} Kalibrierpunkte angepasst, gewichtet nach ihren Standardunsicherheiten, gilt für {x} von {low} bis {high}.",
   curveFitResiduals:
     "Die Näherung {equation}, nach der Methode der kleinsten Quadrate an die {count} Kalibrierpunkte angepasst, mit der aus der Streuung der Punkte um die Kurve geschätzten Unsicherheit ({dof} Freiheitsgrade), gilt für {x} von {low} bis {high}.",
   curveFitCoverage:
     "Die erweiterte Unsicherheit des angenäherten Werts an jedem Punkt ist U = k·u mit k = {k} für eine Überdeckungswahrscheinlichkeit von etwa {percent} %; sie enthält nicht die Unsicherheit der Ablesung, bei der die Näherung verwendet wird.",
   curveFitShared:
-    "Die Kalibrierpunkte teilen {quantities}, die bis zu {share} % der Varianz eines Punktes ausmachen; die Ausgleichsrechnung gewichtet die Punkte als unabhängig, und die Unsicherheiten der Näherung fügen diesen gemeinsamen Anteil als zwischen den Punkten vollständig korreliert wieder hinzu, ohne die Verringerung, die die Ausgleichsrechnung ihm gibt, sodass sie nicht zu klein angegeben sind.",
+    "Die Kalibrierpunkte teilen {quantities}, die bis zu {share} % der Varianz eines Punktes ausmachen; die Ausgleichsrechnung nimmt diesen Anteil als zwischen den Punkten vollständig korreliert, und die Unsicherheiten der Näherung enthalten ihn ganz.",
   curveFitScatter:
-    "Die Punkte streuen stärker um die Näherung, als ihre Standardunsicherheiten erklären; die Standardabweichung dieser Streuung, s = {s}, wurde daher quadratisch mit der Standardunsicherheit jedes Punktes kombiniert, und die Näherung wurde mit den so erhaltenen Unsicherheiten erneut angepasst.",
+    "Die Punkte streuen stärker um die Näherung, als ihre Standardunsicherheiten erklären; die Standardabweichung dieser Streuung, s = {s}, wurde daher quadratisch mit der Standardunsicherheit jedes Punktes kombiniert, und die Näherung wurde mit den so erhaltenen Unsicherheiten erneut angepasst. In der erweiterten Unsicherheit zählt der Anteil aus dieser Streuung mit dem Faktor der t-Verteilung für {dof} Freiheitsgrade.",
   eccentricityDiagramLabel: "Position des Anzeigegeräts",
   positionFallback: "Position {n}",
 
