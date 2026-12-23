@@ -7123,8 +7123,8 @@ msgid "As fórmulas não leem a abrangência declarada: use student_t_inverse_2t
 msgstr "The formulas do not read the declared coverage: use student_t_inverse_2t(1 - coverage_probability, ν), or coverage_factor when the factor is fixed."
 
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
-msgid "As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta a variância que vem delas como totalmente correlacionada entre os pontos; o certificado diz quanto da variância de cada ponto vem delas."
-msgstr "The model's quantities common to every point, such as the reference standard. The fit weights the points as independent, and the curve's uncertainties add the variance that comes from them back as fully correlated between the points; the certificate says how much of each point's variance comes from them."
+msgid "As grandezas do modelo comuns a todos os pontos, como o padrão de referência. O ajuste toma a variância que vem delas como totalmente correlacionada entre os pontos, e as incertezas da curva a incluem por inteiro; o certificado diz quanto da variância de cada ponto vem delas."
+msgstr "The model's quantities common to every point, such as the reference standard. The fit takes the variance that comes from them as fully correlated between the points, and the curve's uncertainties include it in full; the certificate says how much of each point's variance comes from them."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "As incertezas das observações do ajuste vêm de um único desvio-padrão residual, com {nu} graus de liberdade; uma avaliação posterior que as trate como independentes superestima os graus de liberdade efetivos."
@@ -7432,8 +7432,8 @@ msgid "até {maxText} {unit}"
 msgstr "up to {maxText} {unit}"
 
 #: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Até {share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta essa parte como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá."
-msgstr "Up to {share} % of a point's variance comes from the influences the points share. The fit weights the points as independent, and the curve's uncertainties add that part back as fully correlated between the points, without the reduction the fit gives it."
+msgid "Até {share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste toma essa parte como totalmente correlacionada entre os pontos, e as incertezas da curva a incluem por inteiro."
+msgstr "Up to {share} % of a point's variance comes from the influences the points share. The fit takes that part as fully correlated between the points, and the curve's uncertainties include it in full."
 
 #: apps/web/src/features/settings/accredited-scope-forms.ts
 msgid "até {untilText}"
@@ -8766,10 +8766,6 @@ msgstr "Each scope part must have a satisfactory participation within the planne
 #: apps/web/src/features/methods/builder/curve-fit-section.tsx
 msgid "Cada ponto entra com a incerteza-padrão do resultado do modelo que dá y, e pesa o inverso do quadrado dela. Os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado diz se a curva descreve os pontos dentro das suas incertezas; quando não descreve, o desvio-padrão da dispersão dos pontos é combinado com a incerteza de cada um e a curva é ajustada de novo. Use quando y vem de um modelo de medição com o seu orçamento."
 msgstr "Each point enters with the standard uncertainty of the result of the model that gives y, and weighs the inverse of its square. The parameters have infinite degrees of freedom, and the chi-squared test says whether the curve describes the points within their uncertainties; where it does not, the standard deviation of the points' scatter is combined with each one's uncertainty and the curve is fitted again. Use it when y comes from a measurement model with its budget."
-
-#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Cada ponto pesa o inverso do quadrado da sua incerteza, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas ({nu} graus de liberdade)."
-msgstr "Each point weighs the inverse square of its uncertainty, and the chi-squared test passes: the curve describes the points within their uncertainties ({nu} degrees of freedom)."
 
 #: apps/web/src/features/finance/new-contract-page.tsx
 msgid "Cada serviço usa o preço negociado nas calibrações novas do cliente."
@@ -29184,6 +29180,10 @@ msgid "O ajuste {field} lê as linhas de {table}, que não é uma tabela do mét
 msgstr "The fit {field} reads the rows of {table}, which is not a table of the method."
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
+msgid "O ajuste {field} partilha uma grandeza relacionada a outra: {quantity} e {other}. Marque as duas como partilhadas, com a relação dada como correlação, ou nenhuma."
+msgstr "The fit {field} shares a quantity related to another: {quantity} and {other}. Mark both as shared, with the relationship given as a correlation, or neither."
+
+#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "O ajuste {field} precisa de pelo menos {minimum} pontos com x e y, e há {points}: ele não é feito, e o certificado não o traz."
 msgstr "The fit {field} needs at least {minimum} points with x and y, and has {points}: it is not made, and the certificate does not show it."
 
@@ -32302,8 +32302,12 @@ msgid "Os pontos pesam o mesmo, e a incerteza é estimada pela dispersão deles 
 msgstr "The points weigh the same, and the uncertainty is estimated from their scatter about the curve, with n − p degrees of freedom. Use it when y has no uncertainty of its own, or when the scatter of the points is its best measure."
 
 #: apps/web/src/features/jobs/components/fitted-curves-section.tsx
-msgid "Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = {s}, foi combinado com a incerteza de cada ponto, cada ponto pesa o inverso do quadrado do resultado, e a curva foi ajustada de novo, como o certificado diz ({nu} graus de liberdade). Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos."
-msgstr "The points scatter about the curve more than their uncertainties explain: the standard deviation of that scatter, s = {s}, was combined with each point's uncertainty, each point weighs the inverse square of the result, and the curve was fitted again, as the certificate says ({nu} degrees of freedom). If s is large beside the points' uncertainties, another degree may describe the points better."
+msgid "Os pontos pesam pelas suas incertezas, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas ({nu} graus de liberdade)."
+msgstr "The points are weighted by their uncertainties, and the chi-squared test passes: the curve describes the points within their uncertainties ({nu} degrees of freedom)."
+
+#: apps/web/src/features/jobs/components/fitted-curves-section.tsx
+msgid "Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = {s}, foi combinado com a incerteza de cada ponto, e a curva foi ajustada de novo, como o certificado diz. A parte da incerteza que vem dessa dispersão conta com o fator t de {nu} graus de liberdade. Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos."
+msgstr "The points scatter about the curve more than their uncertainties explain: the standard deviation of that scatter, s = {s}, was combined with each point's uncertainty, and the curve was fitted again, as the certificate says. The part of the uncertainty that comes from that scatter counts with the t factor of {nu} degrees of freedom. If s is large beside the points' uncertainties, another degree may describe the points better."
 
 #: apps/web/src/features/settings/retention-page.tsx
 msgid "os prazos de retenção"

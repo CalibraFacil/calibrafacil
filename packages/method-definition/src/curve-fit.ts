@@ -3,15 +3,8 @@ import type {
   FitInput,
   FitPoint,
   FitResult,
-  ModelResult,
 } from "@calibra-facil/math-engine";
-import {
-  addDecimals,
-  canonicalDecimalText,
-  compareDecimals,
-  toExactDecimal,
-  type ExactDecimal,
-} from "@calibra-facil/shared/decimal";
+import { compareDecimals, toExactDecimal } from "@calibra-facil/shared/decimal";
 
 import { decimalOf } from "./decimal";
 import {
@@ -20,10 +13,18 @@ import {
   warningDiagnostic,
 } from "./diagnostics";
 import { engineFailureOf, type MethodEngine } from "./engine";
-import { curveFitScatter } from "./curve-fit-scatter";
 import {
-  sharedCorrelationApplies,
-  withSharedCorrelation,
+  curveFitScatter,
+  stepValues,
+  withScatterCoverage,
+} from "./curve-fit-scatter";
+import {
+  pointParts,
+  sharedQuantityName,
+  sharedRequest,
+  sharedStatement,
+  type PointModel,
+  type SharedStatement,
 } from "./curve-fit-shared";
 import { rowName, type PlanEvaluation } from "./evaluation";
 import type { EvaluationValues } from "./inputs";
@@ -31,6 +32,7 @@ import type {
   CompiledCurveFit,
   CompiledMethod,
   CurveFitPoint,
+  CurveFitPredictionResult,
   CurveFitRefit,
   CurveFitResult,
   CurveFitSource,
@@ -39,6 +41,7 @@ import type {
   MethodDiagnostic,
   MethodDraft,
 } from "./types";
+import { recordCall } from "./worksheet";
 
 export const CURVE_FIT_MAX_DEGREE = 10;
 const MAX_PREDICTIONS = 64;
@@ -193,6 +196,24 @@ function compileCurveFit(
       );
     }
   }
+  const sharedSymbols = fit.sharedQuantities ?? [];
+  for (const relationship of yModel?.relationships ?? []) {
+    const [a, b] = relationship.between;
+    const inside = [a, b].filter((symbol) => sharedSymbols.includes(symbol));
+    const [named] = inside;
+    if (named === undefined) continue;
+    if (inside.length === 2 && relationship.kind === "correlation") continue;
+    diagnostics.push(
+      errorDiagnostic(
+        "CURVE_FIT_SHARED_QUANTITY_RELATED",
+        inside.length === 2
+          ? `The fit ${fit.key} shares ${a} and ${b}, whose relationship is stated as a covariance: state it as a correlation, which is one number at every point`
+          : `The fit ${fit.key} shares ${named}, which the model relates to a quantity that is not shared: name both as shared, or neither`,
+        `${path}.sharedQuantities`,
+        { quantity: a, other: b },
+      ),
+    );
+  }
   if (diagnostics.length > before) return null;
   if (center === null || coverageProbability === null) return null;
   return {
@@ -218,7 +239,7 @@ function compileCurveFit(
   };
 }
 
-type RowValue = { value: DecimalText; model?: ModelResult };
+type RowValue = { value: DecimalText; model?: PointModel };
 
 function rowValue(
   method: CompiledMethod,
@@ -248,26 +269,10 @@ function rowValue(
         (model) => model.key === source.key,
       );
       return known && outcome?.ok
-        ? { value: outcome.result.value, model: outcome.result }
+        ? { value: outcome.result.value, model: outcome }
         : null;
     }
   }
-}
-
-function sharedVariance(
-  model: ModelResult,
-  quantities: readonly string[],
-): DecimalText | undefined {
-  if (quantities.length === 0) return undefined;
-  let total: ExactDecimal | null = toExactDecimal("0");
-  for (const entry of model.budget) {
-    if (!quantities.includes(entry.symbol) || entry.share === null) continue;
-    const share = toExactDecimal(entry.share);
-    if (total === null || share === null) return undefined;
-    total = addDecimals(total, share);
-  }
-  if (total === null) return undefined;
-  return decimalOf(canonicalDecimalText(total)) ?? undefined;
 }
 
 function decimalMin(values: readonly DecimalText[], sign: 1 | -1): DecimalText {
@@ -290,19 +295,29 @@ export type CurveFitEvaluation = {
   readonly diagnostics: MethodDiagnostic[];
 };
 
+const NOTHING_SHARED: SharedStatement = { quantities: [], relationships: [] };
+
 export function curveFitRequest(
   fit: CompiledCurveFit,
   points: readonly CurveFitPoint[],
-  evaluateAt: readonly DecimalText[] = [
-    ...points.map((point) => point.x),
-    ...fit.evaluateAt,
-  ],
+  shared: SharedStatement = NOTHING_SHARED,
 ): FitInput {
   const enginePoints: FitPoint[] = points.map((point) => {
-    const weight = point.refitStandardUncertainty ?? point.standardUncertainty;
-    return weight === undefined
-      ? { x: point.x, y: point.y }
-      : { x: point.x, y: point.y, standardUncertainty: weight };
+    const weight =
+      point.refitStandardUncertainty ?? point.ownStandardUncertainty;
+    if (weight === undefined) return { x: point.x, y: point.y };
+    const influences = Object.fromEntries(
+      Object.entries(point.influences ?? {}).map(([symbol, value]) => [
+        sharedQuantityName(symbol),
+        value,
+      ]),
+    );
+    return {
+      x: point.x,
+      y: point.y,
+      standardUncertainty: weight,
+      ...(Object.keys(influences).length > 0 ? { influences } : {}),
+    };
   });
   return {
     model: {
@@ -312,54 +327,64 @@ export function curveFitRequest(
       ...(fit.center === "0" ? {} : { center: fit.center }),
     },
     points: enginePoints,
-    evaluateAt: [...evaluateAt],
+    ...(fit.evaluateAt.length > 0 ? { evaluateAt: [...fit.evaluateAt] } : {}),
+    ...sharedRequest(shared),
     coverageProbability: fit.coverageProbability,
     degreesOfFreedomRule: fit.degreesOfFreedomRule,
   };
 }
 
-export function curveFitRequests(
-  fit: CompiledCurveFit,
+function predictionsOf(
   points: readonly CurveFitPoint[],
-): FitInput[] {
-  const evaluateAt = [...points.map((point) => point.x), ...fit.evaluateAt];
-  const requests: FitInput[] = [];
-  for (let start = 0; start < evaluateAt.length; start += MAX_PREDICTIONS) {
-    requests.push(
-      curveFitRequest(
-        fit,
-        points,
-        evaluateAt.slice(start, start + MAX_PREDICTIONS),
-      ),
-    );
-  }
-  return requests.length > 0 ? requests : [curveFitRequest(fit, points, [])];
-}
-
-function sameFit(first: FitResult, other: FitResult): boolean {
-  const same = (a: readonly unknown[], b: readonly unknown[]) =>
-    JSON.stringify(a) === JSON.stringify(b);
-  return (
-    same(first.parameters, other.parameters) &&
-    same(first.covariance, other.covariance) &&
-    first.degreesOfFreedom === other.degreesOfFreedom &&
-    first.residualSumOfSquares === other.residualSumOfSquares
+  result: FitResult,
+): CurveFitPredictionResult[] {
+  const coverageOf = (item: FitResult["fitted"][number]) => ({
+    standardUncertainty: item.standardUncertainty,
+    ...(item.coverageFactor !== undefined
+      ? { coverageFactor: item.coverageFactor }
+      : {}),
+    ...(item.expandedUncertainty !== undefined
+      ? { expandedUncertainty: item.expandedUncertainty }
+      : {}),
+  });
+  const atPoints = points.flatMap((point, index) => {
+    const fitted = result.fitted[index];
+    return fitted === undefined
+      ? []
+      : [
+          {
+            x: point.x,
+            value: fitted.value,
+            ...coverageOf(fitted),
+            atPoint: true,
+          },
+        ];
+  });
+  const elsewhere = result.predictions.flatMap((prediction) =>
+    "x" in prediction
+      ? [
+          {
+            x: prediction.x,
+            value: prediction.value,
+            standardUncertainty: prediction.standardUncertainty,
+            ...(prediction.coverageFactor !== undefined
+              ? { coverageFactor: prediction.coverageFactor }
+              : {}),
+            ...(prediction.expandedUncertainty !== undefined
+              ? { expandedUncertainty: prediction.expandedUncertainty }
+              : {}),
+            atPoint: false,
+          },
+        ]
+      : [],
   );
-}
-
-function mergedFit(results: readonly FitResult[]): FitResult | null {
-  const [first, ...rest] = results;
-  if (first === undefined) return null;
-  if (!rest.every((other) => sameFit(first, other))) return null;
-  return {
-    ...first,
-    predictions: results.flatMap((result) => result.predictions),
-  };
+  return [...atPoints, ...elsewhere];
 }
 
 function fitResultOf(
   fit: CompiledCurveFit,
   points: readonly CurveFitPoint[],
+  shared: SharedStatement,
   result: FitResult,
 ): CurveFitResult {
   const firstPower = fit.intercept ? 0 : 1;
@@ -387,24 +412,7 @@ function fitResultOf(
       fit.uncertainty === "stated"
         ? atMost(result.residualSumOfSquares, result.residualDegreesOfFreedom)
         : null,
-    predictions: result.predictions.flatMap((prediction, index) =>
-      "x" in prediction
-        ? [
-            {
-              x: prediction.x,
-              value: prediction.value,
-              standardUncertainty: prediction.standardUncertainty,
-              ...(prediction.coverageFactor !== undefined
-                ? { coverageFactor: prediction.coverageFactor }
-                : {}),
-              ...(prediction.expandedUncertainty !== undefined
-                ? { expandedUncertainty: prediction.expandedUncertainty }
-                : {}),
-              atPoint: index < points.length,
-            },
-          ]
-        : [],
-    ),
+    predictions: predictionsOf(points, result),
     range: {
       low: decimalMin(
         points.map((point) => point.x),
@@ -416,116 +424,138 @@ function fitResultOf(
       ),
     },
     diagnostics: [...result.diagnostics],
+    ...(shared.quantities.length > 0
+      ? { sharedQuantities: shared.quantities }
+      : {}),
   };
 }
 
+type FitContext = {
+  readonly engine: MethodEngine;
+  readonly fit: CompiledCurveFit;
+  readonly shared: SharedStatement;
+  readonly calls: EngineCallRecord[];
+  readonly path: string;
+};
+
+function fitFailed(context: FitContext, reason: string): MethodDiagnostic {
+  return errorDiagnostic(
+    "CURVE_FIT_FAILED",
+    `The fit ${context.fit.key} ${reason}`,
+    context.path,
+  );
+}
+
 function madeFit(
-  engine: MethodEngine,
-  fit: CompiledCurveFit,
+  context: FitContext,
   points: readonly CurveFitPoint[],
-  calls: EngineCallRecord[],
-  path: string,
-  diagnostics: MethodDiagnostic[],
-): FitResult | null {
-  const requests = curveFitRequests(fit, points);
-  const outcomes = engine.batch(
-    requests.map((input) => ({ op: "curve.fit" as const, input })),
-  );
-  const refused = outcomes.find((candidate) => !candidate.ok);
-  const outcome = refused ?? outcomes[0];
-  if (!outcome?.ok) {
-    const failure = outcome ? engineFailureOf(outcome.error) : undefined;
-    if (failure) {
-      calls.push({
-        op: "curve.fit",
-        refused: {
-          code: failure.code,
-          path: failure.path,
-          params: failure.params,
-        },
-      });
-    }
-    diagnostics.push({
-      ...errorDiagnostic(
-        "CURVE_FIT_FAILED",
-        `The fit ${fit.key} could not be made: ${failure?.message ?? "no result"}`,
-        path,
-      ),
-      ...(failure ? { engine: failure } : {}),
-    });
-    return null;
-  }
-  const fitted = outcomes.flatMap((candidate) =>
-    candidate.ok ? [candidate.result] : [],
-  );
-  for (const chunk of fitted) {
-    calls.push({
+): { ok: true; result: FitResult } | { ok: false; failure: MethodDiagnostic } {
+  const [outcome] = context.engine.batch([
+    {
       op: "curve.fit",
-      inputFingerprint: chunk.inputFingerprint,
-      resultFingerprint: chunk.resultFingerprint,
-    });
+      input: curveFitRequest(context.fit, points, context.shared),
+    },
+  ]);
+  if (outcome === undefined) {
+    return { ok: false, failure: fitFailed(context, "has no result") };
   }
-  const merged = mergedFit(fitted);
-  if (merged === null) {
-    diagnostics.push(
-      errorDiagnostic(
-        "CURVE_FIT_FAILED",
-        `The fit ${fit.key} gave different parameters in the requests its ${points.length} points were evaluated in`,
-        path,
-      ),
-    );
-  }
-  return merged;
+  recordCall(context.calls, "curve.fit", outcome);
+  if (outcome.ok) return { ok: true, result: outcome.result };
+  const engine = engineFailureOf(outcome.error);
+  return {
+    ok: false,
+    failure: {
+      ...fitFailed(context, `could not be made: ${engine.message}`),
+      engine,
+    },
+  };
 }
 
 function refitWithScatter(
-  engine: MethodEngine,
-  fit: CompiledCurveFit,
+  context: FitContext,
   first: CurveFitResult,
-  calls: EngineCallRecord[],
-  path: string,
+  firstFit: FitResult,
 ):
-  | { result: CurveFitResult; refit: CurveFitRefit }
-  | { failure: MethodDiagnostic } {
-  const scatter = curveFitScatter(engine, first, calls);
+  | { ok: true; result: CurveFitResult; refit: CurveFitRefit }
+  | { ok: false; failure: MethodDiagnostic } {
+  const { engine, fit, calls } = context;
+  const scatter = curveFitScatter(engine, first.points, firstFit, calls);
   if (scatter === null) {
     return {
-      failure: errorDiagnostic(
-        "CURVE_FIT_FAILED",
-        `The fit ${fit.key} could not compute the standard deviation of its points about the curve`,
-        path,
+      ok: false,
+      failure: fitFailed(
+        context,
+        "could not compute the standard deviation of its points about the curve",
       ),
     };
   }
-  const failures: MethodDiagnostic[] = [];
-  const refitted = madeFit(engine, fit, scatter.points, calls, path, failures);
-  const [failure] = failures;
-  if (refitted === null) {
+  const refitted = madeFit(context, scatter.points);
+  if (!refitted.ok) return refitted;
+  const own = fitResultOf(fit, scatter.points, context.shared, refitted.result);
+  const covered = withScatterCoverage(
+    engine,
+    fit,
+    scatter,
+    refitted.result,
+    own.predictions,
+    calls,
+  );
+  if (covered === null) {
     return {
-      failure:
-        failure ??
-        errorDiagnostic(
-          "CURVE_FIT_FAILED",
-          `The fit ${fit.key} could not be made again`,
-          path,
-        ),
+      ok: false,
+      failure: fitFailed(
+        context,
+        "could not compute the coverage of its scatter",
+      ),
     };
   }
   const refit: CurveFitRefit = {
     standardDeviation: scatter.standardDeviation,
     firstChiSquared: first.residualSumOfSquares,
-    chiSquared: refitted.residualSumOfSquares,
+    chiSquared: refitted.result.residualSumOfSquares,
     firstInputFingerprint: first.inputFingerprint,
     firstResultFingerprint: first.resultFingerprint,
+    studentFactor: covered.studentFactor,
   };
   return {
+    ok: true,
     result: {
-      ...fitResultOf(fit, scatter.points, refitted),
+      ...own,
+      predictions: covered.predictions,
       consistent: false,
       refit,
     },
     refit,
   };
+}
+
+function withOwnUncertainties(
+  engine: MethodEngine,
+  points: readonly CurveFitPoint[],
+  variances: readonly DecimalText[],
+  calls: EngineCallRecord[],
+): CurveFitPoint[] | null {
+  const roots = stepValues(
+    engine,
+    {
+      values: Object.fromEntries(
+        variances.map((variance, j) => [`v${j}`, variance]),
+      ),
+      steps: variances.map((_, j) => ({
+        name: `u${j}`,
+        formula: `sqrt(v${j})`,
+      })),
+    },
+    calls,
+  );
+  if (roots === null) return null;
+  const stated: CurveFitPoint[] = [];
+  for (const [j, point] of points.entries()) {
+    const own = roots.get(`u${j}`);
+    if (own === undefined) return null;
+    stated.push({ ...point, ownStandardUncertainty: own });
+  }
+  return stated;
 }
 
 function scatterDiagnostic(
@@ -563,7 +593,9 @@ export function evaluateCurveFits(
     const index = tableIndex.get(fit.tableKey);
     const rows = values.tables.get(fit.tableKey)?.rows.length ?? 0;
     if (index === undefined || rows === 0) continue;
-    const points: CurveFitPoint[] = [];
+    let points: CurveFitPoint[] = [];
+    const models: PointModel[] = [];
+    const ownVariances: DecimalText[] = [];
     const leftOut: number[] = [];
     for (let row = 0; row < rows; row += 1) {
       const x = rowValue(
@@ -588,20 +620,29 @@ export function evaluateCurveFits(
         leftOut.push(row);
         continue;
       }
-      const stated =
-        fit.uncertainty === "stated"
-          ? y.model?.combinedStandardUncertainty
-          : undefined;
-      const shared =
-        y.model === undefined
-          ? undefined
-          : sharedVariance(y.model, fit.sharedQuantities);
+      const model = fit.uncertainty === "stated" ? y.model : undefined;
+      if (model === undefined) {
+        points.push({ row, x: x.value, y: y.value });
+        continue;
+      }
+      const standardUncertainty = model.result.combinedStandardUncertainty;
+      const parts =
+        fit.sharedQuantities.length === 0
+          ? null
+          : pointParts(model.result, fit.sharedQuantities);
+      models.push(model);
+      if (parts !== null) ownVariances.push(parts.ownVariance);
       points.push({
         row,
         x: x.value,
         y: y.value,
-        ...(stated !== undefined ? { standardUncertainty: stated } : {}),
-        ...(shared !== undefined ? { sharedVariance: shared } : {}),
+        standardUncertainty,
+        ...(parts === null
+          ? { ownStandardUncertainty: standardUncertainty }
+          : {
+              sharedVariance: parts.sharedVariance,
+              influences: parts.influences,
+            }),
       });
     }
     if (leftOut.length > 0) {
@@ -630,37 +671,54 @@ export function evaluateCurveFits(
       );
       continue;
     }
-    const first = madeFit(engine, fit, points, calls, path, diagnostics);
-    if (first === null) continue;
-    let own = fitResultOf(fit, points, first);
-    if (own.consistent === false) {
-      const refitted = refitWithScatter(engine, fit, own, calls, path);
-      if ("failure" in refitted) {
+    const shared = sharedStatement(points, models);
+    const context: FitContext = {
+      engine,
+      fit,
+      shared: shared ?? NOTHING_SHARED,
+      calls,
+      path,
+    };
+    if (shared === null) {
+      diagnostics.push(
+        fitFailed(
+          context,
+          "shares quantities whose correlation is not the same at every point",
+        ),
+      );
+      continue;
+    }
+    if (ownVariances.length > 0) {
+      const stated = withOwnUncertainties(engine, points, ownVariances, calls);
+      if (stated === null) {
+        diagnostics.push(
+          fitFailed(context, "could not compute each point's own uncertainty"),
+        );
+        continue;
+      }
+      points = stated;
+    }
+    const first = madeFit(context, points);
+    if (!first.ok) {
+      diagnostics.push(first.failure);
+      continue;
+    }
+    let result = fitResultOf(fit, points, shared, first.result);
+    if (result.consistent === false) {
+      const refitted = refitWithScatter(context, result, first.result);
+      if (!refitted.ok) {
         diagnostics.push(refitted.failure);
         continue;
       }
-      own = refitted.result;
+      result = refitted.result;
       diagnostics.push(
         scatterDiagnostic(
           fit,
           refitted.refit,
-          own.residualDegreesOfFreedom,
+          result.residualDegreesOfFreedom,
           path,
         ),
       );
-    }
-    const result = sharedCorrelationApplies(fit, own)
-      ? withSharedCorrelation(engine, fit, own, calls)
-      : own;
-    if (result === null) {
-      diagnostics.push(
-        errorDiagnostic(
-          "CURVE_FIT_FAILED",
-          `The fit ${fit.key} could not add back the variance its points share`,
-          path,
-        ),
-      );
-      continue;
     }
     results.push(result);
   }

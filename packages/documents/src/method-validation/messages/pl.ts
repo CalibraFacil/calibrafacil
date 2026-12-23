@@ -245,13 +245,13 @@ export const pl: MethodValidationRecordMessages = {
   fitStandardUncertainty: "Niepewność standardowa",
   fitPoints: (count, low, high) => `Punkty: ${count}, x od ${low} do ${high}.`,
   fitStatedTest: (chi, nu) =>
-    `Każdy punkt ma wagę równą odwrotności kwadratu u_c swojego modelu. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} wobec ν = ${nu}, zaliczony.`,
+    `Punkty mają wagi według u_c swoich modeli. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} wobec ν = ${nu}, zaliczony.`,
   fitRefitted: (firstChi, nu, s, chi) =>
-    `Każdy punkt ma wagę równą odwrotności kwadratu u_c swojego modelu. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} wobec ν = ${nu}, niespełniony: punkty rozpraszają się wokół krzywej bardziej, niż wyjaśniają to ich niepewności. Odchylenie standardowe dopasowania z reszt, s = ${s}, połączono kwadratowo z u_c każdego punktu i ponownie dopasowano krzywą z tymi wagami (C2.2-18b, C2.2-18c): χ²obs = ${chi}, co spełnia test.`,
+    `Punkty mają wagi według u_c swoich modeli. Test chi-kwadrat podanych niepewności (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} wobec ν = ${nu}, niespełniony: punkty rozpraszają się wokół krzywej bardziej, niż wyjaśniają to ich niepewności. Odchylenie standardowe dopasowania z reszt, s = ${s}, połączono kwadratowo z u_c każdego punktu i ponownie dopasowano krzywą z tymi wagami (C2.2-18b, C2.2-18c): χ²obs = ${chi}, co spełnia test. W niepewności rozszerzonej krzywej część pochodząca z s liczy się ze współczynnikiem t dla liczby stopni swobody ${nu}.`,
   fitResiduals: (s, nu) =>
     `Równe wagi; niepewność oszacowana z reszt: s = ${s}, liczba stopni swobody: ${nu} (GUM H.3).`,
   fitShared: (share) =>
-    `Do ${share} % wariancji punktu pochodzi z wpływów wspólnych dla punktów; dopasowanie waży punkty jako niezależne, a niepewności krzywej dodają tę wspólną część z powrotem jako w pełni skorelowaną między punktami (EURAMET cg-18 v4.0 C2.2-3b), bez zmniejszenia, które nadaje jej dopasowanie.`,
+    `Do ${share} % wariancji punktu pochodzi z wpływów wspólnych dla punktów; dopasowanie uogólnioną metodą najmniejszych kwadratów przyjmuje je jako w pełni skorelowane między punktami (EURAMET cg-18 v4.0 C2.2-3b), a każdy punkt waży według części, która jest tylko jego.`,
   toleranceHeading: "Tolerancja δ",
   endpointsHeading: "Granice y ± U",
   deltaBasis: {

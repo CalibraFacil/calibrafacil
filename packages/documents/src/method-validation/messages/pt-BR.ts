@@ -245,13 +245,13 @@ export const ptBR: MethodValidationRecordMessages = {
   fitStandardUncertainty: "Incerteza-padrão",
   fitPoints: (count, low, high) => `${count} pontos, x de ${low} a ${high}.`,
   fitStatedTest: (chi, nu) =>
-    `Cada ponto pesa o inverso do quadrado da u_c do seu modelo. Teste qui-quadrado das incertezas declaradas (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} contra ν = ${nu}, aprovado.`,
+    `Os pontos pesam pela u_c dos seus modelos. Teste qui-quadrado das incertezas declaradas (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} contra ν = ${nu}, aprovado.`,
   fitRefitted: (firstChi, nu, s, chi) =>
-    `Cada ponto pesa o inverso do quadrado da u_c do seu modelo. Teste qui-quadrado das incertezas declaradas (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} contra ν = ${nu}, não atendido: os pontos se dispersam em torno da curva mais do que as suas incertezas explicam. O desvio-padrão do ajuste pelos resíduos, s = ${s}, foi combinado em quadratura com a u_c de cada ponto e a curva foi ajustada de novo com esses pesos (C2.2-18b, C2.2-18c): χ²obs = ${chi}, que atende ao teste.`,
+    `Os pontos pesam pela u_c dos seus modelos. Teste qui-quadrado das incertezas declaradas (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} contra ν = ${nu}, não atendido: os pontos se dispersam em torno da curva mais do que as suas incertezas explicam. O desvio-padrão do ajuste pelos resíduos, s = ${s}, foi combinado em quadratura com a u_c de cada ponto e a curva foi ajustada de novo com esses pesos (C2.2-18b, C2.2-18c): χ²obs = ${chi}, que atende ao teste. Na incerteza expandida da curva, a parte que vem de s conta com o fator t de ${nu} graus de liberdade.`,
   fitResiduals: (s, nu) =>
     `Pesos iguais; a incerteza é estimada pelos resíduos: s = ${s}, com ${nu} graus de liberdade (GUM H.3).`,
   fitShared: (share) =>
-    `Até ${share} % da variância de um ponto vem de influências que os pontos partilham; o ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta essa parte partilhada como totalmente correlacionada entre os pontos (EURAMET cg-18 v4.0 C2.2-3b), sem a redução que o ajuste lhe dá.`,
+    `Até ${share} % da variância de um ponto vem de influências que os pontos partilham; o ajuste por mínimos quadrados generalizados as toma como totalmente correlacionadas entre os pontos (EURAMET cg-18 v4.0 C2.2-3b), e cada ponto pesa pelo que é só dele.`,
   toleranceHeading: "Tolerância δ",
   endpointsHeading: "Extremos de y ± U",
   deltaBasis: {

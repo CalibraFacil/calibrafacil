@@ -91,15 +91,15 @@ export const frFR: CertificateMessages = {
   columnFitStandardUncertainty: "Incertitude-type",
   columnFitApproximated: "Valeur approchée",
   curveFitStated:
-    "L’approximation {equation}, ajustée par moindres carrés aux {count} points d’étalonnage, chacun pondéré par l’inverse du carré de son incertitude-type, vaut pour {x} de {low} à {high}.",
+    "L’approximation {equation}, ajustée par moindres carrés aux {count} points d’étalonnage, pondérés par leurs incertitudes-types, vaut pour {x} de {low} à {high}.",
   curveFitResiduals:
     "L’approximation {equation}, ajustée par moindres carrés aux {count} points d’étalonnage, avec l’incertitude estimée d’après la dispersion des points autour de la courbe ({dof} degrés de liberté), vaut pour {x} de {low} à {high}.",
   curveFitCoverage:
     "L’incertitude élargie de la valeur approchée en chaque point est U = k·u, avec k = {k}, pour une probabilité de couverture d’environ {percent} % ; elle n’inclut pas l’incertitude de la lecture à laquelle l’approximation est utilisée.",
   curveFitShared:
-    "Les points d’étalonnage partagent {quantities}, qui représentent jusqu’à {share} % de la variance d’un point ; l’ajustement pondère les points comme indépendants, et les incertitudes de l’approximation rajoutent cette part partagée comme entièrement corrélée entre les points, sans la réduction que l’ajustement lui donne, de sorte qu’elles ne sont pas sous-estimées.",
+    "Les points d’étalonnage partagent {quantities}, qui représentent jusqu’à {share} % de la variance d’un point ; l’ajustement prend cette part comme entièrement corrélée entre les points, et les incertitudes de l’approximation la comprennent en entier.",
   curveFitScatter:
-    "Les points se dispersent autour de l’approximation davantage que ne l’expliquent leurs incertitudes-types ; l’écart-type de cette dispersion, s = {s}, a donc été combiné quadratiquement avec l’incertitude-type de chaque point, et l’approximation a été ajustée de nouveau avec les incertitudes qui en résultent.",
+    "Les points se dispersent autour de l’approximation davantage que ne l’expliquent leurs incertitudes-types ; l’écart-type de cette dispersion, s = {s}, a donc été combiné quadratiquement avec l’incertitude-type de chaque point, et l’approximation a été ajustée de nouveau avec les incertitudes qui en résultent. Dans l’incertitude élargie, la part qui vient de cette dispersion compte avec le facteur de la loi de Student pour {dof} degrés de liberté.",
   eccentricityDiagramLabel: "Position de l’indicateur",
   positionFallback: "Position {n}",
 

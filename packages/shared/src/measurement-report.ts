@@ -1,4 +1,6 @@
+import { compareDecimalText } from "./decimal/exact";
 import {
+  formatCoverageFactor,
   isProbabilityText,
   localizeDecimalText,
   nominalPointDecimalText,
@@ -883,6 +885,26 @@ export function recordedFitResults(
       },
     ];
   });
+}
+
+export function coverageFactorRange(
+  predictions: readonly Pick<RecordedFitPrediction, "coverageFactor">[],
+): string | null {
+  const factors = predictions.flatMap((prediction) =>
+    prediction.coverageFactor === null ? [] : [prediction.coverageFactor],
+  );
+  const [first, ...others] = factors;
+  if (first === undefined) return null;
+  const pick = (sign: 1 | -1) =>
+    others.reduce(
+      (best, factor) =>
+        compareDecimalText(factor, best) * sign > 0 ? factor : best,
+      first,
+    );
+  const low = formatCoverageFactor(pick(-1));
+  const high = formatCoverageFactor(pick(1));
+  if (low === null || high === null) return null;
+  return low === high ? low : `${low}–${high}`;
 }
 
 const SUBSCRIPTS = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];

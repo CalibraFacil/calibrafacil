@@ -173,9 +173,9 @@ function uncertaintyText(curve: FittedCurveView): string {
   }
   if (curve.scatter !== null) {
     const s = curve.scatter
-    return t`Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = ${s}, foi combinado com a incerteza de cada ponto, cada ponto pesa o inverso do quadrado do resultado, e a curva foi ajustada de novo, como o certificado diz (${nu} graus de liberdade). Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos.`
+    return t`Os pontos se dispersam em torno da curva mais do que as suas incertezas explicam: o desvio-padrão dessa dispersão, s = ${s}, foi combinado com a incerteza de cada ponto, e a curva foi ajustada de novo, como o certificado diz. A parte da incerteza que vem dessa dispersão conta com o fator t de ${nu} graus de liberdade. Se s for grande diante das incertezas dos pontos, outro grau pode descrever melhor os pontos.`
   }
-  return t`Cada ponto pesa o inverso do quadrado da sua incerteza, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas (${nu} graus de liberdade).`
+  return t`Os pontos pesam pelas suas incertezas, e o teste qui-quadrado passa: a curva descreve os pontos dentro das suas incertezas (${nu} graus de liberdade).`
 }
 
 export function FittedCurve({ curve }: { curve: FittedCurveView }) {
@@ -193,7 +193,7 @@ export function FittedCurve({ curve }: { curve: FittedCurveView }) {
           {t`Vale de ${low} a ${high}.`} {uncertaintyText(curve)}
           {share === null
             ? null
-            : ` ${t`Até ${share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste pondera os pontos como independentes, e as incertezas da curva somam de volta essa parte como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá.`}`}
+            : ` ${t`Até ${share} % da variância de um ponto vem das influências que os pontos partilham. O ajuste toma essa parte como totalmente correlacionada entre os pontos, e as incertezas da curva a incluem por inteiro.`}`}
         </p>
       </div>
       <CurveChart curve={curve} />

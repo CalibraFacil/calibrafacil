@@ -91,15 +91,15 @@ export const es: CertificateMessages = {
   columnFitStandardUncertainty: "Incertidumbre estándar",
   columnFitApproximated: "Valor según la aproximación",
   curveFitStated:
-    "La aproximación {equation}, ajustada por mínimos cuadrados a los {count} puntos de calibración, cada uno ponderado por el inverso del cuadrado de su incertidumbre estándar, vale para {x} de {low} a {high}.",
+    "La aproximación {equation}, ajustada por mínimos cuadrados a los {count} puntos de calibración, ponderados por sus incertidumbres estándar, vale para {x} de {low} a {high}.",
   curveFitResiduals:
     "La aproximación {equation}, ajustada por mínimos cuadrados a los {count} puntos de calibración, con la incertidumbre estimada a partir de la dispersión de los puntos en torno a la curva ({dof} grados de libertad), vale para {x} de {low} a {high}.",
   curveFitCoverage:
     "La incertidumbre expandida del valor aproximado en cada punto es U = k·u, con k = {k}, para una probabilidad de cobertura de aproximadamente el {percent} %; no incluye la incertidumbre de la lectura en la que se usa la aproximación.",
   curveFitShared:
-    "Los puntos de calibración comparten {quantities}, que representan hasta el {share} % de la varianza de un punto; el ajuste pondera los puntos como independientes, y las incertidumbres de la aproximación vuelven a sumar esa parte compartida como totalmente correlacionada entre los puntos, sin la reducción que el ajuste le da, de modo que no quedan subestimadas.",
+    "Los puntos de calibración comparten {quantities}, que representan hasta el {share} % de la varianza de un punto; el ajuste toma esa parte como totalmente correlacionada entre los puntos, y las incertidumbres de la aproximación la incluyen por entero.",
   curveFitScatter:
-    "Los puntos se dispersan en torno a la aproximación más de lo que explican sus incertidumbres estándar; por ello, la desviación estándar de esa dispersión, s = {s}, se combinó en cuadratura con la incertidumbre estándar de cada punto, y la aproximación se ajustó de nuevo con las incertidumbres resultantes.",
+    "Los puntos se dispersan en torno a la aproximación más de lo que explican sus incertidumbres estándar; por ello, la desviación estándar de esa dispersión, s = {s}, se combinó en cuadratura con la incertidumbre estándar de cada punto, y la aproximación se ajustó de nuevo con las incertidumbres resultantes. En la incertidumbre expandida, la parte que proviene de esa dispersión cuenta con el factor de la distribución t para {dof} grados de libertad.",
   eccentricityDiagramLabel: "Posición del indicador",
   positionFallback: "Posición {n}",
 

@@ -91,15 +91,15 @@ export const ptPT: CertificateMessages = {
   columnFitStandardUncertainty: "Incerteza-padrão",
   columnFitApproximated: "Valor aproximado",
   curveFitStated:
-    "A aproximação {equation}, ajustada pelo método dos mínimos quadrados aos {count} pontos de calibração, cada um ponderado pelo inverso do quadrado da sua incerteza-padrão, é válida para {x} de {low} a {high}.",
+    "A aproximação {equation}, ajustada pelo método dos mínimos quadrados aos {count} pontos de calibração, ponderados pelas suas incertezas-padrão, é válida para {x} de {low} a {high}.",
   curveFitResiduals:
     "A aproximação {equation}, ajustada pelo método dos mínimos quadrados aos {count} pontos de calibração, com a incerteza estimada a partir da dispersão dos pontos em torno da curva ({dof} graus de liberdade), é válida para {x} de {low} a {high}.",
   curveFitCoverage:
     "A incerteza expandida do valor aproximado em cada ponto é U = k·u, com k = {k}, para uma probabilidade de expansão de aproximadamente {percent} %; não inclui a incerteza da leitura em que a aproximação é usada.",
   curveFitShared:
-    "Os pontos de calibração partilham {quantities}, que representam até {share} % da variância de um ponto; o ajuste pondera os pontos como independentes, e as incertezas da aproximação voltam a somar essa parte partilhada como totalmente correlacionada entre os pontos, sem a redução que o ajuste lhe dá, pelo que não ficam subestimadas.",
+    "Os pontos de calibração partilham {quantities}, que representam até {share} % da variância de um ponto; o ajuste toma essa parte como totalmente correlacionada entre os pontos, e as incertezas da aproximação incluem-na por inteiro.",
   curveFitScatter:
-    "Os pontos dispersam-se em torno da aproximação mais do que as suas incertezas-padrão explicam; por isso, o desvio-padrão dessa dispersão, s = {s}, foi combinado em quadratura com a incerteza-padrão de cada ponto, e a aproximação foi novamente ajustada com as incertezas resultantes.",
+    "Os pontos dispersam-se em torno da aproximação mais do que as suas incertezas-padrão explicam; por isso, o desvio-padrão dessa dispersão, s = {s}, foi combinado em quadratura com a incerteza-padrão de cada ponto, e a aproximação foi novamente ajustada com as incertezas resultantes. Na incerteza expandida, a parte que provém dessa dispersão conta com o fator da distribuição t para {dof} graus de liberdade.",
   eccentricityDiagramLabel: "Posição do indicador",
   positionFallback: "Posição {n}",
 

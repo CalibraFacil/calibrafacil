@@ -244,13 +244,13 @@ export const en: MethodValidationRecordMessages = {
   fitStandardUncertainty: "Standard uncertainty",
   fitPoints: (count, low, high) => `${count} points, x from ${low} to ${high}.`,
   fitStatedTest: (chi, nu) =>
-    `Each point weighs the inverse square of its model's u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} against ν = ${nu}, passed.`,
+    `The points are weighted by their models' u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${chi} against ν = ${nu}, passed.`,
   fitRefitted: (firstChi, nu, s, chi) =>
-    `Each point weighs the inverse square of its model's u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} against ν = ${nu}, not met: the points scatter about the curve more than their uncertainties explain. The standard deviation of the fit from the residuals, s = ${s}, was combined in quadrature with each point's u_c and the curve fitted again with these weights (C2.2-18b, C2.2-18c): χ²obs = ${chi}, which meets the test.`,
+    `The points are weighted by their models' u_c. Chi-squared test of the stated uncertainties (EURAMET cg-18 v4.0 C2.2-2a): χ²obs = ${firstChi} against ν = ${nu}, not met: the points scatter about the curve more than their uncertainties explain. The standard deviation of the fit from the residuals, s = ${s}, was combined in quadrature with each point's u_c and the curve fitted again with these weights (C2.2-18b, C2.2-18c): χ²obs = ${chi}, which meets the test. In the curve's expanded uncertainty the part that comes from s counts with the t factor of ${nu} degrees of freedom.`,
   fitResiduals: (s, nu) =>
     `Equal weights; the uncertainty is estimated from the residuals: s = ${s}, with ${nu} degrees of freedom (GUM H.3).`,
   fitShared: (share) =>
-    `Up to ${share} % of a point's variance comes from influences the points share; the fit weights the points as independent, and the uncertainties of the curve add that shared part back as fully correlated between the points (EURAMET cg-18 v4.0 C2.2-3b), without the reduction the fit gives it.`,
+    `Up to ${share} % of a point's variance comes from influences the points share; the generalised least-squares fit takes them as fully correlated between the points (EURAMET cg-18 v4.0 C2.2-3b), and each point weighs by the part that is its own.`,
   toleranceHeading: "Tolerance δ",
   endpointsHeading: "Endpoints of y ± U",
   deltaBasis: {

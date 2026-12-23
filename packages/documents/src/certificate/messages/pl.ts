@@ -91,15 +91,15 @@ export const pl: CertificateMessages = {
   columnFitStandardUncertainty: "Niepewność standardowa",
   columnFitApproximated: "Wartość przybliżona",
   curveFitStated:
-    "Przybliżenie {equation}, dopasowane metodą najmniejszych kwadratów do {count} punktów wzorcowania, każdy z wagą równą odwrotności kwadratu jego niepewności standardowej, obowiązuje dla {x} od {low} do {high}.",
+    "Przybliżenie {equation}, dopasowane metodą najmniejszych kwadratów do {count} punktów wzorcowania, z wagami według ich niepewności standardowych, obowiązuje dla {x} od {low} do {high}.",
   curveFitResiduals:
     "Przybliżenie {equation}, dopasowane metodą najmniejszych kwadratów do {count} punktów wzorcowania, z niepewnością oszacowaną z rozrzutu punktów wokół krzywej (liczba stopni swobody: {dof}), obowiązuje dla {x} od {low} do {high}.",
   curveFitCoverage:
     "Niepewność rozszerzona wartości przybliżonej w każdym punkcie wynosi U = k·u, przy k = {k}, dla prawdopodobieństwa rozszerzenia około {percent} %; nie obejmuje niepewności odczytu, przy którym przybliżenie jest stosowane.",
   curveFitShared:
-    "Punkty wzorcowania mają wspólne {quantities}, które stanowią do {share} % wariancji punktu; dopasowanie waży punkty jako niezależne, a niepewności przybliżenia dodają tę wspólną część z powrotem jako w pełni skorelowaną między punktami, bez zmniejszenia, które nadaje jej dopasowanie, tak że nie są zaniżone.",
+    "Punkty wzorcowania mają wspólne {quantities}, które stanowią do {share} % wariancji punktu; dopasowanie przyjmuje tę część jako w pełni skorelowaną między punktami, a niepewności przybliżenia obejmują ją w całości.",
   curveFitScatter:
-    "Punkty rozpraszają się wokół przybliżenia bardziej, niż wyjaśniają to ich niepewności standardowe; odchylenie standardowe tego rozrzutu, s = {s}, połączono więc kwadratowo z niepewnością standardową każdego punktu, a przybliżenie dopasowano ponownie z otrzymanymi niepewnościami.",
+    "Punkty rozpraszają się wokół przybliżenia bardziej, niż wyjaśniają to ich niepewności standardowe; odchylenie standardowe tego rozrzutu, s = {s}, połączono więc kwadratowo z niepewnością standardową każdego punktu, a przybliżenie dopasowano ponownie z otrzymanymi niepewnościami. W niepewności rozszerzonej część pochodząca z tego rozrzutu liczy się ze współczynnikiem rozkładu t dla liczby stopni swobody {dof}.",
   eccentricityDiagramLabel: "Położenie urządzenia wskazującego",
   positionFallback: "Położenie {n}",
 
