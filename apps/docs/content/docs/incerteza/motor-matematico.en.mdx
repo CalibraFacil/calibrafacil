@@ -239,16 +239,15 @@ the engine assumes. The result states the degrees of freedom $k$ was taken at, a
 certificate prints those.
 
 When one rectangular, triangular or U-shaped contribution dominates (the others add up to at most
-0.3 of it), the output has that contribution's distribution, and the t-distribution $k$
-overstates $U$ by up to about 21 %. The engine identifies the case, and the method declares what
-to do: the **dominant distribution's factor** (1.65 for a rectangular one at 95 %), as EA-4/02 and
-EURAMET cg-18 do, or the **t-distribution factor**, which is larger and covers more than the
-declared probability. With the distribution's factor, the application asks the engine for the same
-model with that $k$ fixed, and the certificate says which distribution it comes from; it does so
-only where that factor covers the declared probability to within 0.5 percentage points with the
-other contributions beside it (a rectangular contribution at 95.45 % whose others add up to at most
-0.114 of it), and keeps the t factor elsewhere; see
-[Diagnostics](../metodos/diagnosticos.mdx).
+0.3 of it), the output does not have the shape of the t-distribution, whose $k$ overstates $U$ by up
+to about 21 % when the others are normal. The engine identifies the case and computes the factor that
+covers the declared probability, from the convolution of that distribution with the other
+contributions, and the method declares what to do: the **dominant distribution's factor** (for a
+rectangular one at 95 %, from 1.65 alone, the factor of EA-4/02 and EURAMET cg-18, to 1.73 with the
+others at 0.3 of it) or the **t-distribution factor**. With the distribution's factor, the application
+asks the engine for the same model with that $k$ fixed, and the certificate says which distribution it
+comes from. A contribution from few readings enters enlarged by its own t factor; see
+[Measurement model](../metodos/modelo-de-medicao.mdx).
 
 $k$ computed by the engine (rounded to two places):
 
@@ -410,11 +409,10 @@ exact, in decimal, and environment readings are kept as the decimal typed.
 
 1. **First-order propagation.** The result is the first-order one. The second-order assessment is
    reported beside it and does not change $u_c$, $k$ or $U$.
-2. **Non-Gaussian outputs.** The engine derives $k$ from the t distribution, or uses a fixed $k$.
-   It does not convolve a dominant distribution (a rectangular or trapezoidal result): the t
-   distribution's $k$ is then above the 95 % factor of that distribution (1.65 for the
-   rectangular), which is conservative. A smaller $k$ would need Monte Carlo, which the
-   application does not request yet.
+2. **Non-Gaussian outputs.** The engine derives $k$ from the t distribution or, where a
+   rectangular, triangular or U-shaped contribution dominates, from its convolution with the others
+   taken as normal. A dominant trapezoidal contribution, or an output that is not normal for another
+   reason, keeps the t distribution's $k$; the method's Monte Carlo validation shows the difference.
 3. **Non-smooth functions** only enter propagation with stated sensitivity coefficients.
 4. **The second-order assessment** is only made for independent quantities, and not when double
    precision cannot hold the model.

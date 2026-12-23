@@ -241,15 +241,14 @@ Não existe uma probabilidade nem uma regra padrão que o motor suponha. O resul
 graus de liberdade em que $k$ foi tomado, e o certificado imprime esses.
 
 Quando uma contribuição retangular, triangular ou em U domina (as demais somam no máximo 0,3
-dela), a saída tem a distribuição dessa contribuição, e o $k$ da distribuição t superestima
-$U$ em até cerca de 21 %. O motor identifica o caso, e o método declara o que fazer: o **fator
-da distribuição dominante** (1,65 para a retangular a 95 %), como fazem a EA-4/02 e a EURAMET
-cg-18, ou o **fator da distribuição t**, que é maior e cobre mais que a probabilidade
-declarada. Com o fator da distribuição, a aplicação pede ao motor o mesmo modelo com esse $k$
-fixo, e o certificado diz de que distribuição ele vem; ela o faz só quando esse fator cobre a
-probabilidade declarada a menos de 0,5 ponto percentual com as demais contribuições ao lado (uma
-retangular a 95,45 % cujas demais somam no máximo 0,114 dela) e mantém o fator de t fora disso; veja
-[Diagnósticos](../metodos/diagnosticos.mdx).
+dela), a saída não tem a forma da distribuição t, e o $k$ dela superestima $U$ em até cerca de
+21 % quando as demais são normais. O motor identifica o caso e calcula o fator que cobre a
+probabilidade declarada, pela convolução dessa distribuição com as demais contribuições, e o método
+declara o que fazer: o **fator da distribuição dominante** (para a retangular a 95 %, de 1,65
+sozinha, o fator da EA-4/02 e da EURAMET cg-18, a 1,73 com as demais em 0,3 dela) ou o **fator da
+distribuição t**. Com o fator da distribuição, a aplicação pede ao motor o mesmo modelo com esse $k$
+fixo, e o certificado diz de que distribuição ele vem. Uma contribuição de poucas leituras entra
+ampliada pelo próprio fator t; veja [Modelo de medição](../metodos/modelo-de-medicao.mdx).
 
 $k$ calculado pelo motor (arredondado a duas casas):
 
@@ -408,10 +407,10 @@ digitado.
 
 1. **Propagação de primeira ordem.** O resultado é o de primeira ordem. A avaliação de segunda
    ordem é informada ao lado dele e não muda $u_c$, $k$ nem $U$.
-2. **Saídas não gaussianas.** O motor deriva $k$ da distribuição t, ou usa um $k$ fixado. Ele
-   não faz a convolução de uma distribuição dominante (resultado retangular ou trapezoidal): o $k$
-   da distribuição t fica então acima do de 95 % dessa distribuição (1,65 para a retangular), o
-   que é conservador. Um $k$ menor exigiria Monte Carlo, que a aplicação ainda não pede.
+2. **Saídas não gaussianas.** O motor deriva $k$ da distribuição t ou, onde uma contribuição
+   retangular, triangular ou em U domina, da convolução dela com as demais tomadas como normais. Uma
+   contribuição trapezoidal dominante, ou uma saída que não é normal por outra razão, fica com o $k$
+   de t; a validação do método por Monte Carlo mostra a diferença.
 3. **Funções não suaves** só entram na propagação com coeficientes de sensibilidade informados.
 4. **A avaliação de segunda ordem** só é feita para grandezas independentes, e não é feita
    quando a dupla precisão não comporta o modelo.

@@ -41,45 +41,60 @@ Uma probabilidade declara duas escolhas, sem padrão (o compilador recusa o mode
   fração**, que o GUM também admite. Com a regra truncada, um $\nu_{\text{eff}}$ abaixo de 1 é
   recusado, e a mensagem pede mais leituras.
 - **Quando uma contribuição não normal domina**: quando uma contribuição retangular, triangular
-  ou em U domina $u_c$ (as demais somam no máximo 0,3 dela), a saída tem a distribuição dela e o
-  $k$ da distribuição t superestima $U$. **Fator da distribuição dominante** toma o fator dessa
-  distribuição para a probabilidade (1,65 para a retangular a 95 %), como fazem a EA-4/02 e a
-  EURAMET cg-18: o motor reavalia o modelo com esse $k$ fixo, a tela de execução e a de revisão
-  mostram a contribuição, a sua fração e o $k$ de t que ele substituiu, e o certificado diz de que
-  distribuição $k$ vem. **Fator da distribuição t de Student** mantém o $k$ de t, maior, e o
-  certificado diz que o intervalo cobre mais que a probabilidade declarada.
+  ou em U domina $u_c$ (as demais somam no máximo 0,3 dela), a saída não tem a forma da
+  distribuição t. **Fator da distribuição dominante** toma o fator que essa distribuição tem com as
+  demais contribuições ao lado, o que cobre a probabilidade declarada: o motor o calcula pela
+  convolução das duas, a aplicação reavalia o modelo com esse $k$ fixo, a tela de execução e a de
+  revisão mostram a contribuição, a sua fração e o $k$ de t que ele substituiu, e o certificado diz
+  de que distribuição $k$ vem. **Fator da distribuição t de Student** mantém o $k$ de t, e o
+  certificado diz que o intervalo cobre mais que a probabilidade declarada quando ele cobre.
 
-  O fator da distribuição só é exato quando essa contribuição está sozinha. As demais, uma normal
-  de desvio-padrão $r \cdot u_1$ ao lado dela, mudam a abrangência de $k \cdot u_c$, e no limiar
-  do motor ($r = 0{,}3$) o 1,65 de uma retangular cobre 92,9 % em vez de 95,45 %. Por isso o método
-  só toma o fator da distribuição quando o intervalo que ele dá cobre a probabilidade declarada a
-  menos de **0,5 ponto percentual**, a diferença entre 95 % e os 95,45 % do $k = 2$ convencional que
-  "aproximadamente 95 %" já admite; fora disso mantém o fator de Student, e o certificado diz que o
-  intervalo cobre mais que a probabilidade declarada. O maior $r$ que mantém a abrangência nessa
-  distância, calculado integrando a convolução da distribuição com a normal (mpmath, 30
-  algarismos; o produto o guarda como dado, `DOMINANT_RATIO_LIMITS`, arredondado para baixo):
+  O 1,65 da EA-4/02 e da EURAMET cg-18 é o fator da retangular sozinha. As demais contribuições, de
+  incerteza-padrão $r \cdot u_1$ ao lado dela, mudam a abrangência: em $r = 0{,}3$ o 1,65 cobre
+  92,9 % em vez de 95,45 %, e o fator da distribuição em U sozinha, 86,0 %. O fator com as demais,
+  quando elas são normais, a 95,45 %:
 
-  | Distribuição |   95 % | 95,45 % |    99 % |  99,73 % |
-  | :----------- | -----: | ------: | ------: | -------: |
-  | Retangular   |  0,125 |   0,114 |  0,0424 |   0,0281 |
-  | Triangular   |    0,3 |     0,3 |   0,281 |    0,264 |
-  | Em U         | 0,0214 |  0,0181 | 0,00193 | 0,000585 |
+  | Distribuição | $r = 0$ |  0,05 |   0,1 |  0,15 |   0,2 |  0,25 |   0,3 |
+  | :----------- | ------: | ----: | ----: | ----: | ----: | ----: | ----: |
+  | Retangular   |   1,653 | 1,652 | 1,661 | 1,679 | 1,700 | 1,724 | 1,748 |
+  | Triangular   |   1,927 | 1,927 | 1,927 | 1,927 | 1,929 | 1,931 | 1,934 |
+  | Em U         |   1,411 | 1,431 | 1,469 | 1,511 | 1,554 | 1,596 | 1,635 |
 
-  A abrangência do fator retangular a 95,45 % é 95,45 % em $r = 0$, 95,49 % em 0,05, 95,11 % em
-  0,1, 94,53 % em 0,15, 93,94 % em 0,2 e 92,92 % em 0,3; o fator triangular fica entre 95,35 % e
-  95,45 % até 0,3; o em U cai para 92,75 % já em 0,05. Em outra probabilidade o método mantém o
-  fator de Student.
+  **Poucas leituras entre as demais.** A convolução toma as demais como normais, e uma repetibilidade
+  de três leituras não é: é uma t de 2 graus de liberdade. Ao lado de uma retangular, com $r = 0{,}3$,
+  tomá-la como normal cobriria 90,9 % em vez de 95,45 % (83,3 % com duas leituras, 94,8 % com dez).
+  Por isso cada contribuição de graus de liberdade $\nu_i$ finitos entra na convolução com a sua
+  incerteza-padrão ampliada pelo próprio fator, $t_p(\nu_i)/z_p$, com $\nu_i$ truncado e $z_p$ o
+  fator normal; e a contribuição de menos de 2 graus de liberdade (duas leituras), ou de menos de 7
+  quando a probabilidade é menor que 95 %, fica fora da convolução e tem a sua incerteza expandida
+  $t_p(\nu_i) \cdot u_i$ somada à do resto. Onde há correlação declarada com uma dessas
+  contribuições, o conjunto das demais é ampliado pelo maior desses fatores.
+
+  Com essa regra, a abrangência calculada por quadratura, para as três distribuições, $r$ de 0,02 a
+  0,3, e uma contribuição t de 1 a 19 graus de liberdade sozinha ou ao lado de contribuições normais
+  em qualquer proporção, nunca fica mais de 0,12 ponto percentual abaixo da probabilidade declarada a
+  95 % ou mais (0,25 com duas contribuições de três leituras cada, por simulação), nem mais de 0,45
+  abaixo de 95 %. Somar as contribuições pelos graus de liberdade de Welch–Satterthwaite antes da
+  convolução não bastaria: com três leituras ao lado de contribuições do Tipo B, o intervalo cobriria
+  até 1,9 ponto a menos, e com duas, até 6,9.
+
+  O que a regra não corrige: se as demais são uma só contribuição retangular ou em U, sem parte
+  normal, a hipótese de que elas são normais tira até 0,54 e 0,80 ponto da abrangência de 95 % de
+  uma retangular dominante (0,97 e 1,49 da de uma em U).
+
+  Onde o motor não informa o fator da convolução (uma contribuição em U com as demais abaixo de
+  cerca de um milésimo dela, caso em que o cálculo passaria do limite de trabalho), o método toma o
+  fator da distribuição sozinha e soma a incerteza expandida das demais, o que nunca cobre menos.
 
   **Os dois métodos de balança tratam o empuxo de modos diferentes, e isso move $k$ e $U$.** O
   template de instrumento de pesagem entra com o empuxo dos pesos como incerteza-padrão de
   distribuição normal, e o seu $k$ segue Student (cerca de 2,00 nas cargas da EURAMET cg-18 H1). O
   método de balança por equilíbrio de massa o entra como retangular de semiamplitude dada, a forma
-  das equações de empuxo da cg-18; onde o empuxo domina e as demais somam no máximo 0,114 dele,
-  $k$ é o 1,65 da retangular e $U$ fica cerca de 17 % menor para o mesmo orçamento: nos 150 g da
-  H1, 0,00221 g contra 0,00267 g (e contra os 0,00268 g do guia, na sua indicação única). Nos 50 g
-  e 100 g da H1 as demais somam 0,194 e 0,119 do empuxo, e o método por equilíbrio de massa também
-  mantém 2,00. Os dois são permitidos (cg-18 B3 e B4); o método diz qual toma, e um laboratório que
-  passa de um ao outro deve esperar que o seu $U$ mude nessa medida.
+  das equações de empuxo da cg-18; onde o empuxo domina, $k$ é o da retangular com as demais
+  contribuições: nos 50, 100, 150 e 220 g da H1, 1,74, 1,68, 1,67 e 1,66, com $U$ de 0,00223 g nos
+  150 g contra os 0,00267 g de Student (e contra os 0,00268 g do guia, na sua indicação única). Os
+  dois são permitidos (cg-18 B3 e B4); o método diz qual toma, e um laboratório que passa de um ao
+  outro deve esperar que o seu $U$ mude nessa medida, de 13 % a 17 %.
 
 ![O resultado do ponto na tela de execução com uma contribuição retangular dominante: U = 0,0019 g com k = 1,65, e a nota de que a contribuição de “dI” (distribuição retangular) domina a incerteza combinada, que o método toma o fator dela e que o fator da distribuição t seria 2,00](./execucao-contribuicao-dominante.webp)
 
