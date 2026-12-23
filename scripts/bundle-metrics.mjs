@@ -53,7 +53,7 @@ export function measureFiles(distDir, urls) {
         gzipBytes: gzipSync(content).length,
       };
     })
-    .sort((left, right) => right.bytes - left.bytes);
+    .toSorted((left, right) => right.bytes - left.bytes);
 
   return {
     files,
@@ -78,11 +78,11 @@ export function readBundleMetrics({ distDir, html }) {
         bytes: statSync(filePath).size,
       };
     })
-    .sort((left, right) => right.bytes - left.bytes);
+    .toSorted((left, right) => right.bytes - left.bytes);
   const appChunks = jsChunks
     .filter((chunk) => chunk.name !== entryJsFileName)
     .filter((chunk) => !chunk.name.startsWith("vendor-"))
-    .sort((left, right) => right.bytes - left.bytes);
+    .toSorted((left, right) => right.bytes - left.bytes);
 
   const initial = detectInitialGraphAssets(html);
 

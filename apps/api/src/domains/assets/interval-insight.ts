@@ -30,7 +30,7 @@ export function buildFamilyStats(
   );
   if (known.length === 0) return null;
 
-  const sorted = [...known].sort(
+  const sorted = [...known].toSorted(
     (a, b) => a.approvedAt.getTime() - b.approvedAt.getTime(),
   );
   const byKey = new Map<string, FamilyJobRow & { approvedAt: Date }>();
@@ -97,7 +97,7 @@ function sortedDatedRows(
       (r): r is ReliabilityJobRow & { approvedAt: Date } =>
         r.approvedAt !== null,
     )
-    .sort((a, b) => a.approvedAt.getTime() - b.approvedAt.getTime());
+    .toSorted((a, b) => a.approvedAt.getTime() - b.approvedAt.getTime());
   const byDay = new Map<string, ReliabilityJobRow & { approvedAt: Date }>();
   for (const r of sorted) byDay.set(utcDay(r.approvedAt), r);
   return [...byDay.values()];

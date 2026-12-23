@@ -1,4 +1,3 @@
-import { toRecord } from "@calibra-facil/shared/record";
 import { describe, it, expect } from "vitest";
 import type {
   AssetSnapshot,

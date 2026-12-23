@@ -1,26 +1,9 @@
 import { createRouter } from "../../../server/router";
 import { ReportQuerySchema, reportEndpoints } from "@calibra-facil/contracts";
-import { OPEN_JOB_STATUSES } from "@calibra-facil/schemas";
 import { createMiddleware } from "hono/factory";
 import { zValidator } from "@hono/zod-validator";
-import {
-  calibrationJob,
-  organizationUnit,
-  referenceStandard,
-} from "@calibra-facil/db/schema";
-import {
-  and,
-  asc,
-  count,
-  eq,
-  gte,
-  inArray,
-  lt,
-  lte,
-  or,
-  sql,
-} from "drizzle-orm";
-import type { SQL } from "drizzle-orm";
+import { calibrationJob, organizationUnit } from "@calibra-facil/db/schema";
+import { and, asc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import {
   type AuthVariables,
   getGovernanceAccess,
@@ -246,7 +229,7 @@ mount(
       });
 
       const highestVolumeUnit =
-        [...unitRows].sort((left, right) => {
+        [...unitRows].toSorted((left, right) => {
           if (right.jobsCreatedInPeriod !== left.jobsCreatedInPeriod) {
             return right.jobsCreatedInPeriod - left.jobsCreatedInPeriod;
           }
@@ -257,7 +240,7 @@ mount(
       const bestApprovalUnit =
         unitRows
           .filter((row) => row.approvedInPeriod + row.rejectedInPeriod > 0)
-          .sort((left, right) => {
+          .toSorted((left, right) => {
             if (right.approvalRate !== left.approvalRate) {
               return right.approvalRate - left.approvalRate;
             }
@@ -268,7 +251,7 @@ mount(
       const attentionUnit =
         unitRows
           .filter((row) => row.healthStatus !== "healthy")
-          .sort((left, right) => {
+          .toSorted((left, right) => {
             const severity = {
               critical: 2,
               attention: 1,

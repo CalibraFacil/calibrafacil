@@ -176,7 +176,7 @@ describe("offline standard validity at the performed date (REQ-CAL-004)", () => 
       requireResults: true,
       backdateReason: "  Registro do dia da calibracao  ",
     });
-    const [event] = listPendingOutboxEvents(database).filter(
+    const event = listPendingOutboxEvents(database).find(
       (entry) => entry.operation === "submit_local_execution",
     );
     expect(event?.payload).toMatchObject({

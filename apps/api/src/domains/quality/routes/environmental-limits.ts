@@ -14,7 +14,7 @@ import {
 } from "../../org";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
-import { invalid, notFound } from "../../../lib/domain-errors";
+import { notFound } from "../../../lib/domain-errors";
 import { withOrg } from "../../../lib/org-context";
 import { requestActor } from "../../../middleware/request-actor";
 

@@ -124,7 +124,7 @@ export function buildServiceOrderCommunicationEntries(input: {
     );
   }
 
-  return entries.sort((a, b) => {
+  return entries.toSorted((a, b) => {
     const aTime = a.sentAt ?? a.queuedAt ?? "";
     const bTime = b.sentAt ?? b.queuedAt ?? "";
     return bTime.localeCompare(aTime);

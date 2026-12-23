@@ -131,7 +131,7 @@ export async function seedRequests(
 
   for (const spec of REQUESTS) {
     const [code, pool] =
-      [...spareByCustomer.entries()].sort(
+      [...spareByCustomer.entries()].toSorted(
         (a, b) => b[1].length - a[1].length,
       )[0] ?? [];
     if (!code || !pool || pool.length < spec.assets)

@@ -320,7 +320,7 @@ describe(
           loadTargetPayloads(lab.orgId, target, 50, o, unitId),
         );
       const ids = (payloads: Array<{ externalId: string }>) =>
-        payloads.map((payload) => payload.externalId).sort();
+        payloads.map((payload) => payload.externalId).toSorted();
 
       expect(ids(await load("billing_document", lab.unitId))).toEqual([
         `billing_document:${own}`,
@@ -329,7 +329,7 @@ describe(
         `billing_document:${other}`,
       ]);
       expect(ids(await load("billing_document", null))).toEqual(
-        [`billing_document:${own}`, `billing_document:${other}`].sort(),
+        [`billing_document:${own}`, `billing_document:${other}`].toSorted(),
       );
       expect(
         (await load("catalog_item", lab.unitId)).map((p) => p.externalId),
@@ -391,8 +391,8 @@ describe(
         })
         .from(organizationIntegration)
         .where(eq(organizationIntegration.organizationId, lab.orgId));
-      expect(rows.map((row) => row.unitId).sort()).toEqual(
-        [lab.unitId, lab.otherUnitId].sort(),
+      expect(rows.map((row) => row.unitId).toSorted()).toEqual(
+        [lab.unitId, lab.otherUnitId].toSorted(),
       );
 
       const { integrationId: secondId } = await second.json();

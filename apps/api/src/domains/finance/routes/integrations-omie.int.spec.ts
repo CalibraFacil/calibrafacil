@@ -434,14 +434,14 @@ describe("Omie integration — real DB", () => {
       .from(integrationObjectLink)
       .where(eq(integrationObjectLink.integrationId, integrationId));
     expect(
-      links.map((link) => [link.target, link.remoteEntityId]).sort(),
+      links.map((link) => [link.target, link.remoteEntityId]).toSorted(),
     ).toEqual(
       [
         ["billing_document", "9001"],
         ["customer", "555"],
         ["receivable_installment", "9001"],
         ["receivable_installment", "9002"],
-      ].sort(),
+      ].toSorted(),
     );
     vi.restoreAllMocks();
 
@@ -514,7 +514,7 @@ describe("Omie integration — real DB", () => {
       })
       .from(paymentReceipt)
       .where(eq(paymentReceipt.organizationId, lab.orgId));
-    expect(receipts.map((row) => row.reference).sort()).toEqual([
+    expect(receipts.map((row) => row.reference).toSorted()).toEqual([
       "omie:9001",
       "omie:9002",
     ]);

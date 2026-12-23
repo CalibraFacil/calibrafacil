@@ -1,4 +1,3 @@
-import { toRecord } from "@calibra-facil/shared/record";
 export function stableJson(value: unknown): string {
   if (value === null || typeof value !== "object") {
     return JSON.stringify(value) ?? "null";
@@ -8,7 +7,7 @@ export function stableJson(value: unknown): string {
     return `[${value.map((item) => stableJson(item)).join(",")}]`;
   }
 
-  const entries = Object.entries(value).sort(([left], [right]) =>
+  const entries = Object.entries(value).toSorted(([left], [right]) =>
     left.localeCompare(right),
   );
 

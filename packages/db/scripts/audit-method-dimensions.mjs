@@ -1,9 +1,7 @@
 import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
-import {
-  checkMethodRecordDimensions,
-} from "@calibra-facil/method-definition";
+import { checkMethodRecordDimensions } from "@calibra-facil/method-definition";
 import { loadMathEngine } from "@calibra-facil/math-engine";
 
 export function auditMethodRow(row, engine) {

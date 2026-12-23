@@ -65,7 +65,7 @@ describe("DomainError (REQ-DE-1)", () => {
     const nonSnake = API_ERROR_CODES.filter(
       (code) => !/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(code),
     );
-    expect([...nonSnake].sort()).toEqual(
+    expect([...nonSnake].toSorted()).toEqual(
       [
         "ALREADY_ACKNOWLEDGED",
         "APPROVAL_ROLE_NOT_PERMITTED",
@@ -79,7 +79,7 @@ describe("DomainError (REQ-DE-1)", () => {
         "LAST_CALIBRATION_APPROVER",
         "OOT_ALREADY_FLAGGED",
         "RATE_LIMITED",
-      ].sort(),
+      ].toSorted(),
     );
     expect(new Set(API_ERROR_CODES).size).toBe(API_ERROR_CODES.length);
   });

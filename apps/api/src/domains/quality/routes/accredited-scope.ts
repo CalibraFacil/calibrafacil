@@ -15,7 +15,6 @@ import { accreditationNumberText, unitKind } from "@calibra-facil/shared";
 import { accreditationBodyName } from "@calibra-facil/shared/accreditation";
 import {
   requireLabProtected,
-  requirePermission,
   memberTimeZone,
   type AuthVariables,
 } from "../../../middleware/permission";
@@ -117,7 +116,7 @@ async function listMethodLineages(
   }
   return [...latest.entries()]
     .map(([rootId, row]) => ({ rootId, name: row.name, version: row.version }))
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    .toSorted((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }
 
 async function normalizeMethodRootIds(
@@ -135,7 +134,9 @@ async function normalizeMethodRootIds(
       "Método não encontrado neste laboratório",
     );
   }
-  return [...new Set(ids.map((id) => rootOf(id, byId)))].sort((a, b) => a - b);
+  return [...new Set(ids.map((id) => rootOf(id, byId)))].toSorted(
+    (a, b) => a - b,
+  );
 }
 
 function diffScopeLine(

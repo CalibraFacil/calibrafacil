@@ -17,8 +17,6 @@ import {
   calibrationJob,
   service,
   serviceOrder,
-  serviceOrderQuote,
-  serviceOrderQuoteItem,
 } from "@calibra-facil/db/schema";
 import {
   type BillingBlocker,

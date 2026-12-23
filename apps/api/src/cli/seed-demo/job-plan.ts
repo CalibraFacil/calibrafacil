@@ -281,7 +281,7 @@ export function buildJobPlan(
 
   const peopleRng = rng.fork("people");
   return drafts
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+    .toSorted((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
     .map((draft, slot) => {
       const { reviews, ...job } = draft;
       const people = pickPeople(draft.templateKey, peopleRng);

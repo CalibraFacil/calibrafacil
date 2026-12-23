@@ -104,7 +104,9 @@ const responses: Array<[EndpointDef, unknown]> = [
   [serviceOrders.rejectQuote, { ok: true }],
 ];
 
-const documents: ReadonlyArray<EndpointDef> = [assets.intervalInsightReport];
+const documents: ReadonlySet<EndpointDef> = new Set([
+  assets.intervalInsightReport,
+]);
 
 const portalDefinitions = Object.values(PORTAL_ENDPOINT_GROUPS).flatMap(
   (group) => Object.values<EndpointDef>(group),
@@ -129,7 +131,7 @@ describe("portal endpoint definitions", () => {
   it("every definition has a contract-valid response (or is a document)", () => {
     const covered = new Set(responses.map(([def]) => def));
     const missing = portalDefinitions.filter(
-      (def) => !covered.has(def) && !documents.includes(def),
+      (def) => !covered.has(def) && !documents.has(def),
     );
 
     expect(missing.map((def) => endpointLabel(def))).toEqual([]);

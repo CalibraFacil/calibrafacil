@@ -113,8 +113,8 @@ describe("row-level security policies", () => {
       ),
     );
     const expected = rlsTables().map((entry) => entry.table);
-    expect(policies.map((row) => row.tablename).sort()).toEqual(
-      [...expected].sort(),
+    expect(policies.map((row) => row.tablename).toSorted()).toEqual(
+      [...expected].toSorted(),
     );
     for (const row of policies) {
       expect(row.roles, String(row.tablename)).toBe("{calibra_app}");
@@ -123,8 +123,8 @@ describe("row-level security policies", () => {
     const enabled = flags
       .filter((row) => row.relrowsecurity === true)
       .map((row) => row.relname)
-      .sort();
-    expect(enabled).toEqual([...expected].sort());
+      .toSorted();
+    expect(enabled).toEqual([...expected].toSorted());
     expect(flags.filter((row) => row.relforcerowsecurity === true)).toEqual([]);
   });
 

@@ -62,8 +62,8 @@ beforeEach(() => {
 
 describe("evaluateReleaseStatus", () => {
   it("agrees with MODE_HOLDS_FOR_PAYMENT (the map the settings copy reads) for every mode", () => {
-    expect(Object.keys(MODE_HOLDS_FOR_PAYMENT).sort()).toEqual(
-      [...CERTIFICATE_RELEASE_POLICY_MODES].sort(),
+    expect(Object.keys(MODE_HOLDS_FOR_PAYMENT).toSorted()).toEqual(
+      [...CERTIFICATE_RELEASE_POLICY_MODES].toSorted(),
     );
     for (const mode of CERTIFICATE_RELEASE_POLICY_MODES) {
       const status = evaluateReleaseStatus({

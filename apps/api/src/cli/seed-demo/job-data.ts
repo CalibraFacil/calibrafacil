@@ -120,7 +120,7 @@ function buildWeighing(specs: Specs, rng: Rng): ExecutionData {
   const resolution = num(specs, "resolution", 0.0001);
   const { standardKey, uncertaintyFactor } = weighingStandard(capacity);
   const eccentricityLoad =
-    LOAD_LADDER_G.filter((load) => load <= capacity / 3).pop() ?? 1;
+    LOAD_LADDER_G.findLast((load) => load <= capacity / 3) ?? 1;
   const bias = rng.normal(0, 0.8) * resolution;
 
   const rows = weighingLoads(capacity).map((nominal, index) => {

@@ -206,8 +206,8 @@ describe("standard recall covers in-flight jobs (roadmap 2 B5)", () => {
     const body: Impact = await res.json();
 
     expect(body.data.map((row) => row.jobId)).toEqual([approved]);
-    expect(body.inFlight.map((row) => row.jobId).sort()).toEqual(
-      [draft, inProgress, review, generating].sort(),
+    expect(body.inFlight.map((row) => row.jobId).toSorted()).toEqual(
+      [draft, inProgress, review, generating].toSorted(),
     );
     expect(body.inFlight.map((row) => row.jobId)).not.toContain(foreign);
     const byId = new Map(body.inFlight.map((row) => [row.jobId, row]));

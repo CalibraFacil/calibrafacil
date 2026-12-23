@@ -140,7 +140,7 @@ describe("dashboard endpoint: the real response honors the definition's response
     );
 
     expect(stats.approvedThisMonth).toBe(1);
-    expect(stats.recentJobs.map((job) => job.jobId).sort()).toEqual([
+    expect(stats.recentJobs.map((job) => job.jobId).toSorted()).toEqual([
       "CAL-DASH-1",
       "CAL-DASH-2",
     ]);

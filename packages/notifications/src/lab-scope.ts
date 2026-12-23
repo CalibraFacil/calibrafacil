@@ -5,14 +5,10 @@ import {
   calibrationRequest,
   calibrationVisit,
   customer,
-  customerGroup,
   customerPortalAccess,
-  member,
   notificationPreference,
-  organization,
   portalExportJob,
   portalUser,
-  user,
 } from "@calibra-facil/db/schema";
 import type { PortalDigestFrequency } from "@calibra-facil/shared";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";

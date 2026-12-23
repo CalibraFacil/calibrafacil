@@ -45,9 +45,9 @@ export function parseJson(text: string): unknown {
 
 function pick(source: unknown, names: readonly string[]): unknown {
   if (!isRecord(source)) return undefined;
-  const wanted = names.map((name) => name.toLowerCase());
+  const wanted = new Set(names.map((name) => name.toLowerCase()));
   for (const [key, value] of Object.entries(source)) {
-    if (wanted.includes(key.toLowerCase())) return value;
+    if (wanted.has(key.toLowerCase())) return value;
   }
   return undefined;
 }

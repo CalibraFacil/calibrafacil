@@ -1,7 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
 import {
-  SERVICE_ORDER_STATUS,
   SERVICE_ORDER_STATUSES,
   type ServiceOrderStatus,
 } from "@calibra-facil/shared/service-orders";

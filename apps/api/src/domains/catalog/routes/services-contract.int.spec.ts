@@ -106,7 +106,7 @@ describe("services endpoints: real responses honor the definitions' response sch
       await servicesRouter.request(`/${created.id}/audit-log`, { headers }),
       serviceEndpoints.auditLog.response,
     );
-    expect(log.data.map((entry) => entry.action).sort()).toEqual([
+    expect(log.data.map((entry) => entry.action).toSorted()).toEqual([
       "create",
       "deactivate",
       "update",

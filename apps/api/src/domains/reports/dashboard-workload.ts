@@ -135,7 +135,7 @@ export async function loadWorkload(
         dueSoon: row.dueSoon,
         approvedRecent: row.approvedRecent,
       }))
-      .sort(
+      .toSorted(
         (a, b) =>
           b.overdue - a.overdue ||
           b.dueSoon - a.dueSoon ||
@@ -215,7 +215,7 @@ export async function loadRequestProgress(
       nextDueDate: row.nextDueDate,
       lastActivityAt: row.lastActivityAt,
     }))
-    .sort((a, b) => {
+    .toSorted((a, b) => {
       if (a.overdue > 0 !== b.overdue > 0) return a.overdue > 0 ? -1 : 1;
       const aDate = a.requestedDueDate ?? a.nextDueDate ?? "9999";
       const bDate = b.requestedDueDate ?? b.nextDueDate ?? "9999";

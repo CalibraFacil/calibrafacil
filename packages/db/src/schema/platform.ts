@@ -12,7 +12,6 @@ import {
   timestamp,
   boolean,
   index,
-  unique,
   uniqueIndex,
   serial,
   jsonb,

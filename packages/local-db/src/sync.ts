@@ -2,7 +2,6 @@ import {
   CloudSyncEvent,
   SyncBootstrapResponse,
   SyncPullResponse,
-  syncBootstrapResponseSchema,
 } from "@calibra-facil/contracts/sync";
 import { SyncBootstrapPageResponse } from "@calibra-facil/contracts/sync-change-seq";
 import {

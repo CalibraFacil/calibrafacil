@@ -37,31 +37,9 @@ import {
 } from "@calibra-facil/db/schema";
 import {
   OPEN_JOB_STATUSES,
-  CreateJobSchema,
-  ListJobsQuerySchema,
-  AssignTechnicianSchema,
-  SubmitForReviewSchema,
-  ApproveJobSchema,
-  RejectJobSchema,
-  CancelJobSchema,
-  ExecuteJobSchema,
   AmendJobSchema,
   WithdrawCertificateSchema,
-  FlagJobOutOfToleranceSchema,
 } from "@calibra-facil/schemas";
-import type {
-  JobAmendResponse,
-  JobWithdrawCertificateResponse,
-  JobDetail,
-  JobCreateResponse,
-  JobDownloadUrlResponse,
-  JobFlagOotResponse,
-  JobGenerateLabelResponse,
-  JobMutationResponse,
-  JobTechniciansResponse,
-  JobsListResponse,
-  ServerShape,
-} from "@calibra-facil/contracts";
 import { flagJobOutOfTolerance } from "../oot/oot-notifications";
 import { loadJobActivity } from "../job-activity";
 import { syncJobStandardLinks } from "../job-standards";

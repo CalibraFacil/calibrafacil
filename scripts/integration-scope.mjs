@@ -39,7 +39,7 @@ export function integrationDirs(workspace) {
     for (const dep of workspace.get(name).deps) visit(dep);
   };
   for (const root of ROOTS) visit(nameByDir.get(root));
-  return [...seen].map((name) => dirByName.get(name)).sort();
+  return [...seen].map((name) => dirByName.get(name)).toSorted();
 }
 
 export function needsIntegration(changedFiles, dirs) {

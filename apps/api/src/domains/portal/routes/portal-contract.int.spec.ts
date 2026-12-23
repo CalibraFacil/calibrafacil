@@ -256,7 +256,7 @@ describe("portal endpoints: real responses honor the contract schemas (P2-15 REQ
       await get("/certificates?page=1&limit=20"),
       portalCertificatesResponseSchema,
     );
-    expect(list.data.map((row) => row.jobId).sort()).toEqual([
+    expect(list.data.map((row) => row.jobId).toSorted()).toEqual([
       "CAL-PC-1",
       "CAL-PC-2",
     ]);

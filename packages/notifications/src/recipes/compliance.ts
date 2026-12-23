@@ -12,13 +12,8 @@ import { eq, and } from "drizzle-orm";
 import {
   accreditationBodyName,
   accreditationUsesSeal,
-  quantityKindLabelPt,
 } from "@calibra-facil/shared";
 import { calendarDateKey } from "@calibra-facil/shared/calendar-date";
-import {
-  formatCalendarDate,
-  formatInstant,
-} from "@calibra-facil/shared/format";
 import { inOrg } from "../lab-scope";
 import { getDaysRemaining, getLabTimeZone, adminsAndOwners } from "./lookups";
 import { recordPath } from "./record-paths";
@@ -429,7 +424,6 @@ export const complianceRecipes = {
       accreditationBodyCode: bodyCode,
       accreditationBody: lab.accreditationBody,
     });
-    const bodyName = usesSeal ? "Cgcre/RBC" : (namedBody ?? "do laboratório");
 
     const recipients = await adminsAndOwners(organizationId);
 
@@ -485,8 +479,6 @@ export const complianceRecipes = {
     if (!lineData?.validUntil) return;
 
     const daysRemaining = context.daysRemaining;
-    const kindLabel = quantityKindLabelPt(lineData.quantityKind);
-    const lineName = `${kindLabel} ${lineData.rangeMin} a ${lineData.rangeMax} ${lineData.rangeUnit}${lineData.description ? ` (${lineData.description})` : ""} na unidade ${lineData.unitName}`;
 
     const recipients = await adminsAndOwners(organizationId);
 

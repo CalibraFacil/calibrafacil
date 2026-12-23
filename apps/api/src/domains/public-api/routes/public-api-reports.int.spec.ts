@@ -207,7 +207,9 @@ describe("public API: consolidated reports (Q37)", () => {
         return [objectOf(record.unit).id, record];
       }),
     );
-    expect([...byUnit.keys()].sort()).toEqual([w.a.unitId, w.filialId].sort());
+    expect([...byUnit.keys()].toSorted()).toEqual(
+      [w.a.unitId, w.filialId].toSorted(),
+    );
 
     expect(byUnit.get(w.a.unitId)).toMatchObject({
       createdInPeriod: 3,

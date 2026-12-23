@@ -111,7 +111,7 @@ function identifierClaim(records: readonly PartyIdentifierRecord[]) {
 function identifierKey(records: readonly PartyIdentifierRecord[]): string {
   return records
     .map((record) => `${record.scheme}:${record.value}:${record.isPrimary}`)
-    .sort()
+    .toSorted()
     .join("|");
 }
 

@@ -1,5 +1,4 @@
 import {
-  OUTBOX_REJECTION_CLASSES,
   classifyOutboxRejection,
   isRegulatedOutboxOperation,
   parseOutboxErrorCode,

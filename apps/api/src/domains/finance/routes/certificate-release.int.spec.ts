@@ -780,7 +780,7 @@ describe("financeCertificateReleaseRouter — payment gate + RBAC (real DB)", ()
         body: JSON.stringify({ mode: "trusted_customer" }),
       });
     const [a, b] = await Promise.all([attempt(), attempt()]);
-    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect([a.status, b.status].toSorted()).toEqual([200, 409]);
 
     const defaults = await db
       .select({ id: certificateReleasePolicy.id })

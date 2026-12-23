@@ -857,14 +857,12 @@ function laboratoryValidation(
   scenarios: readonly RecordScenario[],
   engine: MethodEngine,
 ): RecordLaboratoryValidation | null {
-  const latest = events
-    .filter(
-      (event) =>
-        event.action === LABORATORY_VALIDATION_ACTION &&
-        isRecord(event.changes) &&
-        event.changes.methodFingerprint === methodFingerprint,
-    )
-    .at(-1);
+  const latest = events.findLast(
+    (event) =>
+      event.action === LABORATORY_VALIDATION_ACTION &&
+      isRecord(event.changes) &&
+      event.changes.methodFingerprint === methodFingerprint,
+  );
   if (!latest || !isRecord(latest.changes)) return null;
   const parsed = LaboratoryMethodValidationSchema.safeParse(
     latest.changes.validation,

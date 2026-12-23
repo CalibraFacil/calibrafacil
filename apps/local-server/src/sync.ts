@@ -543,7 +543,9 @@ async function pushPendingOutbox(
 
 const MAX_PUSH_BODY_BYTES = 1_000_000;
 
-const POISON_PUSH_STATUSES: readonly number[] = [400, 413, 414, 415, 422];
+const POISON_PUSH_STATUSES: ReadonlySet<number> = new Set([
+  400, 413, 414, 415, 422,
+]);
 
 type PushWireContext = ReturnType<typeof getLocalRequestContext>;
 
@@ -671,7 +673,7 @@ async function pushEventBatch(deps: PushDeps, events: PendingEvents) {
 
   throwIfAuthRequired(response);
   if (!response.ok) {
-    if (POISON_PUSH_STATUSES.includes(response.status)) {
+    if (POISON_PUSH_STATUSES.has(response.status)) {
       await isolatePoisonEvents(deps, sent, response.status);
       return;
     }

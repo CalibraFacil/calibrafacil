@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import forge from "node-forge";
-import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
 import { PDFDocument } from "pdf-lib";
 

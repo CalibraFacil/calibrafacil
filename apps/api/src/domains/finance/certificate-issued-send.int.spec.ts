@@ -8,7 +8,6 @@ import {
   billingDocumentItem,
   calibrationJob,
   calibrationMethod,
-  customer,
   issuedCertificateSnapshot,
   issuedCertificateStatusEvent,
   member,

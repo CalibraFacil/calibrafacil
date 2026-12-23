@@ -8,7 +8,6 @@ import {
   index,
   unique,
   serial,
-  jsonb,
   integer,
   check,
   type AnyPgColumn,

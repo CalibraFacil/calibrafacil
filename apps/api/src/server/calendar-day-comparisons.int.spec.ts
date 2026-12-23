@@ -130,7 +130,7 @@ async function listJobIds(query: string): Promise<string[]> {
   const res = await jobsRouter.request(`/?${query}`, { headers: JSON_HEADERS });
   expect(res.status).toBe(200);
   const body: { data: Array<{ jobId: string }> } = await res.json();
-  return body.data.map((job) => job.jobId).sort();
+  return body.data.map((job) => job.jobId).toSorted();
 }
 
 describe("calendar-day comparisons (REQ-CAL-003)", () => {

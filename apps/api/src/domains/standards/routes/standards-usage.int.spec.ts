@@ -186,8 +186,8 @@ describe("calibrations using a standard", () => {
 
     expect(res.status).toBe(200);
     const body: Usage = await res.json();
-    expect(body.data.inUse.map((row) => row.id).sort()).toEqual(
-      [inProgress, review].sort(),
+    expect(body.data.inUse.map((row) => row.id).toSorted()).toEqual(
+      [inProgress, review].toSorted(),
     );
     expect(body.data.inUseTotal).toBe(2);
     expect(body.data.issuedCount).toBe(2);

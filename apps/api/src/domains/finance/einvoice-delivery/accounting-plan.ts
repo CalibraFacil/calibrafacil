@@ -57,7 +57,7 @@ export function allocateDiscount(
   let left = discountCents - shares.reduce((sum, share) => sum + share, 0);
   const order = exact
     .map((value, index) => ({ index, rest: value - Math.floor(value) }))
-    .sort((a, b) => b.rest - a.rest || a.index - b.index);
+    .toSorted((a, b) => b.rest - a.rest || a.index - b.index);
   for (const { index } of order) {
     if (left <= 0) break;
     shares[index] = (shares[index] ?? 0) + 1;

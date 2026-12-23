@@ -3,7 +3,6 @@ import {
   calibrationJob,
   customer,
   customerPortalAccess,
-  member,
   organization,
   user,
 } from "@calibra-facil/db/schema";

@@ -208,7 +208,9 @@ async function writeChecks(
     .returning(RECORD_COLUMNS);
   return rows
     .map(toRecord)
-    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.id - b.id);
+    .toSorted(
+      (a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.id - b.id,
+    );
 }
 
 export function assertIdentifiersAccepted(

@@ -167,7 +167,7 @@ export async function seedJobs(
 
   const approvedNewestFirst = slots
     .filter((slot) => slot.planned.final === "APPROVED")
-    .sort(
+    .toSorted(
       (a, b) =>
         (b.planned.decidedAt?.getTime() ?? 0) -
         (a.planned.decidedAt?.getTime() ?? 0),

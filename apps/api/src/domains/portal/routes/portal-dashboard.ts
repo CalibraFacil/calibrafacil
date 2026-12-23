@@ -365,7 +365,7 @@ mount(
 
     const units = [...scope.customerById.values()]
       .map((unit) => ({ id: unit.id, name: unit.name }))
-      .sort((left, right) => left.name.localeCompare(right.name, "pt-BR"));
+      .toSorted((left, right) => left.name.localeCompare(right.name, "pt-BR"));
 
     return {
       mode: scope.mode,
@@ -405,7 +405,7 @@ mount(
           dueSoon: counts?.dueSoon ?? 0,
         };
       })
-      .sort(
+      .toSorted(
         (left, right) =>
           right.overdue - left.overdue ||
           right.dueSoon - left.dueSoon ||

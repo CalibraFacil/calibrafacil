@@ -37,7 +37,11 @@ import { requestActor } from "../../../middleware/request-actor";
 import { mount } from "../../../lib/endpoint-mount";
 import { reportServerError } from "../../../lib/observability";
 const MAX_LOGO_FILE_SIZE = 2 * 1024 * 1024;
-const ALLOWED_LOGO_CONTENT_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const ALLOWED_LOGO_CONTENT_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
 const LOGO_URL_EXPIRY = 900;
 
 function orgNotFound() {
@@ -67,7 +71,7 @@ mount(
       throw invalid("invalid_request", "Nenhum arquivo enviado");
     }
 
-    if (!ALLOWED_LOGO_CONTENT_TYPES.includes(file.type)) {
+    if (!ALLOWED_LOGO_CONTENT_TYPES.has(file.type)) {
       throw invalid(
         "invalid_request",
         "Formato inválido. Use PNG, JPG ou WebP.",

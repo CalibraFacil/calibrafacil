@@ -19,17 +19,17 @@ export type AccountingTaxKeyPart = AccountingTaxPart & {
   jurisdiction: string | null;
 };
 
-const JURISDICTION_TAX_TYPES: readonly TaxType[] = [
+const JURISDICTION_TAX_TYPES: ReadonlySet<TaxType> = new Set([
   "PST",
   "QST",
   "US_SALES_TAX",
-];
+]);
 
 export const NO_TAX_KEY = "none";
 
 function keyPart(part: AccountingTaxKeyPart): string {
   const base = `${part.taxType}:${part.category}:${normalizeRatePercent(part.ratePercent)}`;
-  return JURISDICTION_TAX_TYPES.includes(part.taxType) && part.jurisdiction
+  return JURISDICTION_TAX_TYPES.has(part.taxType) && part.jurisdiction
     ? `${base}@${part.jurisdiction.toUpperCase()}`
     : base;
 }

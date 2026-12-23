@@ -5,7 +5,6 @@ import {
   organization,
 } from "@calibra-facil/db/schema";
 import { eq, and } from "drizzle-orm";
-import { formatCalendarDate } from "@calibra-facil/shared/format";
 import { inOrg, findCalibrationRequestLaboratory } from "../lab-scope";
 import { getLabEmailBrand, getRecipientsByRole } from "../delivery";
 import { findUserName } from "./lookups";

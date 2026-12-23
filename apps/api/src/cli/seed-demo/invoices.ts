@@ -94,7 +94,7 @@ export async function seedInvoices(
   const approved = jobs
     .filter((job) => job.planned.final === "APPROVED")
     .slice()
-    .sort(
+    .toSorted(
       (a, b) =>
         (a.planned.decidedAt?.getTime() ?? 0) -
         (b.planned.decidedAt?.getTime() ?? 0),

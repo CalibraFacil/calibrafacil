@@ -84,9 +84,9 @@ async function approvalsOf(modelIds: readonly string[]) {
 function shownApproval(rows: readonly ApprovalRow[]): ApprovalRow | undefined {
   const bases = rows
     .filter((row) => row.role === "base")
-    .sort((a, b) => a.issuedOn.localeCompare(b.issuedOn));
+    .toSorted((a, b) => a.issuedOn.localeCompare(b.issuedOn));
   if (bases[0]) return bases[0];
-  return [...rows].sort((a, b) => b.issuedOn.localeCompare(a.issuedOn))[0];
+  return [...rows].toSorted((a, b) => b.issuedOn.localeCompare(a.issuedOn))[0];
 }
 
 function isPlate(value: unknown): value is ModelPlateDto {

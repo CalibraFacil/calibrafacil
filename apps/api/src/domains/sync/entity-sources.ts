@@ -456,7 +456,9 @@ export function syncEntitySource(entityType: SyncEntity): SyncEntitySource {
 }
 
 export function syncScopeFingerprint(scope: SyncScope): string {
-  const units = [...scope.accessibleUnitIds].sort((a, b) => a - b).join(",");
+  const units = [...scope.accessibleUnitIds]
+    .toSorted((a, b) => a - b)
+    .join(",");
   const text = [
     scope.organizationId,
     scope.selectedUnitScope,

@@ -115,7 +115,7 @@ describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-da
     ].sort();
   }
 
-  const CREATED_AS_DATE_AFTER_0116 = [
+  const CREATED_AS_DATE_AFTER_0116 = new Set([
     "billing_credit_note.issue_date",
     "mark.closed_on",
     "mark.held_since",
@@ -144,7 +144,7 @@ describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-da
     "reference_standard_calibration.calibration_date",
     "reference_standard_calibration.next_calibration_date",
     "scheduled_email_run.local_day",
-  ];
+  ]);
 
   const DROPPED_AFTER_CONVERSION = [
     "organization.accreditation_valid_from",
@@ -158,7 +158,7 @@ describe("schema.ts and migrations 0116, 0149 and 0155 name the same calendar-da
       ),
     ).toEqual(
       declaredCalendarColumns().filter(
-        (column) => !CREATED_AS_DATE_AFTER_0116.includes(column),
+        (column) => !CREATED_AS_DATE_AFTER_0116.has(column),
       ),
     );
     expect(migratedColumns()).toHaveLength(37);

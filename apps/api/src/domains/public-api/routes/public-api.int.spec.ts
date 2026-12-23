@@ -468,8 +468,8 @@ describe("publicApiRouter — real DB, API-key auth cut-line invariants", () => 
       .from(asset)
       .where(eq(asset.tag, "SHARED-POST"));
     expect(holders).toHaveLength(2);
-    expect(holders.map((h) => h.customerId).sort()).toEqual(
-      [customerA, customerB].sort(),
+    expect(holders.map((h) => h.customerId).toSorted()).toEqual(
+      [customerA, customerB].toSorted(),
     );
   });
 

@@ -190,9 +190,9 @@ export function buildFleetReliabilitySummary(
 
   const trend: FleetTrendPoint[] = [...byBucket.entries()]
     .map(([bucket, slice]) => ({ bucket, ...slice }))
-    .sort((a, b) => a.bucket.localeCompare(b.bucket));
+    .toSorted((a, b) => a.bucket.localeCompare(b.bucket));
 
-  const byAssetType = [...byType.values()].sort(
+  const byAssetType = [...byType.values()].toSorted(
     (a, b) =>
       (b.ootRatePct ?? -1) - (a.ootRatePct ?? -1) ||
       b.nonConforming - a.nonConforming,
@@ -207,7 +207,7 @@ export function buildFleetReliabilitySummary(
         failureRatePct: pct(offender.nonConforming, offender.known),
       };
     })
-    .sort(
+    .toSorted(
       (a, b) =>
         b.nonConforming - a.nonConforming ||
         (b.failureRatePct ?? 0) - (a.failureRatePct ?? 0),
@@ -257,7 +257,7 @@ function sortedDatedDriftRows(
   const dated = rows.filter(
     (r): r is DriftSeriesJobRow & { approvedAt: Date } => r.approvedAt !== null,
   );
-  const sorted = [...dated].sort(
+  const sorted = [...dated].toSorted(
     (a, b) => a.approvedAt.getTime() - b.approvedAt.getTime(),
   );
   const byDay = new Map<string, DriftSeriesJobRow & { approvedAt: Date }>();

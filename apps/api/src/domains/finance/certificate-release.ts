@@ -135,7 +135,7 @@ async function resolvePolicyOn(
         row.commercialAgreementId === null &&
         row.serviceCategory === null,
     )
-    .sort(byPriorityThenId);
+    .toSorted(byPriorityThenId);
   if (customerMatch[0]) {
     return {
       id: customerMatch[0].id,
@@ -152,7 +152,7 @@ async function resolvePolicyOn(
         row.customerId === null &&
         row.serviceCategory === null,
     )
-    .sort(byPriorityThenId);
+    .toSorted(byPriorityThenId);
   if (agreementMatch[0]) {
     return {
       id: agreementMatch[0].id,
@@ -171,7 +171,7 @@ async function resolvePolicyOn(
           row.customerId === null &&
           row.commercialAgreementId === null,
       )
-      .sort(byPriorityThenId);
+      .toSorted(byPriorityThenId);
     if (serviceMatch[0]) {
       return {
         id: serviceMatch[0].id,
@@ -188,7 +188,7 @@ async function resolvePolicyOn(
         row.commercialAgreementId === null &&
         row.serviceCategory === null,
     )
-    .sort(byPriorityThenId);
+    .toSorted(byPriorityThenId);
   if (orgDefaultMatch[0]) {
     return {
       id: orgDefaultMatch[0].id,
@@ -569,7 +569,7 @@ async function buildPaymentStateForJob(
         ),
       );
 
-    const ranked = docs.slice().sort(rankBillingDocument).reverse();
+    const ranked = docs.toSorted(rankBillingDocument).toReversed();
     const top = ranked[0];
     if (top) {
       billingDoc = {

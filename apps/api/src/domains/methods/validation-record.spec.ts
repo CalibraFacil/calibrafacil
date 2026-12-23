@@ -469,8 +469,8 @@ describe("the validation record of a method version", () => {
   });
 
   it("every diagnostic the engine can return has its sentence in the record, so none is printed as a code", () => {
-    expect([...RECORD_DIAGNOSTIC_CODES].sort()).toEqual(
-      Object.keys(DIAGNOSTIC_CODES).sort(),
+    expect([...RECORD_DIAGNOSTIC_CODES].toSorted()).toEqual(
+      Object.keys(DIAGNOSTIC_CODES).toSorted(),
     );
   });
 

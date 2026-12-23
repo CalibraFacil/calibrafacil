@@ -3,7 +3,6 @@ import {
   DEFAULT_API_KEY_LIFETIME_DAYS,
   apiKeyEndpoints,
 } from "@calibra-facil/contracts";
-import { zValidator } from "@hono/zod-validator";
 import {
   organizationApiKey,
   organizationApiKeyAuditLog,

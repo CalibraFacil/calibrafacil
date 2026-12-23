@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@calibra-facil/db";
 import {
-  customer,
   financialAuditLog,
   nfseDocument,
   nfseDocumentLine,

@@ -52,7 +52,6 @@ import {
   ptPlanOverdueQuery,
 } from "../nav-stats";
 import { loadRequestProgress, loadWorkload } from "../dashboard-workload";
-import { capaOverdueCondition } from "../../../lib/capa-overdue";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import { buildUnitScopeCondition } from "../../../lib/units";

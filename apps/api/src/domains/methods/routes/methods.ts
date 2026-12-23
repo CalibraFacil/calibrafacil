@@ -1,7 +1,6 @@
 import { methodListCondition } from "../method-list-condition";
 import { createRouter } from "../../../server/router";
 import { methodEndpoints, toApiErrorJson } from "@calibra-facil/contracts";
-import { zValidator } from "@hono/zod-validator";
 import { mount } from "../../../lib/endpoint-mount";
 import { orgDb } from "../../../lib/org-db";
 import {
@@ -12,14 +11,7 @@ import {
   assetType,
   user,
 } from "@calibra-facil/db/schema";
-import {
-  CreateMethodSchema,
-  UpdateMethodSchema,
-  FromTemplateSchema,
-  ListMethodsQuerySchema,
-  ReturnMethodToDraftSchema,
-  normalizeMethodValidationsInput,
-} from "@calibra-facil/schemas";
+import { normalizeMethodValidationsInput } from "@calibra-facil/schemas";
 import { listTemplates } from "@calibra-facil/method-templates";
 import {
   compileMethodDraft,

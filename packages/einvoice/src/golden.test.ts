@@ -1,12 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { BillingPartySnapshot } from "@calibra-facil/shared/tax";
 import { EINVOICE_FORMAT_SPECS, type EInvoiceFormat } from "./formats.js";
 import { generateEInvoiceXml } from "./generate.js";
 import { isValidIban } from "./map.js";
 import { SCENARIOS } from "./scenarios.testing.js";
-import type { EInvoiceSource } from "./source.js";
 import {
   runRuleSet,
   validateXsd,

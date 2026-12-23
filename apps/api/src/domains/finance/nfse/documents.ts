@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import type { OrgDb } from "@calibra-facil/db/for-org";
 import {
-  customer,
   financialAuditLog,
   nfseDocument,
   nfseDocumentLine,

@@ -763,8 +763,8 @@ describe("assetsRouter — real DB + real middleware", () => {
       .from(asset)
       .where(eq(asset.tag, "DASH-SHARED-POST"));
     expect(holders).toHaveLength(2);
-    expect(holders.map((h) => h.customerId).sort()).toEqual(
-      [cidA, cidB].sort(),
+    expect(holders.map((h) => h.customerId).toSorted()).toEqual(
+      [cidA, cidB].toSorted(),
     );
     const orgAHolder = holders.find((h) => h.customerId === cidA);
     expect(orgAHolder?.labOrganizationId).toBe(orgA.orgId);
@@ -876,9 +876,9 @@ describe("assetsRouter — intake search across customers", () => {
     });
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.data.map((match: { tag: string }) => match.tag).sort()).toEqual(
-      ["LCB-BAL-001", "MS-BAL-001"],
-    );
+    expect(
+      body.data.map((match: { tag: string }) => match.tag).toSorted(),
+    ).toEqual(["LCB-BAL-001", "MS-BAL-001"]);
     const dairyMatch = body.data.find(
       (match: { tag: string }) => match.tag === "LCB-BAL-001",
     );

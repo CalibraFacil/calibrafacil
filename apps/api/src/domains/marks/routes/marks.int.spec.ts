@@ -807,7 +807,7 @@ describe("marks", { timeout: 30_000 }, () => {
         ),
       );
     expect(distributed).toHaveLength(1);
-    expect(distributed[0]?.markIds).toEqual([...ids].sort((a, b) => a - b));
+    expect(distributed[0]?.markIds).toEqual([...ids].toSorted((a, b) => a - b));
 
     const detail = dataOf(
       await json(await send("GET", `/lots/${String(lot.publicId)}`), 200),

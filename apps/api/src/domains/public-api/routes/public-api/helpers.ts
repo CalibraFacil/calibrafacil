@@ -1,5 +1,4 @@
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { toRecord } from "@calibra-facil/shared/record";
 
 function isContentfulStatus(status: number): status is ContentfulStatusCode {
   return (
