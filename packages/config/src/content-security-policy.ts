@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-const POLICY_LINE = /^(\s*Content-Security-Policy:)(.*)$/;
+const POLICY_LINE = /^(\s*Content-Security-Policy:)([^\r]*)(\r?)$/;
 
 export class ApiUrlConfigurationError extends Error {
   constructor(apiUrl: string) {
@@ -61,7 +61,7 @@ export function headersWithApiOrigin(
     const match = POLICY_LINE.exec(line);
     if (!match) return line;
     found = true;
-    return `${match[1]}${withApiOrigin(match[2] ?? "", apiUrl)}`;
+    return `${match[1]}${withApiOrigin(match[2] ?? "", apiUrl)}${match[3]}`;
   });
   if (!found) {
     throw new Error("The headers file sends no Content-Security-Policy");

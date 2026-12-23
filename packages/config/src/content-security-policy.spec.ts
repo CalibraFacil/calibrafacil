@@ -61,6 +61,14 @@ describe("the API's origin in the Content-Security-Policy", () => {
     );
   });
 
+  it("rewrites a headers file checked out with Windows line endings and keeps them", () => {
+    const headers = `/*\r\n  Content-Security-Policy: ${POLICY}\r\n  X-Frame-Options: DENY\r\n`;
+    expect(headersWithApiOrigin(headers, undefined)).toBe(headers);
+    expect(headersWithApiOrigin(headers, "https://api.example.com")).toBe(
+      `/*\r\n  Content-Security-Policy: ${withApiOrigin(POLICY, "https://api.example.com")}\r\n  X-Frame-Options: DENY\r\n`,
+    );
+  });
+
   it("the build step writes the built _headers for the configured API", () => {
     const root = mkdtempSync(join(tmpdir(), "csp-build-"));
     try {
