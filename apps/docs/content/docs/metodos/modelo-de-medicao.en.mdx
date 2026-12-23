@@ -41,47 +41,63 @@ A probability declares two choices, with no default (the compiler refuses the mo
   fraction**, which the GUM also allows. Under the truncated rule a $\nu_{\text{eff}}$ below 1 is
   refused, and the message asks for more readings.
 - **When a non-normal contribution dominates**: when one rectangular, triangular or U-shaped
-  contribution dominates $u_c$ (the others add up to at most 0.3 of it), the output has its
-  distribution and the t-distribution $k$ overstates $U$. **Factor of the dominant distribution**
-  takes that distribution's factor for the probability (1.65 for a rectangular one at 95 %), as
-  EA-4/02 and EURAMET cg-18 do: the engine evaluates the model again with that $k$ fixed, the
-  execution and review screens show the contribution, its share and the t factor it replaced, and
-  the certificate says which distribution $k$ comes from. **Factor of Student's t-distribution**
-  keeps the larger t factor, and the certificate says the interval covers more than the stated
-  probability.
+  contribution dominates $u_c$ (the others add up to at most 0.3 of it), the output does not have
+  the shape of the t-distribution. **Factor of the dominant distribution** takes the factor that
+  distribution has with the other contributions beside it, the one that covers the declared
+  probability: the engine computes it from the convolution of the two, the application evaluates the
+  model again with that $k$ fixed, the execution and review screens show the contribution, its share
+  and the t factor it replaced, and the certificate says which distribution $k$ comes from. **Factor
+  of Student's t-distribution** keeps the t factor, and the certificate says the interval covers more
+  than the declared probability where it does.
 
-  The distribution's factor is exact only when that contribution is alone. The others, a normal
-  of standard deviation $r \cdot u_1$ beside it, move the coverage of $k \cdot u_c$, and at the
-  engine's threshold ($r = 0.3$) a rectangular contribution's 1.65 covers 92.9 % instead of
-  95.45 %. So the method takes the distribution's factor only where the interval it gives covers
-  the declared probability to within **0.5 percentage points**, the difference between 95 % and the
-  95.45 % of the conventional $k = 2$ that "approximately 95 %" already admits; elsewhere it keeps
-  Student's factor, and the certificate says the interval covers more than the declared probability.
-  The largest $r$ that keeps the coverage within that distance, computed by integrating the
-  convolution of the distribution with the normal (mpmath, 30 digits; the product holds it as data,
-  `DOMINANT_RATIO_LIMITS`, rounded down):
+  The 1.65 of EA-4/02 and EURAMET cg-18 is the factor of the rectangular distribution alone. The
+  other contributions, of standard uncertainty $r \cdot u_1$ beside it, move the coverage: at
+  $r = 0.3$ the 1.65 covers 92.9 % instead of 95.45 %, and the factor of the U-shaped distribution
+  alone 86.0 %. The factor with the others, when they are normal, at 95.45 %:
 
-  | Distribution |   95 % | 95.45 % |    99 % |  99.73 % |
-  | :----------- | -----: | ------: | ------: | -------: |
-  | Rectangular  |  0.125 |   0.114 |  0.0424 |   0.0281 |
-  | Triangular   |    0.3 |     0.3 |   0.281 |    0.264 |
-  | U-shaped     | 0.0214 |  0.0181 | 0.00193 | 0.000585 |
+  | Distribution | $r = 0$ |  0.05 |   0.1 |  0.15 |   0.2 |  0.25 |   0.3 |
+  | :----------- | ------: | ----: | ----: | ----: | ----: | ----: | ----: |
+  | Rectangular  |   1.653 | 1.652 | 1.661 | 1.679 | 1.700 | 1.724 | 1.748 |
+  | Triangular   |   1.927 | 1.927 | 1.927 | 1.927 | 1.929 | 1.931 | 1.934 |
+  | U-shaped     |   1.411 | 1.431 | 1.469 | 1.511 | 1.554 | 1.596 | 1.635 |
 
-  The coverage of the rectangular factor at 95.45 % is 95.45 % at $r = 0$, 95.49 % at 0.05,
-  95.11 % at 0.1, 94.53 % at 0.15, 93.94 % at 0.2 and 92.92 % at 0.3; the triangular factor stays
-  between 95.35 % and 95.45 % up to 0.3; the U-shaped one falls to 92.75 % already at 0.05. At
-  another probability the method keeps Student's factor.
+  **Few readings among the others.** The convolution takes the others as normal, and the
+  repeatability of three readings is not: it is a t of 2 degrees of freedom. Beside a rectangular
+  contribution, at $r = 0.3$, taking it as normal would cover 90.9 % instead of 95.45 % (83.3 % with
+  two readings, 94.8 % with ten). So each contribution of finite degrees of freedom $\nu_i$ enters the
+  convolution with its standard uncertainty enlarged by its own factor, $t_p(\nu_i)/z_p$, with
+  $\nu_i$ truncated and $z_p$ the normal factor; and a contribution of fewer than 2 degrees of
+  freedom (two readings), or fewer than 7 when the probability is below 95 %, stays out of the
+  convolution and has its expanded uncertainty $t_p(\nu_i) \cdot u_i$ added to that of the rest.
+  Where a correlation is declared with one of those contributions, the others are enlarged together,
+  by the largest of those factors.
+
+  Under this rule the coverage, computed by quadrature for the three distributions, $r$ from 0.02 to
+  0.3, and a t contribution of 1 to 19 degrees of freedom alone or beside normal contributions in any
+  proportion, is never more than 0.12 percentage points below the declared probability at 95 % and
+  above (0.25 with two contributions of three readings each, by simulation), nor more than 0.45 below
+  95 %. Combining the contributions by their Welch–Satterthwaite degrees of freedom before the
+  convolution would not do: with three readings beside Type B contributions the interval would cover
+  up to 1.9 points less, and with two, up to 6.9.
+
+  What the rule does not correct: if the others are one rectangular or U-shaped contribution alone,
+  with no normal part, taking them as normal costs up to 0.54 and 0.80 points of the 95 % coverage
+  beside a dominant rectangular contribution (0.97 and 1.49 beside a U-shaped one).
+
+  Where the engine does not state the convolution's factor (a U-shaped contribution with the others
+  below about a thousandth of it, where the calculation would pass the work limit), the method takes
+  the factor of the distribution alone and adds the expanded uncertainty of the others, which never
+  covers less.
 
   **The two balance methods treat buoyancy differently, and that moves $k$ and $U$.** The
   weighing-instrument template enters the buoyancy of the weights as a standard uncertainty with a
   normal distribution, so its $k$ follows Student (about 2.00 at the loads of EURAMET cg-18 H1).
   The mass-balance method enters it as rectangular with a half-width, the form of cg-18's buoyancy
-  equations, so where buoyancy dominates and the others add up to at most 0.114 of it, $k$ is the
-  rectangular 1.65 and $U$ is about 17 % smaller for the same budget: at H1's 150 g, 0.00221 g
-  against 0.00267 g (and against the guide's 0.00268 g at its single indication). At H1's 50 g and
-  100 g the others are 0.194 and 0.119 of buoyancy, and the mass-balance method keeps 2.00 too.
-  Both are permitted (cg-18 B3 and B4); the method says which it takes, and a laboratory that
-  moves from one to the other should expect its $U$ to move by that much.
+  equations; where buoyancy dominates, $k$ is that of the rectangular distribution with the other
+  contributions: at H1's 50, 100, 150 and 220 g, 1.74, 1.68, 1.67 and 1.66, with $U$ of 0.00223 g at
+  150 g against Student's 0.00267 g (and against the guide's 0.00268 g at its single indication).
+  Both are permitted (cg-18 B3 and B4); the method says which it takes, and a laboratory that moves
+  from one to the other should expect its $U$ to move by that much, 13 % to 17 %.
 
 ![The point result on the execution screen with a dominant rectangular contribution: U = 0.0019 g with k = 1.65, and the note that the contribution of “dI” (rectangular distribution) dominates the combined uncertainty, that the method takes its factor and that the t-distribution factor would be 2.00](./execucao-contribuicao-dominante.en.webp)
 
