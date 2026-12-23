@@ -605,7 +605,7 @@ const governance: MetrologyGovernance = {
 
 export const weighingInstrumentTemplate = defineTemplate({
   key: "weighing-instrument",
-  templateVersion: 13,
+  templateVersion: 14,
   discipline: "mass",
   citations: ["EURAMET cg-18 v4.0", "EA-4/02 M:2022", "UKAS LAB 14 ed.8"],
   assetTypeSlug: BALANCE_ASSET_TYPE_SLUG,
