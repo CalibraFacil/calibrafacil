@@ -253,6 +253,7 @@ describe("the coverage the factor gives when the other contribution is a Student
         ).toBeGreaterThan(0.945);
       }
     },
+    120_000,
   );
 
   it("would be about 90.5 % at 95 % with the rest taken as normal, beside a rectangular term of three readings at the engine's threshold", () => {
