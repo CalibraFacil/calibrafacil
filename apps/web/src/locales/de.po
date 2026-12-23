@@ -18572,10 +18572,6 @@ msgstr "Diese Methode befindet sich in der Freigabe und kann nicht bearbeitet we
 msgid "Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações."
 msgstr "Diese Methode ist veröffentlicht und kann nicht direkt bearbeitet werden. Erstellen Sie eine neue Version als Entwurf, um Änderungen vorzunehmen."
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Este modelo é avaliado junto com {conflicting}, que declaram outra abrangência. Modelos ligados têm uma só abrangência: a mesma probabilidade e a mesma regra dos graus de liberdade, ou o mesmo fator fixo."
-msgstr "Dieses Modell wird zusammen mit {conflicting} ausgewertet, die eine andere Überdeckung deklarieren. Verknüpfte Modelle haben eine einzige Überdeckung: dieselbe Wahrscheinlichkeit und dieselbe Regel für die Freiheitsgrade oder denselben festen Faktor."
-
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "Dieser Browser bietet in diesem Kontext keine Passkeys an. Verwenden Sie eine der E-Mail-Methoden unten."
@@ -32230,10 +32226,6 @@ msgid "os membros"
 msgstr "die Mitglieder"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados {models} são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo. Na edição de um deles, Usar a abrangência deste modelo nos modelos ligados aplica a dele aos outros."
-msgstr "Die verknüpften Modelle {models} werden zusammen ausgewertet, mit einer einzigen Überdeckung: deklarieren Sie in ihnen dieselbe Überdeckungswahrscheinlichkeit und dieselbe Regel für die Freiheitsgrade oder denselben festen Erweiterungsfaktor. Beim Bearbeiten eines von ihnen überträgt „Die Überdeckung dieses Modells in den verknüpften Modellen verwenden“ dessen Überdeckung auf die anderen."
-
-#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
 msgstr "Die verknüpften Modelle erklären jeweils eine Größe {symbol}: geben Sie in jedem an, ob es dieselbe Größe in den verknüpften Modellen oder eine eigene Größe ist."
 
@@ -43457,10 +43449,6 @@ msgstr "{suggestedZone} verwenden"
 #: apps/web/src/components/number-refusal-notice.tsx
 msgid "Usar {suggestion}"
 msgstr "{suggestion} verwenden"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Usar a abrangência deste modelo nos modelos ligados"
-msgstr "Die Überdeckung dieses Modells in den verknüpften Modellen verwenden"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"

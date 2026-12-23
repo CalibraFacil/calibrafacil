@@ -319,15 +319,17 @@ execução e aparecem na revisão da calibração, em **Resultados ligados**.
   idêntica nos dois, e a grandeza entra uma vez) ou **Uma grandeza própria deste modelo** (o
   arredondamento de duas leituras diferentes: cada uma entra separada). Sem essa declaração, o
   compilador recusa: o nome sozinho não junta nem separa grandezas.
-- **Uma abrangência.** Os modelos ligados declaram a mesma probabilidade de abrangência e a mesma
-  regra dos graus de liberdade, ou o mesmo fator fixo: uma requisição conjunta tem uma abrangência
-  só. Cada modelo mantém a sua escolha para uma contribuição não normal dominante.
+- **Cada modelo com a sua abrangência.** Modelos ligados são avaliados juntos, e cada um declara a sua
+  probabilidade de abrangência, a regra dos graus de liberdade ou o fator fixo, e a escolha para uma
+  contribuição não normal dominante. O resultado de cada um tem as impressões digitais da sua própria
+  fórmula escrita por extenso, com as suas grandezas e a sua abrangência, e pode ser verificado sozinho.
 - **Sem sensibilidade informada.** Um coeficiente de sensibilidade vale para uma equação; num
   modelo ligado, escreva a grandeza na equação.
 - **Monte Carlo.** A validação por Monte Carlo de um modelo ligado sorteia o seu modelo composto, a
   fórmula com os modelos que ele lê escritos por extenso: um modelo de uma saída. Uma simulação
-  conjunta de vários resultados (JCGM 102, 7) não é feita nesta versão do motor, e o registro de
-  validação diz isso.
+  conjunta de vários resultados (JCGM 102, 7) não é feita: cada grandeza sorteia os mesmos números em
+  todo modelo que a tem, de modo que ela daria a cada resultado a mesma simulação e acrescentaria só a
+  covariância amostral, e a validação usa o procedimento adaptativo, que é de um resultado por vez.
 
 No exemplo da JCGM 102 (9.2), $Y_1 = X_1 + X_3$ e $Y_2 = X_2 + X_3$ com incertezas unitárias têm
 $r(Y_1, Y_2) = 0{,}5$, e a diferença $Y_1 - Y_2$, lida como modelo ligado, tem $u = \sqrt{2}$: o

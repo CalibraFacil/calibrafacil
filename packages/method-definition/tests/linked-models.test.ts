@@ -149,6 +149,10 @@ describe("JCGM 102:2011 9.2: the additive bivariate model, Y1 = X1 + X3 and Y2 =
   );
 
   it("sends the three models in one joint request over one table of quantities", () => {
+    const stated = {
+      coverageProbability: "0.95",
+      degreesOfFreedomRule: "fractional",
+    };
     expect(execution.diagnostics).toEqual([]);
     const joint = recording.calls
       .flat()
@@ -173,9 +177,9 @@ describe("JCGM 102:2011 9.2: the additive bivariate model, Y1 = X1 + X3 and Y2 =
         },
       },
       measurands: [
-        { name: "y1", formula: "x1+x3" },
-        { name: "y2", formula: "x2+x3" },
-        { name: "d", formula: "y1-y2" },
+        { name: "y1", formula: "x1+x3", ...stated },
+        { name: "y2", formula: "x2+x3", ...stated },
+        { name: "d", formula: "y1-y2", ...stated },
       ],
       coverageProbability: "0.95",
       degreesOfFreedomRule: "fractional",
@@ -543,13 +547,49 @@ describe("the compiler's refusals of a link", () => {
     ).toContain("MEASUREMENT_MODEL_LINKED_QUANTITY_DIFFERS");
   });
 
-  it("linked models declare one coverage, and no explicit sensitivity", () => {
+  it("linked models each keep their own coverage: the probability, the rule and the factor, with the fingerprints of the model alone", () => {
     const first = model("a", "x", [standard("x", "1", "0.1")], {
       coverageProbability: "0.9545",
     });
-    expect(
-      codes(draft([first, base([link("a2", "a"), standard("y", "1", "0.1")])])),
-    ).toContain("MEASUREMENT_MODEL_LINKED_COVERAGE_DIFFERS");
+    const compiled = compileMethodDraft(
+      draft([first, base([link("a2", "a"), standard("y", "1", "0.2")])]),
+      { engine },
+    );
+    if (!compiled.ok) throw new Error(JSON.stringify(compiled.diagnostics));
+    const execution = executeCompiledMethod(
+      compiled.method,
+      { inputs: {} },
+      { engine },
+    );
+    const results = execution.measurementModelResults.map((entry) =>
+      Array.isArray(entry.result) ? null : entry.result,
+    );
+    expect(results.map((result) => result?.coverageProbability)).toEqual([
+      "0.9545",
+      "0.95",
+    ]);
+    expect(results.map((result) => result?.coverageFactor.slice(0, 7))).toEqual(
+      ["2.00000", "1.95996"],
+    );
+    const alone = engine.evaluateModel({
+      formula: "x",
+      quantities: {
+        x: {
+          estimate: "1",
+          uncertainty: { kind: "standard", standardUncertainty: "0.1" },
+        },
+      },
+      coverageProbability: "0.9545",
+      degreesOfFreedomRule: "fractional",
+    });
+    expect(results[0]?.inputFingerprint).toBe(alone.inputFingerprint);
+    expect(results[0]?.resultFingerprint).toBe(alone.resultFingerprint);
+    expect(execution.jointResults?.[0]?.inputFingerprint).not.toBe(
+      alone.inputFingerprint,
+    );
+  });
+
+  it("linked models declare no explicit sensitivity", () => {
     const withSensitivity = model("a", "x", [
       standard("x", "1", "0.1"),
       { ...standard("s", "0", "0.1"), sensitivity: 1 },

@@ -326,14 +326,17 @@ execution and appear in the calibration's review, under **Linked results**.
   declaration must be identical in both, and the quantity enters once) or **A quantity of this
   model's own** (the rounding of two different readings: each enters separately). Without that
   declaration the compiler refuses: a name alone neither merges nor separates quantities.
-- **One coverage.** Linked models declare the same coverage probability and the same rule for the
-  degrees of freedom, or the same fixed factor: a joint request has one coverage. Each model keeps
-  its own choice for a dominant non-normal contribution.
+- **Each model with its own coverage.** Linked models are evaluated together, and each declares its own
+  coverage probability, rule for the degrees of freedom or fixed factor, and its choice for a dominant
+  non-normal contribution. Each result carries the fingerprints of its own formula written out, with
+  its own quantities and coverage, and can be verified alone.
 - **No stated sensitivity.** A sensitivity coefficient holds for one equation; in a linked model,
   write the quantity into the equation.
 - **Monte Carlo.** The Monte Carlo validation of a linked model samples its composed model, the
   formula with the models it reads written out: a model with one output. A joint run over several
-  results (JCGM 102, 7) is not made by this engine version, and the validation record says so.
+  results (JCGM 102, 7) is not made: each quantity draws the same numbers in every model that has it,
+  so it would give each result the same run and add only the sample covariance, and the validation
+  uses the adaptive procedure, which is of one result at a time.
 
 In the JCGM 102 example (9.2), $Y_1 = X_1 + X_3$ and $Y_2 = X_2 + X_3$ with unit uncertainties have
 $r(Y_1, Y_2) = 0.5$, and the difference $Y_1 - Y_2$, read as a linked model, has $u = \sqrt{2}$: the

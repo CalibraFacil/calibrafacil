@@ -2,10 +2,9 @@ import type { MethodDiagnosticCode } from "./diagnostic-codes";
 import {
   canonicalDecimalText,
   type DecimalText,
+  type DegreesOfFreedomRule,
   type JointInput,
   type JointQuantity,
-  type JointResult,
-  type MeasurandResult,
   type ModelInput,
   type ModelResult,
   type Quantity,
@@ -583,6 +582,25 @@ function engineQuantity(
   return { ...common, estimate, uncertainty: source };
 }
 
+type StatedCoverage =
+  | {
+      readonly coverageProbability: DecimalText;
+      readonly degreesOfFreedomRule: DegreesOfFreedomRule;
+    }
+  | { readonly coverageFactor: string };
+
+function statedCoverage(
+  builder: ModelInputBuilder,
+  model: CompiledMeasurementModelDefinition,
+): StatedCoverage {
+  return model.coverage.kind === "probability"
+    ? {
+        coverageProbability: model.coverage.probability,
+        degreesOfFreedomRule: model.coverage.degreesOfFreedomRule,
+      }
+    : { coverageFactor: builder.decimal(model.coverage.factor) };
+}
+
 function modelInput(
   layout: Layout,
   model: CompiledMeasurementModelDefinition,
@@ -606,14 +624,7 @@ function modelInput(
     quantities,
     ...(relationships.length > 0 ? { relationships } : {}),
   };
-  const input: ModelInput =
-    model.coverage.kind === "probability"
-      ? {
-          ...common,
-          coverageProbability: model.coverage.probability,
-          degreesOfFreedomRule: model.coverage.degreesOfFreedomRule,
-        }
-      : { ...common, coverageFactor: builder.decimal(model.coverage.factor) };
+  const input: ModelInput = { ...common, ...statedCoverage(builder, model) };
   if (builder.failure) return { ok: false, failure: builder.failure };
   return { ok: true, input };
 }
@@ -882,13 +893,10 @@ function buildJointInput(
   }
   const first = active[0];
   if (first === undefined) throw new Error("a joint group with no measurand");
-  const coverage =
-    first.coverage.kind === "probability"
-      ? {
-          coverageProbability: first.coverage.probability,
-          degreesOfFreedomRule: first.coverage.degreesOfFreedomRule,
-        }
-      : { coverageFactor: builder.decimal(first.coverage.factor) };
+  const coverages = new Map(
+    active.map((model) => [model.key, statedCoverage(builder, model)]),
+  );
+  const requested = statedCoverage(builder, first);
   if (builder.failure) return { ok: false, failure: builder.failure };
   const composedFormulas = new Map<string, string>();
   const compose = (key: string): string => {
@@ -921,7 +929,7 @@ function buildJointInput(
       formula,
       quantities: own,
       ...(related.length > 0 ? { relationships: related } : {}),
-      ...coverage,
+      ...(coverages.get(model.key) ?? requested),
     });
   }
   const related = [...relationships.values()];
@@ -934,22 +942,10 @@ function buildJointInput(
       measurands: active.map((model) => ({
         name: model.key,
         formula: formulas.get(model.key) ?? model.normalForm,
+        ...(coverages.get(model.key) ?? requested),
       })),
-      ...coverage,
+      ...requested,
     },
-  };
-}
-
-function measurandModelResult(
-  measurand: MeasurandResult,
-  joint: JointResult,
-): ModelResult {
-  const { name: _name, ...result } = measurand;
-  return {
-    ...result,
-    inputFingerprint: joint.inputFingerprint,
-    resultFingerprint: joint.resultFingerprint,
-    build: joint.build,
   };
 }
 
@@ -1041,7 +1037,8 @@ function evaluateJointGroups(
         const request = slot.composed.get(model.key);
         const target = results.get(model.key);
         if (!measurand || !request || !target) continue;
-        const result = measurandModelResult(measurand, outcome.result);
+        const { name: _name, ...own } = measurand;
+        const result: ModelResult = { ...own, build: outcome.result.build };
         target[slot.index] = { ok: true, result, request };
         taken.push({ model, request, result, target, index: slot.index });
       }
