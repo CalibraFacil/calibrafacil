@@ -15,8 +15,8 @@
   },
   "scripts": {
     "check-types": "node ../../scripts/typecheck.mjs --noEmit -p tsconfig.json && node ../../scripts/typecheck.mjs --noEmit -p tsconfig.lib.json",
-    "test": "node --test test/*.test.ts",
-    "test:run": "node --test test/*.test.ts",
+    "test": "node --expose-gc --test test/*.test.ts",
+    "test:run": "node --expose-gc --test test/*.test.ts",
     "test:runtimes": "node test/run-runtimes.ts",
     "oracle": "node test/oracle.ts",
     "bench": "node test/bench.ts",
