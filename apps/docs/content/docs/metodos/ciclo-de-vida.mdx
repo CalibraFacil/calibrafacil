@@ -99,13 +99,19 @@ desenvolve, tão extensamente quanto necessário.
 Em **Em aprovação** ou **Revisão técnica**, o Administrador ou o Proprietário abre o método e
 clica em **Validar por Monte Carlo**. Para cada modelo de medição e cada ponto dos cenários da
 prévia, o servidor roda a propagação de distribuições da JCGM 101 (o procedimento adaptativo de
-7.9, até $\delta/5$ como pede 8.2), com a mesma requisição que deu o resultado GUM. A validação
-entra na fila de tarefas que o worker processa, como a geração de PDFs: a página mostra se ela está
-na fila ou quantos resultados já simulou, e quem pediu pode cancelá-la. Cada laboratório valida
-um método por vez, o que dá a vez a cada laboratório na fila; uma validação aceita no máximo 8
-cenários, 64 linhas por tabela e 32 resultados a simular, e recusa o que passa disso com a frase
-que diz o limite. Cada resultado corre até o limite de ensaios do próprio motor, que o registro
-mostra ao lado dos ensaios feitos; uma validação que passa de 5 minutos para e não registra nada.
+7.9, até $\delta/5$ como pede 8.2), com a mesma requisição que deu o resultado GUM. Antes
+de aceitar o pedido, o servidor calcula o preço da validação com o motor, sem sortear nada, e
+responde na hora: quantos resultados serão simulados e quanto tempo ela leva no máximo depois de
+começar, ou por que não a faz. Uma validação aceita no máximo 8 cenários, 64 linhas por tabela e 32
+resultados a simular, e um modelo que custa tanto por ensaio que a simulação nem faria os seus
+primeiros lotes no tempo que cada uma tem é recusado pelo nome. Cada resultado corre até o limite de
+trabalho do próprio motor, dividido quando os resultados são mais de 24, e o registro mostra o limite
+de ensaios ao lado dos ensaios feitos; uma validação que passa de 5 minutos para e não registra nada.
+
+A validação espera só pelas validações pedidas antes: ela tem fila própria e simula num fio de execução à
+parte do que gera os PDFs, de modo que nenhum certificado espera por ela. A página mostra se ela está
+na fila ou quantos resultados já simulou, e quem pediu pode cancelá-la. Cada laboratório valida um
+método por vez, o que dá a vez a cada laboratório na fila.
 Ela só é gravada se o conteúdo do método continua o que era no pedido: uma edição a cancela. O
 registro fica na versão do método: a impressão digital do método
 e dos cenários, a requisição de cada ponto, a semente, os ensaios, a tolerância pedida e a
@@ -178,8 +184,7 @@ de 100 graus de liberdade. Como nenhum remédio realista leva sempre a um interv
 aprovação não recusa um método com dúvida por essa causa: pede a **confirmação** de quem aprova, uma
 caixa no diálogo de aprovação, e grava quem confirmou e quando na evidência de publicação e no
 registro de validação. Um resultado otimista que a distribuição t não explica (o volume da cg-19,
-sem entrada Tipo A; um modelo cujo $k$ vem de uma contribuição retangular dominante e cuja soma
-fica curta mesmo com a repetibilidade normal) continua recusando a aprovação.
+sem entrada Tipo A) continua recusando a aprovação.
 
 Para um método sem dúvida nos diagnósticos, a validação não é exigida, mas um resultado registrado
 não é ignorado: se a validação atual é otimista, a aprovação pede a mesma **confirmação** de quem

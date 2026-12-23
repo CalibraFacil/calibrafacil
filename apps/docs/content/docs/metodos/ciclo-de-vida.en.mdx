@@ -101,13 +101,19 @@ necessary.
 From **In approval** or **Technical review**, an Administrator or the Owner opens the method and
 clicks **Validate by Monte Carlo**. For each measurement model and each point of the preview
 scenarios, the server runs the JCGM 101 propagation of distributions (the adaptive procedure of
-7.9, to $\delta/5$ as 8.2 asks), with the same request that gave the GUM result. The validation
-joins the queue of tasks the worker processes, as PDF generation does: the page shows whether it is
-queued or how many results it has simulated, and it can be cancelled. Each laboratory validates one
-method at a time, which gives every laboratory its turn in the queue; one validation takes at most
-8 scenarios, 64 rows per table and 32 results to simulate, and refuses more with a sentence that
-states the limit. Each result runs up to the engine's own trial cap, which the record shows beside
-the trials made; a validation that runs past 5 minutes stops and records nothing. It is stored only
+7.9, to $\delta/5$ as 8.2 asks), with the same request that gave the GUM result. Before
+accepting the request the server prices the validation with the engine, without drawing anything, and
+answers at once: how many results will be simulated and how long it takes at most once it starts, or
+why it is not made. One validation takes at most 8 scenarios, 64 rows per table and 32 results to
+simulate, and a model that costs so much per trial that the simulation would not even make its first
+batches in the time each one has is refused by name. Each result runs up to the engine's own work
+limit, divided when there are more than 24 results, and the record shows the trial cap beside the
+trials made; a validation that runs past 5 minutes stops and records nothing.
+
+The validation waits only for the validations requested before it: it has a queue of its own and
+simulates on a thread apart from the one that makes the PDFs, so no certificate waits for it. The
+page shows whether it is queued or how many results it has simulated, and it can be cancelled. Each
+laboratory validates one method at a time, which gives every laboratory its turn in the queue. It is stored only
 if the method's content is still what it was when it was requested: an edit cancels it. The
 record stays with the method version: the fingerprint of the
 method and of the scenarios, each point's request, the seed, the trials, the tolerance asked for
@@ -181,8 +187,7 @@ a pooled repeatability of about 100 degrees of freedom. Since no realistic remed
 validated interval, approval does not refuse a method in doubt on this ground: it asks for the
 approver's **confirmation**, a box in the approval dialog, and records who confirmed and when in the
 publication evidence and the validation record. An optimistic result the t distribution does not
-explain (the cg-19 volume, with no Type A input; a model whose $k$ comes from a dominant rectangular
-contribution and whose sum falls short even with the repeatability normal) still refuses approval.
+explain (the cg-19 volume, with no Type A input) still refuses approval.
 
 For a method with no doubt in its diagnostics, the validation is not required, but a recorded
 result is not ignored: if the current validation is optimistic, approval asks for the same
