@@ -208,40 +208,39 @@ mínimos quadrados em aritmética exata pelo motor. É o que a EURAMET cg-18 v4.
 do erro de indicação (C2.2): a 8.3 deixa o certificado trazer os erros "como valores discretos e/ou
 por uma equação resultante de aproximação". Em **Curvas ajustadas**, cada curva declara:
 
-| Campo                                   | O que é                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| :-------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tabela dos pontos**                   | Cada linha é um ponto (x, y)                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **x** e **y**                           | Uma coluna, uma fórmula por ponto ou o resultado de um modelo por ponto; uma linha sem x ou y calculados fica de fora, com um aviso                                                                                                                                                                                                                                                                                                                                                              |
-| **Incerteza de y**                      | **Declarada**: cada ponto entra com a $u_c$ do modelo que dá y e pesa $1/u^2$; os parâmetros têm graus de liberdade infinitos, e o teste qui-quadrado ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) diz se a curva descreve os pontos dentro das suas incertezas; quando não descreve, a dispersão é somada e a curva é ajustada de novo (abaixo). **Pelos resíduos**: pesos iguais, e a incerteza vem da dispersão em torno da curva, com $n - p$ graus de liberdade (GUM H.3). Não há escolha padrão |
-| **Grau** e **Termo constante**          | Um polinômio de grau 0 a 10, com termo constante ou pela origem; sem valor padrão                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **Centro**                              | As potências são de $x - c$, como o $t - t_0$ do GUM H.3                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Influências que os pontos partilham** | As grandezas do modelo comuns a todos os pontos (o padrão de referência)                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **O certificado traz a curva**          | A equação, os parâmetros com as suas incertezas-padrão, a faixa de x e o valor aproximado com $U$ em cada ponto                                                                                                                                                                                                                                                                                                                                                                                  |
+| Campo                                   | O que é                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tabela dos pontos**                   | Cada linha é um ponto (x, y)                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **x** e **y**                           | Uma coluna, uma fórmula por ponto ou o resultado de um modelo por ponto; uma linha sem x ou y calculados fica de fora, com um aviso                                                                                                                                                                                                                                                                                                                                                     |
+| **Incerteza de y**                      | **Declarada**: cada ponto entra com a $u_c$ do modelo que dá y, separada no que é só dele e no que os pontos partilham; o teste qui-quadrado ($\chi^2_{obs} \le \nu$, cg-18 C2.2-2a) diz se a curva descreve os pontos dentro das suas incertezas; quando não descreve, a dispersão é somada e a curva é ajustada de novo (abaixo). **Pelos resíduos**: pesos iguais, e a incerteza vem da dispersão em torno da curva, com $n - p$ graus de liberdade (GUM H.3). Não há escolha padrão |
+| **Grau** e **Termo constante**          | Um polinômio de grau 0 a 10, com termo constante ou pela origem; sem valor padrão                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Centro**                              | As potências são de $x - c$, como o $t - t_0$ do GUM H.3                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Influências que os pontos partilham** | As grandezas do modelo comuns a todos os pontos (o padrão de referência)                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **O certificado traz a curva**          | A equação, os parâmetros com as suas incertezas-padrão, a faixa de x e o valor aproximado com $U$ em cada ponto                                                                                                                                                                                                                                                                                                                                                                         |
 
 ![A seção Curvas ajustadas do editor do método de balança: a curva aproximacao_erro sobre os pontos de calibração, x da coluna da indicação, y do modelo do erro de indicação, incerteza declarada, grau 1 pela origem, 95,45 % com graus de liberdade truncados, unidades em g, e a massa dos padrões, o empuxo e a deriva marcados como influências que os pontos partilham](./metodo-curva-ajustada.webp)
 
 O modelo da balança que acompanha o produto declara a aproximação da cg-18 C2.2-16, $E(R) = a_1 R$,
-com o erro de cada ponto e a sua $u_c$. Com as quatro cargas do exemplo H1 (empuxo pela variação de
-temperatura), ela dá $a_1 = 6{,}7096 \times 10^{-6}$ e $u(a_1) = 1{,}2426 \times 10^{-6}$, onde a
-H1.4/A imprime $6{,}709 \times 10^{-6}$ e $1{,}242 \times 10^{-6}$: o guia ajusta com a $u(E)$ da sua
-tabela arredondada a três algarismos, e o método usa a $u_c$ de cada ponto sem arredondar (a deriva,
-por exemplo, é $D/\sqrt{3}$ com $D = 1{,}25\,U$, que a tabela imprime arredondada); com os valores
-da tabela, o motor reproduz os três números impressos. Numa calibração com um só ponto a
-curva não é feita, e o certificado não a traz.
+com o erro de cada ponto, a sua $u_c$ e o que os pontos partilham: a massa dos padrões, o empuxo e a
+deriva deles. Numa calibração com um só ponto a curva não é feita, e o certificado não a traz.
 
 Os pontos de uma calibração partilham influências, o padrão sobretudo: a cg-18 (C2.2-3b) as toma como
 totalmente correlacionadas, e só admite ignorá-las quando a incerteza da indicação domina (C2.2-3d). O
-ajuste do motor pondera os pontos como independentes, como a própria H1.4/A faz, e o método depois
-soma de volta a parte partilhada, totalmente correlacionada como a C2.2-3b a toma: com $\mathbf{s}$ as
-incertezas-padrão partilhadas dos pontos e $P$ os pesos do ajuste, $\mathbf{g} = U(\hat{a}) X^{T} P
-\mathbf{s}$, e a covariância declarada dos parâmetros é $U(\hat{a}) + \mathbf{g}\mathbf{g}^{T}$; a
-aproximação em $x$ soma $(\mathbf{r}(x)^{T}\mathbf{g})^{2}$ à sua variância. A covariância exata da
-estimativa ponderada também subtrairia a variância partilhada que os pesos tomaram como
-independente; deixá-la de fora mantém as incertezas do lado seguro. No exemplo H1, $u(a_1)$ passa de
-$1{,}2426 \times 10^{-6}$ para $2{,}4255 \times 10^{-6}$, e em 100 g o $U$ da aproximação é
-0,000485 g, ao lado dos 0,00050 g do próprio ponto (o ajuste independente sozinho dava 0,00025 g). A
-revisão e o certificado dizem quanto da variância de cada ponto vem das influências partilhadas (no
-exemplo, até 87 %) e que as incertezas a somam de volta.
+método as declara ao motor: cada ponto entra com a incerteza-padrão do que é só dele e com a sua
+sensibilidade a cada grandeza partilhada, e o ajuste é o de mínimos quadrados generalizados da C2.2,
+com a covariância $U(e) = \mathbf{s}\mathbf{s}^{T} + U(I_{Cal})$ das observações (C2.2-3a, C2.2-4 a
+C2.2-9), em aritmética exata. Duas grandezas partilhadas correlacionadas entre si levam a sua
+correlação; uma grandeza partilhada não pode estar relacionada a outra que não o é.
+
+Nos dados do exemplo H1, com a reta pela origem e a $u(m_{ref})$ da tabela, o método dá
+$a_1 = 6{,}4256 \times 10^{-6}$, $u(a_1) = 2{,}1511 \times 10^{-6}$ e $u(E_{appr}) = 0{,}000215$ g em
+100 g, algarismo por algarismo os valores calculados em frações exatas no dossiê do motor
+(`h1_gls.py`). A H1.4/A deixa a correlação de fora e imprime $6{,}709 \times 10^{-6}$ e
+$1{,}242 \times 10^{-6}$, que o motor também reproduz quando nada é declarado como partilhado: ignorar
+o que os pontos partilham subestimaria $u(a_1)$ em 42 %. Com as quatro cargas e o orçamento completo
+do modelo da balança, $a_1 = 6{,}4297 \times 10^{-6}$ e $u(a_1) = 2{,}1524 \times 10^{-6}$, e em 100 g o
+$U$ da aproximação é 0,00043 g, ao lado dos 0,00050 g do próprio ponto. A revisão e o certificado
+dizem quanto da variância de cada ponto vem das influências partilhadas (no exemplo, até 87 %).
 
 ### Quando os pontos se dispersam mais do que as suas incertezas explicam
 
@@ -254,15 +253,35 @@ de cada ponto, com os pesos $p_j = 1/(u^2(E_j) + s_{fit}^2)$ (C2.2-18c), e ajust
 ajuste sempre atende ao teste: o seu qui-quadrado é no máximo o dos resíduos do primeiro ajuste com
 os novos pesos, $\sum_j v_j^2/(u^2(E_j) + s_{fit}^2)$, que fica abaixo de
 $\sum_j v_j^2/s_{fit}^2 = \nu$. Na forma matricial da C2.2, é a covariância do modelo $s_m^2 I$ da
-C2.2-3c com $s_m = s_{fit}$. $s_{fit}$ e os novos pesos são calculados pelo motor, exatos até as
-suas raízes quadradas corretamente arredondadas, e as influências partilhadas são então somadas de
-volta como acima, com os novos pesos e a parte partilhada de cada ponto, de modo que entram uma vez
-só. A execução registra o novo ajuste com $s_{fit}$, o primeiro e o último qui-quadrado e as
-impressões digitais dos dois ajustes.
+C2.2-3c com $s_m = s_{fit}$. Aqui $u(E_j)$ é a incerteza do que é só do ponto, e as influências partilhadas entram nos dois ajustes
+como antes. $s_{fit}$ e os novos pesos são calculados pelo motor, exatos até as suas raízes quadradas
+corretamente arredondadas. A execução registra o novo ajuste com $s_{fit}$, o primeiro e o último
+qui-quadrado e as impressões digitais dos dois ajustes.
+
+**Os graus de liberdade da dispersão.** $s_{fit}$ vem de $\nu = n - n_{par}$ resíduos, e com poucos
+pontos $k = 2$ seria otimista. A parte da variância de cada valor da curva que vem de $s_{fit}$ entra
+na incerteza expandida com o fator t de $\nu$ graus de liberdade, e o resto com o fator que já tinha:
+$U^2 = k^2 u^2 + (t_p(\nu)^2 - z_p^2)\, s_{fit}^2 \sum_j g_j^2$, com $g_j$ a sensibilidade do valor ao
+ponto $j$ e $z_p$ o fator normal. O $k$ declarado é $U/u$, e com termo constante ele muda de ponto a
+ponto. Por simulação (60 000 calibrações por caso, probabilidade de 95,45 %, a pior abscissa dos
+pontos), onde a dispersão real é muito maior que as incertezas declaradas:
+
+| Pontos | Reta pela origem: $k = 2$ | com $\nu$ | Reta com termo constante: $k = 2$ | com $\nu$ |
+| -----: | ------------------------: | --------: | --------------------------------: | --------: |
+| 3 | 81,8 % | 95,5 % | 71,1 % | 94,7 % |
+| 5 | 88,5 % | 95,4 % | 86,2 % | 95,5 % |
+| 10 | 92,4 % | 95,6 % | 92,1 % | 95,5 % |
+
+Entre as curvas ajustadas de novo, a abrangência foi de pelo menos 95,4 % em todos os casos, com e sem
+influências partilhadas e com dispersão de nenhuma a vinte vezes a incerteza do ponto. O que nenhum
+$k$ corrige é a dispersão que o teste não vê: com três pontos e uma dispersão de uma a quatro vezes a
+incerteza declarada, o teste passa por acaso com frequência, e a abrangência de todas as curvas cai a
+93 % pela origem e a 87 % com termo constante. Com cinco pontos ela não ficou abaixo de 94,9 %.
 
 Numa balança de 3200 g com resolução de 0,01 g calibrada em cinco cargas de 100 g a 2000 g,
-$\chi^2_{obs} = 5{,}170$ para $\nu = 4$; $s_{fit} = 0{,}0090$ g, e o novo ajuste tem
-$\chi^2_{obs} = 1{,}902$. A revisão, o registro de validação do método e o certificado dizem que a
+$\chi^2_{obs} = 6{,}565$ para $\nu = 4$; $s_{fit} = 0{,}0079$ g, o novo ajuste tem
+$\chi^2_{obs} = 2{,}479$, e $k = 2{,}12$, entre o 2,00 de uma incerteza sem a dispersão e o 2,87 de uma
+que fosse toda dispersão. A revisão, o registro de validação do método e o certificado dizem que a
 dispersão foi somada, com $s_{fit}$ na unidade do resultado. Se $s_{fit}$ for grande diante das
 incertezas dos pontos, o polinômio pode não descrever bem o instrumento: o outro remédio da C2.2 é
 um polinômio de grau maior, que o método declara.
