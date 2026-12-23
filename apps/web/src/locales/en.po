@@ -3577,16 +3577,24 @@ msgid "A conta do portal também é usada por outro laboratório"
 msgstr "The portal account is also used by another laboratory"
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = {k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada."
-msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty ({share} % of u_c²); the result follows that distribution, and EA and EURAMET take its factor, k = {k}, instead of the t-distribution factor, which is larger and covers more than the declared probability."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição com as demais contribuições, e o fator que cobre a probabilidade declarada é {k}, não o da distribuição t."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty ({share} % of u_c²); the result follows that distribution with the other contributions, and the factor that covers the declared probability is {k}, not the t-distribution's."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição com as demais contribuições, não a distribuição t."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty ({share} % of u_c²); the result follows that distribution with the other contributions, not the t-distribution."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade."
 msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty ({share} % of u_c²); the result follows that distribution, not the normal one a fixed coverage factor assumes: take the coverage from a probability."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
-msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²): a saída tem essa distribuição, e o método toma o fator dela, k = {k}, como a EA e a EURAMET. O fator da distribuição t seria {studentK}, com U = {studentU}."
-msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty ({share} % of u_c²): the output has that distribution, and the method takes its factor, k = {k}, as EA and EURAMET do. The t-distribution factor would be {studentK}, with U = {studentU}."
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²): o método mantém o fator da distribuição t, {studentK}. O fator que cobre a probabilidade declarada, dessa distribuição com as demais contribuições, seria {k}."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty ({share} % of u_c²): the method keeps the t-distribution factor, {studentK}. The factor that covers the declared probability, of that distribution with the other contributions, would be {k}."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "A contribuição de {quantity} ({distribution}) domina a incerteza combinada ({share} % de u_c²): o método toma o fator dessa distribuição com as demais contribuições, k = {k}, que cobre a probabilidade declarada. O fator da distribuição t seria {studentK}, com U = {studentU}."
+msgstr "The contribution of {quantity} ({distribution}) dominates the combined uncertainty ({share} % of u_c²): the method takes the factor of that distribution with the other contributions, k = {k}, which covers the declared probability. The t-distribution factor would be {studentK}, with U = {studentU}."
 
 #: apps/web/src/features/intake/components/request-detail.tsx
 msgid "A conversão usa o serviço compatível de cada instrumento, sem técnico atribuído, com prazo em {date}. Para escolher outro técnico ou prazo, abra a solicitação."
@@ -7085,6 +7093,10 @@ msgstr "the privacy settings"
 #: apps/web/src/features/nfse/blocker-text.ts
 msgid "As configurações fiscais da NFS-e ainda não foram preenchidas para esta unidade."
 msgstr "The NFS-e tax settings have not been filled in for this branch yet."
+
+#: apps/web/src/features/methods/runtime/engine-messages.ts
+msgid "As contribuições com graus de liberdade finitos entram ampliadas pelo próprio fator t: {enlarged}."
+msgstr "The contributions with finite degrees of freedom enter enlarged by their own t factor: {enlarged}."
 
 #: apps/web/src/features/methods/runtime/engine-messages.ts
 msgid "As correlações informadas para {symbol} são incompatíveis entre si."

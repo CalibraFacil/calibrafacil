@@ -64,6 +64,9 @@ const retakenRow = {
 }
 
 const annotation = {
+  taken: 'distribution_factor',
+  coverageFactor: '1.689',
+  enlargedQuantities: ['s'],
   probability: '0.95',
   quantity: 'd',
   distribution: 'rectangular',
@@ -82,10 +85,11 @@ describe('a dominant contribution on the execution and review screens', () => {
       { key: 'e', result: [retakenRow], dominantDistribution: [annotation] },
     ])
     const [row] = notes.get('e') ?? []
-    expect(row).toHaveLength(1)
-    expect(row?.[0]).toContain('k = 1,65')
+    expect(row).toHaveLength(2)
+    expect(row?.[0]).toContain('k = 1,69')
     expect(row?.[0]).toContain('seria 1,96')
     expect(row?.[0]).toContain('distribuição retangular')
+    expect(row?.[1]).toContain('ampliadas pelo próprio fator t: “s”')
   })
 
   it('prints the share as a percentage with the budget view’s digits, and U and k as the certificate rounds them', () => {
@@ -120,6 +124,7 @@ describe('a dominant contribution on the execution and review screens', () => {
                 params: {
                   ...studentRow.diagnostics[0]?.params,
                   share: '0.986825874574',
+                  convolutionCoverageFactor: '1.689',
                 },
               },
             ],
@@ -129,14 +134,31 @@ describe('a dominant contribution on the execution and review screens', () => {
     ])
     const [studentNote] = studentNotes.get('e')?.[0] ?? []
     expect(studentNote).toContain('98,7 % de u_c²')
-    expect(studentNote).toContain('k = 1,65')
+    expect(studentNote).toContain('é 1,69')
   })
 
-  it('keeps the engine diagnostic where the method keeps Student’s t', () => {
+  it('says what would cover the probability where the method keeps Student’s t', () => {
+    const { notes } = modelResultValues([
+      {
+        key: 'e',
+        result: [studentRow],
+        dominantDistribution: [
+          { ...annotation, taken: 'student_t', enlargedQuantities: [] },
+        ],
+      },
+    ])
+    const [row] = notes.get('e') ?? []
+    expect(row).toHaveLength(1)
+    expect(row?.[0]).toContain('mantém o fator da distribuição t, 1,96')
+    expect(row?.[0]).toContain('seria 1,69')
+  })
+
+  it('states no factor in the engine’s diagnostic where the engine withholds it', () => {
     const { notes } = modelResultValues([{ key: 'e', result: [studentRow] }])
     const [row] = notes.get('e') ?? []
     expect(row).toHaveLength(1)
-    expect(row?.[0]).toContain('em vez do fator da distribuição t')
+    expect(row?.[0]).toContain('não a distribuição t')
+    expect(row?.[0]).not.toContain('1,65')
   })
 })
 

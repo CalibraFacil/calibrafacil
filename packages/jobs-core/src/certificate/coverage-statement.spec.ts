@@ -456,7 +456,8 @@ describe("a coverage factor taken from a dominant non-normal contribution", () =
       }),
     ).toBe(
       `${BASE} = 1,65, o qual foi obtido da distribuição retangular da ` +
-        "contribuição que domina a incerteza combinada, para uma " +
+        "contribuição que domina a incerteza combinada, em conjunto com " +
+        "as demais contribuições, para uma " +
         "probabilidade de abrangência de aproximadamente 95 %.",
     );
   });

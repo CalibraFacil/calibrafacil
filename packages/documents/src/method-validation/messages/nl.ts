@@ -71,10 +71,14 @@ export const nl: MethodValidationRecordMessages = {
   },
   dominantContribution: {
     distribution_factor:
-      "dominante niet-normale bijdrage: factor van de dominante verdeling",
+      "dominante niet-normale bijdrage: factor van de dominante verdeling met de overige bijdragen",
     student_t: "dominante niet-normale bijdrage: factor van de t-verdeling",
     none: "behandeling van een dominante bijdrage niet opgegeven",
   },
+  dominantTaken: (quantity, distribution, k) =>
+    `Dominante bijdrage: ${quantity} (${distribution}); k = ${k}, uit haar verdeling met de overige bijdragen.`,
+  enlargedQuantities: (quantities) =>
+    `Bijdragen vergroot met hun eigen t-factor: ${quantities}.`,
   noCoverage: "niet opgegeven",
   quantities: "Ingangsgrootheden",
   symbol: "Symbool",

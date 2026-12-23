@@ -243,6 +243,24 @@ function ResultSection({
           </tr>
         </tbody>
       </table>
+      {result.dominant ? (
+        <p>
+          {[
+            m.dominantTaken(
+              result.dominant.quantity,
+              m.evaluations[result.dominant.distribution],
+              number(result.coverageFactor),
+            ),
+            ...(result.dominant.enlargedQuantities.length > 0
+              ? [
+                  m.enlargedQuantities(
+                    result.dominant.enlargedQuantities.join(", "),
+                  ),
+                ]
+              : []),
+          ].join(" ")}
+        </p>
+      ) : null}
       <p className="muted">{m.budget}</p>
       <table>
         <thead>

@@ -125,9 +125,9 @@ export const ptPT: CertificateMessages = {
   coverageFactorPerPoint:
     "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, de modo que a probabilidade de expansão corresponda a aproximadamente {percent} %.",
   coverageDominantDistribution:
-    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual foi obtido da distribuição {distribution} da contribuição que domina a incerteza combinada, para {probability}.",
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k = {k}, o qual foi obtido da distribuição {distribution} da contribuição que domina a incerteza combinada, em conjunto com as restantes contribuições, para {probability}.",
   coverageDominantPerPoint:
-    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual, nos pontos em que uma contribuição retangular, triangular ou em U domina a incerteza combinada, foi obtido da distribuição dessa contribuição e, nos restantes, de uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados, para {probability}.",
+    "A incerteza de medição apresentada é a incerteza expandida, obtida multiplicando a incerteza-padrão combinada pelo fator de expansão k, indicado para cada ponto na tabela de resultados, o qual, nos pontos em que uma contribuição retangular, triangular ou em U domina a incerteza combinada, foi obtido da distribuição dessa contribuição em conjunto com as restantes contribuições e, nos restantes pontos, de uma distribuição t com os graus de liberdade efetivos ν(eff) indicados na tabela de resultados, para {probability}.",
   coverageDominantKeptStudent:
     "Onde uma contribuição de distribuição {distribution} domina a incerteza combinada, o fator da distribuição t é maior do que o dessa distribuição, e a probabilidade de expansão do intervalo é maior do que aproximadamente {percent} %.",
   distributionRectangular: "retangular",

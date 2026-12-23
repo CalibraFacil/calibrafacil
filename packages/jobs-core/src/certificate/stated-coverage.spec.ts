@@ -352,24 +352,32 @@ const DOMINANT_DIAGNOSTIC = {
   params: { quantity: "d", distribution: "rectangular" },
 };
 
+function dominantEntry(
+  taken: "distribution_factor" | "student_t",
+  coverageFactor: string,
+) {
+  return {
+    taken,
+    distribution: "rectangular",
+    probability: "0.9545",
+    quantity: "d",
+    share: "0.95",
+    ratio: "0.2",
+    coverageFactor,
+    enlargedQuantities: [],
+    studentT: {
+      coverageFactor: "2",
+      coverageDegreesOfFreedom: "Infinity",
+      expandedUncertainty: "1",
+    },
+  };
+}
+
 describe("the coverage a measurement model recorded", () => {
   it("states the dominant distribution's own factor when the model took it", () => {
     const checked = withStatedCoverage(
       modelJob({
-        dominantDistribution: [
-          {
-            distribution: "rectangular",
-            probability: "0.9545",
-            quantity: "d",
-            share: "0.95",
-            ratio: "4",
-            studentT: {
-              coverageFactor: "2",
-              coverageDegreesOfFreedom: "Infinity",
-              expandedUncertainty: "1",
-            },
-          },
-        ],
+        dominantDistribution: [dominantEntry("distribution_factor", "1.6973")],
       }),
       quantiles,
     );
@@ -383,47 +391,38 @@ describe("the coverage a measurement model recorded", () => {
     ]);
   });
 
-  it("states Student's t at the model's probability, naming a dominant contribution it kept", () => {
-    const checked = withStatedCoverage(
-      modelJob(
-        { degreesOfFreedomRule: "truncated" },
+  it.each([
+    { covering: "1.6973", kept: { dominantKeptStudent: "rectangular" } },
+    { covering: "2.4", kept: {} },
+  ])(
+    "states Student's t at the model's probability, and that it covers more only where it does: covering factor $covering",
+    ({ covering, kept }) => {
+      const checked = withStatedCoverage(
+        modelJob(
+          {
+            degreesOfFreedomRule: "truncated",
+            dominantDistribution: [dominantEntry("student_t", covering)],
+          },
+          {
+            ...MODEL_ROW,
+            coverageProbability: "0.9545",
+            coverageFactor: "2.000002443899603898866069517828118",
+            expandedUncertainty: "1.000001221949801949433034758914059",
+            diagnostics: [DOMINANT_DIAGNOSTIC],
+          },
+        ),
+        quantiles,
+      );
+      if (!checked.ok) throw new Error(JSON.stringify(checked.gaps));
+      expect(checked.job.statedCoverage?.tables[0]?.rows).toEqual([
         {
-          ...MODEL_ROW,
-          coverageProbability: "0.9545",
-          coverageFactor: "2.000002443899603898866069517828118",
-          expandedUncertainty: "1.000001221949801949433034758914059",
-          diagnostics: [
-            null,
-            "noise",
-            { code: "OTHER" },
-            {
-              code: "OTHER",
-              params: { quantity: "z", distribution: "triangular" },
-            },
-            { code: DOMINANT_DIAGNOSTIC.code, params: "x" },
-            {
-              code: DOMINANT_DIAGNOSTIC.code,
-              params: { quantity: 1, distribution: "uShaped" },
-            },
-            {
-              code: DOMINANT_DIAGNOSTIC.code,
-              params: { quantity: "n", distribution: "normal" },
-            },
-            DOMINANT_DIAGNOSTIC,
-          ],
+          coverageFactor: "2.00",
+          effectiveDegreesOfFreedom: "∞",
+          ...kept,
         },
-      ),
-      quantiles,
-    );
-    if (!checked.ok) throw new Error(JSON.stringify(checked.gaps));
-    expect(checked.job.statedCoverage?.tables[0]?.rows).toEqual([
-      {
-        coverageFactor: "2.00",
-        effectiveDegreesOfFreedom: "∞",
-        dominantKeptStudent: "rectangular",
-      },
-    ]);
-  });
+      ]);
+    },
+  );
 
   it("reads each dominant distribution a diagnostic can name", () => {
     for (const distribution of ["triangular", "uShaped"]) {
@@ -434,6 +433,18 @@ describe("the coverage a measurement model recorded", () => {
             {
               ...MODEL_ROW,
               diagnostics: [
+                null,
+                "noise",
+                { code: "OTHER", params: { quantity: "z", distribution } },
+                { code: DOMINANT_DIAGNOSTIC.code, params: "x" },
+                {
+                  code: DOMINANT_DIAGNOSTIC.code,
+                  params: { quantity: 1, distribution },
+                },
+                {
+                  code: DOMINANT_DIAGNOSTIC.code,
+                  params: { quantity: "n", distribution: "normal" },
+                },
                 {
                   code: DOMINANT_DIAGNOSTIC.code,
                   params: { quantity: "d", distribution },

@@ -104,6 +104,12 @@ export type RecordDiagnostic = {
   action: RecordDiagnosticAction;
 };
 
+export type RecordDominantContribution = {
+  quantity: string;
+  distribution: "rectangular" | "triangular" | "uShaped";
+  enlargedQuantities: string[];
+};
+
 export type RecordResult = {
   modelKey: string;
   modelLabel: string;
@@ -115,6 +121,7 @@ export type RecordResult = {
   coverageFactor: string;
   coverageDegreesOfFreedom: string | null;
   expandedUncertainty: string;
+  dominant: RecordDominantContribution | null;
   budget: RecordBudgetLine[];
   diagnostics: RecordDiagnostic[];
 };

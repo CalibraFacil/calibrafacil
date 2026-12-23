@@ -125,9 +125,9 @@ export const pl: CertificateMessages = {
   coverageFactorPerPoint:
     "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, tak że prawdopodobieństwo rozszerzenia wynosi około {percent} %.",
   coverageDominantDistribution:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który wyznaczono z rozkładu {distribution} udziału dominującego w niepewności złożonej, dla {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k = {k}, który wyznaczono z rozkładu {distribution} udziału dominującego w niepewności złożonej, łącznie z pozostałymi udziałami, dla {probability}.",
   coverageDominantPerPoint:
-    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który w punktach, w których udział prostokątny, trójkątny lub w kształcie litery U dominuje w niepewności złożonej, wyznaczono z rozkładu tego udziału, a w pozostałych z rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną w tabeli wyników, dla {probability}.",
+    "Podana niepewność pomiaru jest niepewnością rozszerzoną, otrzymaną przez pomnożenie niepewności standardowej złożonej przez współczynnik rozszerzenia k podany dla każdego punktu w tabeli wyników, który w punktach, w których udział prostokątny, trójkątny lub w kształcie litery U dominuje w niepewności złożonej, wyznaczono z rozkładu tego udziału łącznie z pozostałymi udziałami, a w pozostałych punktach z rozkładu t z efektywną liczbą stopni swobody ν(eff) podaną w tabeli wyników, dla {probability}.",
   coverageDominantKeptStudent:
     "Tam, gdzie w niepewności złożonej dominuje udział o rozkładzie {distribution}, współczynnik rozkładu t jest większy niż współczynnik tego rozkładu, a prawdopodobieństwo rozszerzenia przedziału jest większe niż około {percent} %.",
   distributionRectangular: "prostokątnym",

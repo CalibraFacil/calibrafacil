@@ -72,10 +72,14 @@ export const de: MethodValidationRecordMessages = {
   },
   dominantContribution: {
     distribution_factor:
-      "dominierender nicht normaler Beitrag: Faktor der dominierenden Verteilung",
+      "dominierender nicht normaler Beitrag: Faktor der dominierenden Verteilung mit den übrigen Beiträgen",
     student_t: "dominierender nicht normaler Beitrag: Faktor der t-Verteilung",
     none: "Behandlung eines dominierenden Beitrags nicht erklärt",
   },
+  dominantTaken: (quantity, distribution, k) =>
+    `Dominierender Beitrag: ${quantity} (${distribution}); k = ${k}, aus seiner Verteilung mit den übrigen Beiträgen.`,
+  enlargedQuantities: (quantities) =>
+    `Mit dem eigenen t-Faktor vergrößerte Beiträge: ${quantities}.`,
   noCoverage: "nicht erklärt",
   quantities: "Eingangsgrößen",
   symbol: "Symbol",

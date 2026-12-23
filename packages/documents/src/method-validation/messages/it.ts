@@ -71,11 +71,15 @@ export const it: MethodValidationRecordMessages = {
   },
   dominantContribution: {
     distribution_factor:
-      "contributo non normale dominante: fattore della distribuzione dominante",
+      "contributo non normale dominante: fattore della distribuzione dominante con gli altri contributi",
     student_t:
       "contributo non normale dominante: fattore della distribuzione t",
     none: "trattamento del contributo dominante non dichiarato",
   },
+  dominantTaken: (quantity, distribution, k) =>
+    `Contributo dominante: ${quantity} (${distribution}); k = ${k}, dalla sua distribuzione con gli altri contributi.`,
+  enlargedQuantities: (quantities) =>
+    `Contributi ampliati con il proprio fattore t: ${quantities}.`,
   noCoverage: "non dichiarata",
   quantities: "Grandezze d’ingresso",
   symbol: "Simbolo",

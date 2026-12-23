@@ -71,10 +71,14 @@ export const ptBR: MethodValidationRecordMessages = {
   },
   dominantContribution: {
     distribution_factor:
-      "contribuição não normal dominante: fator da distribuição dominante",
+      "contribuição não normal dominante: fator da distribuição dominante com as demais contribuições",
     student_t: "contribuição não normal dominante: fator da distribuição t",
     none: "tratamento da contribuição dominante não declarado",
   },
+  dominantTaken: (quantity, distribution, k) =>
+    `Contribuição dominante: ${quantity} (${distribution}); k = ${k}, da distribuição dela com as demais contribuições.`,
+  enlargedQuantities: (quantities) =>
+    `Contribuições ampliadas pelo próprio fator t: ${quantities}.`,
   noCoverage: "não declarada",
   quantities: "Grandezas de entrada",
   symbol: "Símbolo",

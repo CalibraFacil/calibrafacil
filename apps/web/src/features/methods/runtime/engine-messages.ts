@@ -387,26 +387,38 @@ function distributionText(
   }
 }
 
-export function dominantDistributionText(
-  dominant: {
-    quantity: string
-    distribution: 'rectangular' | 'triangular' | 'uShaped'
-    share: string
-    studentT: { coverageFactor: string; expandedUncertainty: string }
-  },
-  coverageFactor: string,
-): string {
+export function dominantDistributionText(dominant: {
+  taken: 'distribution_factor' | 'student_t'
+  quantity: string
+  distribution: 'rectangular' | 'triangular' | 'uShaped'
+  share: string
+  coverageFactor: string
+  enlargedQuantities: readonly string[]
+  studentT: { coverageFactor: string; expandedUncertainty: string }
+}): string[] {
   const quantity = quoted(dominant.quantity)
   const distribution = distributionText(dominant.distribution)
   const share = formatSharePercent(dominant.share) ?? shown(dominant.share)
-  const k = formatCoverageFactor(coverageFactor) ?? shown(coverageFactor)
+  const k =
+    formatCoverageFactor(dominant.coverageFactor) ??
+    shown(dominant.coverageFactor)
   const studentK =
     formatCoverageFactor(dominant.studentT.coverageFactor) ??
     shown(dominant.studentT.coverageFactor)
   const studentU =
     formatExpandedUncertainty(dominant.studentT.expandedUncertainty) ??
     shown(dominant.studentT.expandedUncertainty)
-  return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²): a saída tem essa distribuição, e o método toma o fator dela, k = ${k}, como a EA e a EURAMET. O fator da distribuição t seria ${studentK}, com U = ${studentU}.`
+  const enlarged = names([...dominant.enlargedQuantities])
+  return [
+    dominant.taken === 'distribution_factor'
+      ? t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²): o método toma o fator dessa distribuição com as demais contribuições, k = ${k}, que cobre a probabilidade declarada. O fator da distribuição t seria ${studentK}, com U = ${studentU}.`
+      : t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²): o método mantém o fator da distribuição t, ${studentK}. O fator que cobre a probabilidade declarada, dessa distribuição com as demais contribuições, seria ${k}.`,
+    ...(dominant.enlargedQuantities.length > 0
+      ? [
+          t`As contribuições com graus de liberdade finitos entram ampliadas pelo próprio fator t: ${enlarged}.`,
+        ]
+      : []),
+  ]
 }
 
 export function modelDiagnosticText(diagnostic: Diagnostic): string {
@@ -449,8 +461,12 @@ export function modelDiagnosticText(diagnostic: Diagnostic): string {
       if (factor === undefined) {
         return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição, não a normal que um fator de abrangência fixo supõe: tome a abrangência de uma probabilidade.`
       }
-      const k = formatCoverageFactor(factor) ?? shown(factor)
-      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição, e a EA e a EURAMET tomam o fator dela, k = ${k}, em vez do fator da distribuição t, que é maior e cobre mais que a probabilidade declarada.`
+      const covering = diagnostic.params.convolutionCoverageFactor
+      if (covering === undefined) {
+        return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição com as demais contribuições, não a distribuição t.`
+      }
+      const k = formatCoverageFactor(covering) ?? shown(covering)
+      return t`A contribuição de ${quantity} (${distribution}) domina a incerteza combinada (${share} % de u_c²); o resultado segue essa distribuição com as demais contribuições, e o fator que cobre a probabilidade declarada é ${k}, não o da distribuição t.`
     }
     case 'DIAG_SECOND_ORDER_SIGNIFICANT': {
       const increase = shown(diagnostic.params.relativeIncrease)

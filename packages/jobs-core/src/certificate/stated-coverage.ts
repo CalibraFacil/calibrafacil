@@ -9,6 +9,7 @@ import {
 } from "@calibra-facil/certificate-data";
 import {
   checkStatedCoverage,
+  compareDecimalText,
   isProbabilityText,
   reportGrid,
   type CoverageFactorOf,
@@ -23,6 +24,7 @@ import {
   type ReportedOutput,
   type ReportedResultSet,
   type ReportedResultSource,
+  type RecordedDominantDistribution,
 } from "@calibra-facil/shared/measurement-report";
 import { isRecord } from "@calibra-facil/shared/record";
 import { pointOfRow, tableLabelOf } from "./point-labels";
@@ -120,6 +122,18 @@ function dominantDiagnosticOf(
   return null;
 }
 
+function keptStudentOf(
+  dominant: RecordedDominantDistribution | null,
+): CoverageFacts["dominantContribution"] {
+  return dominant !== null &&
+    compareDecimalText(
+      dominant.studentT.coverageFactor,
+      dominant.coverageFactor,
+    ) >= 0
+    ? { quantity: dominant.quantity, distribution: dominant.distribution }
+    : null;
+}
+
 export function rowCoverageFactsOf(
   job: CertificateResultsSource,
   set: ReportedResultSet,
@@ -132,7 +146,7 @@ export function rowCoverageFactsOf(
     const entry = modelEntryAt(expanded, source, index);
     if (!model || !entry) return null;
     const dominant = recordedDominantDistribution(model, index);
-    if (dominant) {
+    if (dominant?.taken === "distribution_factor") {
       return {
         coverage: {
           kind: "dominant_distribution",
@@ -141,7 +155,6 @@ export function rowCoverageFactsOf(
         },
       };
     }
-    const dominantContribution = dominantDiagnosticOf(entry);
     const probability = entry.coverageProbability;
     if (isProbabilityText(probability)) {
       const rule = degreesOfFreedomRuleOf(model.degreesOfFreedomRule);
@@ -154,7 +167,7 @@ export function rowCoverageFactsOf(
               degreesOfFreedomRule: rule,
             },
             coverageDegreesOfFreedom: entry.coverageDegreesOfFreedom,
-            dominantContribution,
+            dominantContribution: keptStudentOf(dominant),
           };
     }
     const claimed = recordedModelFactorProbability(job.results, expanded.key);
@@ -162,7 +175,7 @@ export function rowCoverageFactsOf(
       ? null
       : {
           coverage: { kind: "factor", factor: null, probability: claimed },
-          dominantContribution,
+          dominantContribution: dominantDiagnosticOf(entry),
         };
   }
   const declared = recordedDeclaredCoverage(job.results);

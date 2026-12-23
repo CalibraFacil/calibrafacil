@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { ModelResult } from "@calibra-facil/math-engine";
 import {
   compileMethodDraft,
-  dominantFactorAdmitted,
-  dominantRatioLimit,
   executeCompiledMethod,
   type CompiledMethod,
   type MeasurementModelPreviewResult,
@@ -213,7 +211,7 @@ describe("the rule for the degrees of freedom of the coverage factor", () => {
 });
 
 describe("a dominant rectangular contribution", () => {
-  it("takes the distribution's own factor when the method declares it, as EA-4/02 S9.14 does", () => {
+  it("takes the factor of that distribution with the others when the method declares it", () => {
     const method = compile(draftWith(resolutionModel()));
     const execution = executeCompiledMethod(
       method,
@@ -224,7 +222,7 @@ describe("a dominant rectangular contribution", () => {
     const { entry, result } = onlyModelResult(
       execution.measurementModelResults,
     );
-    expect(result.coverageFactor.startsWith("1.6454")).toBe(true);
+    expect(result.coverageFactor.slice(0, 6)).toBe("1.6517");
     expect(result.coverageProbability).toBeUndefined();
     expect(entry.dominantDistribution).toMatchObject({
       probability: "0.95",
@@ -252,7 +250,10 @@ describe("a dominant rectangular contribution", () => {
     );
     expect(result.coverageFactor.startsWith("1.95996")).toBe(true);
     expect(result.coverageProbability).toBe("0.95");
-    expect(entry.dominantDistribution).toBeUndefined();
+    expect(entry.dominantDistribution).toMatchObject({
+      taken: "student_t",
+      studentT: { coverageFactor: result.coverageFactor },
+    });
     expect(
       result.diagnostics.some(
         (item) => item.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
@@ -261,60 +262,31 @@ describe("a dominant rectangular contribution", () => {
   });
 });
 
-describe("the dominant distribution's factor is taken only where it covers the declared probability to within half a percentage point (DOMINANT_RATIO_LIMITS)", () => {
-  const rectangularLimit = 0.125 * (0.05 / Math.sqrt(3));
-
-  it("at 95 %, a rectangular contribution whose others add up to 0.1247 of it gives 1.6454 and says so", () => {
-    expect(0.0036).toBeLessThan(rectangularLimit);
-    const method = compile(draftWith(withRest("0.0036")));
-    const execution = executeCompiledMethod(
-      method,
-      { inputs: { indication: "100.1", readings: ["1", "2"] } },
-      { engine },
-    );
-    const { entry, result } = onlyModelResult(
-      execution.measurementModelResults,
-    );
-    expect(result.coverageFactor.startsWith("1.6454")).toBe(true);
-    expect(entry.dominantDistribution).toMatchObject({
-      distribution: "rectangular",
-    });
-  });
-
-  it("at 95 %, with the others at 0.1282 of it, the convolution covers less than 94.5 %, so Student's factor stays, with the diagnostic", () => {
-    expect(0.0037).toBeGreaterThan(rectangularLimit);
-    const method = compile(draftWith(withRest("0.0037")));
-    const execution = executeCompiledMethod(
-      method,
-      { inputs: { indication: "100.1", readings: ["1", "2"] } },
-      { engine },
-    );
-    const { entry, result } = onlyModelResult(
-      execution.measurementModelResults,
-    );
-    expect(result.coverageFactor.startsWith("1.95996")).toBe(true);
-    expect(result.coverageProbability).toBe("0.95");
-    expect(entry.dominantDistribution).toBeUndefined();
-    expect(
-      result.diagnostics.some(
-        (item) => item.code === "DIAG_DOMINANT_NON_NORMAL_CONTRIBUTION",
-      ),
-    ).toBe(true);
-  });
-
-  it("is data: rectangular to 0.114 at 95.45 %, triangular to 0.3, U-shaped to 0.0181, and nothing at a probability the table does not hold", () => {
-    expect(dominantRatioLimit("rectangular", "0.9545")).toBe("0.114");
-    expect(dominantFactorAdmitted("rectangular", "0.9545", "0.114")).toBe(true);
-    expect(dominantFactorAdmitted("rectangular", "0.9545", "0.1141")).toBe(
-      false,
-    );
-    expect(dominantFactorAdmitted("triangular", "0.95", "0.3")).toBe(true);
-    expect(dominantFactorAdmitted("triangular", "0.99", "0.29")).toBe(false);
-    expect(dominantFactorAdmitted("uShaped", "0.9545", "0.0181")).toBe(true);
-    expect(dominantFactorAdmitted("uShaped", "0.9545", "0.05")).toBe(false);
-    expect(dominantFactorAdmitted("rectangular", "0.9", "0")).toBe(false);
-    expect(dominantRatioLimit("rectangular", "0.95000")).toBe("0.125");
-  });
+describe("the factor taken beside a dominant contribution is the one of its distribution with the others", () => {
+  it.each([
+    { rest: "0.0036", factor: "1.6574" },
+    { rest: "0.0086", factor: "1.7282" },
+  ])(
+    "at 95 %, with the others at $rest beside a half-width of 0.05, k starts with $factor",
+    ({ rest, factor }) => {
+      const method = compile(draftWith(withRest(rest)));
+      const execution = executeCompiledMethod(
+        method,
+        { inputs: { indication: "100.1", readings: ["1", "2"] } },
+        { engine },
+      );
+      const { entry, result } = onlyModelResult(
+        execution.measurementModelResults,
+      );
+      expect(result.coverageFactor.slice(0, 6)).toBe(factor);
+      expect(entry.dominantDistribution).toMatchObject({
+        taken: "distribution_factor",
+        distribution: "rectangular",
+        coverageFactor: result.coverageFactor,
+        enlargedQuantities: [],
+      });
+    },
+  );
 });
 
 describe("a quantity's label", () => {

@@ -4,6 +4,7 @@ import type {
   RecordComparison,
   RecordCoverage,
   RecordDiagnostic,
+  RecordDominantContribution,
   RecordFit,
   RecordEvaluationKind,
   RecordEvaluationParameter,
@@ -39,6 +40,8 @@ import { formatSharePercent } from "@calibra-facil/shared/decimal";
 import {
   curveFitEquation,
   curveFitParameterSymbol,
+  modelBudgetLines,
+  recordedDominantDistribution,
   recordedFitResults,
 } from "@calibra-facil/shared/measurement-report";
 
@@ -479,6 +482,26 @@ function diagnosticsOf(row: Record<string, unknown>): RecordDiagnostic[] {
   }));
 }
 
+function dominantOf(
+  entry: Record<string, unknown>,
+  row: Record<string, unknown>,
+  index: number,
+): RecordDominantContribution | null {
+  const dominant = recordedDominantDistribution(
+    { result: entry.result, dominantDistribution: entry.dominantDistribution },
+    index,
+  );
+  if (dominant?.taken !== "distribution_factor") return null;
+  const lines = modelBudgetLines(row);
+  const nameOf = (symbol: string) =>
+    lines.find((line) => line.symbol === symbol)?.label ?? symbol;
+  return {
+    quantity: nameOf(dominant.quantity),
+    distribution: dominant.distribution,
+    enlargedQuantities: dominant.enlargedQuantities.map(nameOf),
+  };
+}
+
 function modelResults(
   preview: Record<string, unknown>,
   models: readonly MethodMeasurementModel[],
@@ -499,6 +522,7 @@ function modelResults(
       coverageFactor: text(row.coverageFactor) ?? "",
       coverageDegreesOfFreedom: text(row.coverageDegreesOfFreedom),
       expandedUncertainty: text(row.expandedUncertainty) ?? "",
+      dominant: dominantOf(entry, row, index),
       budget: records(row.budget).map((line) => ({
         symbol: text(line.symbol) ?? "",
         label: isRecord(line.metadata) ? text(line.metadata.label) : null,

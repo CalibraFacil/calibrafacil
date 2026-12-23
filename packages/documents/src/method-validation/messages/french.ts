@@ -76,10 +76,14 @@ export function frenchMessages(
       none: "règle des degrés de liberté non déclarée",
     },
     dominantContribution: {
-      distribution_factor: `contribution non normale dominante${colon} facteur de la loi dominante`,
+      distribution_factor: `contribution non normale dominante${colon} facteur de la loi dominante avec les autres contributions`,
       student_t: `contribution non normale dominante${colon} facteur de la loi t`,
       none: "traitement d’une contribution dominante non déclaré",
     },
+    dominantTaken: (quantity, distribution, k) =>
+      `Contribution dominante${colon} ${quantity} (${distribution})${semicolon} k = ${k}, de sa loi avec les autres contributions.`,
+    enlargedQuantities: (quantities) =>
+      `Contributions élargies par leur propre facteur t${colon} ${quantities}.`,
     noCoverage: "non déclaré",
     quantities: "Grandeurs d’entrée",
     symbol: "Symbole",

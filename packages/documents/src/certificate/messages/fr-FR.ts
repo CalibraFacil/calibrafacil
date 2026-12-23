@@ -125,9 +125,9 @@ export const frFR: CertificateMessages = {
   coverageFactorPerPoint:
     "L’incertitude de mesure déclarée est l’incertitude élargie, obtenue en multipliant l’incertitude-type composée par le facteur d’élargissement k, indiqué pour chaque point dans le tableau des résultats, de sorte que la probabilité de couverture corresponde à environ {percent}\u00a0%.",
   coverageDominantDistribution:
-    "L’incertitude de mesure déclarée est l’incertitude élargie, obtenue en multipliant l’incertitude-type composée par le facteur d’élargissement k = {k}, qui a été déduit de la loi {distribution} de la contribution qui domine l’incertitude composée, pour {probability}.",
+    "L’incertitude de mesure déclarée est l’incertitude élargie, obtenue en multipliant l’incertitude-type composée par le facteur d’élargissement k = {k}, qui a été déduit de la loi {distribution} de la contribution qui domine l’incertitude composée, avec les autres contributions, pour {probability}.",
   coverageDominantPerPoint:
-    "L’incertitude de mesure déclarée est l’incertitude élargie, obtenue en multipliant l’incertitude-type composée par le facteur d’élargissement k, indiqué pour chaque point dans le tableau des résultats, qui, aux points où une contribution rectangulaire, triangulaire ou en U domine l’incertitude composée, a été déduit de la loi de cette contribution et, aux autres, d’une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués dans le tableau des résultats, pour {probability}.",
+    "L’incertitude de mesure déclarée est l’incertitude élargie, obtenue en multipliant l’incertitude-type composée par le facteur d’élargissement k, indiqué pour chaque point dans le tableau des résultats, qui, aux points où une contribution rectangulaire, triangulaire ou en U domine l’incertitude composée, a été déduit de la loi de cette contribution avec les autres contributions et, aux autres points, d’une loi de Student avec les degrés de liberté effectifs ν(eff) indiqués dans le tableau des résultats, pour {probability}.",
   coverageDominantKeptStudent:
     "Là où une contribution de loi {distribution} domine l’incertitude composée, le facteur de la loi de Student est plus grand que celui de cette loi, et la probabilité de couverture de l’intervalle est supérieure à environ {percent}\u00a0%.",
   distributionRectangular: "rectangulaire",
