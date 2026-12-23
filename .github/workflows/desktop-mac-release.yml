@@ -85,6 +85,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build the disk image
+        env:
+          CSC_FOR_PULL_REQUEST: "true"
         run: pnpm dist:desktop:mac
 
       - name: Verify Electron fuses on the packaged binary

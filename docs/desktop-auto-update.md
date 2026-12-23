@@ -81,7 +81,9 @@ pnpm dist:desktop:win     # NSIS installer (on Windows)
 - The Mac app is signed ad hoc (`identity: "-"` in `electron-builder.yml`): Apple silicon runs
   no unsigned code, but an ad-hoc signature names no developer and is not notarized, so the
   person has to allow the app the first time. With an Apple Developer ID certificate, remove
-  `identity` and `hardenedRuntime: false` and set up notarization.
+  `identity` and `hardenedRuntime: false`, set up notarization, and remove
+  `CSC_FOR_PULL_REQUEST` from `desktop-mac-release.yml`: it signs pull request builds too,
+  which is only harmless while no certificate is involved.
 - `electron-updater` cannot update an ad-hoc signed Mac app: macOS replaces an app only with one
   of the same developer. The release therefore carries no `latest-mac.yml`; wiring the updater
   up on the Mac needs the certificate and a `zip` target first.
