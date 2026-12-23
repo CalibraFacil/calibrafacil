@@ -129,6 +129,22 @@
           "U": "10.67274266478508258632370134015253"
         },
         "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 9,
+        "scenario": "ponto_2kN_cg4_anexo_b",
+        "engine": "1.4.0",
+        "commits": [
+          "fix(method-definition)!: beside a dominant contribution k is the factor that covers the declared probability, the other contributions included"
+        ],
+        "figures": {
+          "value": "8.866666666666666666666666666666667",
+          "u_c": "5.3361450921469933775577740035895",
+          "nu_eff": "30359.79701368343195266272189349112",
+          "k": "2.000084795387547038394460596760472",
+          "U": "10.67274266478508258632370134015253"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes the factor that distribution has together with the other contributions (engine 1.4's convolution), instead of the distribution's factor alone where it covered the declared probability to within 0.5 percentage points and Student's factor elsewhere: a rectangular contribution at 95.45 % gives k from 1.65 with no others to 1.75 with the others at 0.3 of it. A contribution with finite degrees of freedom enters enlarged by its own Student factor over the normal one, and one of two readings (fewer than 7 degrees of freedom below 95 %) has its expanded uncertainty added, so that few readings never make the interval cover less than the declared probability by more than 0.25 percentage points at 95 % and above. The template's texts say so. No figure of this example moves."
       }
     ],
     "frequency-indication": [
@@ -243,6 +259,22 @@
           "U": "1.932173430580914698012726541866933"
         },
         "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 8,
+        "scenario": "ponto_1500rpm",
+        "engine": "1.4.0",
+        "commits": [
+          "fix(method-definition)!: beside a dominant contribution k is the factor that covers the declared probability, the other contributions included"
+        ],
+        "figures": {
+          "value": "2",
+          "u_c": "0.8164965809277260327324280249019638",
+          "nu_eff": "8",
+          "k": "2.366419499743067783254442152733751",
+          "U": "1.932173430580914698012726541866933"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes the factor that distribution has together with the other contributions (engine 1.4's convolution), instead of the distribution's factor alone where it covered the declared probability to within 0.5 percentage points and Student's factor elsewhere: a rectangular contribution at 95.45 % gives k from 1.65 with no others to 1.75 with the others at 0.3 of it. A contribution with finite degrees of freedom enters enlarged by its own Student factor over the normal one, and one of two readings (fewer than 7 degrees of freedom below 95 %) has its expanded uncertainty added, so that few readings never make the interval cover less than the declared probability by more than 0.25 percentage points at 95 % and above. The template's texts say so. No figure of this example moves."
       }
     ],
     "electrical-indication": [
@@ -341,6 +373,22 @@
           "U": "0.005172065215717188433793078286090106"
         },
         "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 8,
+        "scenario": "ponto_10V",
+        "engine": "1.4.0",
+        "commits": [
+          "fix(method-definition)!: beside a dominant contribution k is the factor that covers the declared probability, the other contributions included"
+        ],
+        "figures": {
+          "value": "0.002",
+          "u_c": "0.002581988897471611256786176933188266",
+          "nu_eff": "800",
+          "k": "2.003132244597134190701250041659278",
+          "U": "0.005172065215717188433793078286090106"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes the factor that distribution has together with the other contributions (engine 1.4's convolution), instead of the distribution's factor alone where it covered the declared probability to within 0.5 percentage points and Student's factor elsewhere: a rectangular contribution at 95.45 % gives k from 1.65 with no others to 1.75 with the others at 0.3 of it. A contribution with finite degrees of freedom enters enlarged by its own Student factor over the normal one, and one of two readings (fewer than 7 degrees of freedom below 95 %) has its expanded uncertainty added, so that few readings never make the interval cover less than the declared probability by more than 0.25 percentage points at 95 % and above. The template's texts say so. No figure of this example moves."
       }
     ],
     "volume-glassware": [
@@ -454,6 +502,22 @@
           "U": "0.01830878946021274309491786605800811"
         },
         "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 8,
+        "scenario": "pipeta_10mL_tres_enchimentos",
+        "engine": "1.4.0",
+        "commits": [
+          "fix(method-definition)!: beside a dominant contribution k is the factor that covers the declared probability, the other contributions included"
+        ],
+        "figures": {
+          "value": "10.00000148525736077421238069536939",
+          "u_c": "0.004044755141524384214699732936493929",
+          "nu_eff": "2.072229121932539172342132348536474",
+          "k": "4.526550760081991160832494975507102",
+          "U": "0.01830878946021274309491786605800811"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes the factor that distribution has together with the other contributions (engine 1.4's convolution), instead of the distribution's factor alone where it covered the declared probability to within 0.5 percentage points and Student's factor elsewhere: a rectangular contribution at 95.45 % gives k from 1.65 with no others to 1.75 with the others at 0.3 of it. A contribution with finite degrees of freedom enters enlarged by its own Student factor over the normal one, and one of two readings (fewer than 7 degrees of freedom below 95 %) has its expanded uncertainty added, so that few readings never make the interval cover less than the declared probability by more than 0.25 percentage points at 95 % and above. The template's texts say so. No figure of this example moves."
       }
     ],
     "humidity-magnus": [
@@ -747,6 +811,22 @@
           "U": "0.001800422711667145262316259841253149"
         },
         "change": "Engine 1.4.0 (contract 1.4) keys each Monte Carlo input's stream by its quantity's symbol (every run draws other numbers), states the convolution's coverage factor beside a dominant rectangular, triangular or U-shaped contribution, gives a fit's values at its own points and fits observations that share influences, and adds a joint Monte Carlo run; no figure of this example moves, to the last digit."
+      },
+      {
+        "templateVersion": 13,
+        "scenario": "ponto_100g_h1",
+        "engine": "1.4.0",
+        "commits": [
+          "fix(method-definition)!: beside a dominant contribution k is the factor that covers the declared probability, the other contributions included"
+        ],
+        "figures": {
+          "value": "0.0007",
+          "u_c": "0.0009001378357415342716837695513886242",
+          "nu_eff": "15538.5093814291835264862593809336",
+          "k": "2.000163352964666335936250810428165",
+          "U": "0.001800422711667145262316259841253149"
+        },
+        "change": "Where a rectangular, triangular or U-shaped contribution dominates, the method takes the factor that distribution has together with the other contributions (engine 1.4's convolution), instead of the distribution's factor alone where it covered the declared probability to within 0.5 percentage points and Student's factor elsewhere: a rectangular contribution at 95.45 % gives k from 1.65 with no others to 1.75 with the others at 0.3 of it. A contribution with finite degrees of freedom enters enlarged by its own Student factor over the normal one, and one of two readings (fewer than 7 degrees of freedom below 95 %) has its expanded uncertainty added, so that few readings never make the interval cover less than the declared probability by more than 0.25 percentage points at 95 % and above. The template's texts say so. No figure of this example moves."
       }
     ]
   }
