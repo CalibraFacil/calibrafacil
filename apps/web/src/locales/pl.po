@@ -18572,10 +18572,6 @@ msgstr "Ta metoda jest w trakcie zatwierdzania i nie można jej edytować. Aby j
 msgid "Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações."
 msgstr "Ta metoda jest opublikowana i nie można jej edytować bezpośrednio. Utwórz nową wersję roboczą, aby wprowadzić zmiany."
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Este modelo é avaliado junto com {conflicting}, que declaram outra abrangência. Modelos ligados têm uma só abrangência: a mesma probabilidade e a mesma regra dos graus de liberdade, ou o mesmo fator fixo."
-msgstr "Ten model jest oceniany razem z {conflicting}, które deklarują inne rozszerzenie. Modele powiązane mają jedno rozszerzenie: to samo prawdopodobieństwo i tę samą regułę stopni swobody albo ten sam stały współczynnik."
-
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "Ta przeglądarka nie obsługuje kluczy passkey w tym kontekście. Użyj jednej z metod e-mail poniżej."
@@ -32230,10 +32226,6 @@ msgid "os membros"
 msgstr "członków"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados {models} são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo. Na edição de um deles, Usar a abrangência deste modelo nos modelos ligados aplica a dele aos outros."
-msgstr "Modele powiązane {models} są oceniane razem, z jednym rozszerzeniem: zadeklaruj w nich to samo prawdopodobieństwo rozszerzenia i tę samą regułę stopni swobody albo ten sam stały współczynnik rozszerzenia. Podczas edycji jednego z nich „Użyj rozszerzenia tego modelu w modelach powiązanych” stosuje jego rozszerzenie do pozostałych."
-
-#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
 msgstr "Powiązane modele deklarują każdy wielkość {symbol}: określ w każdym, czy jest to ta sama wielkość w powiązanych modelach, czy wielkość własna."
 
@@ -43457,10 +43449,6 @@ msgstr "Użyj {suggestedZone}"
 #: apps/web/src/components/number-refusal-notice.tsx
 msgid "Usar {suggestion}"
 msgstr "Użyj {suggestion}"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Usar a abrangência deste modelo nos modelos ligados"
-msgstr "Użyj rozszerzenia tego modelu w modelach powiązanych"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"

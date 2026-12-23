@@ -18572,10 +18572,6 @@ msgstr "Este método está en aprobación y no se puede editar. Para modificarlo
 msgid "Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações."
 msgstr "Este método está publicado y no se puede editar directamente. Cree una nueva versión en borrador para hacer cambios."
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Este modelo é avaliado junto com {conflicting}, que declaram outra abrangência. Modelos ligados têm uma só abrangência: a mesma probabilidade e a mesma regra dos graus de liberdade, ou o mesmo fator fixo."
-msgstr "Este modelo se evalúa junto con {conflicting}, que declaran otra cobertura. Los modelos enlazados tienen una sola cobertura: la misma probabilidad y la misma regla de los grados de libertad, o el mismo factor fijo."
-
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "Este navegador no ofrece passkeys en este contexto. Use uno de los métodos por correo de abajo."
@@ -32230,10 +32226,6 @@ msgid "os membros"
 msgstr "los miembros"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados {models} são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo. Na edição de um deles, Usar a abrangência deste modelo nos modelos ligados aplica a dele aos outros."
-msgstr "Los modelos enlazados {models} se evalúan juntos, con una sola cobertura: declare en ellos la misma probabilidad de cobertura y la misma regla de los grados de libertad, o el mismo factor de cobertura fijo. Al editar uno de ellos, Usar la cobertura de este modelo en los modelos enlazados aplica la suya a los demás."
-
-#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
 msgstr "Los modelos vinculados declaran, cada uno, una magnitud {symbol}: indique en cada uno si es la misma magnitud en los modelos vinculados o una magnitud propia."
 
@@ -43457,10 +43449,6 @@ msgstr "Usar {suggestedZone}"
 #: apps/web/src/components/number-refusal-notice.tsx
 msgid "Usar {suggestion}"
 msgstr "Usar {suggestion}"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Usar a abrangência deste modelo nos modelos ligados"
-msgstr "Usar la cobertura de este modelo en los modelos enlazados"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"

@@ -219,7 +219,7 @@ export const pl: MethodValidationRecordMessages = {
   noMonteCarlo:
     "Nie było walidacji metodą Monte Carlo: żadna diagnoza nie podważyła przedziału pierwszego rzędu albo jej nie przeprowadzono.",
   linkedMonteCarlo: (models) =>
-    `${models} odczytują wyniki innych modeli metody i są obliczane razem z nimi w jednym wspólnym żądaniu, które podaje też kowariancję wyników (zapisywaną przy każdym wykonaniu). Symulacja Monte Carlo takiego modelu losuje tylko jego model złożony, czyli wzór z rozpisanymi modelami, które odczytuje: model z jedną wielkością wyjściową, tak jak traktuje go JCGM 101. Ta wersja silnika nie wykonuje wspólnej symulacji wielu wielkości mierzonych (JCGM 102, rozdział 7).`,
+    `${models} odczytują wyniki innych modeli metody i są obliczane razem z nimi w jednym wspólnym żądaniu, które podaje też kowariancję wyników (zapisywaną przy każdym wykonaniu). Symulacja Monte Carlo takiego modelu losuje tylko jego model złożony, czyli wzór z rozpisanymi modelami, które odczytuje: model z jedną wielkością wyjściową, tak jak traktuje go JCGM 101. Wspólnej symulacji wielu wielkości mierzonych (JCGM 102, rozdział 7) nie wykonuje się: każda wielkość losuje te same liczby w każdym modelu, który ją zawiera, więc wspólna symulacja dałaby każdemu wynikowi tę samą symulację i dodałaby tylko ich kowariancję z próby.`,
   monteCarloRanBy: (verdict, by, at) =>
     `Wynik: ${verdict}. Przeprowadził(a) ${by}, ${at}.`,
   verdicts: {

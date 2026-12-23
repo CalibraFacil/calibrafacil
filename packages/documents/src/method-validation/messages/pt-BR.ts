@@ -219,7 +219,7 @@ export const ptBR: MethodValidationRecordMessages = {
   noMonteCarlo:
     "Não houve validação por Monte Carlo: nenhum diagnóstico pôs o intervalo de primeira ordem em dúvida, ou ela não foi feita.",
   linkedMonteCarlo: (models) =>
-    `${models} leem o resultado de outros modelos do método e são avaliados com eles numa só requisição conjunta, que também dá a covariância dos resultados (registrada com cada execução). A simulação de Monte Carlo de um modelo assim sorteia só o seu modelo composto, a fórmula com os modelos que ele lê escritos por extenso: um modelo de uma saída, como a JCGM 101 o trata. Uma simulação conjunta de vários mensurandos (JCGM 102, seção 7) não é feita por esta versão do motor.`,
+    `${models} leem o resultado de outros modelos do método e são avaliados com eles numa só requisição conjunta, que também dá a covariância dos resultados (registrada com cada execução). A simulação de Monte Carlo de um modelo assim sorteia só o seu modelo composto, a fórmula com os modelos que ele lê escritos por extenso: um modelo de uma saída, como a JCGM 101 o trata. Uma simulação conjunta de vários mensurandos (JCGM 102, seção 7) não é feita: cada grandeza sorteia os mesmos números em todo modelo que a tem, e a simulação conjunta daria a cada resultado a mesma simulação e acrescentaria só a covariância amostral deles.`,
   monteCarloRanBy: (verdict, by, at) =>
     `Resultado: ${verdict}. Executada por ${by} em ${at}.`,
   verdicts: {

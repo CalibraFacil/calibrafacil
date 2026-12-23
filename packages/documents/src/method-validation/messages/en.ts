@@ -217,7 +217,7 @@ export const en: MethodValidationRecordMessages = {
   noMonteCarlo:
     "There was no Monte Carlo validation: no diagnostic put the first-order interval in doubt, or it was not run.",
   linkedMonteCarlo: (models) =>
-    `${models} read the results of other models of the method and are evaluated with them in one joint request, which also states the covariance of the results (recorded with each execution). The Monte Carlo run of such a model samples its composed model alone, the formula with the models it reads written out: a model with one output, as JCGM 101 treats it. A joint run over several measurands (JCGM 102, clause 7) is not made by this engine version.`,
+    `${models} read the results of other models of the method and are evaluated with them in one joint request, which also states the covariance of the results (recorded with each execution). The Monte Carlo run of such a model samples its composed model alone, the formula with the models it reads written out: a model with one output, as JCGM 101 treats it. A joint run over several measurands (JCGM 102, clause 7) is not made: each quantity draws the same numbers in every model that has it, so it would give each result the same run and add only their sample covariance.`,
   monteCarloRanBy: (verdict, by, at) =>
     `Outcome: ${verdict}. Run by ${by} on ${at}.`,
   verdicts: {

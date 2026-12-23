@@ -168,23 +168,6 @@ function relationshipIdentity(
   });
 }
 
-function coverageIdentity(model: Model): string {
-  const coverage = model.coverage;
-  return canonicalJson(
-    coverage.kind === "probability"
-      ? {
-          kind: coverage.kind,
-          probability: coverage.probability,
-          rule: coverage.degreesOfFreedomRule,
-        }
-      : {
-          kind: coverage.kind,
-          factor: coverage.factor,
-          probability: coverage.probability,
-        },
-  );
-}
-
 function groupProblems(
   key: string,
   measurands: readonly Model[],
@@ -192,22 +175,6 @@ function groupProblems(
 ): { symbols: PlanJointGroup["symbols"]; problems: MethodDiagnostic[] } {
   const problems: MethodDiagnostic[] = [];
   const path = `measurementModels.${key}`;
-  const first = measurands[0];
-  if (
-    first &&
-    measurands.some(
-      (model) => coverageIdentity(model) !== coverageIdentity(first),
-    )
-  ) {
-    problems.push(
-      errorDiagnostic(
-        "MEASUREMENT_MODEL_LINKED_COVERAGE_DIFFERS",
-        `The measurement models ${measurands.map((model) => model.key).join(", ")} are evaluated together, with one coverage: they must declare the same coverage probability and rule for the degrees of freedom, or the same fixed coverage factor`,
-        path,
-        { models: measurands.map((model) => model.key).join(",") },
-      ),
-    );
-  }
   const declarations = new Map<
     string,
     { model: Model; quantity: CompiledQuantity }[]

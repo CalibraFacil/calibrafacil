@@ -220,7 +220,7 @@ export const nl: MethodValidationRecordMessages = {
   noMonteCarlo:
     "Er was geen Monte-Carlovalidatie: geen diagnose trok het eerste-orde-interval in twijfel, of ze werd niet uitgevoerd.",
   linkedMonteCarlo: (models) =>
-    `${models} lezen het resultaat van andere modellen van de methode en worden samen met die modellen in één gezamenlijk verzoek geëvalueerd, dat ook de covariantie van de resultaten geeft (bij elke uitvoering vastgelegd). De Monte Carlo-simulatie van zo'n model trekt alleen het samengestelde model, de formule met de gelezen modellen uitgeschreven: een model met één uitgangsgrootheid, zoals JCGM 101 het behandelt. Een gezamenlijke simulatie van meerdere meetgrootheden (JCGM 102, hoofdstuk 7) voert deze versie van de rekenkern niet uit.`,
+    `${models} lezen het resultaat van andere modellen van de methode en worden samen met die modellen in één gezamenlijk verzoek geëvalueerd, dat ook de covariantie van de resultaten geeft (bij elke uitvoering vastgelegd). De Monte Carlo-simulatie van zo'n model trekt alleen het samengestelde model, de formule met de gelezen modellen uitgeschreven: een model met één uitgangsgrootheid, zoals JCGM 101 het behandelt. Een gezamenlijke simulatie van meerdere meetgrootheden (JCGM 102, hoofdstuk 7) wordt niet uitgevoerd: elke grootheid trekt dezelfde getallen in elk model dat haar bevat, zodat ze elk resultaat dezelfde simulatie zou geven en alleen hun steekproefcovariantie zou toevoegen.`,
   monteCarloRanBy: (verdict, by, at) =>
     `Uitkomst: ${verdict}. Uitgevoerd door ${by} op ${at}.`,
   verdicts: {

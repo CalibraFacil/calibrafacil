@@ -221,7 +221,7 @@ export function frenchMessages(
     monteCarloTitle: "5. Validation par Monte Carlo (JCGM 101, article 8)",
     noMonteCarlo: `Il n’y a pas eu de validation par Monte Carlo${colon} aucun diagnostic n’a mis en doute l’intervalle du premier ordre, ou elle n’a pas été faite.`,
     linkedMonteCarlo: (models) =>
-      `${models} lisent le résultat d’autres modèles de la méthode et sont évalués avec eux en une seule requête conjointe, qui donne aussi la covariance des résultats (enregistrée avec chaque exécution). La simulation de Monte-Carlo d’un tel modèle échantillonne seulement son modèle composé, la formule où les modèles qu’il lit sont écrits en entier${colon} un modèle à une sortie, comme le traite le JCGM 101. Une simulation conjointe de plusieurs mesurandes (JCGM 102, article 7) n’est pas faite par cette version du moteur.`,
+      `${models} lisent le résultat d’autres modèles de la méthode et sont évalués avec eux en une seule requête conjointe, qui donne aussi la covariance des résultats (enregistrée avec chaque exécution). La simulation de Monte-Carlo d’un tel modèle échantillonne seulement son modèle composé, la formule où les modèles qu’il lit sont écrits en entier${colon} un modèle à une sortie, comme le traite le JCGM 101. Une simulation conjointe de plusieurs mesurandes (JCGM 102, article 7) n’est pas faite${colon} chaque grandeur tire les mêmes nombres dans tout modèle qui la contient, et la simulation conjointe donnerait à chaque résultat la même simulation et n’ajouterait que leur covariance d’échantillon.`,
     monteCarloRanBy: (verdict, by, at) =>
       `Résultat${colon} ${verdict}. Faite par ${by} le ${at}.`,
     verdicts: {

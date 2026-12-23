@@ -18572,10 +18572,6 @@ msgstr "Deze methode is in vrijgave en kan niet worden bewerkt. Zet de methode o
 msgid "Este método está publicado e não pode ser editado diretamente. Crie uma nova versão em rascunho para fazer alterações."
 msgstr "Deze methode is gepubliceerd en kan niet rechtstreeks worden bewerkt. Maak een nieuwe conceptversie aan om wijzigingen door te voeren."
 
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Este modelo é avaliado junto com {conflicting}, que declaram outra abrangência. Modelos ligados têm uma só abrangência: a mesma probabilidade e a mesma regra dos graus de liberdade, ou o mesmo fator fixo."
-msgstr "Dit model wordt samen beoordeeld met {conflicting}, die een andere dekking declareren. Gekoppelde modellen hebben één dekking: dezelfde waarschijnlijkheid en dezelfde regel voor de vrijheidsgraden, of dezelfde vaste factor."
-
 #: apps/web/src/features/auth/claim-account-page.tsx
 msgid "Este navegador não oferece passkeys neste contexto. Use um dos métodos por email abaixo."
 msgstr "Deze browser biedt in deze context geen passkeys. Gebruik een van de e-mailmethoden hieronder."
@@ -32230,10 +32226,6 @@ msgid "os membros"
 msgstr "de leden"
 
 #: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
-msgid "Os modelos ligados {models} são avaliados juntos, com uma só abrangência: declare neles a mesma probabilidade de abrangência e a mesma regra dos graus de liberdade, ou o mesmo fator de abrangência fixo. Na edição de um deles, Usar a abrangência deste modelo nos modelos ligados aplica a dele aos outros."
-msgstr "De gekoppelde modellen {models} worden samen beoordeeld, met één dekking: declareer in hen dezelfde dekkingswaarschijnlijkheid en dezelfde regel voor de vrijheidsgraden, of dezelfde vaste dekkingsfactor. Bij het bewerken van een van hen past De dekking van dit model in de gekoppelde modellen gebruiken zijn dekking toe op de andere."
-
-#: apps/web/src/features/methods/runtime/method-diagnostic-messages.ts
 msgid "Os modelos ligados declaram, cada um, uma grandeza {symbol}: diga em cada um se é a mesma grandeza nos modelos ligados ou uma grandeza própria."
 msgstr "De gekoppelde modellen geven elk een grootheid {symbol} op: geef in elk aan of het dezelfde grootheid in de gekoppelde modellen is of een eigen grootheid."
 
@@ -43457,10 +43449,6 @@ msgstr "{suggestedZone} gebruiken"
 #: apps/web/src/components/number-refusal-notice.tsx
 msgid "Usar {suggestion}"
 msgstr "{suggestion} gebruiken"
-
-#: apps/web/src/features/methods/builder/measurement-model-editor.tsx
-msgid "Usar a abrangência deste modelo nos modelos ligados"
-msgstr "De dekking van dit model in de gekoppelde modellen gebruiken"
 
 #: apps/web/src/features/assets/components/legal-interval-suggestion.tsx
 msgid "Usar esta regra"
