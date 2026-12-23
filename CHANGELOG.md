@@ -5,6 +5,352 @@ Every release of Calibra Fácil, newest first. Entries are written by
 [Conventional Commits](https://www.conventionalcommits.org/) merged to `main`; see
 [`DEPLOYMENT.md`](./DEPLOYMENT.md#updating) before updating an instance.
 
+## [2.0.0](https://github.com/CalibraFacil/calibrafacil/compare/v1.0.0...v2.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **methods:** a Monte Carlo validation never holds up a certificate, and is priced before it runs
+* **method-definition:** linked models are evaluated together, each at its own coverage
+* **method-templates:** the weighing approximation counts what the reference masses share
+* **method-definition:** a fitted curve is fitted with what its points share, and its scatter counts at its degrees of freedom
+* **method-templates:** the templates say the dominant factor counts the other contributions
+* **method-definition:** beside a dominant contribution k is the factor that covers the declared probability, the other contributions included
+* **math-engine:** model.estimate's maximumWork is every trial at its bound
+* **math-engine:** engine 1.4.0, contract 1.4, the module rebuilt and pinned
+* **math-engine:** the client follows contract 1.4
+* **math-engine:** a joint evaluation with each measurand's coverage, fingerprints and a joint Monte Carlo run
+* **math-engine:** a Monte Carlo run under the caller's work limit, and its price before it runs
+* **math-engine:** a Monte Carlo input's stream is keyed by its quantity's symbol
+* **math-engine:** a fit whose observations share influences, and its fitted values
+* **math-engine:** the coverage factor of a dominant contribution with the rest of the budget
+* **method-templates:** the force method's example takes the readings the three series errors of cg-4 Annex B give
+* **method-definition:** a fitted curve whose points scatter more than their stated uncertainties explain is fitted again, not refused
+* **methods:** a Monte Carlo validation is background work with bounds, one laboratory at a time
+* **methods:** the Monte Carlo gate is decided on the reviewed scenarios and the engine build, and an optimistic finding is confirmed
+* **method-templates:** the volume template's inputs are a one-row table of the nominal volume, a table of fills (I_L, I_E, t_w) and the calibration's scalars.
+* **method-templates:** the weighing template's u_deriva and the tachometer's u_deriva_padrao columns are now deriva and deriva_padrao, limits.
+* **math-engine:** engine 1.3.0, contract 1.3, the module rebuilt and pinned
+* **math-engine:** the second-order assessment covers correlated inputs and its bounds are proved
+* **math-engine:** the Monte Carlo validation gives what the product's approval needs
+* **methods:** whether a method version is inside the accredited scope is stated from the scope lines when the validation record is generated; the per-method column is gone
+* **method-templates:** the humidity method is the DKD-R 5-8 calibration in a climatic chamber, in four linked models
+* **method-templates:** the force method is the calibration of an instrument in industrial use, EURAMET cg-4 Annex B
+* **methods:** a method version is used inside the accredited scope only with the laboratory's recorded validation
+* **method-templates:** the weighing instrument's and the balance's repeatability is a Type A source stated by the test's largest variance
+* **math-engine:** contract 1.2: repeatability as data, trapezoids, stated results and several measurands
+* **methods:** a Monte Carlo validation refuses approval only where it shows the GUM interval shorter
+* **method-templates:** the weighing-instrument certificate states the standard deviation of one indication and the eccentricity test
+* a decision rule declares its guard band and its risk, and each point states its conformance probability
+* a weight composition never adds its weights' uncertainties in quadrature
+* the certificate prints the degrees of freedom k was taken at, as the engine states them, and says when k comes from a dominant distribution
+* a worksheet that takes k from a probability declares the rule, and the rule it can express
+* **method-templates:** the balance's budget is two phase models, its repeatability from the repeatability test
+* **method-templates:** the weighing instrument's budget is the EURAMET cg-18 model the engine propagates
+* **method-templates:** the tachometer and force budgets are measurement models the engine propagates
+* **method-templates:** the multimeter's budget is a measurement model the engine propagates
+* a measurement model declares the rule for the degrees of freedom of k and what it takes when a non-normal contribution dominates
+* **math-engine:** the client follows contract 1.1
+* **math-engine:** Monte Carlo's verdict says when the run cannot tell, and its stopping tolerance does not jump
+* **math-engine:** the coverage factor is taken at the degrees of freedom a stated rule gives
+* **jobs-core:** a Cgcre-accredited certificate says the standard uncertainty was evaluated by EA-4/02, as NIT-DICLA-021 A.6.2 requires
+* **shared:** a fixed coverage factor is accepted where EA-4/02 admits it, from the degrees of freedom of ten readings
+* a table's point column is declared once, and the weighing-range resolver reads it
+* **web:** the bench reads a point's verdict from its margin and the decision rule, never from words
+* **method-templates:** the balance method's budget is the one EURAMET cg-18 and DOQ-CGCRE-097 prescribe
+* **shared:** the stated U is compared with the CMC as both are stated, exactly
+* a fixed coverage factor states the probability it gives, and the certificate checks it
+* **method-templates:** the multimeter template takes k from Student's t at its effective degrees of freedom
+* **shared:** a certificate rounds by one declared rule, ties to even
+* a method that cannot fill a certificate is not published, and its job is refused at submission
+* a refusal and a calculation message name the table and the point as a person reads them
+* a method's tables and columns declare what they record, and nothing finds them by name
+* **db:** the stored method JSON is typed by the schemas that validate it
+* **worker:** an issued certificate re-renders under the current rules, with no legacy wording kept
+* a certificate checks each relation it states, and refuses when the numbers do not satisfy it
+* a certificate reads a method's outputs by declared role, never by guess
+* **math-engine:** 1.0.0: the Rust engine is the engine
+* one exact decimal module, coverage stated as data, and no float between a measurement and a certificate
+* **api:** the server side runs on the 1.0 engine, and a certificate states only what was recorded
+* **web:** the lab application, the site and the desktop shell run on the 1.0 engine
+* **method-definition:** the method compiler runs on the 1.0 engine
+* **math-engine:** engine 0.7.0, the review of 2026-12-17
+
+### Features
+
+* a decision rule declares its guard band and its risk, and each point states its conformance probability ([45f0543](https://github.com/CalibraFacil/calibrafacil/commit/45f054333507ce441405a7771011c2e298d1cadf))
+* a measurement model declares the rule for the degrees of freedom of k and what it takes when a non-normal contribution dominates ([c6066b7](https://github.com/CalibraFacil/calibrafacil/commit/c6066b79e40e9f42dedd873efc12764c0d41b5b3))
+* a method version is validated by Monte Carlo before approval where its first-order interval is in doubt ([e9f75ef](https://github.com/CalibraFacil/calibrafacil/commit/e9f75ef97d259e96c606856bde853cea7b2fe336))
+* a method's tables and columns declare what they record, and nothing finds them by name ([be4a5fb](https://github.com/CalibraFacil/calibrafacil/commit/be4a5fb60b8c94d3d25df15ab71e77dab4e0a533))
+* a worksheet that takes k from a probability declares the rule, and the rule it can express ([22324a7](https://github.com/CalibraFacil/calibrafacil/commit/22324a78767c8636123b469133c532fbafa1d586))
+* **api:** seed-demo --method-language creates the demo methods in a UI language ([43fed13](https://github.com/CalibraFacil/calibrafacil/commit/43fed13ef43ebc332e9859773da6f1d2de951230))
+* **api:** the server side runs on the 1.0 engine, and a certificate states only what was recorded ([ecc2acc](https://github.com/CalibraFacil/calibrafacil/commit/ecc2accae3f81cb1da121fdd94e5e431c1016a30))
+* **asset-types:** the multimeter offers 3¾ and 4¾ display digits ([e0ef124](https://github.com/CalibraFacil/calibrafacil/commit/e0ef12423f557f91c2305ddadd080c10ff70bb1b))
+* **certificates:** Italian, Dutch, Polish and European Portuguese certificates, alone or with English (layout 1.6.0) ([b02c6e9](https://github.com/CalibraFacil/calibrafacil/commit/b02c6e9f004c6bd5c62e33ed9abda969482e17e9))
+* **certificates:** one term per language on the certificate (layout 1.7.0) ([953b2ed](https://github.com/CalibraFacil/calibrafacil/commit/953b2ed8724f8727975d5fea7aa71b2503433a48))
+* **certificates:** the engine's coverage sentences in Italian, Dutch, Polish and European Portuguese ([55da4b1](https://github.com/CalibraFacil/calibrafacil/commit/55da4b1899237fd03c4233be57d2ae6d29ec9cbc))
+* **certificate:** the certificate states a method's fitted curve, as EURAMET cg-18 8.3 allows ([c8efbd2](https://github.com/CalibraFacil/calibrafacil/commit/c8efbd2f2f46833efc7ab9271ab1c73c9279ffa5))
+* **documents:** the validation record includes each scenario's fitted curves ([9c7a3f1](https://github.com/CalibraFacil/calibrafacil/commit/9c7a3f1577f5e9ab453d58d4af700b2b80f9681d))
+* **email:** every e-mail is written in its recipient's language ([f13dcd9](https://github.com/CalibraFacil/calibrafacil/commit/f13dcd98dfd83c251ea72014dfacc13709d22821))
+* **i18n:** the system instrument types read in every UI language ([739e5a8](https://github.com/CalibraFacil/calibrafacil/commit/739e5a83aec2eff9dc6ff3a37cc422f4595825ee))
+* **jobs:** a calibration whose result carries a doubt its method's validation never examined is approved only with a recorded confirmation ([30d8c23](https://github.com/CalibraFacil/calibrafacil/commit/30d8c23e8488138b35d9f72a73966cfb9a546efd))
+* **math-engine:** 1.0.0: the Rust engine is the engine ([3f6aed0](https://github.com/CalibraFacil/calibrafacil/commit/3f6aed06df677cc81b7f2016fd5f82f86e6d6077))
+* **math-engine:** a dominant rectangular, triangular or U-shaped contribution is reported ([614b81f](https://github.com/CalibraFacil/calibrafacil/commit/614b81fef91bc9c6319346406c42cf37ea4dbb57))
+* **math-engine:** a fit whose observations share influences, and its fitted values ([25bc6f6](https://github.com/CalibraFacil/calibrafacil/commit/25bc6f6520d0eb92c4f0d5330cfd0b463d432f98))
+* **math-engine:** a joint evaluation with each measurand's coverage, fingerprints and a joint Monte Carlo run ([0a3abd2](https://github.com/CalibraFacil/calibrafacil/commit/0a3abd2326ed5c2565012a14edc406d5074e573a))
+* **math-engine:** a Monte Carlo input's stream is keyed by its quantity's symbol ([aca96ed](https://github.com/CalibraFacil/calibrafacil/commit/aca96ed3679bad29525c567fde01abf612567b30))
+* **math-engine:** a Monte Carlo run under the caller's work limit, and its price before it runs ([a120a44](https://github.com/CalibraFacil/calibrafacil/commit/a120a4404ff033b036582d925e635bc4932630c9))
+* **math-engine:** a typed client for the 1.0 module, and the oracle's cases ([044c330](https://github.com/CalibraFacil/calibrafacil/commit/044c330d0fcf23b09a1791c554e541da8f01c9b9))
+* **math-engine:** contract 1.2: repeatability as data, trapezoids, stated results and several measurands ([c7ff200](https://github.com/CalibraFacil/calibrafacil/commit/c7ff200b7b1eca595963f00620e5a267610746a8))
+* **math-engine:** curve.fit, least squares of a calibration curve in exact arithmetic ([81704a2](https://github.com/CalibraFacil/calibrafacil/commit/81704a2db5b0340ddc09bb205c2e482eeafde120))
+* **math-engine:** exact arithmetic, statistics and the formula parser in Rust ([0fd8970](https://github.com/CalibraFacil/calibrafacil/commit/0fd8970125325fb8aa8dc6d9cede74863a65eafd))
+* **math-engine:** formulas, the uncertainty combination and the second-order assessment of the 1.0 engine ([e000a7d](https://github.com/CalibraFacil/calibrafacil/commit/e000a7d5377c62d51f2c79e75b1691bd12ab571f))
+* **math-engine:** formulas, Type A and B, and the WebAssembly module in Rust ([771f45b](https://github.com/CalibraFacil/calibrafacil/commit/771f45b2a135a8aca7392c5d4b119a5c0866923c))
+* **math-engine:** Monte Carlo's verdict says when the run cannot tell, and its stopping tolerance does not jump ([39e9523](https://github.com/CalibraFacil/calibrafacil/commit/39e952307dd2d832b7f98fd2a0c5d02fa65b8ae5))
+* **math-engine:** the 1.0 engine answers requests end to end ([efd6c00](https://github.com/CalibraFacil/calibrafacil/commit/efd6c0076a071bd6058baf0ef16698d104c2f899))
+* **math-engine:** the client and the oracle follow the protocol of the security round ([94c2a69](https://github.com/CalibraFacil/calibrafacil/commit/94c2a69c622fa7be50843ae8566165a83a837d90))
+* **math-engine:** the client follows contract 1.1 ([2bcb855](https://github.com/CalibraFacil/calibrafacil/commit/2bcb855856c48d21e62685e566b6e4059f95d5b6))
+* **math-engine:** the client follows contract 1.2 ([a0b9abd](https://github.com/CalibraFacil/calibrafacil/commit/a0b9abd5c8b40583abc4bf1fef6503f174571b0d))
+* **math-engine:** the client follows contract 1.3 ([2a597a4](https://github.com/CalibraFacil/calibrafacil/commit/2a597a454758958ba5f129c3f4756eab77325e5e))
+* **math-engine:** the client follows contract 1.4 ([e21a62a](https://github.com/CalibraFacil/calibrafacil/commit/e21a62aa631dbe6793db0c595b00609413d8ef88))
+* **math-engine:** the coverage factor is taken at the degrees of freedom a stated rule gives ([0eda653](https://github.com/CalibraFacil/calibrafacil/commit/0eda653f4cfabba3f5c634996edff2722ac053f7))
+* **math-engine:** the coverage factor of a dominant contribution with the rest of the budget ([a8d8c19](https://github.com/CalibraFacil/calibrafacil/commit/a8d8c1966f699c08eabf2611d8c7e2f206704b9d))
+* **math-engine:** the foundation of a Rust engine and its conformance corpus ([4cc9838](https://github.com/CalibraFacil/calibrafacil/commit/4cc9838af38fec5ac746f580506c9a12c08b7423))
+* **math-engine:** the measurement model in Rust; the port reproduces 0.7.0 ([f1e0321](https://github.com/CalibraFacil/calibrafacil/commit/f1e032145f01dd31b28f2af9de9b3a4e3b0d26be))
+* **math-engine:** the Monte Carlo validation gives what the product's approval needs ([99dd3c3](https://github.com/CalibraFacil/calibrafacil/commit/99dd3c3af9d9812d48897beeaca3f249d47af578))
+* **math-engine:** the numbers, Monte Carlo and requests of the 1.0 engine ([d2e2d8c](https://github.com/CalibraFacil/calibrafacil/commit/d2e2d8cc6c94c35ca159960de637d056d902cb5a))
+* **math-engine:** the Rust engine has no unsafe code and no dependency ([2488802](https://github.com/CalibraFacil/calibrafacil/commit/2488802c99a585298e332cfe9c351bf0bcfd4cb6))
+* **math-engine:** the second-order assessment covers correlated inputs and its bounds are proved ([50bec7d](https://github.com/CalibraFacil/calibrafacil/commit/50bec7df3982517e2b50de27512f805368822576))
+* **math-engine:** the wire carries what the reference can observe of a value ([3b4bdbf](https://github.com/CalibraFacil/calibrafacil/commit/3b4bdbf31c2632292f68f148c8bb06a9c22e6649))
+* **method-definition:** a fitted curve is fitted with what its points share, and its scatter counts at its degrees of freedom ([15313a8](https://github.com/CalibraFacil/calibrafacil/commit/15313a8a49d0013cc23a5b449234bc19a6b8e539))
+* **method-definition:** a method fits a calibration curve over the rows of its points table ([0753176](https://github.com/CalibraFacil/calibrafacil/commit/07531767de2d364c90b9ee84d9e833e194041a8e))
+* **method-definition:** count(x), the number of rows a result averages ([c44a196](https://github.com/CalibraFacil/calibrafacil/commit/c44a19655037201fd1fc45f715657a73b0eaf460))
+* **method-definition:** first(x), the value in a table's first row ([9444479](https://github.com/CalibraFacil/calibrafacil/commit/9444479a79068f2d52f2e6e25778d23fde30195d))
+* **method-definition:** repeatability stated as data, a pooled repeatability as method data, and the trapezoids ([4fdc653](https://github.com/CalibraFacil/calibrafacil/commit/4fdc653b9a0f499beca0909315fd0da4b3f22467))
+* **method-definition:** the method compiler runs on the 1.0 engine ([a42be3f](https://github.com/CalibraFacil/calibrafacil/commit/a42be3fcf5591bc76aca5396407cc2a4d71ce007))
+* **method-templates:** a template declares validations, localized like its other texts ([f8c008b](https://github.com/CalibraFacil/calibrafacil/commit/f8c008bdb41808dbb4e5c52f0503a774d756ac3c))
+* **method-templates:** a template yields its text in any UI language ([f93ff32](https://github.com/CalibraFacil/calibrafacil/commit/f93ff32581bc186f97204748b604b602433a49c0))
+* **method-templates:** the 1.0 engine's variance steps and worked-example sources in every language ([8903b2e](https://github.com/CalibraFacil/calibrafacil/commit/8903b2eecf43d6e364c88608a72562b15cdbfb91))
+* **method-templates:** the balance's budget is two phase models, its repeatability from the repeatability test ([174463c](https://github.com/CalibraFacil/calibrafacil/commit/174463c7b6f91f232018cabb260f65f1cf9e70d5))
+* **method-templates:** the force method is the calibration of an instrument in industrial use, EURAMET cg-4 Annex B ([c2b9516](https://github.com/CalibraFacil/calibrafacil/commit/c2b9516530fede81ddb20cd7b7ab55c07c3e48a8))
+* **method-templates:** the humidity method is the DKD-R 5-8 calibration in a climatic chamber, in four linked models ([b797cf5](https://github.com/CalibraFacil/calibrafacil/commit/b797cf5684e356015634a2f4eeb89b4cc22d9642))
+* **method-templates:** the method templates in Canadian French (official French VIM/GUM, OIML R 76-1 and Measurement Canada terms) ([c412d5e](https://github.com/CalibraFacil/calibrafacil/commit/c412d5ec41419f7e3460a990d742b0a3c90b0b23))
+* **method-templates:** the method templates in Dutch (RvA, VITO, MASSLAB and the Dutch NAWI directive) ([6a6f15b](https://github.com/CalibraFacil/calibrafacil/commit/6a6f15b785ac1270c734319f7a82366eceb57636))
+* **method-templates:** the method templates in English (VIM/GUM and the EURAMET guides' own terms) ([5d14290](https://github.com/CalibraFacil/calibrafacil/commit/5d1429036c15d1cb50bc214dc931aff961e3c80b))
+* **method-templates:** the method templates in European Portuguese (IPQ–Inmetro VIM 2012 Portugal notes, IPAC OGC010 and RELACRE guides) ([01f8d02](https://github.com/CalibraFacil/calibrafacil/commit/01f8d02c1205a6d0eea3d0ae64751083cad2edcf))
+* **method-templates:** the method templates in French of France (official French VIM/GUM, COFRAC LAB GTA 95, ISO 376 and ISO 4787 in French) ([b0ffdd0](https://github.com/CalibraFacil/calibrafacil/commit/b0ffdd038d1b1ff6834ada1959590c702bfb3550))
+* **method-templates:** the method templates in German (German EA-4/02 by DAkkS, DKD-R 7-2, DKD-R 3-3 and DKD-R 5-8) ([4dfd666](https://github.com/CalibraFacil/calibrafacil/commit/4dfd66605e053819dfbab79b64818ac6747b6382))
+* **method-templates:** the method templates in Italian (Italian VIM, ACCREDIA DT-0002 and DT-04-DC, INRiM) ([dd8ff0c](https://github.com/CalibraFacil/calibrafacil/commit/dd8ff0cbebd9cb9c39ffbf48ddcb9b9b3ad76ffc))
+* **method-templates:** the method templates in Polish (the PCA/GUM Polish EA-4/02, Polish VIM terms and GUM bulletins) ([3dacbc4](https://github.com/CalibraFacil/calibrafacil/commit/3dacbc415cf39fbda28bb288f1a09248adfffc34))
+* **method-templates:** the method templates in Spanish (CENAM, SIM MWG7/cg-01, the Spanish EA-4/02 and EURAMET cg-4) ([3082d59](https://github.com/CalibraFacil/calibrafacil/commit/3082d5980214fd586852b8dc55348f5687289aec))
+* **method-templates:** the multimeter's budget is a measurement model the engine propagates ([a0ea814](https://github.com/CalibraFacil/calibrafacil/commit/a0ea814395782f588f4eb3c8a06dff39ef92f5db))
+* **method-templates:** the nominal point columns and the independent reference in every language ([4d9276c](https://github.com/CalibraFacil/calibrafacil/commit/4d9276c3c85d0144425f999ecce8fd3cec0dd7e5))
+* **method-templates:** the tachometer and force budgets are measurement models the engine propagates ([0545923](https://github.com/CalibraFacil/calibrafacil/commit/0545923da200bba4ff08f8910afc855b11f97923))
+* **method-templates:** the templates say the dominant factor counts the other contributions ([8da4e6b](https://github.com/CalibraFacil/calibrafacil/commit/8da4e6b071ff6c9c1b577b0d9b68c12f0d6851ed))
+* **method-templates:** the verification marker is language-neutral and reads in each language ([e72191c](https://github.com/CalibraFacil/calibrafacil/commit/e72191cdc517e107b72f660dfab9514cc602b34d))
+* **method-templates:** the volume method carries every term of cg-19 equation (5) and reproduces Example 1 ([8a821a7](https://github.com/CalibraFacil/calibrafacil/commit/8a821a7fb83359441c580e5a244567a1aa72ad76))
+* **method-templates:** the weighing approximation counts what the reference masses share ([8a8b485](https://github.com/CalibraFacil/calibrafacil/commit/8a8b48564272eacdb076a3ae5846e28475a7968c))
+* **method-templates:** the weighing instrument's and the balance's repeatability is a Type A source stated by the test's largest variance ([45cb3d4](https://github.com/CalibraFacil/calibrafacil/commit/45cb3d41f497320140696b798b310bad0ec3d1f8))
+* **method-templates:** the weighing instrument's budget is the EURAMET cg-18 model the engine propagates ([e0dbcab](https://github.com/CalibraFacil/calibrafacil/commit/e0dbcab340cff585af8aa9a7125912c15f8b3ede))
+* **method-templates:** the weighing template approximates the error of indication by a straight line through zero ([4eb4a36](https://github.com/CalibraFacil/calibrafacil/commit/4eb4a36aa6173f90804a00c805658f4b5c548900))
+* **method-templates:** the weighing-instrument certificate states the standard deviation of one indication and the eccentricity test ([341d802](https://github.com/CalibraFacil/calibrafacil/commit/341d802d9b1ece5d28833a4a93cc95c93112b116))
+* **methods:** a measurement model reads an earlier model's result, and linked models are evaluated jointly with their covariance ([f3f7bec](https://github.com/CalibraFacil/calibrafacil/commit/f3f7bec16c4831ea02ab09811cae851efcd7ef7c))
+* **methods:** a method version is used inside the accredited scope only with the laboratory's recorded validation ([cd24cd1](https://github.com/CalibraFacil/calibrafacil/commit/cd24cd11542f3896452368ca3f19359fd7a7243a))
+* **methods:** a method version keeps its fitted curves ([ff44040](https://github.com/CalibraFacil/calibrafacil/commit/ff44040248e63d348def8c8beffda456e30aa4e7))
+* **methods:** a Monte Carlo validation is background work with bounds, one laboratory at a time ([59f017a](https://github.com/CalibraFacil/calibrafacil/commit/59f017ab861b770e87cef1db080cf20b5d4ea22d))
+* **methods:** a Monte Carlo validation never holds up a certificate, and is priced before it runs ([2a81409](https://github.com/CalibraFacil/calibrafacil/commit/2a8140930f47a65d310f77cff60f8e110de5a990))
+* **methods:** a Monte Carlo validation refuses approval only where it shows the GUM interval shorter ([9ee523e](https://github.com/CalibraFacil/calibrafacil/commit/9ee523ee619217b7adbbb5a2a9a40311c32d7e4c))
+* **methods:** every recorded model result keeps its statement by influences, fingerprinted, and the budget view shows it ([5062dcc](https://github.com/CalibraFacil/calibrafacil/commit/5062dcc7d2cd960a85fe366241a13f0137cfe400))
+* **methods:** the builder creates and edits phase blocks, and the compiler refuses an incoherent one ([537ae87](https://github.com/CalibraFacil/calibrafacil/commit/537ae87b709917d87a320e8e62ae7ce4a9c96951))
+* **methods:** the model editor shows linked models that declare different coverage where the conflict is made, and aligns them in one action ([577e324](https://github.com/CalibraFacil/calibrafacil/commit/577e32419c4baad9dab025809f02862e07d39f32))
+* **methods:** the model editor states repeatability as data, declares a pooled repeatability, and offers the trapezoids ([5df12a9](https://github.com/CalibraFacil/calibrafacil/commit/5df12a97b6aec8cc48bc8909231f8a2714ea7301))
+* **methods:** the Monte Carlo validation reads the engine's sides and states, and a shortfall from few readings asks the approver to confirm it ([4d01713](https://github.com/CalibraFacil/calibrafacil/commit/4d01713108c6eb17d0926f594eedfe97dbbfdd0c))
+* **methods:** the template picker creates the method in a chosen language ([b352496](https://github.com/CalibraFacil/calibrafacil/commit/b352496eb75a8e4ce42d29492578a843ec4bbebd))
+* **methods:** the validation record of a method version, and the laboratory's own validation as data ([7267315](https://github.com/CalibraFacil/calibrafacil/commit/7267315ade7a651ffeaa1cb13ee789b648ec5a81))
+* one exact decimal module, coverage stated as data, and no float between a measurement and a certificate ([5f07241](https://github.com/CalibraFacil/calibrafacil/commit/5f07241d7cbe0cce59601e1cd84fc16a3868fa61))
+* **site:** sections open with one two-tone heading and show the product in joined cells ([1977558](https://github.com/CalibraFacil/calibrafacil/commit/1977558643de3f7c23304c349520434839144bfd))
+* **site:** the hero is the whole lab app, and everyday work shows its screens ([5c1bb26](https://github.com/CalibraFacil/calibrafacil/commit/5c1bb26f1162ce13589e89454e2ab24ae22248ca))
+* **site:** the landing opens on the app in a working lab and recalculates the uncertainty live ([aa38b1c](https://github.com/CalibraFacil/calibrafacil/commit/aa38b1c0fd7594ad38389c0226b16862da21767f))
+* **site:** the live calculation follows the weighing method of engine 1.3, with every picture from one new seed run ([f3dbce5](https://github.com/CalibraFacil/calibrafacil/commit/f3dbce50485911ea16f2d73a24cf673436a9383e))
+* **standards:** a standard weight is checked against OIML R 111 for the use made of it, and the reference basis of a weight composition is declared method data ([d0be75e](https://github.com/CalibraFacil/calibrafacil/commit/d0be75edbe6c1afc12048ce66fa74f8206c13036))
+* the certificate prints the degrees of freedom k was taken at, as the engine states them, and says when k comes from a dominant distribution ([d7702b5](https://github.com/CalibraFacil/calibrafacil/commit/d7702b5c2b4045a52ea3feb2d216775b5d662812))
+* **web:** method formulas read in labels and symbols, never in variable keys ([55f9593](https://github.com/CalibraFacil/calibrafacil/commit/55f95931b178a40b035becb639d3aa63ed0ef7a8))
+* **web:** template texts and the worksheet's reference standards read in labels too ([c81426d](https://github.com/CalibraFacil/calibrafacil/commit/c81426de7817691a9b03c16040679a9627bbac2e))
+* **web:** the engine's new refusal and diagnostics have their messages in every locale ([668f9fc](https://github.com/CalibraFacil/calibrafacil/commit/668f9fcd7e3aef2a88cd965a82a4a91eb40fa2b7))
+* **web:** the execution and review screens show a dominant contribution as what it is, and the budget view reads the engine's budget ([9e5e70e](https://github.com/CalibraFacil/calibrafacil/commit/9e5e70eeeaec344b62014745c22bcd1b7ca1a651))
+* **web:** the instrument-type lists sort by the name the reader sees ([e524986](https://github.com/CalibraFacil/calibrafacil/commit/e524986f13fe4acfba8449512d9f9520f8c46b86))
+* **web:** the lab application, the site and the desktop shell run on the 1.0 engine ([5d2cb8c](https://github.com/CalibraFacil/calibrafacil/commit/5d2cb8c7c020625c9e73cce5f9dddc247a8b1b79))
+* **web:** the method editor declares a fitted curve, and the review shows it with its points and residuals ([803bcaf](https://github.com/CalibraFacil/calibrafacil/commit/803bcaf6daf16d8acf861a1964fdae2b20a40b62))
+* **web:** the method page downloads the validation record and records the laboratory's own validation ([de469cd](https://github.com/CalibraFacil/calibrafacil/commit/de469cd12c62b911d63b2bec6b09947d64d08f59))
+* **web:** the methods screens read engine 1.3's new codes in every language ([54a5d0b](https://github.com/CalibraFacil/calibrafacil/commit/54a5d0ba67f3ed73a006fd4bc54952a79f624de2))
+* **web:** the model editor names each related quantity by its label ([3afb08e](https://github.com/CalibraFacil/calibrafacil/commit/3afb08e9c257901873afe20b83377b218388a10a))
+
+
+### Bug fixes
+
+* a certificate checks each relation it states, and refuses when the numbers do not satisfy it ([a443149](https://github.com/CalibraFacil/calibrafacil/commit/a443149dfb48b527698e8d42e1c037fdceae8745))
+* a certificate reads a method's outputs by declared role, never by guess ([833521a](https://github.com/CalibraFacil/calibrafacil/commit/833521aab42de06be5d91fba7ed48e21be6c89fe))
+* a fixed coverage factor states the probability it gives, and the certificate checks it ([9ce9aee](https://github.com/CalibraFacil/calibrafacil/commit/9ce9aeebc3477f501ad9906920b039ff3773f59f))
+* a method that cannot fill a certificate is not published, and its job is refused at submission ([5579d09](https://github.com/CalibraFacil/calibrafacil/commit/5579d096a1cddbbd5a9503e3898d5e4b470b3d46))
+* a refusal and a calculation message name the table and the point as a person reads them ([1fc3db4](https://github.com/CalibraFacil/calibrafacil/commit/1fc3db47bbbd9ba3b8246dc65fce858121b1325f))
+* a table's point column is declared once, and the weighing-range resolver reads it ([9d57b7a](https://github.com/CalibraFacil/calibrafacil/commit/9d57b7aa6722369523a43de1faac96fd4340a772))
+* a weight composition never adds its weights' uncertainties in quadrature ([bf71ccb](https://github.com/CalibraFacil/calibrafacil/commit/bf71ccbcc1cdd209778033c7bbdba0a2a4b073f0))
+* **api:** a refusal that no correction of the readings cures comes before the certificate's ([4207922](https://github.com/CalibraFacil/calibrafacil/commit/42079226827533759d850857605e5d4ae38f9feb))
+* **api:** the demo seed keeps the weighing template's repeatability and eccentricity on a calibration left in progress ([148738f](https://github.com/CalibraFacil/calibrafacil/commit/148738fbcb87d7db8c1da6b2b8a64314750b8801))
+* **api:** the validation record is computed after its rows are read, outside the laboratory's transaction ([9d1e06f](https://github.com/CalibraFacil/calibrafacil/commit/9d1e06fd965b30e9834c61ac0fc2e4a9ab348989))
+* **client-runtime:** the policy registry has a named type, which the grown endpoint contracts need ([c2e4724](https://github.com/CalibraFacil/calibrafacil/commit/c2e4724fecdae1c30cc3248ac14c447062887cfe))
+* **config:** the policy line is matched without two wildcards that overlap ([5fa186e](https://github.com/CalibraFacil/calibrafacil/commit/5fa186efa316739646c284c62e15b020a6ef0402))
+* **deploy:** the built policy lets the app reach an API on another origin ([9a4b582](https://github.com/CalibraFacil/calibrafacil/commit/9a4b582369490f1e7a2533f40ba48186a5d7f3bd))
+* **deps:** better-auth 1.7.16, es-toolkit 1.54 and domutils 4.1, for the advisories published on 2026-12-22 ([92511ff](https://github.com/CalibraFacil/calibrafacil/commit/92511ffa6e83d2247c5941d9453ffcd17dd47d18))
+* **deps:** hono 4.13.27, for the low-severity advisory GHSA-fchq-xxfc-3c5m ([ff7f4cb](https://github.com/CalibraFacil/calibrafacil/commit/ff7f4cbb2464cc94c5a59dfcc0ef4a95b2c3c040))
+* **deps:** parse5 8.1.1 (GHSA-wp8c-jm64-5g84) ([d14fe18](https://github.com/CalibraFacil/calibrafacil/commit/d14fe1842aea8a4767b7c6abab5978d2d5be2806))
+* **deps:** plist 5.2.2, for the high-severity advisory GHSA-rwwr-mcmf-whxp ([7f1ea7e](https://github.com/CalibraFacil/calibrafacil/commit/7f1ea7e57c035a33948d3c28e7783fae5aeda39d))
+* **desktop:** the offline calibration record is the cloud's, conformity record included, and the offline method keeps its new fields ([b962b22](https://github.com/CalibraFacil/calibrafacil/commit/b962b221cc2bd0b9ced74a18baaafec938c86b92))
+* **docs:** the documentation builds without the other packages' test runners ([9689d7c](https://github.com/CalibraFacil/calibrafacil/commit/9689d7cb566a28caf848e0c21d4f0295b3ec7323))
+* **docs:** the scope capture mocks the finding's figures as the contract types them ([9b60a0f](https://github.com/CalibraFacil/calibrafacil/commit/9b60a0f18f1ffa2b35ea86322354c645d83051cb))
+* **docs:** the test-count script runs each package's own vitest by path ([e4e1f2b](https://github.com/CalibraFacil/calibrafacil/commit/e4e1f2b2e78746ee6b1cad49a2778c2752dee7f9))
+* **documents:** the German coverage sentence takes the probability in the dative ([a10d5fe](https://github.com/CalibraFacil/calibrafacil/commit/a10d5fe6ff652c37520f076caf06bda0d5251282))
+* **documents:** the validation record names engine 1.3's new diagnostics in every language ([34409c0](https://github.com/CalibraFacil/calibrafacil/commit/34409c0d111174545e4c21e004cc81441c96b2d9))
+* **i18n:** one term per concept in each language ([14b9e54](https://github.com/CalibraFacil/calibrafacil/commit/14b9e542b44c69fc4d79bc9a66df7ddb53c2438d))
+* **i18n:** the server sends codes, not Portuguese, for what the screens show ([27e77b7](https://github.com/CalibraFacil/calibrafacil/commit/27e77b701f654cd3533c306ecad29936ad5c3c58))
+* **i18n:** the weighing plate labels use the legal-metrology terms ([31b15ce](https://github.com/CalibraFacil/calibrafacil/commit/31b15ced234c0c8500555dee1865c62c5e466147))
+* **jobs-core:** a calibration with no point is refused at submission, as the certificate refuses it at approval ([2a55ebe](https://github.com/CalibraFacil/calibrafacil/commit/2a55ebea85fe1172d91b0457a3def99667138b67))
+* **jobs-core:** a Cgcre-accredited certificate says the standard uncertainty was evaluated by EA-4/02, as NIT-DICLA-021 A.6.2 requires ([c8003ef](https://github.com/CalibraFacil/calibrafacil/commit/c8003ef8bb993b822e28db0fdc528d61bf90107c))
+* **jobs:** a weight whose U exceeds a third of its class MPE is refused where the method bounds it by that MPE, on every path ([6b1b0e7](https://github.com/CalibraFacil/calibrafacil/commit/6b1b0e71749f30b48439503e986f780d96bce3e3))
+* **labels:** the thermal label prints its certificate's language ([23d69cd](https://github.com/CalibraFacil/calibrafacil/commit/23d69cd1fb8f566fbd0bc68e77ebf124d1af9640))
+* **math-engine:** a fit's prediction takes the least common multiple of its terms' denominators ([27a2829](https://github.com/CalibraFacil/calibrafacil/commit/27a28292d69061b87306e92de391e255385ba052))
+* **math-engine:** engine 0.7.0, the review of 2026-12-17 ([270c514](https://github.com/CalibraFacil/calibrafacil/commit/270c51479520b87853578d943a5f921922afdf34))
+* **math-engine:** logarithms of arguments far from 1 above 640 bits ([2599e6b](https://github.com/CalibraFacil/calibrafacil/commit/2599e6b8ede2e762311db8f252c9187c6657cf9b))
+* **math-engine:** model.estimate's maximumWork is every trial at its bound ([7261416](https://github.com/CalibraFacil/calibrafacil/commit/7261416bbd2a4ed9c577e6d91bd337898a951e62))
+* **math-engine:** the Arb reference takes the distribution's central side below t = 1 ([9bfcbca](https://github.com/CalibraFacil/calibrafacil/commit/9bfcbca370b022cb806587a477c8ddfe73559d88))
+* **math-engine:** the client claims no digest it did not check, and reads own members only ([d5d23dc](https://github.com/CalibraFacil/calibrafacil/commit/d5d23dc8e122116c06bde040f878d67a28c879ef))
+* **math-engine:** the client decodes a fit's quantities and its parameters' sensitivities ([5237145](https://github.com/CalibraFacil/calibrafacil/commit/523714593050284b013f7d16d89efefe270bbb66))
+* **math-engine:** the findings of the security review of the request path ([85b7c2e](https://github.com/CalibraFacil/calibrafacil/commit/85b7c2e2c241d8385530cd92e0089ba794e4d993))
+* **math-engine:** the measurands of a joint evaluation share one second-order work limit ([fdc3a74](https://github.com/CalibraFacil/calibrafacil/commit/fdc3a74986e5d5580165bcd3f52368ad1bbf64cc))
+* **math-engine:** the verdict is 8.1.3 itself at zero error, and the stopping δ is never coarser than u(y)'s ([d31a68c](https://github.com/CalibraFacil/calibrafacil/commit/d31a68cf022a78b34b56a327ccaa8f1b21f2dc1f))
+* **method-definition:** a dominant distribution's factor is taken only where it covers the declared probability ([7ea16cd](https://github.com/CalibraFacil/calibrafacil/commit/7ea16cd3c1c36125e6351ba7c5a5618cb1826cb2))
+* **method-definition:** a fitted curve over any table the method accepts ([a13a2ec](https://github.com/CalibraFacil/calibrafacil/commit/a13a2ec1adf3c93c217f71764637017a0b094f30))
+* **method-definition:** a fitted curve whose points scatter more than their stated uncertainties explain is fitted again, not refused ([5d60ec6](https://github.com/CalibraFacil/calibrafacil/commit/5d60ec66b74d9097a6f45d623f6ebcb223811a1e))
+* **method-definition:** a fitted curve's uncertainties add back the variance its points share ([284a0f7](https://github.com/CalibraFacil/calibrafacil/commit/284a0f76f036ab5af3ec3fd4d5c14f5ec7051b7b))
+* **method-definition:** a Monte Carlo slot takes the evaluation's formula limits ([b616c75](https://github.com/CalibraFacil/calibrafacil/commit/b616c7594aa4de2e79f85dac3af224d215700095))
+* **method-definition:** beside a dominant contribution k is the factor that covers the declared probability, the other contributions included ([c968caa](https://github.com/CalibraFacil/calibrafacil/commit/c968caa74a1da97af35ec2f77a7903f83e440f80))
+* **method-definition:** the conformity risk claim counts both tolerance limits at every accepted point ([bbc44d0](https://github.com/CalibraFacil/calibrafacil/commit/bbc44d096783045480a3b332d87949243ad237d2))
+* **method-definition:** the engine's requests state the fractional rule, as contract 1.1 asks ([a5c3438](https://github.com/CalibraFacil/calibrafacil/commit/a5c34385f8767ba81cd350c6052a740444037d2d))
+* **method-templates:** a humidity point below 0 °C takes the dew or frost the operator states ([a7a4d5b](https://github.com/CalibraFacil/calibrafacil/commit/a7a4d5b4837116c89adb25465598e03c56c629ae))
+* **method-templates:** a standard's drift is one quantity, the limit D, everywhere ([ac2781c](https://github.com/CalibraFacil/calibrafacil/commit/ac2781c54de45bb43c1bf7262bbcca427a2dc4e4))
+* **method-templates:** a zero-load point has no load rounding ([4c9a5b8](https://github.com/CalibraFacil/calibrafacil/commit/4c9a5b864dddbd8ed0c2f3b74ba2d4a07d537209))
+* **method-templates:** the balance example's H1 test uses H1's data as printed ([6a6cab6](https://github.com/CalibraFacil/calibrafacil/commit/6a6cab6f71223b2c84d9b1ea798493fac625587f))
+* **method-templates:** the balance method's budget is the one EURAMET cg-18 and DOQ-CGCRE-097 prescribe ([0a708f4](https://github.com/CalibraFacil/calibrafacil/commit/0a708f49185ff5f6820b6133794178af977e10e9))
+* **method-templates:** the force method's example takes the readings the three series errors of cg-4 Annex B give ([5d6fa13](https://github.com/CalibraFacil/calibrafacil/commit/5d6fa135de5136fc8c16dfa6ae5379f520bf206f))
+* **method-templates:** the multimeter template takes k from Student's t at its effective degrees of freedom ([bacd1bc](https://github.com/CalibraFacil/calibrafacil/commit/bacd1bc1ab39496929605a562ef47cc24427bca9))
+* **method-templates:** the volume template takes the mean of the laboratory's own fills ([75ccf35](https://github.com/CalibraFacil/calibrafacil/commit/75ccf3503885a709e8ccb503316aefe96bf9b5fc))
+* **methods:** a laboratory validation counts only when its comparisons name results the version computed, and its Eₙ is exact ([ed50c8d](https://github.com/CalibraFacil/calibrafacil/commit/ed50c8da733f35e83775a21e06d8aca4372e6f1c))
+* **methods:** a result's statement by influences has one fingerprint in every language of its method ([926a568](https://github.com/CalibraFacil/calibrafacil/commit/926a5683a9540eadc7d542cc61f9859e7e4e2a04))
+* **methods:** the Monte Carlo gate is decided on the reviewed scenarios and the engine build, and an optimistic finding is confirmed ([804cfef](https://github.com/CalibraFacil/calibrafacil/commit/804cfef65b5d9759fa2592b50082a19ae25ddf4b))
+* **methods:** the validation record names every engine diagnostic and reads expressions with their labels, in every document language ([7eec886](https://github.com/CalibraFacil/calibrafacil/commit/7eec886b4094b8ddd93dcfea15c9c436c0b277ad))
+* **portal:** the reliability and instrument tests send the type slug the API now carries; the generated vocabulary list is left to its generator ([cef7202](https://github.com/CalibraFacil/calibrafacil/commit/cef72023e5c51e0ad991b3d42cfc1516249de7bf))
+* **schemas:** a method's quantity kind is one the product knows, and the certificate reads the range unit the schema stores ([b68002e](https://github.com/CalibraFacil/calibrafacil/commit/b68002e020cb016ccb59e75c04e6da43f1c58af1))
+* **schemas:** a partial update never erases a field it does not name ([dc84169](https://github.com/CalibraFacil/calibrafacil/commit/dc8416948e670d1f1a3be69552f7d9fc5394c18c))
+* **shared:** a certificate rounds by one declared rule, ties to even ([8d7bc68](https://github.com/CalibraFacil/calibrafacil/commit/8d7bc68b1fc0e14760d44e36056dddd8bd0b594b))
+* **shared:** a fixed coverage factor is accepted where EA-4/02 admits it, from the degrees of freedom of ten readings ([1a56794](https://github.com/CalibraFacil/calibrafacil/commit/1a5679439e0c11de8342e6d63786537c03f14d87))
+* **shared:** the certificate checks a fixed factor's degrees of freedom, and leaves its normal factor to the compiler ([2fee948](https://github.com/CalibraFacil/calibrafacil/commit/2fee9482b5179d3b5f26b558a15a35815d55cb56))
+* **shared:** the decimal module's imports name their files, so node16 packages can type-check it ([3fa9d87](https://github.com/CalibraFacil/calibrafacil/commit/3fa9d87d5f22f350700fd1d128b93f39bc01ae12))
+* **shared:** the stated U is compared with the CMC as both are stated, exactly ([3ea715b](https://github.com/CalibraFacil/calibrafacil/commit/3ea715b0a32812a85874b65e3acfdb3685a42fe3))
+* **site:** deliberate crops, a floating verification card and shorter headings ([6566c18](https://github.com/CalibraFacil/calibrafacil/commit/6566c18a03f12dd9eba34698110c03fcfb81b2e9))
+* **site:** headings wrap their own way and the portal crop meets the cell edge ([c891052](https://github.com/CalibraFacil/calibrafacil/commit/c891052b3e81736b52e5305b2b6daef7c62fbd2d))
+* **site:** one inset for every picture, labelled links and a phone hero that fades out ([98cc1c7](https://github.com/CalibraFacil/calibrafacil/commit/98cc1c7e58f286cae057085c31cadb853ed81649))
+* **web:** a point's live result takes U, k and ν_eff from the model that reports its value, not from an auxiliary model of the same table ([3d903d7](https://github.com/CalibraFacil/calibrafacil/commit/3d903d70428146a46ce16a1f4c8342dd19cc2360))
+* **web:** a record's next-step buttons keep their width when the card leaves the side column ([d4cf0cd](https://github.com/CalibraFacil/calibrafacil/commit/d4cf0cd36fbfcabf4582ddb07f3a19d6a120fc79))
+* **web:** a role the screen does not know is named as unknown, never by its key ([347cf85](https://github.com/CalibraFacil/calibrafacil/commit/347cf85dfa08e4c2a918f60ffe5d461ce60a03f3))
+* **web:** linked results write r with the reports' own formatter ([487d51d](https://github.com/CalibraFacil/calibrafacil/commit/487d51d6d9b189cca3651dd52b7a83dbc704524c))
+* **web:** the bench reads a point's verdict from its margin and the decision rule, never from words ([baf74e2](https://github.com/CalibraFacil/calibrafacil/commit/baf74e2a3bab7a84395f03ad97cc85c7f88c6ac1))
+* **web:** the builder's range-key field says what to type, in the reader's language ([34c79cf](https://github.com/CalibraFacil/calibrafacil/commit/34c79cfeaaf056f63f0c5422b831ccbfd5be9ab0))
+* **web:** the dominant-contribution note prints its share as a percentage, and U and k as the certificate rounds them ([977c8fe](https://github.com/CalibraFacil/calibrafacil/commit/977c8fea93e36561e75d15219509f4cb1b8f93ee))
+* **web:** the drift field's description belongs to the number field ([6401f24](https://github.com/CalibraFacil/calibrafacil/commit/6401f246b4b7338441cb46823659e9688a58d0d6))
+* **web:** the engine's ERR_DERIVED_QUANTITY is a code no method can meet ([4613eb4](https://github.com/CalibraFacil/calibrafacil/commit/4613eb46ab51690fc8db34ced9bfc6360ee6d260))
+* **web:** the engine's new messages follow each country's French punctuation ([43d6812](https://github.com/CalibraFacil/calibrafacil/commit/43d6812edbb3a786ff2b32fd7b120e905477f1bb))
+* **web:** the guard band's risk and its hint keep the percent sign on the number's line ([41ee2bc](https://github.com/CalibraFacil/calibrafacil/commit/41ee2bc82514d81badb6a18e8ae47bf50f1b06b8))
+* **web:** the method page says what engine 1.3 does with correlated quantities ([cc86046](https://github.com/CalibraFacil/calibrafacil/commit/cc860467e1666be963f23414fc3fac22007d65c8))
+* **web:** the Monte Carlo table fits the method page in four columns, numbers in the locale's minus sign ([f897e6c](https://github.com/CalibraFacil/calibrafacil/commit/f897e6cb6842423fd177b86042edf0afb93e1190))
+
+
+### Performance
+
+* **math-engine:** a batch reuses the coverage factors it has computed, at no change to any answer ([2624d55](https://github.com/CalibraFacil/calibrafacil/commit/2624d5552b87e27c1c3468dc5ba4ffb448aa4b52))
+* **math-engine:** the normalising constant of Student's t is computed once per coverage factor ([338a492](https://github.com/CalibraFacil/calibrafacil/commit/338a49269e797f46791f58539127e2cf58d2386f))
+* **math-engine:** the quantile search starts from the binary64 inverse, and the gamma shift takes the cheaper route ([f1f51e1](https://github.com/CalibraFacil/calibrafacil/commit/f1f51e1bce1889fc4d250f10d395c112ed28b0d1))
+
+
+### Documentation
+
+* **audits:** the 5 % rounding rule is EA-4/02 M:1999 6.3, not M:2022 ([91e639f](https://github.com/CalibraFacil/calibrafacil/commit/91e639ff73d436f462377ea28ee025fdfb800e39))
+* **calibrations:** the bench's verdict under a decision rule and the point's budget, and the certificate provenance on engine 1.1.0 ([ea9c1ad](https://github.com/CalibraFacil/calibrafacil/commit/ea9c1ad5c6396c68e1ed3fa096ac7a6ac4b54d92))
+* e-mails in the recipient's language, formulas by their labels, the marker in each language ([1742fed](https://github.com/CalibraFacil/calibrafacil/commit/1742fed9db2912ad713a6e8c85dcb95d60e94296))
+* **math-engine:** a module with other bytes is a new version with its dossier ([2b7cd3e](https://github.com/CalibraFacil/calibrafacil/commit/2b7cd3ec6010d18b4aa6f09530dac382184f75c3))
+* **math-engine:** gtc_fit.py's usage names the repository's path, not a machine's ([a2ebd55](https://github.com/CalibraFacil/calibrafacil/commit/a2ebd55b24e22317bd0b2349c3da4851c822b87a))
+* **math-engine:** model.estimate's section follows model.evaluateJoint's in PROTOCOL.md ([38559c8](https://github.com/CalibraFacil/calibrafacil/commit/38559c8ec167e75321cbbaa6d5559b2e721b8a95))
+* **math-engine:** SPEC 12, the READMEs and CLAUDE.md name the evidence of 1.1.0 ([320f2cb](https://github.com/CalibraFacil/calibrafacil/commit/320f2cb0912248dc27f31873a6218ae3e1215233))
+* **math-engine:** the contract claims correct rounding or a refusal, and gives its 5 % its current basis ([2a8a922](https://github.com/CalibraFacil/calibrafacil/commit/2a8a922e6fd8e3cdad055765099ee3ba2a5c34c2))
+* **math-engine:** the contract of the 1.0 engine ([25985a8](https://github.com/CalibraFacil/calibrafacil/commit/25985a859330df1665f6be0cd3d57bfea97e88e8))
+* **math-engine:** the dossier says who wrote and who reviewed the engine ([f23f472](https://github.com/CalibraFacil/calibrafacil/commit/f23f4721cdf5d995da28461df1253129815c2f1f))
+* **math-engine:** the oracle's README describes its contract 1.3 code ([ddac867](https://github.com/CalibraFacil/calibrafacil/commit/ddac867a55851274d3f980a90332cb20b2902c68))
+* **math-engine:** the READMEs, SPEC 12 and CLAUDE.md name engine 1.2.0 and its new evidence ([adb46a3](https://github.com/CalibraFacil/calibrafacil/commit/adb46a36213017ee44726562200af156e3343383))
+* **math-engine:** the U-shaped factor is for the symmetric interval, not the shortest ([4f248eb](https://github.com/CalibraFacil/calibrafacil/commit/4f248eba253f13aab4efa531b5492998b54efca6))
+* **math-engine:** the validation dossier of 1.0.0, and the workflow that keeps its proofs running ([06d8e0d](https://github.com/CalibraFacil/calibrafacil/commit/06d8e0d5d001c95c473cfb6c030bc479212201f0))
+* **method-templates:** the change record names the commit of each entry this stage added ([c4d3d90](https://github.com/CalibraFacil/calibrafacil/commit/c4d3d90369919c9c212ab0c0e4411d45eca79ae1))
+* **method-templates:** the numerical change record names its commits by title ([aaff364](https://github.com/CalibraFacil/calibrafacil/commit/aaff364c65975ea5e27babfa108f5f5d32aacc7c))
+* **method-templates:** the two balance methods say they treat buoyancy differently, and what it does to k and U ([6daf080](https://github.com/CalibraFacil/calibrafacil/commit/6daf08098efa156780111339c4ed0714d7696289))
+* **methods:** a table declares what it records and its columns their roles ([24c934d](https://github.com/CalibraFacil/calibrafacil/commit/24c934d2023e0fd1dd5a7411ae2afdf39e8a48f4))
+* **methods:** a template is created in a chosen method language, in pt-BR and en, with screenshots ([2cd28f9](https://github.com/CalibraFacil/calibrafacil/commit/2cd28f9ca2f8633210cb19aaca8fc9712c193190))
+* **methods:** a template's worked example is recomputed independently, as the picker says ([0993ff6](https://github.com/CalibraFacil/calibrafacil/commit/0993ff602aa6206145e2a4125c610acf329f513a))
+* **methods:** the dominant contribution and the fitted curve retaken with the new factor and fit ([c3034ec](https://github.com/CalibraFacil/calibrafacil/commit/c3034ec60e91908223c692391bb0aeb035a6f2fc))
+* **methods:** the factor beside a dominant contribution, the rule for few readings and its evidence ([69c55eb](https://github.com/CalibraFacil/calibrafacil/commit/69c55ebecfc0baf567ff9a81ea956fb3e2e516f1))
+* **methods:** the fitted curve with what its points share, and the degrees of freedom of its scatter ([b05060e](https://github.com/CalibraFacil/calibrafacil/commit/b05060e60c261122ac8b0cc0e61feca66054778c))
+* **methods:** the lifecycle page names the pooled repeatability that makes a Monte Carlo validation comparable ([a159d9c](https://github.com/CalibraFacil/calibrafacil/commit/a159d9ce97e6327370b3c4dae7fc1299fd8983bd))
+* **methods:** the measurement-model page works the change an adjustment produces through linked models, with its linked results on the review ([9d2e021](https://github.com/CalibraFacil/calibrafacil/commit/9d2e0213d3a9e60caa055cfb5c34dd2a9b7b6f7f))
+* **methods:** the Monte Carlo validation's six outcomes, what refuses approval, and the conservative example retaken ([fa7886e](https://github.com/CalibraFacil/calibrafacil/commit/fa7886ea81cc6b927c56bc870d0b5b58269effe9))
+* **methods:** the template catalog lists every template's budget as a measurement model the engine propagates ([7e6cb01](https://github.com/CalibraFacil/calibrafacil/commit/7e6cb010254b8ac62c843a2310ada412c68fec25))
+* **methods:** the validation record's figures are retaken, and their capture states the scope the record declares ([2ccb93f](https://github.com/CalibraFacil/calibrafacil/commit/2ccb93f420e0d145192086842f5ef2c0c31d0da7))
+* **methods:** the validation record's screenshot shows the laboratory's validation form, as a manager sees it ([3058477](https://github.com/CalibraFacil/calibrafacil/commit/30584774f03cebd556ae8c5513e12d96c7a9eb94))
+* **methods:** what a Monte Carlo validation is asked, answers and waits for ([2f6a242](https://github.com/CalibraFacil/calibrafacil/commit/2f6a242338cc87580bd821279cc825e33bd47cba))
+* **methods:** what an assessor asks about the calculation, and where each answer is ([6b251e4](https://github.com/CalibraFacil/calibrafacil/commit/6b251e40e9003055cc54182de63b4759ab60f1a3))
+* **metodos:** the assessor page counts its tests when the docs build ([ccc0482](https://github.com/CalibraFacil/calibrafacil/commit/ccc048205b47007b495703287802c75b90894c65))
+* **site:** every screenshot retaken from one seed run on the weighing template's new figures ([708ebba](https://github.com/CalibraFacil/calibrafacil/commit/708ebba3e5415d2a30cfb2ff42bf86f4e49ad599))
+* **site:** the README describes the new landing ([2038784](https://github.com/CalibraFacil/calibrafacil/commit/2038784da5a235ba0be66703fd95c5b0fa839406))
+* **skills:** the domain guide no longer lists the per-method accredited-scope column ([61789b9](https://github.com/CalibraFacil/calibrafacil/commit/61789b9f10bc04bd4cae1675efe803b701c2b9a1))
+* the decision rule, the Monte Carlo validation and the dominant contribution shown, and the engine screenshots retaken ([6d4280a](https://github.com/CalibraFacil/calibrafacil/commit/6d4280a1c8320a435a71de34381ab64db75022a6))
+* the degrees-of-freedom rule, the dominant contribution and the certificate's statement of them ([5040b2a](https://github.com/CalibraFacil/calibrafacil/commit/5040b2a23689681b32d99ad88b3df5419a9f789b))
+* the engine pages' screenshots retaken on the merged screens ([c841481](https://github.com/CalibraFacil/calibrafacil/commit/c84148136bf0b98db0a4f572d77188cb0fbcbeb0))
+* the engine screenshots retaken with the nominal load point and the checked certificate ([baba117](https://github.com/CalibraFacil/calibrafacil/commit/baba117e591b0953c753eaecb220cc616b87f69b))
+* the engine's version, contract and case count follow the pinned engine, computed from its dossier ([fa215ea](https://github.com/CalibraFacil/calibrafacil/commit/fa215ea8d56557676e132b9487d8328842612abb))
+* the laboratory pages for the 1.0 engine, with screenshots ([2290ae6](https://github.com/CalibraFacil/calibrafacil/commit/2290ae6b469382fbaff18ffffcf2f83f791d2d65))
+* the validation pages and the landing page say what the 1.0.0 dossier supports ([f3886ba](https://github.com/CalibraFacil/calibrafacil/commit/f3886baefb4e788079f45c3991b028424fec8e46))
+* the worksheet's calculation details and the model editor name variables by their labels ([d16a7bb](https://github.com/CalibraFacil/calibrafacil/commit/d16a7bb73cd3deaecc111b28990ab08ca5fcfc8f))
+* **validation:** the 1.4.0 dossier cites the engine's source by the digest of its files, not by a commit's hash ([eefa4b9](https://github.com/CalibraFacil/calibrafacil/commit/eefa4b97f79e813c4f4504ece46c7da5b701b2fa))
+* **validation:** the dossier of engine 1.1.0 ([7c32e0d](https://github.com/CalibraFacil/calibrafacil/commit/7c32e0dd006d34eac264b57672c9f750bc036fc6))
+* **validation:** the dossier of engine 1.2.0 ([1a63b60](https://github.com/CalibraFacil/calibrafacil/commit/1a63b60721297059b2e5991afa20063ceb8785ea))
+* **validation:** the dossier of engine 1.3.0 ([4b8807a](https://github.com/CalibraFacil/calibrafacil/commit/4b8807a27cbee1f89b41528534153cc1ab79a203))
+* **validation:** the exact chain's mutation test, its gaps closed and its equivalent mutants, with how to run it again ([81b0fc1](https://github.com/CalibraFacil/calibrafacil/commit/81b0fc18d5bda22928e9c9e505f62c038929c608))
+* **validation:** the validation dossier of math engine 1.4.0 ([89e1660](https://github.com/CalibraFacil/calibrafacil/commit/89e1660dbe46feaa54d01bf9fa5b378d6b0983a5))
+
+
+### Code refactoring
+
+* **db:** the stored method JSON is typed by the schemas that validate it ([56c8bc2](https://github.com/CalibraFacil/calibrafacil/commit/56c8bc21165fe01ff39e3b76c4d5f95c3a2f54e0))
+* **method-definition:** linked models are evaluated together, each at its own coverage ([2705bb6](https://github.com/CalibraFacil/calibrafacil/commit/2705bb6422bcbebcc74bbc04caec9d70fb6f5281))
+* **methods:** whether a method version is inside the accredited scope is stated from the scope lines when the validation record is generated; the per-method column is gone ([625cd2f](https://github.com/CalibraFacil/calibrafacil/commit/625cd2fe8305fffb53474f5e24421bff3492bcc4))
+
+
+### Tests
+
+* **worker:** an issued certificate re-renders under the current rules, with no legacy wording kept ([0a6cb7d](https://github.com/CalibraFacil/calibrafacil/commit/0a6cb7d13175b788f659bbeffced75b4064c0413))
+
+
+### Miscellaneous
+
+* **math-engine:** engine 1.3.0, contract 1.3, the module rebuilt and pinned ([ae06ccc](https://github.com/CalibraFacil/calibrafacil/commit/ae06ccc48b1076aad5a3ae442aa32c573aa20e72))
+* **math-engine:** engine 1.4.0, contract 1.4, the module rebuilt and pinned ([01ad495](https://github.com/CalibraFacil/calibrafacil/commit/01ad4955c0e37705ca3dbfaf755b18e36cc5e3b9))
+
 ## [1.0.0](https://github.com/CalibraFacil/calibrafacil/compare/v0.5.1...v1.0.0) (2026-12-17)
 
 
